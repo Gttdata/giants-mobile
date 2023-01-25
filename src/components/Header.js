@@ -1,0 +1,436 @@
+import {
+  Image,
+  Modal,
+  StyleSheet,
+  Text,
+  TextInput,
+  ToastAndroid,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import React, {useState} from 'react';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import AntDesign from 'react-native-vector-icons/AntDesign';
+import {apiCallPost, apiCallPut} from '../services/Services';
+import {useDispatch} from 'react-redux';
+import {logout} from '../redux/features/loginStateSlice';
+
+import LinearGradient from 'react-native-linear-gradient';
+import {BORDER_RADIUS} from '../constants/Constants';
+import {toast} from '../global/GlobalFunctions';
+import UserUpdate from './UserUpdate';
+import FullScreenLoader from './FullScreenLoader';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { cleanToken } from '../redux/features/userDataSlice';
+// GiantsLogo.png
+
+
+
+const Header = ({setPrevent, mainPage, getOut}) => {
+  const [modalVisible, setModalVisible] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [currentPageModal, setCurrentPageModal] = useState(1);
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [userModalVisible, setUserModalVisible] = useState(false);
+  const [loader, setLoader] = useState(false);
+  const dispatch = useDispatch();
+
+  const _logoutCall = async () => {
+
+    // navigation.navigate('Login');
+    // return;
+
+    if(mainPage){
+      const res = new Promise((resolve, reject) => {
+        setPrevent();
+        resolve ("hello");
+      })
+
+      res.then(param => {
+        // param();
+        // if(res)
+        console.log('param',param);
+      })
+    }
+
+
+
+
+
+    try {
+      setLoader(true);
+      const body = {EMPLOYEE_ID: global.userID};
+      const res = await apiCallPost('api/employee/clearToken', body);
+      console.log('ek', res);
+      if (!res) {
+        alert('some thing went wrong');
+      }
+      if (res?.code == 200) {
+        storeData('NO');
+    // getOut();
+        // navigation.navigate('Login');
+        // dispatch(logout());
+
+        dispatch(cleanToken())
+
+      } else {
+        alert('some thing went wrong');
+      }
+    } catch (error) {
+      console.error('error while logging you out', error);
+    } finally {
+      
+      setLoader(false);
+    }
+  };
+
+  const storeData = async (value) => {
+    try {
+      await AsyncStorage.setItem('isLoggedIn', value)
+    } catch (e) {
+      console.error('error while setting isLoggedIn',e);
+      // saving error
+    }
+  }
+
+  return (
+    <View style={styles.headerStyle}>
+      <View style={{flexDirection: 'row', alignItems: 'center'}}>
+        <Image
+          source={require('../assets/GiantsLogo.jpg')}
+          style={{height: 40, width: 40}}
+          resizeMode="contain"
+        />
+        <Text style={{fontSize: 16, marginHorizontal: 10}}>Giants</Text>
+      </View>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-evenly',
+        }}>
+        {/* <Text>Icons</Text> */}
+        <AntDesign
+          onPress={() => setUserModalVisible(true)}
+          name="user"
+          color={'#000'}
+          size={22}
+          style={{marginRight: 10}}
+        />
+        <Ionicons
+          onPress={() => {
+            setModalVisible(true);
+          }}
+          name="settings-outline"
+          color={'#000'}
+          size={22}
+          style={{marginRight: 10}}
+        />
+        <AntDesign
+          name="bells"
+          color={'#000'}
+          size={22}
+          style={{marginRight: 10}}
+        />
+        <AntDesign
+          onPress={_logoutCall}
+          name="logout"
+          color={'#000'}
+          size={22}
+          style={{marginRight: 10}}
+        />
+      </View>
+
+      {loader ? <FullScreenLoader /> : null}
+
+      {userModalVisible && (
+        <UserUpdate onClose={() => setUserModalVisible(false)} />
+      )}
+
+      {/* Change password modal is below */}
+      {modalVisible && (
+        <Modal
+          visible={true}
+          onRequestClose={() => {
+            setModalVisible(false);
+            setCurrentPassword('');
+            setNewPassword('');
+            setConfirmPassword('');
+          }}
+          animationType="slide"
+          transparent>
+          <TouchableOpacity
+            onPress={() => {
+              // setModalVisible(false);
+              // setCurrentPassword('');
+              // setNewPassword('');
+              // setConfirmPassword('');
+            }}
+            style={styles.modalViewContainer}>
+            <View style={styles.innerModalContainer}>
+              <View style={styles.headerBar}>
+                <Text
+                  style={{fontSize: 18, fontWeight: '700', letterSpacing: 0.5}}>
+                  Change Password
+                </Text>
+                <AntDesign
+                  onPress={() => {
+                    setCurrentPageModal(1);
+                    setModalVisible(false);
+                    setCurrentPassword('');
+                    setNewPassword('');
+                    setConfirmPassword('');
+                  }}
+                  name="close"
+                  color={'#000'}
+                  size={30}
+                  style={{marginRight: 0}}
+                />
+              </View>
+
+              {/* Current Password Input */}
+              {currentPageModal === 1 ? (
+                <View
+                  style={{borderBottomColor: '#D9D9D9', borderBottomWidth: 1}}>
+                  <View style={{flexDirection: 'row'}}>
+                    <Text style={styles.startTextStyle}>*</Text>
+                    <Text style={styles.textLableStyle}>Current Password</Text>
+                  </View>
+                  <View style={{paddingHorizontal: 14}}>
+                    <TextInput
+                      placeholder="Enter Your Current Password"
+                      value={currentPassword}
+                      onChangeText={e => setCurrentPassword(e)}
+                      style={styles.textInputStyle}
+                    />
+                  </View>
+                </View>
+              ) : (
+                <View>
+                  <View
+                  // style={{borderBottomColor: '#D9D9D9', borderBottomWidth: 1}}
+                  >
+                    <View style={{flexDirection: 'row'}}>
+                      <Text style={styles.startTextStyle}>*</Text>
+                      <Text style={styles.textLableStyle}>New Password</Text>
+                    </View>
+                    <View style={{paddingHorizontal: 14}}>
+                      <TextInput
+                        placeholder="Enter Your New Password"
+                        value={newPassword}
+                        onChangeText={e => setNewPassword(e)}
+                        style={styles.newTextinputStyle}
+                      />
+                    </View>
+                  </View>
+
+                  <View
+                    style={{
+                      borderBottomColor: '#D9D9D9',
+                      borderBottomWidth: 1,
+                    }}>
+                    {/* style={{borderBottomColor: '#D9D9D9', borderBottomWidth: 1}}> */}
+                    <View style={{flexDirection: 'row'}}>
+                      <Text style={styles.startTextStyle}>*</Text>
+                      <Text style={styles.textLableStyle}>
+                        Confirm Password
+                      </Text>
+                    </View>
+                    <View style={{paddingHorizontal: 14}}>
+                      <TextInput
+                        placeholder="Enter Your Confirm Password"
+                        value={confirmPassword}
+                        onChangeText={e => setConfirmPassword(e)}
+                        style={styles.confirmTextinputStyle}
+                      />
+                    </View>
+                  </View>
+                </View>
+              )}
+
+              {/* Check Button */}
+              {currentPageModal === 1 ? (
+                <TouchableOpacity
+                  onPress={() => {
+
+
+                    try {
+                      console.log('globale pass', global.userPassword);
+                      console.log('cuure pass', currentPassword);
+                      if (
+                        global.userPassword == currentPassword &&
+                        currentPassword != ''
+                      ) {
+                        setCurrentPageModal(2);
+                      } else {
+                        alert('wrong password');
+                      }
+                    } catch (error) {
+                      console.error("Check error");
+                    }
+                   
+                  }}
+                  style={styles.touchableStyle}>
+                  <Text style={styles.checkButtonStyle}>Check</Text>
+                </TouchableOpacity>
+              ) : (
+                <TouchableOpacity
+                  onPress={async () => {
+
+                    if (newPassword == '') {
+                      toast('Please Enter New Password');
+                      return;
+                    } else if (confirmPassword == '') {
+                      toast('Please Enter Confirm Password');
+                      return;
+                    }
+
+                    try {
+                      if (newPassword === confirmPassword) {
+                        let body = {
+                          MEMBER_ID: global.userID + '',
+                          NEW_PASSWORD: newPassword,
+                          OLD_PASSWORD: global.userPassword,
+                        };
+                        const res = await apiCallPost(
+                          'api/member/changepassword',
+                          body,
+                        );
+                        console.log('\n\n\n\nres of change pass', res);
+                        console.log('body',body);
+                        console.log("new pass",newPassword);
+                        if (res.code == 200) {
+                           setCurrentPassword('');
+                           setNewPassword('');
+                          setConfirmPassword('');
+                          setCurrentPageModal(1);
+                          setModalVisible(false);
+                          
+                          toast('Password updated successfully');
+         
+                        } else toast('Something went wrong');
+                      } else {
+                        alert('wrong password');
+                      }
+                    } catch (error) {
+                      console.error("stupid error", error);
+                    }
+                   
+                  }}
+                  style={styles.touchableStyle}>
+                  <Text style={styles.checkButtonStyle}>Update Password</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          </TouchableOpacity>
+        </Modal>
+      )}
+    </View>
+  );
+};
+
+export default Header;
+
+const styles = StyleSheet.create({
+  headerStyle: {
+    height: 52,
+    width: '100%',
+    backgroundColor: '#FFF',
+    justifyContent: 'space-between',
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+  },
+  modalViewContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'transparent',
+    backgroundColor: '#00000070',
+    // borderRadius: BORDER_RADIUS
+  },
+  innerModalContainer: {
+    width: '84%',
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: '#D9D9D9',
+    borderRadius: BORDER_RADIUS,
+  },
+  headerBar: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingVertical: 20,
+    borderBottomColor: '#D9D9D9',
+    borderBottomWidth: 1,
+  },
+  startTextStyle: {
+    marginLeft: 14,
+    marginTop: 48,
+    fontSize: 14,
+    fontWeight: '500',
+    letterSpacing: 0.5,
+    marginBottom: 20,
+    color: 'red',
+  },
+  textLableStyle: {
+    marginLeft: 14,
+    marginTop: 48,
+    fontSize: 14,
+    fontWeight: '500',
+    letterSpacing: 0.5,
+    marginBottom: 20,
+  },
+  textInputStyle: {
+    paddingHorizontal: 10,
+    borderWidth: 1,
+    borderColor: '#D9D9D9',
+    width: '100%',
+    height: 40,
+    textAlignVertical: 'center',
+    justifyContent: 'center',
+    marginBottom: 78,
+    borderRadius: BORDER_RADIUS,
+  },
+  touchableStyle: {
+    height: 48,
+    marginVertical: 20,
+    borderRadius: 24,
+    marginHorizontal: 10,
+    borderWidth: 1,
+    overflow: 'hidden',
+    backgroundColor: '#FF4B4B',
+    // flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  checkButtonStyle: {
+    // color: '#000',
+    color: '#FFF',
+    fontSize: 16,
+    fontWeight: '500',
+    letterSpacing: 0.5,
+  },
+  confirmTextinputStyle: {
+    paddingHorizontal: 10,
+    borderWidth: 1,
+    borderColor: '#D9D9D9',
+    width: '100%',
+    height: 40,
+    textAlignVertical: 'center',
+    justifyContent: 'center',
+    marginBottom: 54,
+    borderRadius: BORDER_RADIUS,
+  },
+  newTextinputStyle: {
+    paddingHorizontal: 10,
+    borderWidth: 1,
+    borderColor: '#D9D9D9',
+    width: '100%',
+    height: 40,
+    textAlignVertical: 'center',
+    justifyContent: 'center',
+    marginBottom: 0,
+  },
+});

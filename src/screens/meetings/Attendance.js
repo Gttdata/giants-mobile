@@ -1,0 +1,295 @@
+import {ActivityIndicator, Dimensions, FlatList, Modal, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import React, {useCallback, useEffect, useState} from 'react';
+import {apiCallPost} from '../../services/Services';
+import Feather from 'react-native-vector-icons/Feather';
+import CheckBox from '@react-native-community/checkbox';
+import { PRIMARY_COLOR, SECONDARY_COLOR, SHIMMERING_HIGHLITER } from '../../constants/Constants';
+import DeviceInfo from 'react-native-device-info';
+import { toast } from '../../global/GlobalFunctions';
+import SkeletonPlaceholder from 'react-native-skeleton-placeholder';
+
+const width = Dimensions.get('screen').width;
+let dummyData = [0,0,0,0,0,0,0,0,0,0,0];
+const Attendance = ({ groupID,meetID, onClose}) => {
+  const [data, setData] = useState([]);
+  const [showUpdateBtn, setShowUpdateBtn] = useState(true);
+  const [loader, setLoader] = useState(false);
+
+  useEffect(() => {
+    getAttendance();
+  }, []);
+
+
+  const getAttendance = async () => {
+    try {
+      console.log('\n\n method called');
+
+      let body = {
+        // filter: ` AND MEETING_ID=${meetID}`,
+        MEETING_ID: meetID,
+        GROUP_ID: groupID,
+      };
+      setLoader(true);
+      let res = await apiCallPost(
+        'api/groupMeetingAttendance/getDetails',
+        body,
+      );
+      console.log('res of attendance', res);
+      console.log('body', body);
+      if (res.code === 200) {
+        console.log(res.data[0]);
+        // console.log("res",res);
+        setData(res.data);
+      }
+    } catch (error) {
+      console.error('attendance', error);
+    } finally{
+      setLoader(false);
+    }
+  };
+
+  console.log("device id:::::",global.deviceId);
+
+  const _markAttendance = async () => {
+
+    // var uniqueId = DeviceInfo.getUniqueId();
+    // uniqueId.then((result) => {
+    //   console.log("id result:::::",result);
+    //   setDeviceId(result);
+    // })
+    // setDeviceId(uniqueId);
+    // return;
+    try {
+
+      setShowUpdateBtn(false);
+      let body = {
+        CLIENT_ID: 1,
+        GROUP_ID: groupID,
+        MEETING_ID: meetID,
+        data
+      };
+      let result = await apiCallPost('api/groupMeetingAttendance/addBulk',body);
+      console.log("result of mark Attendance",result);
+      if(result.code === 200){
+        toast("Attendance Saved Successfully");
+      }else toast("Something Went Wrong");
+    } catch (error) {
+      console.log("error while mark attendance",error);
+    } finally{
+      setShowUpdateBtn(true);
+      onClose();
+    }
+  }
+
+  const seperatorComponrnt = useCallback(
+    () => <View style={{height: 20}} />,
+    [],
+  );
+
+  console.log('first index', data[0]);
+  return (
+    <Modal visible={true} onRequestClose={onClose}>
+      <View style={{flex: 1, backgroundColor: '#fff'}}>
+        {/* <Text>Attendance</Text> */}
+
+        <View style={styles.header}>
+          <Text
+            style={{
+              flex: 1.4,
+              fontFamily: 'Poppins-Regular',
+              fontWeight: '700',
+              color: '#666564',
+              textAlign: 'center',
+              borderRightWidth: 1,
+              borderRightColor: '#000',
+              fontSize: 16,
+            }}>
+            Present/Absent
+          </Text>
+          <Text
+            style={{
+              flex: 4,
+              textAlignVertical: 'center',
+              fontFamily: 'Poppins-Regular',
+              fontWeight: '700',
+              color: '#666564',
+              textAlign: 'center',
+              fontSize: 16,
+            }}>
+            Member Name
+          </Text>
+        </View>
+
+
+            {loader ? 
+            <FlatList 
+            data={dummyData}
+            renderItem={() => {
+              return(
+                <SkeletonPlaceholder
+                      highlightColor={SHIMMERING_HIGHLITER}
+                      backgroundColor="#fff">
+                      <View
+                        style={{
+                          marginLeft: 20,
+                          marginTop: 20,
+                        }}>
+                          <View
+                            style={{
+                              height: 40,
+                              width: width * 0.9,
+                              marginBottom: 18,
+                            }}
+                          />
+                        </View>
+                    </SkeletonPlaceholder>
+              )
+            }}
+            /> 
+            :
+             <FlatList
+          data={data}
+          ItemSeparatorComponent={seperatorComponrnt}
+          contentContainerStyle={{paddingHorizontal: 20, paddingVertical: 20, width: '100%'}}
+          renderItem={({item, index}) => (
+            <View
+              style={styles.checkBoxContainer}>
+              <CheckBox
+                value={item.P_A === 1 ? true : false}
+                onValueChange={() => {
+                  let arr = [];
+                  for (let i = 0; i < data.length; i++) {
+                    if (data[i].MEMBER_ID == item.MEMBER_ID) {
+                      console.log('\n\n\n\nYou fint it hoore at index', i);
+                      arr.push({...data[i], P_A: data[i].P_A == 1 ? false : 1});
+                      // break;
+                    } else {
+                      arr.push({...data[i]});
+                    }
+                  }
+
+                  setData(arr);
+                }}
+                tintColors={{true: 'blue', false: '#000'}}
+                size={22}
+              />
+              <Text
+              onPress={() => {
+                let arr = [];
+                for (let i = 0; i < data.length; i++) {
+                  if (data[i].MEMBER_ID == item.MEMBER_ID) {
+                    console.log('\n\n\n\nYou fint it hoore at index', i);
+                    arr.push({...data[i], P_A: data[i].P_A == 1 ? false : 1});
+                    // break;
+                  } else {
+                    arr.push({...data[i]});
+                  }
+                }
+
+                setData(arr);
+              }}
+                style={styles.textStyle}>
+                {item.MEMBER_NAME}
+              </Text>
+            </View>
+          )}
+        />}
+
+        
+      </View>
+
+      <View style={styles.bottomViewStyle}>
+        {/* <ActivityIndicator size="small" color="#0000ff" /> */}
+        <TouchableOpacity
+          onPress={() => {
+            onClose()
+          }}
+          style={styles.cancelButtonStyle}>
+          <Text style={{color: '#FF4B4B', letterSpacing: 0.5}}>Cancel</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={showUpdateBtn ? () => _markAttendance() : null}
+          style={styles.updateButtonStyle}>
+          {showUpdateBtn ? (
+            <Text style={{color: '#FFF', letterSpacing: 0.5}}>
+              Mark Attendance
+            </Text>
+          ) : (
+            <View>
+              {/* <Text>Hi dkfdk</Text> */}
+              <ActivityIndicator size="small" color="#FFF" />
+            </View>
+          )}
+        </TouchableOpacity>
+      </View>
+    </Modal>
+  );
+};
+
+export default Attendance;
+
+const styles = StyleSheet.create({
+  header: {
+    elevation: 7,
+    // shadowColor: '#52006A',
+    // shadowColor: SECONDARY_COLOR,
+    shadowColor: '#000',
+    backgroundColor: 'white',
+    borderRadius: 8,
+    paddingVertical: 18,
+    paddingHorizontal: 10,
+    width: '100%',
+    // marginVertical: 10,
+    flexDirection: 'row',
+  },
+  checkBoxContainer: {
+    elevation: 7,
+    // shadowColor: '#52006A',
+    shadowColor: '#000',
+    alignItems: 'center',
+    backgroundColor: 'white',
+    borderRadius: 8,
+    paddingVertical: 14,
+    paddingLeft: 10,
+    width: '100%',
+    flexDirection: 'row',
+  },
+  textStyle: {
+    flex: 4,
+    textAlignVertical: 'center',
+    fontFamily: 'Poppins-Regular',
+    fontWeight: '700',
+    marginLeft: 10,
+    color: '#666564',
+  },
+  bottomViewStyle: {
+    height: 60,
+    width: '100%',
+    // borderTopColor: '#707070',
+    borderTopColor: '#a9a9a9',
+    borderTopWidth: 1,
+    paddingVertical: 7,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: 22,
+  },
+  cancelButtonStyle: {
+    flex: 1,
+    height: 48,
+    borderWidth: 1,
+    borderColor: '#FF4B4B',
+    borderRadius: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 3.5,
+  },
+  updateButtonStyle: {
+    flex: 1,
+    height: 48,
+    backgroundColor: '#FF4B4B',
+    borderRadius: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 3.5,
+  },
+});

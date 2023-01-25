@@ -1,0 +1,180 @@
+import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import React, { useEffect, useState } from 'react';
+import Header from '../../components/Header';
+import SubHeader2 from '../../components/SubHeader2';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import Fontisto from 'react-native-vector-icons/Fontisto';
+import Feather from 'react-native-vector-icons/Feather';
+import {SECONDARY_COLOR} from '../../constants/Constants';
+import { apiCallPost } from '../../services/Services';
+import { useDispatch } from 'react-redux';
+import { setGroupsCount, setMembersCount, setUnitsCount } from '../../redux/features/communitySlice';
+const Community = ({navigation}) => {
+  const [units, setUnits] = useState(null);
+  const [fed, setFed] = useState(null);
+  const [groups, setGroups] = useState(null);
+  const [member, setMember] = useState(null);
+
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    getUnits();
+    getFederation();
+    getMembers();
+    getGroups();
+  }
+  ,[]);
+
+
+  const getUnits = async () => {
+try {
+  let res = await apiCallPost('api/unit/get',{
+    filter: " AND STATUS=1"
+  })
+  setUnits(res.count);
+  dispatch(setUnitsCount(res.count))
+} catch (error) {
+  console.error("get units error",error);
+}
+  }
+
+  const getFederation = async () => {
+    try {
+      let res = await apiCallPost('api/federation/get',{
+        filter: " AND STATUS=1"
+      })
+      setFed(res.count);
+    } catch (error) {
+      console.error("get units error",error);
+    }
+  }
+
+
+  const getGroups = async () => {
+    try {
+      let res = await apiCallPost('api/group/get',{  
+        filter: " AND STATUS=1"
+      })
+      setGroups(res.count);
+      dispatch(setGroupsCount(res.count))
+    } catch (error) {
+      console.error("get units error",error);
+    }
+  }
+
+  const getMembers = async () => {
+    try {
+      let res = await apiCallPost('api/member/get',{
+        filter: " AND STATUS=1 AND ACTIVE_STATUS='A'"
+      })
+      setMember(res.count);
+      dispatch(setMembersCount(res.count))
+    } catch (error) {
+      console.error("get units error",error);
+    }
+  }
+
+
+  return (
+    <View style={{flex: 1, backgroundColor: '#FAFAFA'}}>
+      <Header getOut={() => {
+        // navigation.navigate('Login')
+        }} />
+      {global.roleName == 'Federation President' ||
+      global.roleName == 'Group President' ||
+      global.roleName == 'Unit Director' ? (
+        <SubHeader2 title="Community" />
+      ) : null}
+
+      <View style={{padding: 10}}>
+        {/* Federeation View */}
+
+
+        <TouchableOpacity
+        onPress={() => {
+          navigation.navigate('Community_Federation');
+        }}
+           style={styles.rowViewStyle}>
+          <Ionicons
+            name="globe-outline"
+            size={49}
+            color={SECONDARY_COLOR}
+            style={{marginRight: 20}}
+          />
+          <View>
+            <Text style={{fontFamily: 'Poppins-Medium', fontSize:18}}>{fed}</Text>
+            <Text style={{fontFamily: 'Poppins-Regular', fontSize:14}}>Federeation</Text>
+          </View>
+        </TouchableOpacity>
+
+
+
+        <TouchableOpacity
+        onPress={() => {
+          navigation.navigate('Community_Units');
+        }}
+           style={styles.rowViewStyle}>
+          <Fontisto
+            name="unity"
+            size={48}
+            color={SECONDARY_COLOR}
+            style={{marginRight: 24}}
+          />
+          <View>
+          <Text style={{fontFamily: 'Poppins-Medium', fontSize:18}}>{units}</Text>
+          <Text style={{fontFamily: 'Poppins-Regular', fontSize:14}}>Units</Text>
+          </View>
+        </TouchableOpacity>
+
+
+        <TouchableOpacity
+        onPress={() => {
+          navigation.navigate('Community_Groups');
+        }}
+           style={styles.rowViewStyle}>
+          <Feather
+            name="users"
+            size={44}
+            color='#82defa'
+            style={{marginRight: 24}}
+          />
+          <View>
+          <Text style={{fontFamily: 'Poppins-Medium', fontSize:18}}>{groups}</Text>
+          <Text style={{fontFamily: 'Poppins-Regular', fontSize:14}}>Groups</Text>
+          </View>
+        </TouchableOpacity>
+
+
+        <TouchableOpacity 
+        onPress={() => {
+          navigation.navigate('CommunityMember');
+        }}
+          style={styles.rowViewStyle}>
+          <Feather
+            name="user"
+            size={44}
+            color={'#fa82fa'}
+            style={{marginRight: 24}}
+          />
+          <View>
+          <Text style={{fontFamily: 'Poppins-Medium', fontSize:18}}>{member}</Text>
+          <Text style={{fontFamily: 'Poppins-Regular', fontSize:14}}>Members</Text>
+          </View>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+};
+
+export default Community;
+
+const styles = StyleSheet.create({
+  rowViewStyle: {
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    alignItems: 'center',
+    backgroundColor: '#fff',
+    padding: 10,
+    marginBottom: 10,
+  }
+});

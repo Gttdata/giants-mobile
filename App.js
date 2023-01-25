@@ -1,0 +1,204 @@
+import {LogBox, StyleSheet, Text, View} from 'react-native';
+import React, {useEffect} from 'react';
+import {Login} from './src/screens/login';
+import {useDispatch, useSelector} from 'react-redux';
+import MainTabs from './src/navigation_stacks/MainTabs';
+import DeviceInfo from 'react-native-device-info';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { login } from './src/redux/features/loginStateSlice';
+import { useState } from 'react';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import Splash from './Splash';
+import { setToken } from './src/redux/features/userDataSlice';
+// import FedCouncilList from './src/screens/circulars/federation_council_list/FedCouncilList';
+// import AddMemberInCouncil from './src/screens/circulars/federation_council_list/AddMemberInCouncil';
+// setToken
+const Stack = createNativeStackNavigator();
+
+const App = () => {
+  const state = useSelector(state => state.login.currentStatus);
+
+  const state1 = useSelector(state => state.user.token);
+
+  
+
+  const [authIsLoading, setAuthIsLoading] = useState(true);
+
+  const dispatch = useDispatch();
+  // const [loader, setLoader] = useState(true);
+  const [splachLoader, setSplashLoader] = useState(true);
+
+  LogBox.ignoreAllLogs();
+
+  useEffect(() => {
+    setTimeout(() => {
+
+      getSupportKeyCall();
+
+      async function x() {
+        const getData = async () => {
+          try {
+            const value = await AsyncStorage.getItem('isLoggedIn');
+            if (value !== null) {
+              // value previously stored
+              return value;
+            }
+          } catch (e) {
+            // error reading value
+            console.log('error while getting isLoggedIn', e);
+          }
+        };
+  
+        let a = await getData();
+  
+        const getData1 = async key => {
+          try {
+            const value = await AsyncStorage.getItem(key);
+            if (value !== null) {
+              // value previously stored
+              return value;
+            }
+          } catch (e) {
+            // error reading value
+            console.log('error while getting isLoggedIn', e);
+          }
+        };
+  
+        let temp = await getData1('userID');
+  
+        global.userID = parseInt(temp);
+        global.token = await getData1('token');
+        global.userPassword = await getData1('userPassword');
+        global.support_key = await getData1('support_key');
+        global.roleName = await getData1('roleName');
+  
+        console.log('\n\n\n\na', a);
+  
+        if (a == 'YES') {
+          dispatch(login());
+          dispatch(setToken(global.token));
+        }
+  
+        setAuthIsLoading(false);
+  
+      }
+  
+      x();
+  
+
+    },2000);
+
+   
+    // setLoader(false);
+  }, []);
+
+  const getSupportKeyCall = async () => {
+    await DeviceInfo.getUniqueId().then(uniqueId => {
+      global.deviceId = uniqueId;
+    });
+    global.headers = {
+      deviceId: global.deviceId,
+      apikey: 'SLQphsR7FlH8K3jRFnv23Mayp8jlnp9R',
+      applicationkey: 'EdodCfyQwy11XCDd',
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+    };
+
+    console.log('headers:', global.headers);
+
+    try {
+      await fetch('https://gm.tecpool.in:8078/device/init', {
+        method: 'POST',
+        headers: global.headers,
+      })
+        .then(response => response.json())
+        .then(json => {
+          console.log('json of device init', json);
+          global.support_key = json.data[0].supportkey;
+          storeData1('support_key', json.data[0].supportkey);
+
+          // SplashScreen.hide();
+        })
+        .catch(error => {
+          console.error('error while getting support key', error);
+        });
+    } catch (error) {
+      console.log('error in useeffect of app.js', error);
+    }
+  };
+
+  const storeData1 = async (key, value) => {
+    try {
+      await AsyncStorage.setItem(key, value);
+    } catch (e) {
+      // saving error
+      console.error('storeData1 method error', e);
+    }
+  };
+
+  // return(
+  //   <View style={{flex:1}}> <Text>GIANTS</Text></View>
+  // )
+
+  if (authIsLoading) {
+    // We haven't finished checking for the token yet
+    return <Splash />;
+  }
+
+  return (
+    <NavigationContainer>
+    <Stack.Navigator screenOptions={{headerShown: false,}}>
+      {state1 == null ? (
+        // No token found, user isn't signed in
+        <Stack.Screen
+          name="Login"
+          component={Login}
+          options={{
+            title: 'Sign in',
+            // When logging out, a pop animation feels intuitive
+            // You can remove this if you want the default 'push' animation
+            animationTypeForReplace: state.isSignout ? 'pop' : 'push',
+          }}
+        />
+      ) : (
+        // User is signed in
+        <>
+        <Stack.Screen name="MainTabs" component={MainTabs} />
+        {/* <Stack.Screen name="FedCouncilList" component={FedCouncilList} /> */}
+        {/* <Stack.Screen name="AddMemberInCouncil" component={AddMemberInCouncil} /> */}
+        </>
+      )}
+    </Stack.Navigator>
+    </NavigationContainer>
+  );
+
+
+  return(
+    <NavigationContainer>
+    <Stack.Navigator screenOptions={{headerShown: false,}} >
+      <Stack.Screen name="Splash" component={Splash} />
+      <Stack.Screen name="MainTabs" component={MainTabs} />
+      <Stack.Screen name="Login" component={Login} />
+    </Stack.Navigator>
+  </NavigationContainer>  
+  )
+
+
+    // if (splachLoader) {
+    //   return (
+    //     <View style={{flex: 1}}>
+    //       {/* <Text>App</Text> */}
+    //       {/* <Login /> */}
+    //       <Text>Default Splash</Text>
+    //     </View>
+    //   );
+    // } else {
+    //   return   state ? <MainTabs /> : <Login/>
+    // }
+  
+};
+
+export default App;
+
+const styles = StyleSheet.create({});

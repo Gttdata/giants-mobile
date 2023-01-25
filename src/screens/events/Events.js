@@ -1,0 +1,754 @@
+import {
+  ActivityIndicator,
+  FlatList,
+  RefreshControl,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
+import Header2 from '../../components/Header2';
+import Header from '../../components/Header';
+import SubHeader from '../../components/SubHeader';
+import Feather from 'react-native-vector-icons/Feather';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import Entypo from 'react-native-vector-icons/Entypo';
+import {
+  APIKEY,
+  APPLICATION_KEY,
+  BASE_URL,
+  BORDER_RADIUS,
+  deviceHeight,
+  deviceWidth,
+  PRIMARY_COLOR,
+  SECONDARY_COLOR,
+} from '../../constants/Constants';
+import {Image} from 'react-native';
+import {apiCallPost} from '../../services/Services';
+import moment from 'moment';
+import {renderText} from '../../global/GlobalFunctions';
+import EventComment from './EventComment';
+import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
+import AntDesign from 'react-native-vector-icons/AntDesign';
+import PostShimmering from '../../components/PostShimmering';
+import {useFocusEffect} from '@react-navigation/native';
+import RNFS from 'react-native-fs';
+import FileViewer from 'react-native-file-viewer';
+import FullScreenLoader from '../../components/FullScreenLoader';
+import ImageShower from '../../components/ImageShower';
+import CreateEvent from './CreateEvent';
+
+
+const PAGE_SIZE = 6;
+
+
+
+const Events = ({navigation}) => {
+
+  const flatRef = useRef();
+
+  const pageIndexRef = useRef(1);
+  const lastPageIndexRef = useRef(4);
+  const isLoadingRef = useRef(false);
+
+  const [createEventModal, setCreateMeetingModal] = useState(false);
+
+
+
+  const [likeLoader, setLikeLoader] = useState(false);
+  const [eventData, setEventData] = useState([]);
+
+  const [commentModal, setCommentModal] = useState({
+    visible: false,
+    eventID: null,
+  });
+  const [pageIndex, setPageIndex] = useState(1);
+  const [loader, setLoader] = useState(false);
+  const [footerLoader, setFooterLoader] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const [imageView, setImageView] = useState({visible: false, data: []});
+
+  const [loaderAct, setLoaderAct] = useState(false);
+
+
+
+  const _createEventHandler = () => {
+    navigation.navigate('CreateEvent_Stack');
+  };
+
+  useEffect(() => {
+    console.log('in effect event');
+    const unsubscribe = navigation.addListener('blur', () => {
+      setEventData([]);
+      console.log('blur gets called in event');
+    });
+
+    return unsubscribe;
+  }, []);
+
+
+
+  useFocusEffect(
+    useCallback(() => {
+      console.log('in focus');
+      console.log('pageIndex', pageIndex);
+      _getEvents();
+    }, []),
+  );
+
+  const onRefresh = () => {
+    // console.log("refreshing called");
+    setRefreshing(true);
+    setTimeout(() => {
+      _getEvents()
+      // pageIndex === 1 ? _getEvents() : setPageIndex(1);
+    }, 700);
+    setRefreshing(false);
+  };
+
+  const doIt = arrayJson => {
+    let arr = [];
+    arrayJson.forEach(item => {
+      let p1 = item.PHOTO1.trim() == '' ? false : true;
+      let p2 = item.PHOTO2.trim() == '' ? false : true;
+      let p3 = item.PHOTO3.trim() == '' ? false : true;
+      let p4 = item.PHOTO4.trim() == '' ? false : true;
+      let p5 = item.PHOTO5.trim() == '' ? false : true;
+      let images = [];
+
+      p1
+        ? images.push({
+            uri: `${BASE_URL}static/groupActivity/${item.PHOTO1}`,
+          })
+        : null;
+      p2
+        ? images.push({
+            uri: `${BASE_URL}static/groupActivity/${item.PHOTO2}`,
+          })
+        : null;
+      p3
+        ? images.push({
+            uri: `${BASE_URL}static/groupActivity/${item.PHOTO3}`,
+          })
+        : null;
+      p4
+        ? images.push({
+            uri: `${BASE_URL}static/groupActivity/${item.PHOTO4}`,
+          })
+        : null;
+      p5
+        ? images.push({
+            uri: `${BASE_URL}static/groupActivity/${item.PHOTO5}`,
+          })
+        : null;
+
+      arr.push({...item, images});
+    });
+
+    return arr;
+  };
+
+  console.log('\n\npageIndex', pageIndex);
+  console.log('flatlist count', eventData.length);
+
+  const _getEvents = async () => {
+    try {
+
+      setLoader(true);
+
+
+      isLoadingRef.current = true;
+      pageIndexRef.current = 1;
+
+      let body = {
+        // filter: " AND STATUS=1",
+        memberId: global.userID,
+        pageIndex: 1,
+        pageSize: PAGE_SIZE,
+        sortKey: 'DATE',
+        sortValue: 'desc',
+      };
+      let result = await apiCallPost('api/groupProjectActivity/getUser', body);
+      // console.log('result of get Events', result);
+      if (result.code === 200) {
+     
+          // console.log('event data', result.data);
+          console.log('\n\npost count', result.count);
+          let eventArray = doIt(result.data);
+          setEventData(eventArray);
+          isLoadingRef.current = false;
+          let lastPageNumber = Math.ceil(result.count / PAGE_SIZE);
+          lastPageIndexRef.current = lastPageNumber;
+          return;
+        
+      }
+    } catch (error) {
+      console.error('get Events :', error);
+    } finally {
+      setLoader(false);
+      setFooterLoader(false);
+    }
+  };
+
+  const _likeButtonPressed = useCallback(
+    async event => {
+      try {
+        setLikeLoader(true);
+        let res = await apiCallPost('api/groupProjectActivity/likeEvent', {
+          MEMBER_ID: global.userID,
+          EVENT_ID: event.ID,
+          STATUS: 1,
+          CLIENT_ID: 1,
+        });
+
+        console.log('\n\n\n\nlike result', res);
+
+        if (res.code === 200) {
+          setLikeLoader(false);
+          let updatedList = eventData.map(item => {
+            if (event.ID === item.ID) {
+              let likeStatus = item.LIKE_STATUS == 1 ? null : 1;
+              return {
+                ...item,
+                LIKE_STATUS: likeStatus,
+                LIKE_COUNT:
+                  likeStatus == null
+                    ? item.LIKE_COUNT - 1
+                    : item.LIKE_COUNT + 1,
+              };
+            } else {
+              return {...item};
+            }
+          });
+          setEventData(updatedList);
+        }
+      } catch (error) {
+        console.error('error while liking the post', error);
+      } finally {
+        console.log('in finally');
+        setLikeLoader(false);
+      }
+    },
+    [eventData],
+  );
+
+  function getUrlExtension(url) {
+    return url.split(/[#?]/)[0].split('.').pop().trim();
+  }
+  const downloadViewFile = async fileName => {
+    try {
+      setLoaderAct(true);
+      // first download file
+      const url =
+        'http://giantsdemo.uvtechsoft.com:8928/static/groupActivity/' +
+        fileName;
+
+      const extension = getUrlExtension(url);
+      // const {config, fs} = RNFetchBlob;
+      // let RootDir = fs.dirs.DownloadDir;
+      // let localFile2 = RootDir + 'temporaryfile.' + extension;
+      // Feel free to change main path according to your requirements.
+      const localFile = `${RNFS.DocumentDirectoryPath}/temporaryfile.${extension}`;
+      const options = {
+        fromUrl: url,
+        toFile: localFile,
+        headers: {
+          APIKEY: APIKEY,
+          APPLICATION_KEY: APPLICATION_KEY,
+          deviceid: global.deviceId,
+          supportKey: global.support_key,
+          Token: global.token,
+        },
+      };
+      console.log('\n\nurl of file:', url);
+      console.log('options object:', options);
+      console.log('options object:', options.headers);
+      console.log('localfile', localFile);
+      // console.log('localfile2', localFile2);
+      RNFS.downloadFile(options)
+        .promise.then(() => {
+          setLoaderAct(false);
+          FileViewer.open(localFile);
+        })
+        .then(() => {
+          // () => FileViewer.open(localFile)
+          console.log('file downloaded and showed successfully');
+        })
+        // .then(() => {
+        //   console.log("file downloaded and showed successfully");
+        // })
+        .catch(error => {
+          setLoaderAct(false);
+          console.error('file download error', error);
+        });
+    } catch (error) {
+      setLoaderAct(false);
+      console.log('directory error', error);
+    }
+
+  };
+console.log('global.roleName',global.roleName);
+  const _renderItem = useCallback(
+    ({item, index}) => (
+      <View
+        style={{
+          padding: 10,
+          backgroundColor: '#FFF',
+          borderRadius: BORDER_RADIUS,
+        }}>
+        {/* Title Line */}
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            marginBottom: 2,
+          }}>
+          <Text style={styles.eventTitleStyle}>{item.PROJECT_NAME}</Text>
+          {item.STATUS === 'P' &&
+          (global.roleName == 'Federation President' ||
+            global.roleName == 'Group President' ||
+            global.roleName == 'Unit Director') ? (
+            <Feather
+              onPress={() => {
+                navigation.navigate('EditEvent_Stack', {
+                  item,
+                  from: 'editEvent',
+                });
+              }}
+              style={{alignSelf: 'center'}}
+              name="edit"
+              size={24}
+              color="#707070"
+            />
+          ) : null}
+        </View>
+
+        {/* Time, Venue Details */}
+        <View style={{marginBottom: 2}}>
+          <View style={{flexDirection: 'row', alignItems: 'center'}}>
+            <Ionicons name="location-outline" size={18} color="#FF7A7A" />
+            <Text style={[styles.timeTextStyle]}>{item.VENUE}</Text>
+            <Feather name="calendar" size={18} color="#FF7A7A" />
+            <Text style={[styles.timeTextStyle]}>
+              {moment(item.DATE).format('DD MMM')}
+            </Text>
+          </View>
+        </View>
+
+        {/* Orginized by and unique no */}
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            marginBottom: 10,
+          }}>
+          <Text
+            style={[
+              styles.timeTextStyle,
+              {paddingHorizontal: 0, color: '#000000A6'},
+            ]}>
+            {item.GROUP_NAME}
+          </Text>
+          <Text
+            style={[
+              styles.timeTextStyle,
+              {color: SECONDARY_COLOR, paddingHorizontal: 0},
+            ]}>
+            {item.EVENT_NO}
+          </Text>
+        </View>
+
+        <Text style={[styles.detailTextStyle, {marginBottom: 10}]}>
+          {item.DETAILS}
+        </Text>
+
+        {/* Image */}
+
+        {item.PHOTO1.trim() != '' ? (
+          <TouchableOpacity
+            onPress={() => {
+              let temp = [];
+
+              item.PHOTO1.trim() != ''
+                ? temp.push({
+                    uri: BASE_URL + 'static/groupActivity/' + item.PHOTO1,
+                    descrip: item.DESCRIPTION1
+                  })
+                : null;
+
+              item.PHOTO2.trim() != ''
+                ? temp.push({
+                    uri: BASE_URL + 'static/groupActivity/' + item.PHOTO2,
+                    descrip: item.DESCRIPTION2
+                  })
+                : null;
+
+              item.PHOTO3.trim() != ''
+                ? temp.push({
+                    uri: BASE_URL + 'static/groupActivity/' + item.PHOTO3,
+                    descrip: item.DESCRIPTION3
+                  })
+                : null;
+
+              item.PHOTO4.trim() != ''
+                ? temp.push({
+                    uri: BASE_URL + 'static/groupActivity/' + item.PHOTO4,
+                    descrip: item.DESCRIPTION4
+                  })
+                : null;
+
+              item.PHOTO5.trim() != ''
+                ? temp.push({
+                    uri: BASE_URL + 'static/groupActivity/' + item.PHOTO5,
+                    descrip: item.DESCRIPTION5
+                  })
+                : null;
+
+              // setImageData(item.images);
+              // setImageData(temp);
+              setImageView({visible: true, data: temp});
+            }}>
+            <Image
+              source={{
+                // uri: "http://giantsdemo.uvtechsoft.com:8928/static/postImages/P748140.jpg",
+                uri:
+                  `${BASE_URL}static/groupActivity/` +
+                  item.PHOTO1,
+                // uri:
+                //   'http://giantsdemo.uvtechsoft.com:8928/static/postImages/' +
+                //   item.IMAGE_URL1,
+              }}
+              style={{
+                width: deviceWidth * 0.9,
+                height: deviceHeight * 0.4,
+                borderRadius: BORDER_RADIUS,
+                marginRight: 10,
+                marginBottom: 10,
+              }}
+              resizeMode="cover"
+            />
+            {item.images.length - 1 != 0 && (
+              <View
+                style={{
+                  height: 60,
+                  width: 60,
+                  backgroundColor: '#33333370',
+                  borderRadius: 30,
+                  position: 'absolute',
+                  bottom: deviceHeight * 0.19,
+                  right: deviceWidth * 0.42,
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}>
+                <Text style={{fontWeight: 'bold', color: '#FFF'}}>
+                  {'+'} {item.images.length - 1}
+                </Text>
+              </View>
+            )}
+          </TouchableOpacity>
+        ) : (
+          ''
+        )}
+
+        {/* HashTags */}
+        <View
+          style={{
+            marginBottom: 17,
+            flexDirection: 'row',
+            paddingRight: 10,
+            overflow: 'hidden',
+            flexWrap: 'wrap',
+          }}>
+          {renderText(item.HASHTAGS)}
+
+        </View>
+
+        {/* Responses */}
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}>
+          <View style={{flexDirection: 'row', alignItems: 'center'}}>
+            <TouchableOpacity
+              style={{
+                flexDirection: 'row',
+              }}
+              onPress={() => {
+                _likeButtonPressed(item);
+              }}>
+
+{item.LIKE_STATUS === 1 ? (
+                  <AntDesign name="like1" size={18} color="#47A7FF" />
+                ) : (
+                  <AntDesign name="like2" size={18} color="#a9a9a9" />
+                )}
+              <Text style={[styles.svgBtnTextStyle, {paddingLeft: 4}]}>
+                {item.LIKE_COUNT}
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => {
+                // navigation.navigate('Posts_Comments', {
+                //   postID: '',
+                // });
+                setCommentModal({visible: true, eventID: item.ID});
+              }}
+              style={{
+                flexDirection: 'row',
+              }}>
+              {/* <CommentSVG width={18} height={18} /> */}
+              <MaterialCommunityIcons
+                name="comment-outline"
+                size={17}
+                color="#a9a9a9"
+              />
+              <Text style={styles.svgBtnTextStyle}>{item.COMMENT_COUNT}</Text>
+            </TouchableOpacity>
+          </View>
+
+          {item.STATUS == 'P' &&
+          (global.roleName == 'Federation President' ||
+            global.roleName == 'Group President' ||
+            global.roleName == 'Unit Director') ? (
+            <TouchableOpacity
+              onPress={() =>
+                navigation.navigate('UploadDetailsEvent_Stack', {
+                  item,
+                  from: 'uploadEvent',
+                })
+              }
+              style={{flexDirection: 'row'}}>
+              <AntDesign name="upload" size={16} color="rgba(0,0,0,0.65)" style={{paddingRight:5}} />
+              <Text style={{fontFamily: 'Poppins-Regular', fontSize:12}}>
+                Upload Details
+              </Text>
+            </TouchableOpacity>
+          ) : null}
+
+          {item.STATUS === 'C' && (
+            <View style={{flexDirection: 'row'}}>
+              {item.PDF1.trim() != '' ? (
+                <>
+                  <Entypo
+                    name="attachment"
+                    size={17}
+                    color="#000000A6"
+                    style={{paddingRight: 4}}
+                    onPress={() => {
+                      downloadViewFile(item.PDF1);
+                      // setViewFile({visible: true, uri: item.PDF1})
+                    }}
+                  />
+                  <Text
+                    onPress={() => {
+                      downloadViewFile(item.PDF1);
+                      // setViewFile({visible: true, uri: item.PDF1})
+                    }}
+                    style={[styles.detailTextStyle, {marginRight: 5}]}>
+                    View File 1
+                  </Text>
+                </>
+              ) : null}
+
+              {item.PDF2.trim() != '' ? (
+                <>
+                  <Entypo
+                  onPress={() => {
+                    downloadViewFile(item.PDF2);
+                    // setViewFile({visible: true, uri: item.PDF1})
+                  }}
+                    name="attachment"
+                    size={17}
+                    color="#000000A6"
+                    style={{paddingRight: 4}}
+                  />
+                  <Text onPress={() => {
+                      downloadViewFile(item.PDF2);
+                      // setViewFile({visible: true, uri: item.PDF1})
+                    }} style={styles.detailTextStyle}>View File 2</Text>
+                </>
+              ) : null}
+            </View>
+          )}
+        </View>
+      </View>
+    ),
+    [eventData],
+  );
+
+  const loadMoreEvents = async pageIndex => {
+    setFooterLoader(true);
+    isLoadingRef.current = true;
+
+    let res = await apiCallPost('api/groupProjectActivity/getUser', {
+      memberId: global.userID,
+      pageIndex: 1,
+      pageSize: PAGE_SIZE,
+      sortKey: 'DATE',
+      sortValue: 'desc',
+    });
+
+    let eventArray = doIt(res.data);
+    let arr = [...eventData, ...eventArray];
+    setEventData(arr);
+    isLoadingRef.current = false;
+    setFooterLoader(false);
+  };
+
+  const onEndReached = () => {
+    if (pageIndexRef.current >= lastPageIndexRef.current) return;
+    if (isLoadingRef.current == false) {
+      pageIndexRef.current = pageIndexRef.current + 1;
+      loadMoreEvents(pageIndexRef.current);
+    }
+  };
+
+  const ListFooterComponent = useCallback(
+    () =>
+      footerLoader ? (
+        <View style={styles.footerStyle}>
+          <ActivityIndicator color={SECONDARY_COLOR} size="large" />
+        </View>
+      ) : (
+        <View style={{width: '100%', alignItems: 'flex-end', padding: 20}}>
+          <FontAwesome5
+            name="arrow-up"
+            size={26}
+            color={PRIMARY_COLOR}
+            style={styles.goToUpBtnStyle}
+            onPress={() =>
+              flatRef.current.scrollToOffset({
+                x: 0,
+                y: 0,
+                animated: true,
+              })
+            }
+          />
+        </View>
+      ),
+    [footerLoader]
+  );
+
+  return (
+    <View style={{flex: 1, backgroundColor: '#FAFAFA'}}>
+      <Header getOut={() => {
+        // navigation.navigate('Login')
+      }
+        } />
+      {(loader == false && global.roleName == 'Federation President') ||
+      global.roleName == 'Group President' ||
+      global.roleName == 'Unit Director' ? (
+        <SubHeader title="Events" onPress={() => setCreateMeetingModal(true)} />
+      ) : null}
+
+      {commentModal.visible && (
+        <EventComment
+          onClose={count => {
+            if (count != 0) {
+              let updatedList = eventData.map(item => {
+                if (item.ID === commentModal.eventID) {
+                  // do the logic of comment increase count
+                  return {...item, COMMENT_COUNT: count};
+                } else {
+                  return {...item};
+                }
+              });
+              setEventData(updatedList);
+            }
+
+            setCommentModal({visible: false, eventID: null});
+          }}
+          ID={commentModal.eventID}
+        />
+      )}
+
+      <View style={{flex: 1, padding: 10}}>
+        {loaderAct && <FullScreenLoader />}
+        {/* {loader && <FullScreenLoader />} */}
+        {/* {loader && <PostShimmering />} */}
+       { loader ? (<PostShimmering/>) :  <FlatList
+          data={eventData}
+          // estimatedItemSize={500}
+          showsVerticalScrollIndicator={false}
+          ItemSeparatorComponent={() => (
+            <View
+              style={{height: 10, backgroundColor: '#FAFAFA', width: '100%'}}
+            />
+          )}
+          ref={flatRef}
+          keyExtractor={(_, index) => `keys_${index}`}
+          ListFooterComponent={ListFooterComponent}
+          contentContainerStyle={{paddingBottom: 146}}
+          onEndReached={onEndReached}
+          onEndReachedThreshold={0.4}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          }
+          renderItem={_renderItem}
+        />}
+      </View>
+
+      {/* {imageView.visible && (
+        <View style={{flex: 1, width: '100%', height: '100%'}}>
+          <ImageView
+            images={imageView.data}
+            imageIndex={0}
+            visible={true}
+            presentationStyle="overFullScreen"
+            backgroundColor="#fff"
+            onRequestClose={() => {
+              // setImageData([]);
+              setImageView({visible: false, data: []});
+            }}
+          />
+        </View>
+      )} */}
+{createEventModal && (<CreateEvent getEV={_getEvents}  onClose={() => setCreateMeetingModal(false)} />)}
+
+
+
+
+{imageView.visible && (<ImageShower data={imageView.data} onClose={() => setImageView({visible: false, data:[]})} />)}
+    </View>
+  );
+};
+
+export default Events;
+
+const styles = StyleSheet.create({
+  eventTitleStyle: {
+    fontFamily: 'Poppins-Medium',
+    fontSize: 14,
+    color: '#000',
+  },
+  timeTextStyle: {
+    fontFamily: 'Poppins-Regular',
+    fontSize: 11,
+    color: '#000',
+    paddingHorizontal: 10,
+  },
+  detailTextStyle: {
+    fontFamily: 'Poppins-Regular',
+    fontSize: 12.7,
+    color: '#000000A6',
+  },
+  svgBtnTextStyle: {
+    fontFamily: 'Poppins-Medium',
+    fontSize: 12,
+    color: '#707070',
+    // paddingHorizontal: 10,
+    paddingRight: 12,
+    paddingLeft: 6,
+  },
+  attachBtnStyle: {
+    fontFamily: 'Poppins-Regular',
+    fontSize: 12.7,
+    color: '#A9A9A9',
+  },
+});

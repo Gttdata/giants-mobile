@@ -1,0 +1,127 @@
+<div style="overflow: scroll;">
+    <div id="modal" style="width:900px">
+        <div style="color:red;text-align: center;font-weight: bolder;font-size: 22px;padding-bottom: 5px;">
+            GIANTS WELFARE FOUNDATION,FEDRATION 2C
+        </div>
+        <div style="display: flex;border-bottom: 2px solid rgb(117, 117, 117) ;padding-bottom: 5px;">
+            <div style="width:37%">
+                <div style="display: flex;">
+                    <div style="width:72%">
+                        <div>
+                            <b
+                                style="color:#009cb8;font-weight: bold;text-transform:uppercase; margin-bottom: 1px;font-size: 14px;">
+                                {{memberData['NAME']}}
+                            </b>
+                        </div>
+                        <b style="text-transform:uppercase; font-size: 12px; ">
+                            {{data['MEMBER_ROLE']}} {{memberData.UNIT_NAME}}
+                            <br>
+                            HG: {{memberData.CITY}}
+                            <br>
+                            ADD:{{memberData.ADDRESS1}}<br>
+                            {{memberData.ADDRESS2}}{{memberData.CITY}},{{memberData.PINCODE}}.
+                            <br>
+                            <b style="font-weight:bolder;">Mob</b>:{{memberData.MOBILE_NUMBER}}<br>
+                            <b style="font-weight:bolder;">Email</b>:{{memberData.EMAIL_ID}}
+                        </b>
+                    </div>
+                    <div style="width:28%">
+                        <img style="width: 95%;" src="{{api.retriveimgUrl}}profileImage/{{memberData.PROFILE_IMAGE}}"
+                            alt="user">
+                    </div>
+                </div>
+            </div>
+            <div style="width:30%">
+                <div>
+                    <img src="static.png" style="width: 100%;">
+                </div>
+                <div style="text-align: left;">
+                    <b style="color: red;font-weight: bold;font-size: 18px;">"Do Something Beyond"</b>
+                </div>
+            </div>
+            <div style="width:33%">
+                <div>
+                    <b
+                        style="color:#009cb8;font-weight: bold;text-transform:uppercase; margin-bottom: 1px;font-size: 14px;">
+                        MR. GIRISH CHITALE
+                    </b>
+                </div>
+                <b style="text-transform:uppercase;font-weight: bold;font-size: 12px; ">PRESIDENT, GWF ,
+                    Fedration 2C 22-23
+                    <br>
+                    'Bhaskar',Chitalewada,Bhilwadi
+                    <br>
+                    Tal: Palus,Dist:Sangli.
+                    <br>
+                    <b style="font-weight:bolder;">Mob</b>:9860191405<br>
+                    <b style="font-weight:bolder;">Email</b>:president.gwf2c22.23@gmail.com,<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;girishchitale@gmail.com
+                </b>
+            </div>
+        </div>
+        <div class="row" style="border-top: 1px solid grey ; margin-top: 1px;padding-top: 2px; ">
+            <div style="text-align:end;">{{data['DATE']| date:'dd-MMM-yyyy'}}</div>
+        </div>
+        <div style="text-align:center;font-size: 20px;">
+            <b>{{data['SUBJECT']}}</b>
+        </div>
+        <div style="text-align:center;font-size: 12px;">
+            <b>जायंट्स वेलफेअर फौंडेशन,
+                फेडरेशन २ क</b>
+        </div>
+
+        <div [innerHTML]="data.DESCRIPTION">
+            <!-- {{data.DESCRIPTION}} -->
+        </div>
+        <br>
+        <div nz-row nzSpan="24">
+            <table style="width:100%">
+                <td style="width: 32%;">
+                    <div style="text-align: center;">
+                        <div *ngIf="SIGNATURE3 != null || SIGNATURE3 != undefined || SIGNATURE3==' '">
+                            आपला स्नेहांकित,
+                            <br>
+                            <img src="{{api.retriveimgUrl}}memberSignature/{{SIGNATURE3}}" alt="img"
+                                style="width: 100px;height: 45px;">
+                            <br>
+                            {{CREATOR_NAME3}}
+                            <br>
+                            <!-- {{MEMBER_ROLE3}}, -->
+                            ( {{UNIT_NAME3}})
+                        </div>
+                    </div>
+                </td>
+                <td style="width: 32%;">
+                    <div style="text-align: center;">
+                        <div *ngIf="SIGNATURE2 != null || SIGNATURE2 != undefined || SIGNATURE2==' '">
+                            आपला स्नेहांकित,
+                            <br>
+                            <img src="{{api.retriveimgUrl}}memberSignature/{{SIGNATURE2}}" alt="img"
+                                style="width: 100px;height: 45px;">
+                            <br>
+                            {{CREATOR_NAME2}}
+                            <br>
+                            <!-- {{MEMBER_ROLE2}}, -->
+                            ( {{UNIT_NAME2}})
+                        </div>
+                    </div>
+                </td>
+                <td style="width: 32%;">
+                    <div style="text-align: center;">
+                        <div *ngIf="SIGNATURE1 != null || SIGNATURE1 != undefined || SIGNATURE1==' '">
+                            आपला स्नेहांकित,
+                            <br>
+                            <img src="{{api.retriveimgUrl}}memberSignature/{{SIGNATURE1}}" alt="img"
+                                style="width: 100px;height: 45px;">
+                            <br>
+                            {{CREATOR_NAME1}}
+                            <br>
+                            <!-- {{MEMBER_ROLE1}},  -->
+                            ({{UNIT_NAME1}})
+                        </div>
+                    </div>
+                </td>
+            </table>
+        </div>
+    </div>
+</div>
