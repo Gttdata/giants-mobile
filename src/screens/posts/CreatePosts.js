@@ -8,6 +8,7 @@ import {
   ActivityIndicator,
   TextInput,
   Alert,
+  FlatList,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import Header2 from '../../components/Header2';
@@ -58,6 +59,11 @@ const data = [
 
 const CreatePosts = ({navigation, getPosts, onClose}) => {
   const hashRef = useRef(null);
+
+  const [allMember, setAllMember] = useState([]);
+  const [personSuggestList, setPersonSuggestList] = useState([]);
+  const [intelliSense, setIntelliSense] = useState(false);
+
   const [hashSuggestion, setHashSuggestion] = useState(false);
 
   const [hashtagsData, setHashtagsData] = useState([]);
@@ -103,6 +109,7 @@ const CreatePosts = ({navigation, getPosts, onClose}) => {
   useEffect(() => {
     getHashtags();
     getUnits();
+    // getAllMembers();
     // getGroups();
   }, []);
 
@@ -413,6 +420,30 @@ const CreatePosts = ({navigation, getPosts, onClose}) => {
     return <View style={{height: 20}}></View>;
   };
 
+  const getPersons = async text => {
+    console.log('\n\n Text', text);
+    console.log('text length', text.length);
+
+    if (text.length < 2) {
+      return;
+    }
+    try {
+      let res = await apiCallPost('api/member/get', {
+        filter: ` AND (NAME like '%${text}%')`,
+        sortKey: 'NAME',
+        sortValue: 'ASC',
+      });
+
+      console.log('get Person count', res.count);
+      console.log('get Person code', res.code);
+      if (res.code === 200) {
+        setPersonSuggestList(res.data);
+      }
+    } catch (error) {
+      console.error('get person ', error);
+    }
+  };
+
   async function getRelatedHashTags(text) {
     console.log('search Text', text);
     console.log('search Text length', text.length);
@@ -456,56 +487,6 @@ const CreatePosts = ({navigation, getPosts, onClose}) => {
         ) : (
           <ScrollView style={{flex: 1}}>
             <View style={{padding: 16}}>
-              {/* <View style={styles.container}>
-              <TouchableOpacity
-                onPress={_addImages}
-                style={{
-                  minHeight: 48,
-                  width: '100%',
-                  backgroundColor: '#FFF',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}>
-                <Text style={styles.textLableStyle}>Add Images</Text>
-              </TouchableOpacity>
-            </View>
-
-            <Spacer />
-
-            <View style={styles.container}>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                onPress={_addImages}
-                contentContainerStyle={{
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}
-                style={{
-                  minHeight: 48,
-                  width: '100%',
-                  flexDirection: 'row',
-                  backgroundColor: '#FFF',
-                  borderRadius: BORDER_RADIUS,
-                }}>
-                {imagesHolder.map((item, index) => (
-                  <Image
-                    key={`index_key:${index}`}
-                    source={{uri: item.uri}}
-                    style={{
-                      height: 300,
-                      width: 300,
-                      borderWidth: 1,
-                      borderColor: '#000',
-                      marginRight: 14,
-                      borderRadius: 24,
-                    }}
-                    resizeMode="contain"
-                  />
-                ))}
-              </ScrollView>
-            </View> */}
-
               <View style={{paddingHorizontal: 0}}>
                 <TouchableOpacity
                   onPress={() => {
@@ -727,6 +708,17 @@ const CreatePosts = ({navigation, getPosts, onClose}) => {
                   numberOfLines={3}
                   onChangeText={e => {
                     setDiscription(e);
+                    if (e[e.length - 1] == '@' || intelliSense) {
+                      console.log('yessssssss');
+                      setIntelliSense(true);
+                      let splArr = e.split('@');
+                      getPersons(splArr[splArr.length - 1]);
+                    }
+                    console.log('\n\n\n\nlast word', e[e.length - 1]);
+                    // if()
+
+                    // console.log('textinptu',splArr);
+                    // getPersons(splArr[splArr.length - 1]);
                   }}
                   style={{
                     flex: 1,
@@ -737,6 +729,47 @@ const CreatePosts = ({navigation, getPosts, onClose}) => {
                   }}
                 />
               </View>
+
+              {intelliSense && personSuggestList.length >= 1  && (
+                <View style={{padding: 10,maxHeight: deviceHeight * 0.25,}}>
+                <ScrollView
+                  horizontal
+                  contentContainerStyle={{padding:10}}
+                  style={{
+                    width: '100%',
+                    
+                    backgroundColor: 'yellow',
+                    borderWidth: 0.7,
+                    borderColor: '#A9A9A9',
+                    borderRadius: BORDER_RADIUS,
+                    maxHeight: deviceHeight * 0.4,
+                    overflow: 'hidden',
+                    backgroundColor: '#fff',
+                  }}>
+                  <FlatList
+                  nestedScrollEnabled={true}
+                  showsVerticalScrollIndicator={false}
+                    data={personSuggestList}
+                    // style={{backgroundColor: 'green', flex:1}}
+                    renderItem={({item, index}) => (
+                      <Text
+                      style={{paddingBottom: 14,  fontFamily: 'Poppins-Regular', color: '#828282', fontSize: 12}}
+                        onPress={() => {
+                          setIntelliSense(false);
+                          setPersonSuggestList([]);
+                          let lastindex = discription.lastIndexOf('@');
+                          let firstpart = discription.slice(0, lastindex);
+                          let secondpart = '@' + item.NAME;
+                          setDiscription(firstpart + secondpart);
+                        }}>
+                        {item.NAME}
+                      </Text>
+                    )}
+                  />
+                </ScrollView>
+                </View>
+              )}
+
               <Spacer />
 
               <Text>HashTags</Text>
@@ -771,9 +804,9 @@ const CreatePosts = ({navigation, getPosts, onClose}) => {
                 {hashRef.current?.isFocused() && hashData.length >= 1 && (
                   <ScrollView
                     nestedScrollEnabled={true}
-                    contentContainerStyle={{paddingVertical:15}}
+                    contentContainerStyle={{paddingVertical: 15}}
                     style={{
-                      borderWidth: 1,
+                      borderWidth: 0.7,
                       borderColor: '#A9A9A9',
                       borderRadius: BORDER_RADIUS,
                       maxHeight: deviceHeight * 0.4,
@@ -783,7 +816,7 @@ const CreatePosts = ({navigation, getPosts, onClose}) => {
                     {hashData.map((item, index) => {
                       return (
                         <Text
-                          style={{paddingBottom: 14, paddingHorizontal: 15}} 
+                          style={{paddingBottom: 14, paddingHorizontal: 15, fontFamily: 'Poppins-Regular', color: '#828282', fontSize: 12}}
                           onPress={() => {
                             let temp = item.NAME;
                             let hT = hashText;

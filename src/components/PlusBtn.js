@@ -19,8 +19,8 @@ export default PlusBtn
 const styles = StyleSheet.create({
     viewStyle: {
         position: 'absolute',
-        bottom: 50,
-        right: 50,
+        bottom: 20,
+        right: 20,
         justifyContent: 'center',
         alignItems: 'center',
         height: 60,

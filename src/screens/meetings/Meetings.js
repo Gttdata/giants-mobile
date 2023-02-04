@@ -8,6 +8,8 @@ import {
   View,
   RefreshControl,
   Dimensions,
+  TextInput,
+  Animated,
 } from 'react-native';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import Header from '../../components/Header';
@@ -17,6 +19,8 @@ import {
   APPLICATION_KEY,
   BASE_URL,
   BORDER_RADIUS,
+  BOX_BORDER_COLOR,
+  deviceHeight,
   PRIMARY_COLOR,
   SECONDARY_COLOR,
 } from '../../constants/Constants';
@@ -38,19 +42,41 @@ import FullScreenLoader from '../../components/FullScreenLoader';
 import ImageShower from '../../components/ImageShower';
 import CreateMeet from './CreateMeet';
 import ViewAttendance from './ViewAttendance';
+import PlusBtn from '../../components/PlusBtn';
+import {toast} from '../../global/GlobalFunctions';
+import MeetFilter from './MeetFilter';
+import {ScrollView} from 'react-native';
 
 const {width, height} = Dimensions.get('screen');
-const PAGE_SIZE = 6;
-
+const PAGE_SIZE = 5;
 
 const Meetings = ({navigation}) => {
-
   const flatRef = useRef();
+
+  const [date, setDate] = useState({
+    fromDate: null,
+    toDate: null,
+  });
+
+  const [fedList, setFedList] = useState([]);
+
+  const [selectedFed, setSelectedFed] = useState([]);
+  const [selectedGroups, setSelectedGroups] = useState([]);
+  const [selectedUnits, setSelectedUnits] = useState([]);
+  const [selectedVenues, setSelectedVenues] = useState([]);
 
   const pageIndexRef = useRef(1);
   const lastPageIndexRef = useRef(4);
   const isLoadingRef = useRef(false);
 
+  const [filterModal, setFilterModal] = useState(false);
+
+  const [searchState, setSearchState] = useState({
+    searchInput: '',
+    searchText: [],
+  });
+
+  const [searchVisible, setSearchVisible] = useState(false);
 
   const [meetingsData, setMeetingsData] = useState([]);
   const [imageView, setImageView] = useState({visible: false, data: []});
@@ -67,25 +93,28 @@ const Meetings = ({navigation}) => {
 
   const [loader, setLoader] = useState(false);
   const [footerLoader, setFooterLoader] = useState(false);
-  const [refreshing, setRefreshing] = useState(false); 
+  const [refreshing, setRefreshing] = useState(false);
   const [viewAttendance, setViewAttendance] = useState({
     visible: false,
     MEETING_ID: null,
     GROUP_ID: null,
-  }); 
+  });
 
   const [createMeetingModal, setCreateMeetingModal] = useState(false);
-
-
-  const [imageShow, setImageShow] = useState({visible: false, item: {}});
 
   const [loaderAct, setLoaderAct] = useState(false);
 
   const state = useSelector(state => state.user);
   useEffect(() => {
     console.log('in effect');
+    getFedList();
     const unsubscribe = navigation.addListener('blur', () => {
       _getMeetings([]);
+      setSearchState({searchInput: '', searchText: []});
+      setSelectedGroups([]);
+      setSelectedUnits([]);
+      setSelectedFed([]);
+      setSelectedVenues([]);
       console.log('blur gets called');
     });
 
@@ -96,50 +125,66 @@ const Meetings = ({navigation}) => {
     useCallback(() => {
       console.log('\n\n\n\nin focus');
       _getMeetings();
-
     }, []),
   );
 
   const onRefresh = () => {
     // console.log("refreshing called");
     setRefreshing(true);
+    setSearchState({searchInput: '', searchText: []});
+    setSelectedGroups([]);
+    setSelectedUnits([]);
+    setSelectedFed([]);
+    setSelectedVenues([]);
+    setDate({fromDate: null, toDate: null})
     setTimeout(() => {
       _getMeetings();
-    setRefreshing(false);
+      setRefreshing(false);
     }, 700);
+  };
+
+  const getFedList = async () => {
+    let res = await apiCallPost('api/federation/get', {
+      filter: ' AND STATUS=1',
+      sortKey: 'NAME',
+      sortValue: 'asc',
+    });
+    if (res.code === 200) {
+      setFedList(res.data);
+    }
   };
 
   const _createMeetHandler = useCallback(() => {
     console.log('create meet callback');
-    navigation.navigate('CreateMeet_Stack');
+    setCreateMeetingModal(true);
+    // navigation.navigate('CreateMeet_Stack');
   }, []);
 
   const doIt = arrayJson => {
     let arr = [];
     arrayJson.forEach(item => {
-      let p1 = item?.PHOTO1 != null &&  item?.PHOTO1.trim() == '' ? false : true;
-      let p2 = item?.PHOTO2 != null &&  item?.PHOTO2.trim() == '' ? false : true;
-      let p3 = item?.PHOTO3 != null &&  item?.PHOTO3.trim() == '' ? false : true;
-      let p4 = item?.PHOTO4 != null &&  item?.PHOTO4.trim() == '' ? false : true;
-      let p5 = item?.PHOTO5 != null &&  item?.PHOTO5.trim() == '' ? false : true;
+      let p1 = item?.PHOTO1 != null && item?.PHOTO1.trim() == '' ? false : true;
+      let p2 = item?.PHOTO2 != null && item?.PHOTO2.trim() == '' ? false : true;
+      let p3 = item?.PHOTO3 != null && item?.PHOTO3.trim() == '' ? false : true;
+      let p4 = item?.PHOTO4 != null && item?.PHOTO4.trim() == '' ? false : true;
+      let p5 = item?.PHOTO5 != null && item?.PHOTO5.trim() == '' ? false : true;
 
       // p1 = item?.PHOTO1 == null ?
-      if(item?.PHOTO1 == null){
-        p1 = false
+      if (item?.PHOTO1 == null) {
+        p1 = false;
       }
-      if(item?.PHOTO2 == null){
-        p2 = false
+      if (item?.PHOTO2 == null) {
+        p2 = false;
       }
-      if(item?.PHOTO3 == null){
-        p3 = false
+      if (item?.PHOTO3 == null) {
+        p3 = false;
       }
-      if(item?.PHOTO4 == null){
-        p4 = false
+      if (item?.PHOTO4 == null) {
+        p4 = false;
       }
-      if(item?.PHOTO5 == null){
-        p5 = false
+      if (item?.PHOTO5 == null) {
+        p5 = false;
       }
-
 
       let images = [];
 
@@ -175,28 +220,131 @@ const Meetings = ({navigation}) => {
     return arr;
   };
 
-  console.log('meetingsDate Length', meetingsData.length);
+  const _getMeetings = useCallback(
+    async (searchTextArray, selectedFd, selectedUnt, selectedGrp, selectedVns, selectedDates) => {
+      console.log('date params in get meeting',selectedDates);
+      if(selectedDates){
+        console.log('date states',date);
+        console.log('toDateeeeeddddddddddddddee',date.toDate);
+      }
+      try {
+        setLoader(true);
 
-  const _getMeetings = useCallback(async () => {
-    try {
-      setLoader(true);
+        isLoadingRef.current = true;
+        pageIndexRef.current = 1;
 
-      isLoadingRef.current = true;
-      pageIndexRef.current = 1;
+        let searchFilter = '';
+        let temp = '';
 
-      let res = await apiCallPost('api/groupMeeting/get', {
-        // filter: " AND FEDERATION_ID=7",
-        pageIndex: 1,
-        pageSize: PAGE_SIZE,
-        sortKey: 'DATE',
-        sortValue: 'desc',
-      });
+        if (searchTextArray?.length >= 1) {
+          searchFilter = ' AND ';
 
-      console.log('\n\n\n\nmeet data', res.data);
-      if (res.code === 200) {
-        
+          for (let i = 0; i < searchTextArray.length; i++) {
+            if (i == searchTextArray.length - 1) {
+              temp = temp + ` MEETING_SUB like '%${searchTextArray[i]}%' OR VENUE like '%${searchTextArray[i]}%' OR AGENDA like '%${searchTextArray[i]}%' OR MINUTES like '%${searchTextArray[i]}%'`;
+              break;
+            }
+            temp = temp + ` MEETING_SUB like '%${searchTextArray[i]}%' OR VENUE like '%${searchTextArray[i]}%' OR AGENDA like '%${searchTextArray[i]}%' OR MINUTES like '%${searchTextArray[i]}%' OR`;
+          }
+          searchFilter = searchFilter + '(' + temp + ')';
+        }
+
+        let selectedGroupsFilter = ' AND ';
+        let temp2 = '';
+        if (selectedGrp?.length >= 1) {
+          console.log('in selected group condition', selectedGrp);
+          for (let i = 0; i < selectedGrp.length; i++) {
+            if (i == selectedGrp.length - 1) {
+              temp2 = temp2 + ` GROUP_NAME like '%${selectedGrp[i]}%'`;
+              break;
+            }
+
+            temp2 = temp2 + ` GROUP_NAME like '%${selectedGrp[i]}%' OR`;
+          }
+
+          selectedGroupsFilter = selectedGroupsFilter + '(' + temp2 + ')';
+        }
+
+        let selectedUnitsFilter = ' AND ';
+        let temp3 = '';
+        if (selectedUnt?.length >= 1) {
+          console.log('in selected group condition', selectedUnt);
+          for (let i = 0; i < selectedUnt.length; i++) {
+            if (i == selectedUnt.length - 1) {
+              temp3 = temp3 + ` UNIT_NAME like '%${selectedUnt[i]}%'`;
+              break;
+            }
+
+            temp3 = temp3 + ` UNIT_NAME like '%${selectedUnt[i]}%' OR`;
+          }
+
+          selectedUnitsFilter = selectedUnitsFilter + '(' + temp3 + ')';
+        }
+
+
+        let selectedFedFilter = ' AND ';
+        let temp4 = '';
+        if (selectedFd?.length >= 1) {
+          console.log('in selected federation condition', selectedFd);
+          for (let i = 0; i < selectedFd.length; i++) {
+            if (i == selectedFd.length - 1) {
+              temp4 = temp4 + ` FEDERATION_NAME like '%${selectedFd[i]}%'`;
+              break;
+            }
+
+            temp4 = temp4 + ` FEDERATION_NAME like '%${selectedFd[i]}%' OR`;
+          }
+
+          selectedFedFilter = selectedFedFilter + '(' + temp4 + ')';
+        }
+
+
+        let selectedVenuesFilter = ' AND ';
+        let temp5 = '';
+        if (selectedVns?.length >= 1) {
+          console.log('in selected VENUE condition', selectedVns);
+          for (let i = 0; i < selectedVns.length; i++) {
+            if (i == selectedVns.length - 1) {
+              temp5 = temp5 + ` VENUE like '%${selectedVns[i]}%'`;
+              break;
+            }
+
+            temp5 = temp5 + ` VENUE like '%${selectedVns[i]}%' OR`;
+          }
+
+          selectedVenuesFilter = selectedVenuesFilter + '(' + temp5 + ')';
+        }
+
+
+
+        let dateFilter = '';
+        if (selectedDates && date.fromDate != null && date.toDate != null) {
+          dateFilter = ` AND ( (DATE BETWEEN '${moment(date.fromDate).format(
+            'YYYY-MM-DD',
+          )} 00:00:00' AND '${moment(date.toDate).format(
+            'YYYY-MM-DD',
+          )} 23:59:59') )`;
+        }
+
+        let res = await apiCallPost('api/groupMeeting/get', {
+          // filter: " AND FEDERATION_ID=7",
+          filter:
+            '' +
+            (searchTextArray?.length == 0 ? '' : searchFilter) +
+            (selectedGrp?.length >= 1 ? selectedGroupsFilter : '') +
+            (selectedUnt?.length >= 1 ? selectedUnitsFilter : '') +
+            (selectedFd?.length >= 1 ? selectedFedFilter : '') +
+            (selectedVns?.length >= 1 ? selectedVenuesFilter : '') +
+            (date.toDate != null ? dateFilter : ''),
+          pageIndex: 1,
+          pageSize: PAGE_SIZE,
+          sortKey: 'DATE',
+          sortValue: 'desc',
+        });
+        console.log('search filter', searchFilter);
+        // console.log('\n\n\n\nmeet res', res);
+        if (res.code === 200) {
           console.log('\n\nmeeting count', res.count);
-
 
           let arr = doIt(res.data);
           setMeetingsData(arr);
@@ -204,41 +352,150 @@ const Meetings = ({navigation}) => {
           let lastPageNumber = Math.ceil(res.count / PAGE_SIZE);
           lastPageIndexRef.current = lastPageNumber;
           return;
-        
-
-        // console.log('\n\nmeeting count', res.count);
-        // let arr = doIt(res.data);
-        // setMeetingsData([...meetingsData, ...arr]);
-        // moreLoadRef.current = false
-        // let lastIDX = Math.ceil(res.count / 10);
-        // setLastIndex(lastIDX);
+        }
+        // console.log("meetings",res);
+      } catch (error) {
+        console.error('erroe while getting meeting', error);
+      } finally {
+        setLoader(false);
+        setFooterLoader(false);
       }
-      // console.log("meetings",res);
-    } catch (error) {
-      console.error('erroe while getting meeting', error);
-    } finally {
-      setLoader(false);
-      setFooterLoader(false);
-    }
-  }, [meetingsData]);
+    },
+    [meetingsData, selectedGroups, date.toDate],
+  );
 
+  console.log('toDateeeeeeeeeeeeeeeeee',date.toDate);
+  console.log('toDateeeeeeeeeeeeeeeeee',date.toDate);
+  console.log('toDateeeeeeeeeeeeeeeeee',date.toDate);
+  console.log('toDateeeeeeeeeeeeeeeeee',date.toDate);
 
   const loadMoreMeetings = async pageIndex => {
-    setFooterLoader(true);
-    isLoadingRef.current = true;
+    try {
+      setFooterLoader(true);
+      isLoadingRef.current = true;
 
-    let res = await apiCallPost('api/groupMeeting/get', {
-      pageIndex: pageIndex,
-      pageSize: PAGE_SIZE,
-      sortKey: 'id',
-      sortValue: 'desc',
-    });
+      let searchFilter = ' AND';
+      let temp = '';
+      // console.log('arrrrr', searchState.searchText);
+      if (searchState.searchText.length >= 1) {
+        for (let i = 0; i < searchState.searchText.length; i++) {
+          if (i == searchState.searchText.length - 1) {
+            temp = temp + ` MEETING_SUB like '%${searchState.searchText[i]}%' OR VENUE like '%${searchState.searchText[i]}%'`;
+            break;
+          }
+          temp = temp + ` MEETING_SUB like '%${searchState.searchText[i]}%' OR VENUE like '%${searchState.searchText[i]}%' OR`;
+        }
+      }
+      searchFilter = searchFilter + temp;
 
-    let meetArray = doIt(res.data);
-    let arr = [...meetingsData, ...meetArray];
-    setMeetingsData(arr);
-    isLoadingRef.current = false;
-    setFooterLoader(false);
+      let selectedGroupsFilter = ' AND ';
+      let temp2 = '';
+      console.log('selected groups length', selectedGroups.length);
+      console.log('selected groups data', selectedGroups);
+      if (selectedGroups.length >= 1) {
+        console.log('in selected group condition', selectedGroups);
+        for (let i = 0; i < selectedGroups.length; i++) {
+          if (i == selectedGroups.length - 1) {
+            temp = temp + ` MEETING_SUB like '%${selectedGroups[i]}%' OR VENUE like '%${selectedGroups[i]}%' OR AGENDA like '%${selectedGroups[i]}%' OR MINUTES like '%${selectedGroups[i]}%'`;
+            break;
+          }
+          temp = temp + ` MEETING_SUB like '%${selectedGroups[i]}%' OR VENUE like '%${selectedGroups[i]}%' OR AGENDA like '%${selectedGroups[i]}%' OR MINUTES like '%${selectedGroups[i]}%' OR`;
+        }
+
+        selectedGroupsFilter = selectedGroupsFilter + '(' + temp2 + ')';
+      }
+
+
+      let selectedUnitsFilter = ' AND ';
+      let temp3 = '';
+      if (selectedUnits?.length >= 1) {
+        console.log('in selected units condition', selectedUnits);
+        for (let i = 0; i < selectedUnits.length; i++) {
+          if (i == selectedUnits.length - 1) {
+            temp3 = temp3 + ` UNIT_NAME like '%${selectedUnits[i]}%'`;
+            break;
+          }
+
+          temp3 = temp3 + ` UNIT_NAME like '%${selectedUnits[i]}%' OR`;
+        }
+
+        selectedUnitsFilter = selectedUnitsFilter + '(' + temp3 + ')';
+      }
+
+
+      let selectedFedFilter = ' AND ';
+      let temp4 = '';
+      if (selectedFed?.length >= 1) {
+        console.log('in selected federation condition', selectedFed);
+        for (let i = 0; i < selectedFed.length; i++) {
+          if (i == selectedFed.length - 1) {
+            temp4 = temp4 + ` FEDERATION_NAME like '%${selectedFed[i]}%'`;
+            break;
+          }
+
+          temp4 = temp4 + ` FEDERATION_NAME like '%${selectedFed[i]}%' OR`;
+        }
+
+        selectedFedFilter = selectedFedFilter + '(' + temp4 + ')';
+      }
+
+
+      let selectedVenuesFilter = ' AND ';
+      let temp5 = '';
+      if (selectedVenues?.length >= 1) {
+        console.log('in selected VENUE condition', selectedVenues);
+        for (let i = 0; i < selectedVenues.length; i++) {
+          if (i == selectedVenues.length - 1) {
+            temp5 = temp5 + ` VENUE like '%${selectedVenues[i]}%'`;
+            break;
+          }
+
+          temp5 = temp5 + ` VENUE like '%${selectedVenues[i]}%' OR`;
+        }
+
+        selectedVenuesFilter = selectedVenuesFilter + '(' + temp5 + ')';
+      }
+
+
+
+      let dateFilter = '';
+      if (date.fromDate != null && date.toDate != null) {
+        dateFilter = ` AND ( (DATE BETWEEN '${moment(date.fromDate).format(
+          'YYYY-MM-DD',
+        )} 00:00:00' AND '${moment(date.toDate).format(
+          'YYYY-MM-DD',
+        )} 23:59:59') )`;
+      }
+
+      let res = await apiCallPost('api/groupMeeting/get', {
+        filter:
+          '' +
+          (searchState.searchText.length == 0 ? '' : searchFilter) +
+          (selectedGroups.length >= 1 ? selectedGroupsFilter : '') +
+          (selectedUnits.length >= 1 ? selectedUnitsFilter : '') +
+          (selectedFed.length >= 1 ? selectedFedFilter : '') +
+          (selectedVenues.length >= 1 ? selectedVenuesFilter : '') +
+          (date.toDate != null ? dateFilter : ''),
+        // filter: searchTextArray?.length == 0 ? '' : searchFilter + selectedGroups.length>=1 ? selectedGroupsFilter : '' ,
+        pageIndex: pageIndex,
+        pageSize: PAGE_SIZE,
+        sortKey: 'id',
+        sortValue: 'desc',
+      });
+
+      if (res.code == 200){
+        let meetArray = doIt(res.data);
+        let arr = [...meetingsData, ...meetArray];
+        setMeetingsData(arr);
+        isLoadingRef.current = false;
+        setFooterLoader(false);
+      }
+     
+    } catch (error) {
+      console.error('load more ', error);
+    } finally {
+      setFooterLoader(false);
+    }
   };
 
   function getUrlExtension(url) {
@@ -246,7 +503,6 @@ const Meetings = ({navigation}) => {
   }
 
   const downloadViewFile = async fileName => {
-
     try {
       setLoaderAct(true);
       // first download file
@@ -260,25 +516,26 @@ const Meetings = ({navigation}) => {
       // Feel free to change main path according to your requirements.
       const localFile = `${RNFS.DocumentDirectoryPath}/temporaryfile.${extension}`;
       const options = {
-        fromUrl: url, 
+        fromUrl: url,
         toFile: localFile,
         headers: {
           APIKEY: APIKEY,
           APPLICATION_KEY: APPLICATION_KEY,
-          'deviceid': global.deviceId,
-          'supportKey': global.support_key,
-          'Token': global.token,
-        }};
-        console.log("\n\nurl of file:",url);
-        console.log("options object:",options);
-        console.log("options object:",options.headers);
-        console.log("localfile",localFile);
-        // console.log("localfile2",localFile2);
+          deviceid: global.deviceId,
+          supportKey: global.support_key,
+          Token: global.token,
+        },
+      };
+      console.log('\n\nurl of file:', url);
+      console.log('options object:', options);
+      console.log('options object:', options.headers);
+      console.log('localfile', localFile);
+      // console.log("localfile2",localFile2);
       RNFS.downloadFile(options)
         .promise.then(() => {
           // setLoaderAct(false);
-          console.log("file downloaded successfully");
-          FileViewer.open(localFile)
+          console.log('file downloaded successfully');
+          FileViewer.open(localFile);
         })
         .then(() => {
           // () => FileViewer.open(localFile)
@@ -297,49 +554,49 @@ const Meetings = ({navigation}) => {
     // show file
   };
 
+  const imagePressHandler = useCallback(
+    item => {
+      let temp = [];
 
-  const imagePressHandler = useCallback((item) => {
-    let temp = [];
-
-    item.PHOTO1 && item?.PHOTO1.trim() != ''
-      ? temp.push({
-          uri: BASE_URL + 'static/groupMeeting/' + item.PHOTO1,
-          descrip: item.DESCRIPTION1
-        })
-      : null;
+      item.PHOTO1 && item?.PHOTO1.trim() != ''
+        ? temp.push({
+            uri: BASE_URL + 'static/groupMeeting/' + item.PHOTO1,
+            descrip: item.DESCRIPTION1,
+          })
+        : null;
 
       item.PHOTO2 && item?.PHOTO2.trim() != ''
-      ? temp.push({
-          uri: BASE_URL + 'static/groupMeeting/' + item.PHOTO2,
-          descrip: item.DESCRIPTION2
-        })
-      : null;
+        ? temp.push({
+            uri: BASE_URL + 'static/groupMeeting/' + item.PHOTO2,
+            descrip: item.DESCRIPTION2,
+          })
+        : null;
 
-    item.PHOTO3 && item?.PHOTO3.trim() != ''
-      ? temp.push({
-          uri: BASE_URL + 'static/groupMeeting/' + item.PHOTO3,
-          descrip: item.DESCRIPTION3
-        })
-      : null;
+      item.PHOTO3 && item?.PHOTO3.trim() != ''
+        ? temp.push({
+            uri: BASE_URL + 'static/groupMeeting/' + item.PHOTO3,
+            descrip: item.DESCRIPTION3,
+          })
+        : null;
 
       item.PHOTO4 && item?.PHOTO4.trim() != ''
-      ? temp.push({
-          uri: BASE_URL + 'static/groupMeeting/' + item.PHOTO4,
-          descrip: item.DESCRIPTION4
-        })
-      : null;
+        ? temp.push({
+            uri: BASE_URL + 'static/groupMeeting/' + item.PHOTO4,
+            descrip: item.DESCRIPTION4,
+          })
+        : null;
 
       item.PHOTO5 && item?.PHOTO5.trim() != ''
-      ? temp.push({
-          uri: BASE_URL + 'static/groupMeeting/' + item.PHOTO5,
-          descrip: item.DESCRIPTION5
-        })
-      : null;
+        ? temp.push({
+            uri: BASE_URL + 'static/groupMeeting/' + item.PHOTO5,
+            descrip: item.DESCRIPTION5,
+          })
+        : null;
 
-    setImageView({visible: true, data: temp});
-  },[meetingsData,imageView]);
-
-
+      setImageView({visible: true, data: temp});
+    },
+    [meetingsData, imageView],
+  );
 
   const onEndReached = () => {
     if (pageIndexRef.current >= lastPageIndexRef.current) return;
@@ -347,7 +604,7 @@ const Meetings = ({navigation}) => {
       pageIndexRef.current = pageIndexRef.current + 1;
       loadMoreMeetings(pageIndexRef.current);
     }
-  }
+  };
 
   const ListFooterComponent = useCallback(
     () =>
@@ -356,8 +613,7 @@ const Meetings = ({navigation}) => {
           <ActivityIndicator color={SECONDARY_COLOR} size="large" />
         </View>
       ) : (
-        <View
-          style={{width: '100%', alignItems: 'flex-end', padding: 20}}>
+        <View style={{width: '100%', alignItems: 'flex-end', padding: 20}}>
           <FontAwesome5
             name="arrow-up"
             size={26}
@@ -374,29 +630,27 @@ const Meetings = ({navigation}) => {
         </View>
       ),
     [footerLoader],
-  )
+  );
 
   const _renderItem = useCallback(
     ({item, index}) => {
       return (
         <View style={{width: '100%'}}>
-          <View
-            style={styles.containerView}>
+          <View style={styles.containerView}>
             {/* Subject Row */}
-            <View
-              style={styles.subjectRowView}>
-              <Text
-                style={styles.meetingSubText}>
-                {item.MEETING_SUB}
-              </Text>
-              {item.MINUTES == ''  ? (
+            <View style={styles.subjectRowView}>
+              <Text style={styles.meetingSubText}>{item.MEETING_SUB}</Text>
+              {item.MINUTES == '' ? (
                 <Feather
                   onPress={() => {
-                    navigation.navigate('EditMeet_Stack', {item, from: 'editMeet'});
+                    navigation.navigate('EditMeet_Stack', {
+                      item,
+                      from: 'editMeet',
+                    });
                   }}
                   style={{alignSelf: 'center'}}
                   name="edit"
-                  size={24}
+                  size={22}
                   color="#707070"
                 />
               ) : null}
@@ -407,17 +661,15 @@ const Meetings = ({navigation}) => {
               style={{
                 paddingHorizontal: 10,
               }}>
-              <View
-                style={styles.timeRowView}>
+              <View style={styles.timeRowView}>
                 <View style={styles.timeViewLeftSide}>
-                  <Feather name="calendar" size={21} color="#FF7A7A" />
+                  <Feather name="calendar" size={18} color="#FF7A7A" />
                   <Text style={styles.timeTextStyle}>
                     {moment(item.DATE).format('DD MMM YYYY')}
                   </Text>
                 </View>
-                <View
-                  style={styles.timeViewRightSide}>
-                  <Feather name="clock" size={21} color="#FF7A7A" />
+                <View style={styles.timeViewRightSide}>
+                  <Feather name="clock" size={18} color="#FF7A7A" />
                   <Text style={styles.timeTextStyle}>
                     {moment('2000-11-01' + ' ' + item.FROM_TIME).format(
                       'h:mm A',
@@ -427,82 +679,70 @@ const Meetings = ({navigation}) => {
                   </Text>
                 </View>
               </View>
-              <View
-                style={styles.venueView}>
-                <Ionicons name="location-outline" size={21} color="#FF7A7A" />
+              <View style={styles.venueView}>
+                <Ionicons name="location-outline" size={18} color="#FF7A7A" />
                 <Text style={styles.venueText}>{item.VENUE}</Text>
               </View>
             </View>
 
-            <View
-              style={styles.grpView}>
-              <Text
-                style={styles.grpNameStyle}>
-                {item.GROUP_NAME}
-              </Text>
+            <View style={styles.grpView}>
+              <Text style={styles.grpNameStyle}>{item.GROUP_NAME}</Text>
 
-              <Text
-                style={styles.meetingNumberText}>
+              <Text style={styles.meetingNumberText}>
                 {item.MEETING_NUMBER}
               </Text>
             </View>
 
             {/* Post text */}
             <View>
-              <Text
-                style={styles.postText}>
-                {item.AGENDA}
-              </Text>
+              <Text style={styles.postText}>{item.AGENDA}</Text>
             </View>
 
             {/* Image Carousel */}
 
             <View style={{paddingHorizontal: 10}}>
               {item?.PHOTO1 && item.PHOTO1.trim() ? (
-                <TouchableOpacity
-                  onPress={() => imagePressHandler(item)}>
+                <TouchableOpacity onPress={() => imagePressHandler(item)}>
                   <Image
                     source={{
-                      uri:
-                        `${BASE_URL}static/groupMeeting/` +
-                        item.PHOTO1,
+                      uri: `${BASE_URL}static/groupMeeting/` + item.PHOTO1,
                     }}
                     style={styles.imageSliderStyle}
                   />
                   {item.images.length - 1 != 0 && (
-                    <View
-                      style={styles.imageCountView}>
+                    <View style={styles.imageCountView}>
                       <Text style={{fontWeight: 'bold', color: '#FFF'}}>
                         {'+'} {item.images.length - 1}
                       </Text>
                     </View>
                   )}
-
                 </TouchableOpacity>
               ) : null}
             </View>
 
             {/* After Meet Description */}
             <View style={{paddingVertical: 10}}>
-              <Text
-                style={styles.minuteTextStyle}>
+              <Text style={styles.minuteTextStyle}>
                 {/* {item.HASHTAGS} */}
                 {item.MINUTES}
               </Text>
             </View>
 
             {/* Response Icons */}
-            {  (item.MINUTES == null || item.MINUTES == '')  &&
+            {(item.MINUTES == null || item.MINUTES == '') &&
               (global.roleName == 'Federation President' ||
                 global.roleName == 'Group President' ||
                 global.roleName == 'Unit Director') && (
-                <View
-                  style={styles.responseIconView}>
+                <View style={styles.responseIconView}>
                   <TouchableOpacity
                     meetID={attendanceModal.meetID}
                     onPress={() => {
-                      console.log('\n\n\n\nHHHHHHHHHHHHHHHHHH',item);
-                      setAttendanceModal({visible: true, meetID: item.ID, groupID: item.GROUP_ID});
+                      console.log('\n\n\n\nHHHHHHHHHHHHHHHHHH', item);
+                      setAttendanceModal({
+                        visible: true,
+                        meetID: item.ID,
+                        groupID: item.GROUP_ID,
+                      });
                     }}
                     style={{
                       flexDirection: 'row',
@@ -511,16 +751,24 @@ const Meetings = ({navigation}) => {
                       name="checkcircleo"
                       size={16}
                       color="rgba(0,0,0,0.65)"
-                      style={{paddingRight:5}}
+                      style={{paddingRight: 5}}
                     />
-                    <Text style={{color: 'rgba(0,0,0,0.65)',  fontFamily: 'Poppins-Regular', fontSize: 12}}>
+                    <Text
+                      style={{
+                        color: 'rgba(0,0,0,0.65)',
+                        fontFamily: 'Poppins-Regular',
+                        fontSize: 12,
+                      }}>
                       Mark Attendance
                     </Text>
                   </TouchableOpacity>
 
                   <TouchableOpacity
                     onPress={() => {
-                      navigation.navigate('EditMeet_Stack', {item, from: 'uploadMinutes'});
+                      navigation.navigate('EditMeet_Stack', {
+                        item,
+                        from: 'uploadMinutes',
+                      });
                     }}
                     style={{
                       flexDirection: 'row',
@@ -529,20 +777,41 @@ const Meetings = ({navigation}) => {
                       name="upload"
                       size={16}
                       color="rgba(0,0,0,0.65)"
-                      style={{paddingRight:5}}
+                      style={{paddingRight: 5}}
                     />
-                    <Text style={{color: 'rgba(0,0,0,0.65)', fontFamily: 'Poppins-Regular', fontSize: 12}}>
+                    <Text
+                      style={{
+                        color: 'rgba(0,0,0,0.65)',
+                        fontFamily: 'Poppins-Regular',
+                        fontSize: 12,
+                      }}>
                       Upload Minutes
                     </Text>
                   </TouchableOpacity>
                 </View>
               )}
 
-
-              {/* {View Attendance} */}
-              {item.MINUTES != '' && (global.roleName == 'Federation President' ||
+            {/* {View Attendance} */}
+            {item.MINUTES != '' &&
+              (global.roleName == 'Federation President' ||
                 global.roleName == 'Group President' ||
-                global.roleName == 'Unit Director')  && (<Text style={{color: '#1890ff',fontSize: 12, paddingHorizontal: 10}} onPress={() => setViewAttendance({visible: true, MEETING_ID: item.ID, GROUP_ID: item.GROUP_ID})}>View Attendace</Text>)}
+                global.roleName == 'Unit Director') && (
+                <Text
+                  style={{
+                    color: '#1890ff',
+                    fontSize: 12,
+                    paddingHorizontal: 10,
+                  }}
+                  onPress={() =>
+                    setViewAttendance({
+                      visible: true,
+                      MEETING_ID: item.ID,
+                      GROUP_ID: item.GROUP_ID,
+                    })
+                  }>
+                  View Attendace
+                </Text>
+              )}
 
             {/* PDF Attachments */}
             {item.MINUTES != '' && (
@@ -575,7 +844,7 @@ const Meetings = ({navigation}) => {
                   </>
                 ) : null}
 
-                { item?.PDF2?.trim() ? (
+                {item?.PDF2?.trim() ? (
                   <>
                     <Entypo
                       name="attachment"
@@ -588,11 +857,13 @@ const Meetings = ({navigation}) => {
                       }}
                     />
                     <Text
-                    onPress={() => {
-                      console.log('my pdf');
-                      downloadViewFile(item.PDF2);
-                    }}
-                    style={styles.detailTextStyle}>View File 2</Text>
+                      onPress={() => {
+                        console.log('my pdf');
+                        downloadViewFile(item.PDF2);
+                      }}
+                      style={styles.detailTextStyle}>
+                      View File 2
+                    </Text>
                   </>
                 ) : null}
               </View>
@@ -601,57 +872,440 @@ const Meetings = ({navigation}) => {
         </View>
       );
     },
-    [meetingsData]
+    [meetingsData],
+  );
+  // console.log('searchState', searchState.searchInput);
+
+  const searchTextViewRenderer = useCallback(
+    arr => {
+      return arr.map((item, index) => {
+        return (
+          <View
+            key={`key_${index}`}
+            style={{
+              flexDirection: 'row',
+              backgroundColor: '#FFADD2',
+              borderWidth: 1,
+              borderColor: '#EB2F96',
+              marginHorizontal: 4,
+              paddingVertical: 4,
+              paddingHorizontal: 7,
+              borderRadius: BORDER_RADIUS - 3,
+              marginBottom: 4,
+            }}>
+            <Text
+              key={`_${index}`}
+              style={{
+                fontFamily: 'Poppins-Regular',
+                fontSize: 12,
+                color: '#EB2F96',
+              }}>
+              {item}
+            </Text>
+
+            <Entypo
+              onPress={() => {
+                let updatedList = searchState.searchText.filter(
+                  elem => elem != item,
+                );
+                setSearchState({...searchState, searchText: updatedList});
+                _getMeetings(updatedList, selectedFed, selectedUnits, selectedGroups, selectedVenues, true);
+                // setSearchState({...searchState, searchInput: ''});
+              }}
+              name="cross"
+              size={18}
+              style={{paddingLeft: 7}}
+              color="#828282"
+            />
+          </View>
+        );
+      });
+    },
+    [searchState.searchText],
   );
 
+  const filterGroupTextViewRenderer = useCallback(
+    arr => {
+      return arr.map((item, index) => {
+        return (
+          <View
+            key={`key_${index}`}
+            style={{
+              flexDirection: 'row',
+              backgroundColor: '#FFADD2',
+              borderWidth: 1,
+              borderColor: '#EB2F96',
+              marginHorizontal: 4,
+              paddingVertical: 4,
+              paddingHorizontal: 7,
+              borderRadius: BORDER_RADIUS - 3,
+              marginBottom: 4,
+            }}>
+            <Text
+              key={`_${index}`}
+              style={{
+                fontFamily: 'Poppins-Regular',
+                fontSize: 12,
+                color: '#EB2F96',
+              }}>
+              {item}
+            </Text>
+
+            <Entypo
+              onPress={() => {
+                let updatedList = selectedGroups.filter(elem => elem != item);
+                setSelectedGroups(updatedList);
+                _getMeetings(searchState.searchText, selectedFed, selectedUnits,   updatedList, selectedVenues, true);
+                // setSearchState({...searchState, searchInput: ''});
+              }}
+              name="cross"
+              size={18}
+              style={{paddingLeft: 7}}
+              color="#828282"
+            />
+          </View>
+        );
+      });
+    },
+    [selectedGroups],
+  );
+
+  const filterUnitTextViewRenderer = useCallback(
+    arr => {
+      return arr.map((item, index) => {
+        return (
+          <View
+            key={`key_${index}`}
+            style={{
+              flexDirection: 'row',
+              backgroundColor: '#FFADD2',
+              borderWidth: 1,
+              borderColor: '#EB2F96',
+              marginHorizontal: 4,
+              paddingVertical: 4,
+              paddingHorizontal: 7,
+              borderRadius: BORDER_RADIUS - 3,
+              marginBottom: 4,
+            }}>
+            <Text
+              key={`_${index}`}
+              style={{
+                fontFamily: 'Poppins-Regular',
+                fontSize: 12,
+                color: '#EB2F96',
+              }}>
+              {item}
+            </Text>
+
+            <Entypo
+              onPress={() => {
+                let updatedList = selectedUnits.filter(elem => elem != item);
+                setSelectedUnits(updatedList);
+                _getMeetings(
+                  searchState.searchText,
+                  selectedFed,
+                  updatedList,
+                  selectedGroups,
+                  selectedVenues,
+                  true
+                );
+                // setSearchState({...searchState, searchInput: ''});
+              }}
+              name="cross"
+              size={18}
+              style={{paddingLeft: 7}}
+              color="#828282"
+            />
+          </View>
+        );
+      });
+    },
+    [selectedUnits],
+  );
+
+  const filterFedTextViewRenderer = useCallback(
+    arr => {
+      return arr.map((item, index) => {
+        return (
+          <View
+            key={`key_${index}`}
+            style={{
+              flexDirection: 'row',
+              backgroundColor: '#FFADD2',
+              borderWidth: 1,
+              borderColor: '#EB2F96',
+              marginHorizontal: 4,
+              paddingVertical: 4,
+              paddingHorizontal: 7,
+              borderRadius: BORDER_RADIUS - 3,
+              marginBottom: 4,
+            }}>
+            <Text
+              key={`_${index}`}
+              style={{
+                fontFamily: 'Poppins-Regular',
+                fontSize: 12,
+                color: '#EB2F96',
+              }}>
+              {item}
+            </Text>
+
+            <Entypo
+              onPress={() => {
+                let updatedList = selectedFed.filter(elem => elem != item);
+                setSelectedFed(updatedList);
+                _getMeetings(
+                  searchState.searchText,
+                  updatedList,
+                  selectedUnits,
+                  selectedGroups,
+                  selectedVenues,
+                  true
+                );
+                // setSearchState({...searchState, searchInput: ''});
+              }}
+              name="cross"
+              size={18}
+              style={{paddingLeft: 7}}
+              color="#828282"
+            />
+          </View>
+        );
+      });
+    },
+    [selectedFed],
+  );
+
+  const filterVenueTextViewRenderer = useCallback(
+    arr => {
+      return arr.map((item, index) => {
+        return (
+          <View
+            key={`key_${index}`}
+            style={{
+              flexDirection: 'row',
+              backgroundColor: '#FFADD2',
+              borderWidth: 1,
+              borderColor: '#EB2F96',
+              marginHorizontal: 4,
+              paddingVertical: 4,
+              paddingHorizontal: 7,
+              borderRadius: BORDER_RADIUS - 3,
+              marginBottom: 4,
+            }}>
+            <Text
+              key={`_${index}`}
+              style={{
+                fontFamily: 'Poppins-Regular',
+                fontSize: 12,
+                color: '#EB2F96',
+              }}>
+              {item}
+            </Text>
+
+            <Entypo
+              onPress={() => {
+                let updatedList = selectedVenues.filter(elem => elem != item);
+                setSelectedVenues(updatedList);
+                _getMeetings(
+                  searchState.searchText,
+                  selectedFed,
+                  selectedUnits,
+                  selectedGroups,
+                  updatedList,
+                  true
+                );
+                // setSearchState({...searchState, searchInput: ''});
+              }}
+              name="cross"
+              size={18}
+              style={{paddingLeft: 7}}
+              color="#828282"
+            />
+          </View>
+        );
+      });
+    },
+    [selectedVenues],
+  );
+
+  console.log('federeation selected',selectedFed);
   return (
     <View style={{flex: 1, backgroundColor: '#FAFAFA'}}>
-      <Header getOut={() => {navigation.navigate('Login')}} />
-      { loader == false && global.roleName == 'Federation President' ||
+      <Header
+        getOut={() => {
+          navigation.navigate('Login');
+        }}
+      />
+      {/* { loader == false && global.roleName == 'Federation President' ||
       global.roleName == 'Group President' ||
       global.roleName == 'Unit Director' ? (
-        <SubHeader title="Meetings" onPress={() => {setCreateMeetingModal(true)}} />
-      ) : null}
-      {attendanceModal.visible && meetingsData.length >0 &&(
+        <SubHeader title="Meetings" onPress={_createMeetHandler} />
+      ) : null} */}
+
+      <View style={{paddingHorizontal: 10, paddingTop: 10}}>
+        <View style={styles.containerViewStyle}>
+          {searchVisible ? (
+            <>
+              <TextInput
+                placeholder="Seach Meetings"
+                autoFocus
+                value={searchState.searchInput}
+                placeholderTextColor="#828282"
+                onSubmitEditing={() => {
+
+                  let text = searchState.searchInput;
+                  if (!text.replace(/\s/g, '').length) {
+                    console.log(
+                      'string only contains whitespace (ie. spaces, tabs or line breaks)',
+                    );
+                    toast('Please Enter Valid Text ');
+                    return;
+                  }
+
+
+
+
+                  let newList = [
+                    ...searchState.searchText,
+                    searchState.searchInput,
+                  ];
+                  setSearchState({searchInput: '', searchText: newList});
+                  _getMeetings(newList);
+                }}
+                onChangeText={e => {
+                  setSearchState({...searchState, searchInput: e});
+                  // onSearch(e);
+                }}
+                style={{flex: 1, backgroundColor: '#fff'}}
+              />
+              <AntDesign
+                onPress={() => {
+                  setSearchVisible(false);
+                }}
+                name="search1"
+                size={20}
+                style={{paddingLef: 7}}
+                color="#828282"
+              />
+            </>
+          ) : (
+            <>
+              <Text
+                style={{
+                  fontFamily: 'Poppins-Medium',
+                  fontSize: 16,
+                  color: '#2E2E2E',
+                }}>
+                {'Meetings'}
+              </Text>
+              <TouchableOpacity style={styles.createButtonStyle}>
+                <AntDesign
+                  onPress={() => {
+                    setSearchVisible(true);
+                  }}
+                  name="search1"
+                  size={20}
+                  style={{paddingLef: 7}}
+                  color="#47A7FF"
+                />
+                <AntDesign
+                  onPress={() => {
+                    setFilterModal(true);
+                    // toast("Coming Soon");
+                  }}
+                  name="filter"
+                  size={20}
+                  style={{paddingLeft: 10}}
+                  color="#47A7FF"
+                />
+              </TouchableOpacity>
+            </>
+          )}
+        </View>
+      </View>
+
+      {/* Text Renderer   */}
+
+      {(searchState.searchText.length >= 1 || selectedGroups.length >= 1 || selectedUnits.length >= 1 || selectedFed.length >= 1 || selectedVenues.length >= 1) && (
+        <View
+          style={{
+            borderWidth: 0.7,
+            borderColor: BOX_BORDER_COLOR,
+            marginHorizontal: 20,
+            borderRadius: BORDER_RADIUS,
+            paddingTop: 4,
+            marginTop: 7,
+            overflow: 'hidden',
+            backgroundColor: '#fff',
+          }}>
+          <ScrollView
+            style={{maxHeight: deviceHeight * 0.15}}
+            contentContainerStyle={{
+              flexDirection: 'row',
+              overflow: 'hidden',
+              flexWrap: 'wrap',
+              backgroundColor: '#fff',
+              borderRadius: BORDER_RADIUS,
+            }}>
+            {/* {searchTextViewRenderer(searchState.searchText)} */}
+            {searchTextViewRenderer(searchState.searchText)}
+            {filterGroupTextViewRenderer(selectedGroups)}
+            {filterUnitTextViewRenderer(selectedUnits)}
+            {filterFedTextViewRenderer(selectedFed)}
+            {filterVenueTextViewRenderer(selectedVenues)}
+          </ScrollView>
+        </View>
+      )}
+
+      {attendanceModal.visible && meetingsData.length > 0 && (
         <Attendance
           meetID={attendanceModal.meetID}
           groupID={attendanceModal.groupID}
-          onClose={() => setAttendanceModal({visible: false, meetID: null, groupID: null})}
+          onClose={() =>
+            setAttendanceModal({visible: false, meetID: null, groupID: null})
+          }
         />
       )}
 
-
-
-      {viewAttendance.visible && meetingsData.length >0 &&(
+      {viewAttendance.visible && meetingsData.length > 0 && (
         <ViewAttendance
           MEETING_ID={viewAttendance.MEETING_ID}
           GROUP_ID={viewAttendance.GROUP_ID}
-          onClose={() => setViewAttendance({visible: false, MEETING_ID: null, GROUP_ID: null })}
+          onClose={() =>
+            setViewAttendance({
+              visible: false,
+              MEETING_ID: null,
+              GROUP_ID: null,
+            })
+          }
         />
       )}
 
+      <View style={{flex: 1, paddingHorizontal: 10}}>
+        {loaderAct && <FullScreenLoader />}
 
-
-      <View style={{flex:1, padding: 10}}>
-        {loaderAct && <FullScreenLoader/>}
-
-        { loader ? (<PostShimmering/>) :  <FlatList
-          data={meetingsData}
-          ref={flatRef}
-          initialNumToRender={7}
-          // estimatedItemSize={644}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{paddingBottom: 180}}
-          onEndReached={onEndReached}
-          onEndReachedThreshold={0.4}
-          ListFooterComponent={ListFooterComponent}
-          refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-          }
-          renderItem={_renderItem}
-        />}
+        {loader ? (
+          <PostShimmering />
+        ) : (
+          <FlatList
+            data={meetingsData}
+            ref={flatRef}
+            initialNumToRender={7}
+            // estimatedItemSize={644}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{paddingBottom: 180}}
+            onEndReached={onEndReached}
+            onEndReachedThreshold={0.4}
+            ListFooterComponent={ListFooterComponent}
+            refreshControl={
+              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+            }
+            renderItem={_renderItem}
+          />
+        )}
       </View>
-
+  
       {viewFile.visible && (
         <ViewFile
           onClose={() => setViewFile({visible: false, uri: null})}
@@ -659,10 +1313,45 @@ const Meetings = ({navigation}) => {
         />
       )}
 
-      {imageView.visible && (<ImageShower data={imageView.data} onClose={() => setImageView({visible: false, data:[]})} />)}
+      {global.roleName == 'Federation President' ||
+      global.roleName == 'Group President' ||
+      global.roleName == 'Unit Director' ? (
+        <Animated.View style={{}}>
+          <PlusBtn onPress={_createMeetHandler} />
+        </Animated.View>
+      ) : null}
 
-      {createMeetingModal && (<CreateMeet _getMeetings={_getMeetings} onClose={()=> setCreateMeetingModal(false)} />)}
+      {imageView.visible && (
+        <ImageShower
+          data={imageView.data}
+          onClose={() => setImageView({visible: false, data: []})}
+        />
+      )}
 
+      {createMeetingModal && (
+        <CreateMeet
+          _getMeetings={_getMeetings}
+          onClose={() => setCreateMeetingModal(false)}
+        />
+      )}
+
+      {filterModal && (
+        <MeetFilter
+          selectedFed={selectedFed}
+          setSelectedFed={setSelectedFed}
+          selectedGroups={selectedGroups}
+          setSelectedGroups={setSelectedGroups}
+          selectedUnits={selectedUnits}
+          setSelectedUnits={setSelectedUnits}
+          selectedVenues={selectedVenues}
+          setSelectedVenues={setSelectedVenues}
+          firstParam={searchState.searchText}
+          _getMeetings={_getMeetings}
+          date={date}
+          setDate={setDate}
+          onClose={() => setFilterModal(false)}
+        />
+      )}
     </View>
   );
 };
@@ -676,6 +1365,16 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFF',
     borderRadius: BORDER_RADIUS,
   },
+  searchViewStyle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#A9A9A9',
+    borderRadius: BORDER_RADIUS,
+    paddingHorizontal: 10,
+    backgroundColor: '#fff',
+    height: 40,
+  },
   meetingNumberText: {
     textAlignVertical: 'center',
     fontFamily: 'Poppins-Medium',
@@ -683,7 +1382,7 @@ const styles = StyleSheet.create({
     color: '#FF7A7A',
     paddingRight: 10,
   },
-  venueText:{marginLeft: 10, fontSize: 11, color: '#2E2E2E'},
+  venueText: {marginLeft: 10, fontSize: 11, color: '#2E2E2E'},
   responseIconView: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -708,7 +1407,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
     alignItems: 'center',
   },
-  meetingSubText:{
+  meetingSubText: {
     fontFamily: 'Poppins-Medium',
     fontSize: 16,
     color: '#2E2E2E',
@@ -792,5 +1491,25 @@ const styles = StyleSheet.create({
     fontFamily: 'Poppins-Regular',
     fontSize: 12,
     color: '#000000A6',
+  },
+  createButtonStyle: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    // borderWidth: 1,
+    // borderColor: "#47A7FF",
+    borderRadius: BORDER_RADIUS,
+    height: 38,
+    paddingHorizontal: 14,
+  },
+  containerViewStyle: {
+    height: 58,
+    width: '100%',
+    backgroundColor: '#FFF',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+    borderRadius: BORDER_RADIUS,
   },
 });

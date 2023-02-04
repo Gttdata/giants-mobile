@@ -357,6 +357,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 8,
     borderTopLeftRadius: 8,
     elevation: 3,
+    backgroundColor: 'red'
   },
   tabBarBackground: {
     height: 70,

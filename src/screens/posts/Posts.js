@@ -11,7 +11,8 @@ import {
   Text,
   TouchableOpacity,
   View,
-  Animated
+  Animated,
+  TextInput,
 } from 'react-native';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import Post from '../../assets/svg/Post.svg';
@@ -22,6 +23,7 @@ import {
   APPLICATION_KEY,
   BASE_URL,
   BORDER_RADIUS,
+  BOX_BORDER_COLOR,
   deviceHeight,
   deviceWidth,
   PRIMARY_COLOR,
@@ -39,30 +41,58 @@ import PostsComments from './PostsComments';
 import PostShimmering from '../../components/PostShimmering';
 import Feather from 'react-native-vector-icons/Feather';
 import AntDesign from 'react-native-vector-icons/AntDesign';
+import Entypo from 'react-native-vector-icons/Entypo';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import {renderText} from '../../global/GlobalFunctions';
+import {renderText, toast} from '../../global/GlobalFunctions';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import CreatePosts from './CreatePosts';
 import ReadText from '../../components/ReadText';
 import { BackHandler } from 'react-native';
 import { Alert } from 'react-native';
+import PostFilter from './PostFilter';
+import PlusBtn from '../../components/PlusBtn';
 // import { useIsFocused } from '@react-navigation/native';
 
 const {width, height} = Dimensions.get('screen');
-const PAGE_SIZE = 6;
+const PAGE_SIZE = 5;
 
 const Posts = ({navigation}) => {
   const a = useRef(new Animated.Value(0)).current;
   const isFocused = useIsFocused();
 
 
-
-
   const flatRef = useRef();
   const pageIndexRef = useRef(1);
   const lastPageIndexRef = useRef(4);
   const isLoadingRef = useRef(false);
+
+
+    //below states are for filter
+    const [date, setDate] = useState({
+      fromDate: null,
+      toDate: null,
+    });
+  
+    const [selectedFed, setSelectedFed] = useState([]);
+    const [selectedGroups, setSelectedGroups] = useState([]);
+    const [selectedUnits, setSelectedUnits] = useState([]);
+    const [selectedHashtags, setSelectedHashtags] = useState([]);
+    const [selectedPostCreatedBy, setSelectedPostCreatedBy] = useState([]);
+  
+    const [searchState, setSearchState] = useState({
+      searchInput: '',
+      searchText: [],
+    });
+  
+    const [filterModal, setFilterModal] = useState(false);
+    //above states are for filter
+  
+    const [searchVisible, setSearchVisible] = useState(false);
+
+
+
+
 
   const [createPostModal, setCreatePostModal] = useState(false);
 
@@ -97,6 +127,13 @@ const Posts = ({navigation}) => {
       setPrevent(false);
       setPageIndex(1);
       setPosts([]);
+
+
+      setSearchState({searchInput: '', searchText: []});
+      setSelectedGroups([]);
+      setSelectedUnits([]);
+      setSelectedFed([]);
+      setSelectedPostCreatedBy([]);
       console.log('blur gets called');
     });
 
@@ -107,42 +144,22 @@ const Posts = ({navigation}) => {
   }, []);
 
 
-
-
-  // console.error('\n\n\n\nisFocused',isFocused);
-
-  useEffect(() => {
-    const lister = navigation.addListener('beforeRemove', (e) => {
-      // e.preventDefault();
-
-      if(prevent){
-        e.preventDefault();
-        Alert.alert("Exit", "Are you sure you want to exit App?", [
-          {
-            text: "Cancel",
-            onPress: () => e.preventDefault(),
-            style: "cancel"
-          },
-          { text: "YES", onPress: () => BackHandler.exitApp() }
-        ]);
-      }else {
-        return
-      }
-
-    })
-
-return lister
-
-  },[navigation, prevent]);
-
-
+const _createPostHandler = useCallback(() => {
+  setCreatePostModal(true);
+}, []);
 
   const onRefresh = () => {
     // console.log("refreshing called");
     setRefreshing(true);
+    setSearchState({searchInput: '', searchText: []});
+    setSelectedPostCreatedBy([]);
+    setSelectedFed([]);
+    setSelectedUnits([]);
+    setSelectedGroups([]);
+    setSelectedHashtags([]);
+    setDate({fromDate: null, toDate: null})
     setTimeout(() => {
       getPosts();
-      // pageIndex === 1 ? getPosts() : setPageIndex(1);
     }, 700);
     setRefreshing(false);
   };
@@ -155,7 +172,6 @@ return lister
       getPosts();
     }, []),
   );
-  // console.log('pageIndex', pageIndex);
 
   const doIt = arr => {
     let postArray = [];
@@ -189,7 +205,13 @@ return lister
   };
 
   // console.log('flatlist count of', posts.length);
-  const getPosts = async () => {
+  const getPosts = async (    searchTextArray,
+    selectedFd,
+    selectedUnt,
+    selectedGrp,
+    selectedPcb,
+    selectedHts,
+    selectedDates,) => {
     try {
       if (pageIndex === 1) {
         setLoader(true);
@@ -200,19 +222,141 @@ return lister
       isLoadingRef.current = true;
       pageIndexRef.current = 1;
 
+      let searchFilter = '';
+      let temp = '';
+
+      if (searchTextArray?.length >= 1) {
+        searchFilter = ' AND ';
+
+        for (let i = 0; i < searchTextArray.length; i++) {
+          if (i == searchTextArray.length - 1) {
+            temp = temp + ` CREATER_MEMBER_NAME like '%${searchTextArray[i]}%' OR DESCRIPTION like '%${searchTextArray[i]}%' OR HASHTAGS like '%${searchTextArray[i]}%'`;
+            break;
+          }
+          temp = temp + ` CREATER_MEMBER_NAME like '%${searchTextArray[i]}%' OR DESCRIPTION like '%${searchTextArray[i]}%' OR HASHTAGS like '%${searchTextArray[i]}%' OR`;
+        }
+        searchFilter = searchFilter + '(' + temp + ')';
+      }
+
+      let selectedGroupsFilter = ' AND ';
+      let temp2 = '';
+      if (selectedGrp?.length >= 1) {
+        console.log('in selected group condition', selectedGrp);
+        for (let i = 0; i < selectedGrp.length; i++) {
+          if (i == selectedGrp.length - 1) {
+            temp2 = temp2 + ` HOME_GROUP_NAME like '%${selectedGrp[i]}%'`;
+            break;
+          }
+
+          temp2 = temp2 + ` HOME_GROUP_NAME like '%${selectedGrp[i]}%' OR`;
+        }
+
+        selectedGroupsFilter = selectedGroupsFilter + '(' + temp2 + ')';
+      }
+
+      let selectedUnitsFilter = ' AND ';
+      let temp3 = '';
+      if (selectedUnt?.length >= 1) {
+        console.log('in selected group condition', selectedUnt);
+        for (let i = 0; i < selectedUnt.length; i++) {
+          if (i == selectedUnt.length - 1) {
+            temp3 = temp3 + ` UNIT_NAME like '%${selectedUnt[i]}%'`;
+            break;
+          }
+
+          temp3 = temp3 + ` UNIT_NAME like '%${selectedUnt[i]}%' OR`;
+        }
+
+        selectedUnitsFilter = selectedUnitsFilter + '(' + temp3 + ')';
+      }
+
+      let selectedFedFilter = ' AND ';
+      let temp4 = '';
+      if (selectedFd?.length >= 1) {
+        console.log('in selected federation condition', selectedFd);
+        for (let i = 0; i < selectedFd.length; i++) {
+          if (i == selectedFd.length - 1) {
+            temp4 = temp4 + ` FEDERATION_NAME like '%${selectedFd[i]}%'`;
+            break;
+          }
+
+          temp4 = temp4 + ` FEDERATION_NAME like '%${selectedFd[i]}%' OR`;
+        }
+
+        selectedFedFilter = selectedFedFilter + '(' + temp4 + ')';
+      }
+
+
+
+      let selectedPostCreatedByFilter = ' AND ';
+      let temp5 = '';
+      if (selectedPcb?.length >= 1) {
+        console.log('in selected selectedPcb condition', selectedPcb);
+        for (let i = 0; i < selectedPcb.length; i++) {
+          if (i == selectedPcb.length - 1) {
+            temp5 = temp5 + ` CREATER_MEMBER_NAME like '%${selectedPcb[i]}%'`;
+            break;
+          }
+
+          temp5 = temp5 + ` CREATER_MEMBER_NAME like '%${selectedPcb[i]}%' OR`;
+        }
+
+        selectedPostCreatedByFilter = selectedPostCreatedByFilter + '(' + temp5 + ')';
+      }
+
+
+
+      let selectedHashtagsFilter = ' AND ';
+      let temp6 = '';
+      if (selectedHts?.length >= 1) {
+        console.log('in selected group condition', selectedHts);
+        for (let i = 0; i < selectedHts.length; i++) {
+          if (i == selectedHts.length - 1) {
+            temp6 = temp6 + ` HASHTAGS like '%${selectedHts[i]}%'`;
+            break;
+          }
+
+          temp6 = temp6 + ` HASHTAGS like '%${selectedHts[i]}%' OR`;
+        }
+
+        selectedHashtagsFilter = selectedHashtagsFilter + '(' + temp6 + ')';
+      }
+
+      let dateFilter = '';
+      if (selectedDates && date.fromDate != null && date.toDate != null) {
+        dateFilter = ` AND ( (POST_CREATED_DATETIME BETWEEN '${moment(date.fromDate).format("YYYY-MM-DD",)} 00:00:00' AND '${moment(date.toDate).format(
+          "YYYY-MM-DD",
+        )} 23:59:59') )`;
+      }
+
+
       let body = {
-        // pageIndex: pageIndex,
+        // filter: " AND ( (POST_CREATED_DATETIME BETWEEN '2023-01-01 00:00:00' AND '2023-01-31 23:59:59') )",
+        filter:
+        '' +
+        (searchTextArray?.length == 0 ? '' : searchFilter) +
+        (selectedGrp?.length >= 1 ? selectedGroupsFilter : '') +
+        (selectedUnt?.length >= 1 ? selectedUnitsFilter : '') +
+        (selectedFd?.length >= 1 ? selectedFedFilter : '') +
+        (selectedPcb?.length >= 1 ? selectedPostCreatedByFilter : '') +
+        (selectedHts?.length >= 1 ? selectedHashtagsFilter : '') +
+        (date.toDate != null ? dateFilter : ''),
+        pageIndex: pageIndex, 
+        // filter: " AND ( (POST_CREATED_DATETIME BETWEEN '2023-01-01 00:00:00' AND '2023-01-26 23:59:59') )",
         pageIndex: 1,
         pageSize: PAGE_SIZE,
         memberId: global.userID,
+        sortKey: "POST_CREATED_DATETIME",
+        sortValue: "desc"
       };
 
       let res = await apiCallPost('api/post/getUser', body);
 
-      // console.log('res post', res);
+      console.log('res posttttttttttttttttttttt', res);
       if (res.code === 200) {
    
-          // console.log('\n\npost count', res.count);
+          console.log('\n\npost count', res.count);
+          console.log('posts result', res.code);
           let postArray = doIt(res.data);
           setPosts(postArray);
           isLoadingRef.current = false;
@@ -233,10 +377,139 @@ return lister
     setFooterLoader(true);
     isLoadingRef.current = true;
 
+    let searchFilter = '';
+    let temp = '';
+
+    if (searchState.searchText.length >= 1) {
+      searchFilter = ' AND ';
+
+      for (let i = 0; i < searchState.searchText.length; i++) {
+        if (i == searchState.searchText.length - 1) {
+          temp = temp + ` CREATER_MEMBER_NAME like '%${searchState.searchText[i]}%' OR DESCRIPTION like '%${searchState.searchText[i]}%' OR HASHTAGS like '%${searchState.searchText[i]}%'`;
+          break;
+        }
+        temp = temp + ` CREATER_MEMBER_NAME like '%${searchState.searchText[i]}%' OR DESCRIPTION like '%${searchState.searchText[i]}%' OR HASHTAGS like '%${searchState.searchText[i]}%' OR`;
+      }
+      searchFilter = searchFilter + '(' + temp + ')';
+    }
+
+    let selectedGroupsFilter = ' AND ';
+    let temp2 = '';
+    if (selectedGroups?.length >= 1) {
+      console.log('in selected group condition', selectedGroups);
+      for (let i = 0; i < selectedGroups.length; i++) {
+        if (i == selectedGroups.length - 1) {
+          temp2 = temp2 + ` GROUP_NAME like '%${selectedGroups[i]}%'`;
+          break;
+        }
+
+        temp2 = temp2 + ` GROUP_NAME like '%${selectedGroups[i]}%' OR`;
+      }
+
+      selectedGroupsFilter = selectedGroupsFilter + '(' + temp2 + ')';
+    }
+
+    let selectedUnitsFilter = ' AND ';
+    let temp3 = '';
+    if (selectedUnits?.length >= 1) {
+      console.log('in selected group condition', selectedUnits);
+      for (let i = 0; i < selectedUnits.length; i++) {
+        if (i == selectedUnits.length - 1) {
+          temp3 = temp3 + ` UNIT_NAME like '%${selectedUnits[i]}%'`;
+          break;
+        }
+
+        temp3 = temp3 + ` UNIT_NAME like '%${selectedUnits[i]}%' OR`;
+      }
+
+      selectedUnitsFilter = selectedUnitsFilter + '(' + temp3 + ')';
+    }
+
+    let selectedFedFilter = ' AND ';
+    let temp4 = '';
+    if (selectedFed?.length >= 1) {
+      console.log('in selected federation condition', selectedFed);
+      for (let i = 0; i < selectedFed.length; i++) {
+        if (i == selectedFed.length - 1) {
+          temp4 = temp4 + ` FEDERATION_NAME like '%${selectedFed[i]}%'`;
+          break;
+        }
+
+        temp4 = temp4 + ` FEDERATION_NAME like '%${selectedFed[i]}%' OR`;
+      }
+
+      selectedFedFilter = selectedFedFilter + '(' + temp4 + ')';
+    }
+
+
+
+    let selectedPostCreatedByFilter = ' AND ';
+    let temp5 = '';
+    if (selectedPostCreatedBy?.length >= 1) {
+      console.log('in selected selectedPcb condition', selectedPostCreatedBy);
+      for (let i = 0; i < selectedPostCreatedBy.length; i++) {
+        if (i == selectedPostCreatedBy.length - 1) {
+          temp5 = temp5 + ` CREATER_MEMBER_NAME like '%${selectedPostCreatedBy[i]}%'`;
+          break;
+        }
+
+        temp5 = temp5 + ` CREATER_MEMBER_NAME like '%${selectedPostCreatedBy[i]}%' OR`;
+      }
+
+      selectedPostCreatedByFilter = selectedPostCreatedByFilter + '(' + temp5 + ')';
+    }
+
+
+
+    let selectedHashtagsFilter = ' AND ';
+    let temp6 = '';
+    if (selectedHashtags?.length >= 1) {
+      console.log('in selected group condition', selectedHashtags);
+      for (let i = 0; i < selectedHashtags.length; i++) {
+        if (i == selectedHashtags.length - 1) {
+          temp6 = temp6 + ` HASHTAGS like '%${selectedHashtags[i]}%'`;
+          break;
+        }
+
+        temp6 = temp6 + ` HASHTAGS like '%${selectedHashtags[i]}%' OR`;
+      }
+
+      selectedHashtagsFilter = selectedHashtagsFilter + '(' + temp6 + ')';
+    }
+
+    let dateFilter = '';
+    if (date.fromDate != null && date.toDate != null) {
+      dateFilter = ` AND ( (POST_CREATED_DATETIME BETWEEN '${moment(date.fromDate).format("YYYY-MM-DD",)} 00:00:00' AND '${moment(date.toDate).format(
+        "YYYY-MM-DD",
+      )} 23:59:59') )`;
+    }
+
+
+
+
+
+
+
+
+
+
     let res = await apiCallPost('api/post/getUser', {
+      filter:
+      '' +
+      (searchState.searchText.length == 0 ? '' : searchFilter) +
+      (selectedGroups?.length >= 1 ? selectedGroupsFilter : '') +
+      (selectedUnits?.length >= 1 ? selectedUnitsFilter : '') +
+      (selectedFed?.length >= 1 ? selectedFedFilter : '') +
+      (selectedPostCreatedBy?.length >= 1 ? selectedPostCreatedByFilter : '') +
+      (selectedHashtags?.length >= 1 ? selectedHashtagsFilter : '') +
+      (date.toDate != null ? dateFilter : ''),
+
+      // filter: " AND ( (POST_CREATED_DATETIME BETWEEN '2023-01-01 00:00:00' AND '2023-01-26 23:59:59') )",
       pageIndex: pageIndex,
       pageSize: PAGE_SIZE,
       memberId: global.userID,
+      sortKey: "POST_CREATED_DATETIME",
+      sortValue: "desc"
     });
 
     let postArray = doIt(res.data);
@@ -290,9 +563,6 @@ return lister
     [posts],
   );
 
-  const _checkPost = post => {
-    // console.log('checking post', post);
-  };
 
   const _increaseCommentCount = useCallback(increseCount => {
     if (increseCount) {
@@ -317,10 +587,8 @@ return lister
     }
   };
   
-  console.log("image data:::::::",imageData);
   const _renderItem = useCallback(
     ({item, index}) => {
-      // console.log('image url::::',`${BASE_URL}static/profileImage/${item.CREATER_MEMBER_PROFILE}`)
       return (
       <View style={{width: '100%',}}>
         <View
@@ -347,7 +615,7 @@ return lister
               </Text>
               <Text style={styles.userRoleStyle}>{item.ROLE_NAME}</Text>
               <Text style={styles.userHomeGroupStyle}>
-                Home Group: {item.HOME_GROUP_NAME}
+                Home Group: {item.HOME_GROUP_NAME}      
               </Text>
               <View style={{flexDirection: 'row'}}>
                 <Feather
@@ -358,7 +626,7 @@ return lister
                 />
                 <Text style={styles.userPostStyle}>
                   {/* 15 Nov 2022 04:11 pm */}
-                  {moment(item.CREATED_MODIFIED_DATE).format(
+                  {moment(item.POST_CREATED_DATETIME).format(
                     'DD MMM YYYY  h:mm A',
                   )}
                 </Text>
@@ -448,6 +716,9 @@ return lister
           {/* Hash Tags */}
           <View style={{
             flexDirection: 'row', 
+            overflow: 'hidden',
+            flexWrap: 'wrap',
+            paddingTop: 7,
             }}>
           {renderText(item.HASHTAGS)}
           
@@ -459,6 +730,7 @@ return lister
               flexDirection: 'row',
               alignItems: 'center',
               paddingBottom: 14,
+              paddingTop: 7,
             }}>
             {likeLoader ? (
               <View style={{flex: 1, flexDirection: 'row'}}>
@@ -472,11 +744,6 @@ return lister
                 onPress={() => {
                   _likeButtonPressed(item);
                 }}>
-                {/* <ThumbsUP
-                  width={18}
-                  height={18}
-                  fill={item.LIKE_STATUS === 1 ? '#47A7FF' : '#fff'}
-                /> */}
 
                 {item.LIKE_STATUS === 1 ? (
                   <AntDesign name="like1" size={18} color="#47A7FF" />
@@ -509,12 +776,10 @@ return lister
             <TouchableOpacity
               onPress={() => {
                 navigation.navigate('Posts_Comments');
-                // _checkPost(item);
               }}
               style={{
                 flexDirection: 'row',
               }}>
-              {/* <ShareSVG width={18} height={18} /> */}
               <Ionicons
                 name="ios-arrow-redo-outline"
                 size={17}
@@ -599,6 +864,333 @@ return lister
   //         </SkeletonPlaceholder>
   //   )
   // }
+
+  const searchTextViewRenderer = useCallback(
+    arr => {
+      return arr.map((item, index) => {
+        return (
+          <View
+            key={`key_${index}`}
+            style={{
+              flexDirection: 'row',
+              backgroundColor: '#FFADD2',
+              borderWidth: 1,
+              borderColor: '#EB2F96',
+              marginHorizontal: 4,
+              paddingVertical: 4,
+              paddingHorizontal: 7,
+              borderRadius: BORDER_RADIUS - 3,
+              marginBottom: 4,
+            }}>
+            <Text
+              key={`_${index}`}
+              style={{
+                fontFamily: 'Poppins-Regular',
+                fontSize: 12,
+                color: '#EB2F96',
+              }}>
+              {item}
+            </Text>
+
+            <Entypo
+              onPress={() => {
+                let updatedList = searchState.searchText.filter(
+                  elem => elem != item,
+                );
+                setSearchState({...searchState, searchText: updatedList});
+                getPosts(
+                  updatedList,
+                  selectedFed,
+                  selectedUnits,
+                  selectedGroups,
+                  selectedPostCreatedBy,
+                  selectedHashtags,
+                  true
+                  );
+                // setSearchState({...searchState, searchInput: ''});
+              }}
+              name="cross"
+              size={18}
+              style={{paddingLeft: 7}}
+              color="#828282"
+            />
+          </View>
+        );
+      });
+    },
+    [searchState.searchText],
+  );
+
+  const filterGroupTextViewRenderer = useCallback(
+    arr => {
+      return arr.map((item, index) => {
+        return (
+          <View
+            key={`key_${index}`}
+            style={{
+              flexDirection: 'row',
+              backgroundColor: '#FFADD2',
+              borderWidth: 1,
+              borderColor: '#EB2F96',
+              marginHorizontal: 4,
+              paddingVertical: 4,
+              paddingHorizontal: 7,
+              borderRadius: BORDER_RADIUS - 3,
+              marginBottom: 4,
+            }}>
+            <Text
+              key={`_${index}`}
+              style={{
+                fontFamily: 'Poppins-Regular',
+                fontSize: 12,
+                color: '#EB2F96',
+              }}>
+              {item}
+            </Text>
+
+            <Entypo
+              onPress={() => {
+                let updatedList = selectedGroups.filter(elem => elem != item);
+                setSelectedGroups(updatedList);
+                getPosts(
+                  searchState.searchText,
+                  selectedFed,
+                  selectedUnits,
+                  updatedList,
+                  selectedPostCreatedBy,
+                  selectedHashtags,
+                  true
+                );
+                // setSearchState({...searchState, searchInput: ''});
+              }}
+              name="cross"
+              size={18}
+              style={{paddingLeft: 7}}
+              color="#828282"
+            />
+          </View>
+        );
+      });
+    },
+    [selectedGroups],
+  );
+
+  const filterUnitTextViewRenderer = useCallback(
+    arr => {
+      return arr.map((item, index) => {
+        return (
+          <View
+            key={`key_${index}`}
+            style={{
+              flexDirection: 'row',
+              backgroundColor: '#FFADD2',
+              borderWidth: 1,
+              borderColor: '#EB2F96',
+              marginHorizontal: 4,
+              paddingVertical: 4,
+              paddingHorizontal: 7,
+              borderRadius: BORDER_RADIUS - 3,
+              marginBottom: 4,
+            }}>
+            <Text
+              key={`_${index}`}
+              style={{
+                fontFamily: 'Poppins-Regular',
+                fontSize: 12,
+                color: '#EB2F96',
+              }}>
+              {item}
+            </Text>
+
+            <Entypo
+              onPress={() => {
+                let updatedList = selectedUnits.filter(elem => elem != item);
+                setSelectedUnits(updatedList);
+                getPosts(
+                  searchState.searchText,
+                  selectedFed,
+                  updatedList,
+                  selectedGroups,
+                  selectedPostCreatedBy,
+                  selectedHashtags,
+                  true
+                );
+                // setSearchState({...searchState, searchInput: ''});
+              }}
+              name="cross"
+              size={18}
+              style={{paddingLeft: 7}}
+              color="#828282"
+            />
+          </View>
+        );
+      });
+    },
+    [selectedUnits],
+  );
+
+  const filterFedTextViewRenderer = useCallback(
+    arr => {
+      return arr.map((item, index) => {
+        return (
+          <View
+            key={`key_${index}`}
+            style={{
+              flexDirection: 'row',
+              backgroundColor: '#FFADD2',
+              borderWidth: 1,
+              borderColor: '#EB2F96',
+              marginHorizontal: 4,
+              paddingVertical: 4,
+              paddingHorizontal: 7,
+              borderRadius: BORDER_RADIUS - 3,
+              marginBottom: 4,
+            }}>
+            <Text
+              key={`_${index}`}
+              style={{
+                fontFamily: 'Poppins-Regular',
+                fontSize: 12,
+                color: '#EB2F96',
+              }}>
+              {item}
+            </Text>
+
+            <Entypo
+              onPress={() => {
+                let updatedList = selectedFed.filter(elem => elem != item);
+                setSelectedFed(updatedList);
+                getPosts(
+                  searchState.searchText,
+                  updatedList,
+                  selectedUnits,
+                  selectedGroups,
+                  selectedPostCreatedBy,
+                  selectedHashtags,
+                  true
+                );
+                // setSearchState({...searchState, searchInput: ''});
+              }}
+              name="cross"
+              size={18}
+              style={{paddingLeft: 7}}
+              color="#828282"
+            />
+          </View>
+        );
+      });
+    },
+    [selectedFed],
+  );
+
+  const filterPostCreatedByTextViewRenderer = useCallback(
+    arr => {
+      return arr.map((item, index) => {
+        return (
+          <View
+            key={`key_${index}`}
+            style={{
+              flexDirection: 'row',
+              backgroundColor: '#FFADD2',
+              borderWidth: 1,
+              borderColor: '#EB2F96',
+              marginHorizontal: 4,
+              paddingVertical: 4,
+              paddingHorizontal: 7,
+              borderRadius: BORDER_RADIUS - 3,
+              marginBottom: 4,
+            }}>
+            <Text
+              key={`_${index}`}
+              style={{
+                fontFamily: 'Poppins-Regular',
+                fontSize: 12,
+                color: '#EB2F96',
+              }}>
+              {item}
+            </Text>
+
+            <Entypo
+              onPress={() => {
+                let updatedList = selectedPostCreatedBy.filter(elem => elem != item);
+                setSelectedPostCreatedBy(updatedList);
+                getPosts(
+                  searchState.searchText,
+                  selectedFed,
+                  selectedUnits,
+                  selectedGroups,
+                  updatedList,
+                  selectedHashtags,
+                  true
+                );
+                // setSearchState({...searchState, searchInput: ''});
+              }}
+              name="cross"
+              size={18}
+              style={{paddingLeft: 7}}
+              color="#828282"
+            />
+          </View>
+        );
+      });
+    },
+    [selectedPostCreatedBy],
+  );
+
+  const filterHashtagsTextViewRenderer = useCallback(
+    arr => {
+      return arr.map((item, index) => {
+        return (
+          <View
+            key={`key_${index}`}
+            style={{
+              flexDirection: 'row',
+              backgroundColor: '#FFADD2',
+              borderWidth: 1,
+              borderColor: '#EB2F96',
+              marginHorizontal: 4,
+              paddingVertical: 4,
+              paddingHorizontal: 7,
+              borderRadius: BORDER_RADIUS - 3,
+              marginBottom: 4,
+            }}>
+            <Text
+              key={`_${index}`}
+              style={{
+                fontFamily: 'Poppins-Regular',
+                fontSize: 12,
+                color: '#EB2F96',
+              }}>
+              {item}
+            </Text>
+
+            <Entypo
+              onPress={() => {
+                let updatedList = selectedHashtags.filter(elem => elem != item);
+                setSelectedHashtags(updatedList);
+                getPosts(
+                  searchState.searchText,
+                  selectedFed,
+                  selectedUnits,
+                  selectedGroups,
+                  selectedPostCreatedBy,
+                  updatedList,
+                  true
+                );
+                // setSearchState({...searchState, searchInput: ''});
+              }}
+              name="cross"
+              size={18}
+              style={{paddingLeft: 7}}
+              color="#828282"
+            />
+          </View>
+        );
+      });
+    },
+    [selectedHashtags],
+  );
+
   return (
     <View style={{flex: 1, backgroundColor: '#F2F2F2F2'}}>
       <Header
@@ -609,7 +1201,7 @@ return lister
         }}
       />
       {/* Sub Header */}
-      {loader == false ? (
+      {/* {loader == false ? (
         <SubHeader
           title="Posts"
           onPress={() => {
@@ -617,11 +1209,140 @@ return lister
             setCreatePostModal(true);
           }}
         />
-      ) : null}
+      ) : null} */}
 
 
 
-      <View style={{height: deviceHeight, width: deviceWidth}}>
+<View style={{paddingHorizontal: 10, paddingTop: 10}}>
+        <View style={styles.containerViewStyle}>
+          {searchVisible ? (
+            <>
+              <TextInput
+                placeholder="Seach Posts"
+                autoFocus
+                value={searchState.searchInput}
+                placeholderTextColor="#828282"
+                onSubmitEditing={() => {
+
+
+                  let text = searchState.searchInput;
+                  if (!text.replace(/\s/g, '').length) {
+                    console.log(
+                      'string only contains whitespace (ie. spaces, tabs or line breaks)',
+                    );
+                    toast('Please Enter Valid Text ');
+                    return;
+                  }
+
+
+
+                  let newList = [
+                    ...searchState.searchText,
+                    searchState.searchInput,
+                  ];
+                  setSearchState({searchInput: '', searchText: newList});
+                  getPosts(
+                    newList,
+                    selectedFed,
+                    selectedUnits,
+                    selectedGroups,
+                    selectedPostCreatedBy,
+                  );
+                }}
+                onChangeText={e => {
+                  setSearchState({...searchState, searchInput: e});
+                  // onSearch(e);
+                }}
+                style={{flex: 1, backgroundColor: '#fff'}}
+              />
+              <AntDesign
+                onPress={() => {
+                  setSearchVisible(false);
+                }}
+                name="search1"
+                size={20}
+                style={{paddingLef: 7}}
+                color="#828282"
+              />
+            </>
+          ) : (
+            <>
+              <Text
+                style={{
+                  fontFamily: 'Poppins-Medium',
+                  fontSize: 16,
+                  color: '#2E2E2E',
+                }}>
+                {'Posts'}
+              </Text>
+              <TouchableOpacity style={styles.createButtonStyle}>
+                <AntDesign
+                  onPress={() => {
+                    setSearchVisible(true);
+                  }}
+                  name="search1"
+                  size={20}
+                  style={{paddingLef: 7}}
+                  color="#47A7FF"
+                />
+                <AntDesign
+                  onPress={() => {
+                    setFilterModal(true);
+                    // toast("Coming Soon");
+                  }}
+                  name="filter"
+                  size={20}
+                  style={{paddingLeft: 10}}
+                  color="#47A7FF"
+                />
+              </TouchableOpacity>
+            </>
+          )}
+        </View>
+      </View>
+
+      {/* Text Renderer   */}
+
+      {(searchState.searchText.length >= 1 ||
+        selectedGroups.length >= 1 ||
+        selectedUnits.length >= 1 ||
+        selectedFed.length >= 1 ||
+        selectedPostCreatedBy.length >= 1 ||
+        selectedHashtags.length >= 1) && (
+        <View
+          style={{
+            borderWidth: 0.7,
+            borderColor: BOX_BORDER_COLOR,
+            marginHorizontal: 10,
+            borderRadius: BORDER_RADIUS,
+            paddingTop: 4,
+            marginTop: 7,
+            overflow: 'hidden',
+            backgroundColor: '#fff',
+          }}>
+          <ScrollView
+            style={{maxHeight: deviceHeight * 0.15}}
+            contentContainerStyle={{
+              flexDirection: 'row',
+              overflow: 'hidden',
+              flexWrap: 'wrap',
+              backgroundColor: '#fff',
+              borderRadius: BORDER_RADIUS,
+            }}>
+            {/* {searchTextViewRenderer(searchState.searchText)} */}
+            {searchTextViewRenderer(searchState.searchText)}
+            {filterGroupTextViewRenderer(selectedGroups)}
+            {filterUnitTextViewRenderer(selectedUnits)}
+            {filterFedTextViewRenderer(selectedFed)}
+            {filterPostCreatedByTextViewRenderer(selectedPostCreatedBy)}
+            {filterHashtagsTextViewRenderer(selectedHashtags)}
+          </ScrollView>
+        </View>
+      )}
+
+
+
+      <View style={{ flex: 1,}}>
         {loader ? (
           <PostShimmering />
         ) : (
@@ -646,6 +1367,12 @@ return lister
           />
         )}
         {/* </View> */}
+
+
+
+
+          <PlusBtn onPress={_createPostHandler} />
+    
 
         {imageView && (
           <View style={{flex: 1, width: '100%', height: '100%'}}>
@@ -685,7 +1412,29 @@ return lister
           />
         )}
 
+
+
         {createPostModal && <CreatePosts onClose={() => setCreatePostModal(false)} getPosts={getPosts} />}
+
+        {filterModal && (
+        <PostFilter
+          selectedFed={selectedFed}
+          setSelectedFed={setSelectedFed}
+          selectedGroups={selectedGroups}
+          setSelectedGroups={setSelectedGroups}
+          selectedUnits={selectedUnits}
+          setSelectedUnits={setSelectedUnits}
+          selectedPostCreatedBy={selectedPostCreatedBy}
+          setSelectedPostCreatedBy={setSelectedPostCreatedBy}
+          selectedHashtags={selectedHashtags}
+          setSelectedHashtags={setSelectedHashtags}
+          firstParam={searchState.searchText}
+          getPosts={getPosts}
+          date={date}
+          setDate={setDate}
+          onClose={() => setFilterModal(false)}
+        />
+      )}
       </View>
     </View>
   );
@@ -757,5 +1506,25 @@ const styles = StyleSheet.create({
     // paddingHorizontal: 10,
     paddingRight: 12,
     paddingLeft: 6,
+  },
+  createButtonStyle: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    // borderWidth: 1,
+    // borderColor: "#47A7FF",
+    borderRadius: BORDER_RADIUS,
+    height: 38,
+    paddingHorizontal: 14,
+  },
+  containerViewStyle: {
+    height: 58,
+    width: '100%',
+    backgroundColor: '#FFF',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+    borderRadius: BORDER_RADIUS,
   },
 });

@@ -11,8 +11,8 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import Splash from './Splash';
 import { setToken } from './src/redux/features/userDataSlice';
-// import FedCouncilList from './src/screens/circulars/federation_council_list/FedCouncilList';
-// import AddMemberInCouncil from './src/screens/circulars/federation_council_list/AddMemberInCouncil';
+import FedCouncilList from './src/screens/circulars/federation_council_list/FedCouncilList';
+import AddMemberInCouncil from './src/screens/circulars/federation_council_list/AddMemberInCouncil';
 // setToken
 const Stack = createNativeStackNavigator();
 
@@ -165,8 +165,8 @@ const App = () => {
         // User is signed in
         <>
         <Stack.Screen name="MainTabs" component={MainTabs} />
-        {/* <Stack.Screen name="FedCouncilList" component={FedCouncilList} /> */}
-        {/* <Stack.Screen name="AddMemberInCouncil" component={AddMemberInCouncil} /> */}
+        <Stack.Screen name="FedCouncilList" component={FedCouncilList} />
+        <Stack.Screen name="AddMemberInCouncil" component={AddMemberInCouncil} />
         </>
       )}
     </Stack.Navigator>
@@ -174,15 +174,15 @@ const App = () => {
   );
 
 
-  return(
-    <NavigationContainer>
-    <Stack.Navigator screenOptions={{headerShown: false,}} >
-      <Stack.Screen name="Splash" component={Splash} />
-      <Stack.Screen name="MainTabs" component={MainTabs} />
-      <Stack.Screen name="Login" component={Login} />
-    </Stack.Navigator>
-  </NavigationContainer>  
-  )
+  // return(
+  //   <NavigationContainer>
+  //   <Stack.Navigator screenOptions={{headerShown: false,}} >
+  //     <Stack.Screen name="Splash" component={Splash} />
+  //     <Stack.Screen name="MainTabs" component={MainTabs} />
+  //     <Stack.Screen name="Login" component={Login} />
+  //   </Stack.Navigator>
+  // </NavigationContainer>  
+  // )
 
 
     // if (splachLoader) {

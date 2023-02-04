@@ -54,7 +54,7 @@ const ViewAttendance = ({MEETING_ID, GROUP_ID, onClose}) => {
       let body = {
         // filter: ` AND MEETING_ID=${meetID}`,
         MEETING_ID: MEETING_ID,
-        GROUP_ID: GROUP_ID,
+        // GROUP_ID: GROUP_ID,
       };
       setLoader(true);
       let res = await apiCallPost(
@@ -122,11 +122,12 @@ const ViewAttendance = ({MEETING_ID, GROUP_ID, onClose}) => {
             data={data}
             // ItemSeparatorComponent={seperatorComponrnt}
             onScroll={ Animated.event([{nativeEvent: {contentOffset: {y: scrollY}}}], {useNativeDriver: true})}
-            // contentContainerStyle={{
-            //   paddingHorizontal: 20,
-            //   paddingVertical: 20,
-            //   width: '100%',
-            // }}
+            contentContainerStyle={{
+              paddingTop: 20,
+              // paddingHorizontal: 20,
+              // paddingVertical: 20,
+              // width: '100%',
+            }}
             renderItem={({item, index}) => {
               const inputRange = [-1, 0, ITEM_HEIGHT * index, ITEM_HEIGHT * (index + 2)]
 
@@ -140,7 +141,7 @@ const ViewAttendance = ({MEETING_ID, GROUP_ID, onClose}) => {
               <Animated.View style={[styles.checkBoxContainer, {transform: [{scale}], opacity}]}>
                 <Text
                   style={styles.indexNoStyle}>
-                  {index}
+                  {index + 1}
                 </Text>
                 <Text
                   style={styles.textStyle}>
@@ -204,7 +205,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around'
   },
   checkBoxContainer: {
-    elevation: 7,
+    elevation: 6,
     // shadowColor: '#52006A',
     shadowColor: '#000',
     alignItems: 'center',

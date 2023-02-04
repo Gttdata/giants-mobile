@@ -9,6 +9,7 @@ const BASE_URL = 'https://giantsdemo.uvtechsoft.com:8928/';
 // const BASE_URL = '192.168.29.196:4480/';
 const PRIMARY_COLOR = '#FF4B4B';
 const SECONDARY_COLOR = '#FF7A7A';
+const BOX_BORDER_COLOR= '#D9D9D9';
 
 const SHIMMERING_HIGHLITER = '#ffeded'
 
@@ -22,4 +23,4 @@ const {width, height} = Dimensions.get('screen');
 const deviceWidth = width;
 const deviceHeight = height;
 
-export {BORDER_RADIUS, BASE_URL, PRIMARY_COLOR, SECONDARY_COLOR, SHIMMERING_HIGHLITER, APIKEY, APPLICATION_KEY, deviceWidth , deviceHeight};
+export {BORDER_RADIUS, BASE_URL, PRIMARY_COLOR, SECONDARY_COLOR, BOX_BORDER_COLOR, SHIMMERING_HIGHLITER, APIKEY, APPLICATION_KEY, deviceWidth , deviceHeight};

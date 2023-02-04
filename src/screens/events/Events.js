@@ -6,6 +6,9 @@ import {
   Text,
   TouchableOpacity,
   View,
+  TextInput,
+  ScrollView,
+  Animated,
 } from 'react-native';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import Header2 from '../../components/Header2';
@@ -20,6 +23,7 @@ import {
   APPLICATION_KEY,
   BASE_URL,
   BORDER_RADIUS,
+  BOX_BORDER_COLOR,
   deviceHeight,
   deviceWidth,
   PRIMARY_COLOR,
@@ -28,7 +32,7 @@ import {
 import {Image} from 'react-native';
 import {apiCallPost} from '../../services/Services';
 import moment from 'moment';
-import {renderText} from '../../global/GlobalFunctions';
+import {renderText, toast} from '../../global/GlobalFunctions';
 import EventComment from './EventComment';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
 import AntDesign from 'react-native-vector-icons/AntDesign';
@@ -39,23 +43,44 @@ import FileViewer from 'react-native-file-viewer';
 import FullScreenLoader from '../../components/FullScreenLoader';
 import ImageShower from '../../components/ImageShower';
 import CreateEvent from './CreateEvent';
+import EventFilter from './EventFilter';
+import PlusBtn from '../../components/PlusBtn';
+import DeviceInfo from 'react-native-device-info';
 
-
-const PAGE_SIZE = 6;
-
-
+const PAGE_SIZE = 5;
 
 const Events = ({navigation}) => {
-
   const flatRef = useRef();
+
+  const animValue = useRef(new Animated.Value(0)).current;
+
+  //below states are for filter
+  const [date, setDate] = useState({
+    fromDate: null,
+    toDate: null,
+  });
+
+  const [selectedFed, setSelectedFed] = useState([]);
+  const [selectedGroups, setSelectedGroups] = useState([]);
+  const [selectedUnits, setSelectedUnits] = useState([]);
+  const [selectedHashtags, setSelectedHashtags] = useState([]);
+  const [selectedVenues, setSelectedVenues] = useState([]);
+
+  const [searchState, setSearchState] = useState({
+    searchInput: '',
+    searchText: [],
+  });
+
+  const [filterModal, setFilterModal] = useState(false);
+  //above states are for filter
+
+  const [searchVisible, setSearchVisible] = useState(false);
 
   const pageIndexRef = useRef(1);
   const lastPageIndexRef = useRef(4);
   const isLoadingRef = useRef(false);
 
   const [createEventModal, setCreateMeetingModal] = useState(false);
-
-
 
   const [likeLoader, setLikeLoader] = useState(false);
   const [eventData, setEventData] = useState([]);
@@ -73,23 +98,27 @@ const Events = ({navigation}) => {
 
   const [loaderAct, setLoaderAct] = useState(false);
 
-
-
   const _createEventHandler = () => {
-    navigation.navigate('CreateEvent_Stack');
+    // navigation.navigate('CreateEvent_Stack');
+    setCreateMeetingModal(true);
   };
 
   useEffect(() => {
     console.log('in effect event');
     const unsubscribe = navigation.addListener('blur', () => {
       setEventData([]);
+
+      setDate({fromDate: null, toDate: null});
+      setSelectedFed([]);
+      setSelectedUnits([]);
+      setSelectedGroups([]);
+      setSelectedVenues([]);
+      setSelectedHashtags([]);
       console.log('blur gets called in event');
     });
 
     return unsubscribe;
   }, []);
-
-
 
   useFocusEffect(
     useCallback(() => {
@@ -102,11 +131,18 @@ const Events = ({navigation}) => {
   const onRefresh = () => {
     // console.log("refreshing called");
     setRefreshing(true);
+
+    setSearchState({searchInput: '', searchText: []});
+    setSelectedGroups([]);
+    setSelectedUnits([]);
+    setSelectedFed([]);
+    setSelectedVenues([]);
+    setSelectedHashtags([]);
+    setDate({fromDate: null, toDate: null});
     setTimeout(() => {
-      _getEvents()
-      // pageIndex === 1 ? _getEvents() : setPageIndex(1);
+      _getEvents();
+      setRefreshing(false);
     }, 700);
-    setRefreshing(false);
   };
 
   const doIt = arrayJson => {
@@ -154,17 +190,141 @@ const Events = ({navigation}) => {
   console.log('\n\npageIndex', pageIndex);
   console.log('flatlist count', eventData.length);
 
-  const _getEvents = async () => {
+  const _getEvents = async (
+    searchTextArray,
+    selectedFd,
+    selectedUnt,
+    selectedGrp,
+    selectedVns,
+    selectedHts,
+    selectedDates,
+  ) => {
     try {
-
       setLoader(true);
-
 
       isLoadingRef.current = true;
       pageIndexRef.current = 1;
 
+      let searchFilter = '';
+      let temp = '';
+
+      if (searchTextArray?.length >= 1) {
+        searchFilter = ' AND ';
+
+        for (let i = 0; i < searchTextArray.length; i++) {
+          if (i == searchTextArray.length - 1) {
+            temp =
+              temp +
+              ` PROJECT_NAME like '%${searchTextArray[i]}%' OR VENUE like '%${searchTextArray[i]}%'`;
+            break;
+          }
+          temp =
+            temp +
+            ` PROJECT_NAME like '%${searchTextArray[i]}%' OR VENUE like '%${searchTextArray[i]}%' OR`;
+        }
+        searchFilter = searchFilter + '(' + temp + ')';
+      }
+
+      let selectedGroupsFilter = ' AND ';
+      let temp2 = '';
+      if (selectedGrp?.length >= 1) {
+        console.log('in selected group condition', selectedGrp);
+        for (let i = 0; i < selectedGrp.length; i++) {
+          if (i == selectedGrp.length - 1) {
+            temp2 = temp2 + ` GROUP_NAME like '%${selectedGrp[i]}%'`;
+            break;
+          }
+
+          temp2 = temp2 + ` GROUP_NAME like '%${selectedGrp[i]}%' OR`;
+        }
+
+        selectedGroupsFilter = selectedGroupsFilter + '(' + temp2 + ')';
+      }
+
+      let selectedUnitsFilter = ' AND ';
+      let temp3 = '';
+      if (selectedUnt?.length >= 1) {
+        console.log('in selected group condition', selectedUnt);
+        for (let i = 0; i < selectedUnt.length; i++) {
+          if (i == selectedUnt.length - 1) {
+            temp3 = temp3 + ` UNIT_NAME like '%${selectedUnt[i]}%'`;
+            break;
+          }
+
+          temp3 = temp3 + ` UNIT_NAME like '%${selectedUnt[i]}%' OR`;
+        }
+
+        selectedUnitsFilter = selectedUnitsFilter + '(' + temp3 + ')';
+      }
+
+      let selectedFedFilter = ' AND ';
+      let temp4 = '';
+      if (selectedFd?.length >= 1) {
+        console.log('in selected federation condition', selectedFd);
+        for (let i = 0; i < selectedFd.length; i++) {
+          if (i == selectedFd.length - 1) {
+            temp4 = temp4 + ` FEDERATION_NAME like '%${selectedFd[i]}%'`;
+            break;
+          }
+
+          temp4 = temp4 + ` FEDERATION_NAME like '%${selectedFd[i]}%' OR`;
+        }
+
+        selectedFedFilter = selectedFedFilter + '(' + temp4 + ')';
+      }
+
+      let selectedVenuesFilter = ' AND ';
+      let temp5 = '';
+      if (selectedVns?.length >= 1) {
+        console.log('in selected VENUE condition', selectedVns);
+        for (let i = 0; i < selectedVns.length; i++) {
+          if (i == selectedVns.length - 1) {
+            temp5 = temp5 + ` VENUE like '%${selectedVns[i]}%'`;
+            break;
+          }
+
+          temp5 = temp5 + ` VENUE like '%${selectedVns[i]}%' OR`;
+        }
+
+        selectedVenuesFilter = selectedVenuesFilter + '(' + temp5 + ')';
+      }
+
+      let selectedHashtagsFilter = ' AND ';
+      let temp6 = '';
+      if (selectedHts?.length >= 1) {
+        console.log('in selected group condition', selectedHts);
+        for (let i = 0; i < selectedHts.length; i++) {
+          if (i == selectedHts.length - 1) {
+            temp6 = temp6 + ` HASHTAGS like '%${selectedHts[i]}%'`;
+            break;
+          }
+
+          temp6 = temp6 + ` HASHTAGS like '%${selectedHts[i]}%' OR`;
+        }
+
+        selectedHashtagsFilter = selectedHashtagsFilter + '(' + temp6 + ')';
+      }
+
+      let dateFilter = '';
+      if (selectedDates && date.fromDate != null && date.toDate != null) {
+        dateFilter = ` AND ( (DATE BETWEEN '${moment(date.fromDate).format(
+          'YYYY-MM-DD',
+        )} 00:00:00' AND '${moment(date.toDate).format(
+          'YYYY-MM-DD',
+        )} 23:59:59') )`;
+      }
+
       let body = {
         // filter: " AND STATUS=1",
+        filter:
+          '' +
+          (searchTextArray?.length == 0 ? '' : searchFilter) +
+          (selectedGrp?.length >= 1 ? selectedGroupsFilter : '') +
+          (selectedUnt?.length >= 1 ? selectedUnitsFilter : '') +
+          (selectedFd?.length >= 1 ? selectedFedFilter : '') +
+          (selectedVns?.length >= 1 ? selectedVenuesFilter : '') +
+          (selectedHts?.length >= 1 ? selectedHashtagsFilter : '') +
+          (date.toDate != null ? dateFilter : ''),
         memberId: global.userID,
         pageIndex: 1,
         pageSize: PAGE_SIZE,
@@ -172,24 +332,172 @@ const Events = ({navigation}) => {
         sortValue: 'desc',
       };
       let result = await apiCallPost('api/groupProjectActivity/getUser', body);
-      // console.log('result of get Events', result);
+      console.log('result of get Events count count', result.count);
       if (result.code === 200) {
-     
-          // console.log('event data', result.data);
-          console.log('\n\npost count', result.count);
-          let eventArray = doIt(result.data);
-          setEventData(eventArray);
-          isLoadingRef.current = false;
-          let lastPageNumber = Math.ceil(result.count / PAGE_SIZE);
-          lastPageIndexRef.current = lastPageNumber;
-          return;
-        
+        // console.log('event data', result.data);
+        console.log('\n\npost count', result.count);
+        let eventArray = doIt(result.data);
+        setEventData(eventArray);
+        isLoadingRef.current = false;
+        let lastPageNumber = Math.ceil(result.count / PAGE_SIZE);
+        lastPageIndexRef.current = lastPageNumber;
+        return;
       }
     } catch (error) {
       console.error('get Events :', error);
     } finally {
       setLoader(false);
       setFooterLoader(false);
+    }
+  };
+
+  const loadMoreEvents = async pageIndex => {
+    try {
+      setFooterLoader(true);
+      isLoadingRef.current = true;
+
+      let searchFilter = ' AND';
+      let temp = '';
+      // console.log('arrrrr', searchState.searchText);
+      if (searchState.searchText.length >= 1) {
+        for (let i = 0; i < searchState.searchText.length; i++) {
+          if (i == searchState.searchText.length - 1) {
+            temp =
+              temp +
+              ` PROJECT_NAME like '%${searchState.searchText[i]}%' OR VENUE like '%${searchTextArray[i]}%'`;
+            break;
+          }
+          temp =
+            temp +
+            ` PROJECT_NAME like '%${searchState.searchText[i]}%' OR VENUE like '%${searchTextArray[i]}%' OR`;
+        }
+      }
+      searchFilter = searchFilter + temp;
+
+      let selectedGroupsFilter = ' AND ';
+      let temp2 = '';
+      console.log('selected groups length', selectedGroups.length);
+      console.log('selected groups data', selectedGroups);
+      if (selectedGroups.length >= 1) {
+        console.log('in selected group condition', selectedGroups);
+        for (let i = 0; i < selectedGroups.length; i++) {
+          if (i == selectedGroups.length - 1) {
+            temp2 = temp2 + ` GROUP_NAME like '%${selectedGroups[i]}%'`;
+            break;
+          }
+
+          temp2 = temp2 + ` GROUP_NAME like '%${selectedGroups[i]}%' OR`;
+        }
+
+        selectedGroupsFilter = selectedGroupsFilter + '(' + temp2 + ')';
+      }
+
+      let selectedUnitsFilter = ' AND ';
+      let temp3 = '';
+      if (selectedUnits?.length >= 1) {
+        console.log('in selected units condition', selectedUnits);
+        for (let i = 0; i < selectedUnits.length; i++) {
+          if (i == selectedUnits.length - 1) {
+            temp3 = temp3 + ` UNIT_NAME like '%${selectedUnits[i]}%'`;
+            break;
+          }
+
+          temp3 = temp3 + ` UNIT_NAME like '%${selectedUnits[i]}%' OR`;
+        }
+
+        selectedUnitsFilter = selectedUnitsFilter + '(' + temp3 + ')';
+      }
+
+      let selectedFedFilter = ' AND ';
+      let temp4 = '';
+      if (selectedFed?.length >= 1) {
+        console.log('in selected federation condition', selectedFed);
+        for (let i = 0; i < selectedFed.length; i++) {
+          if (i == selectedFed.length - 1) {
+            temp4 = temp4 + ` FEDERATION_NAME like '%${selectedFed[i]}%'`;
+            break;
+          }
+
+          temp4 = temp4 + ` FEDERATION_NAME like '%${selectedFed[i]}%' OR`;
+        }
+
+        selectedFedFilter = selectedFedFilter + '(' + temp4 + ')';
+      }
+
+      let selectedVenuesFilter = ' AND ';
+      let temp5 = '';
+      if (selectedVenues?.length >= 1) {
+        console.log('in selected VENUE condition', selectedVenues);
+        for (let i = 0; i < selectedVenues.length; i++) {
+          if (i == selectedVenues.length - 1) {
+            temp5 = temp5 + ` VENUE like '%${selectedVenues[i]}%'`;
+            break;
+          }
+
+          temp5 = temp5 + ` VENUE like '%${selectedVenues[i]}%' OR`;
+        }
+
+        selectedVenuesFilter = selectedVenuesFilter + '(' + temp5 + ')';
+      }
+
+      let selectedHashtagsFilter = ' AND ';
+      let temp6 = '';
+      if (selectedHashtags?.length >= 1) {
+        console.log(
+          'in selected selectedHashtagsFilter condition',
+          selectedHashtagsFilter,
+        );
+        for (let i = 0; i < selectedHashtags.length; i++) {
+          if (i == selectedHashtags.length - 1) {
+            temp6 = temp6 + ` HASHTAGS like '%${selectedHashtags[i]}%'`;
+            break;
+          }
+
+          temp6 = temp6 + ` HASHTAGS like '%${selectedHashtags[i]}%' OR`;
+        }
+
+        selectedHashtagsFilter = selectedHashtagsFilter + '(' + temp6 + ')';
+      }
+
+      let dateFilter = '';
+      if (date.fromDate != null && date.toDate != null) {
+        dateFilter = ` AND ( (DATE BETWEEN '${moment(date.fromDate).format(
+          'YYYY-MM-DD',
+        )} 00:00:00' AND '${moment(date.toDate).format(
+          'YYYY-MM-DD',
+        )} 23:59:59') )`;
+      }
+
+      let res = await apiCallPost('api/groupProjectActivity/getUser', {
+        filter:
+          '' +
+          (searchState.searchText.length == 0 ? '' : searchFilter) +
+          (selectedGroups.length >= 1 ? selectedGroupsFilter : '') +
+          (selectedUnits.length >= 1 ? selectedUnitsFilter : '') +
+          (selectedFed.length >= 1 ? selectedFedFilter : '') +
+          (selectedVenues.length >= 1 ? selectedVenuesFilter : '') +
+          (selectedHashtags.length >= 1 ? selectedHashtagsFilter : '') +
+          (date.toDate != null ? dateFilter : ''),
+        memberId: global.userID,
+        pageIndex: pageIndex,
+        pageSize: PAGE_SIZE,
+        sortKey: 'DATE',
+        sortValue: 'desc',
+      });
+
+      console.log('load more', res);
+
+      if (res.code === 200) {
+        console.log('hello', res.data.length);
+
+        let eventArray = doIt(res.data);
+        let arr = [...eventData, ...eventArray];
+        setEventData(arr);
+        isLoadingRef.current = false;
+        setFooterLoader(false);
+      }
+    } catch (error) {
+      console.error('load more', error);
     }
   };
 
@@ -288,9 +596,8 @@ const Events = ({navigation}) => {
       setLoaderAct(false);
       console.log('directory error', error);
     }
-
   };
-console.log('global.roleName',global.roleName);
+
   const _renderItem = useCallback(
     ({item, index}) => (
       <View
@@ -375,35 +682,35 @@ console.log('global.roleName',global.roleName);
               item.PHOTO1.trim() != ''
                 ? temp.push({
                     uri: BASE_URL + 'static/groupActivity/' + item.PHOTO1,
-                    descrip: item.DESCRIPTION1
+                    descrip: item.DESCRIPTION1,
                   })
                 : null;
 
               item.PHOTO2.trim() != ''
                 ? temp.push({
                     uri: BASE_URL + 'static/groupActivity/' + item.PHOTO2,
-                    descrip: item.DESCRIPTION2
+                    descrip: item.DESCRIPTION2,
                   })
                 : null;
 
               item.PHOTO3.trim() != ''
                 ? temp.push({
                     uri: BASE_URL + 'static/groupActivity/' + item.PHOTO3,
-                    descrip: item.DESCRIPTION3
+                    descrip: item.DESCRIPTION3,
                   })
                 : null;
 
               item.PHOTO4.trim() != ''
                 ? temp.push({
                     uri: BASE_URL + 'static/groupActivity/' + item.PHOTO4,
-                    descrip: item.DESCRIPTION4
+                    descrip: item.DESCRIPTION4,
                   })
                 : null;
 
               item.PHOTO5.trim() != ''
                 ? temp.push({
                     uri: BASE_URL + 'static/groupActivity/' + item.PHOTO5,
-                    descrip: item.DESCRIPTION5
+                    descrip: item.DESCRIPTION5,
                   })
                 : null;
 
@@ -414,9 +721,7 @@ console.log('global.roleName',global.roleName);
             <Image
               source={{
                 // uri: "http://giantsdemo.uvtechsoft.com:8928/static/postImages/P748140.jpg",
-                uri:
-                  `${BASE_URL}static/groupActivity/` +
-                  item.PHOTO1,
+                uri: `${BASE_URL}static/groupActivity/` + item.PHOTO1,
                 // uri:
                 //   'http://giantsdemo.uvtechsoft.com:8928/static/postImages/' +
                 //   item.IMAGE_URL1,
@@ -456,14 +761,13 @@ console.log('global.roleName',global.roleName);
         {/* HashTags */}
         <View
           style={{
-            marginBottom: 17,
+            marginBottom: 7,
             flexDirection: 'row',
             paddingRight: 10,
             overflow: 'hidden',
             flexWrap: 'wrap',
           }}>
           {renderText(item.HASHTAGS)}
-
         </View>
 
         {/* Responses */}
@@ -481,12 +785,11 @@ console.log('global.roleName',global.roleName);
               onPress={() => {
                 _likeButtonPressed(item);
               }}>
-
-{item.LIKE_STATUS === 1 ? (
-                  <AntDesign name="like1" size={18} color="#47A7FF" />
-                ) : (
-                  <AntDesign name="like2" size={18} color="#a9a9a9" />
-                )}
+              {item.LIKE_STATUS === 1 ? (
+                <AntDesign name="like1" size={18} color="#47A7FF" />
+              ) : (
+                <AntDesign name="like2" size={18} color="#a9a9a9" />
+              )}
               <Text style={[styles.svgBtnTextStyle, {paddingLeft: 4}]}>
                 {item.LIKE_COUNT}
               </Text>
@@ -524,8 +827,13 @@ console.log('global.roleName',global.roleName);
                 })
               }
               style={{flexDirection: 'row'}}>
-              <AntDesign name="upload" size={16} color="rgba(0,0,0,0.65)" style={{paddingRight:5}} />
-              <Text style={{fontFamily: 'Poppins-Regular', fontSize:12}}>
+              <AntDesign
+                name="upload"
+                size={16}
+                color="rgba(0,0,0,0.65)"
+                style={{paddingRight: 5}}
+              />
+              <Text style={{fontFamily: 'Poppins-Regular', fontSize: 12}}>
                 Upload Details
               </Text>
             </TouchableOpacity>
@@ -559,19 +867,23 @@ console.log('global.roleName',global.roleName);
               {item.PDF2.trim() != '' ? (
                 <>
                   <Entypo
-                  onPress={() => {
-                    downloadViewFile(item.PDF2);
-                    // setViewFile({visible: true, uri: item.PDF1})
-                  }}
+                    onPress={() => {
+                      downloadViewFile(item.PDF2);
+                      // setViewFile({visible: true, uri: item.PDF1})
+                    }}
                     name="attachment"
                     size={17}
                     color="#000000A6"
                     style={{paddingRight: 4}}
                   />
-                  <Text onPress={() => {
+                  <Text
+                    onPress={() => {
                       downloadViewFile(item.PDF2);
                       // setViewFile({visible: true, uri: item.PDF1})
-                    }} style={styles.detailTextStyle}>View File 2</Text>
+                    }}
+                    style={styles.detailTextStyle}>
+                    View File 2
+                  </Text>
                 </>
               ) : null}
             </View>
@@ -581,25 +893,6 @@ console.log('global.roleName',global.roleName);
     ),
     [eventData],
   );
-
-  const loadMoreEvents = async pageIndex => {
-    setFooterLoader(true);
-    isLoadingRef.current = true;
-
-    let res = await apiCallPost('api/groupProjectActivity/getUser', {
-      memberId: global.userID,
-      pageIndex: 1,
-      pageSize: PAGE_SIZE,
-      sortKey: 'DATE',
-      sortValue: 'desc',
-    });
-
-    let eventArray = doIt(res.data);
-    let arr = [...eventData, ...eventArray];
-    setEventData(arr);
-    isLoadingRef.current = false;
-    setFooterLoader(false);
-  };
 
   const onEndReached = () => {
     if (pageIndexRef.current >= lastPageIndexRef.current) return;
@@ -632,20 +925,437 @@ console.log('global.roleName',global.roleName);
           />
         </View>
       ),
-    [footerLoader]
+    [footerLoader],
+  );
+
+  const searchTextViewRenderer = useCallback(
+    arr => {
+      return arr.map((item, index) => {
+        return (
+          <View
+            key={`key_${index}`}
+            style={{
+              flexDirection: 'row',
+              backgroundColor: '#FFADD2',
+              borderWidth: 1,
+              borderColor: '#EB2F96',
+              marginHorizontal: 4,
+              paddingVertical: 4,
+              paddingHorizontal: 7,
+              borderRadius: BORDER_RADIUS - 3,
+              marginBottom: 4,
+            }}>
+            <Text
+              key={`_${index}`}
+              style={{
+                fontFamily: 'Poppins-Regular',
+                fontSize: 12,
+                color: '#EB2F96',
+              }}>
+              {item}
+            </Text>
+
+            <Entypo
+              onPress={() => {
+                let updatedList = searchState.searchText.filter(
+                  elem => elem != item,
+                );
+                setSearchState({...searchState, searchText: updatedList});
+                _getEvents(
+                  updatedList,
+                  selectedFed,
+                  selectedUnits,
+                  selectedGroups,
+                  selectedVenues,
+                  selectedHashtags,
+                  true,
+                );
+                // setSearchState({...searchState, searchInput: ''});
+              }}
+              name="cross"
+              size={18}
+              style={{paddingLeft: 7}}
+              color="#828282"
+            />
+          </View>
+        );
+      });
+    },
+    [searchState.searchText],
+  );
+
+  const filterGroupTextViewRenderer = useCallback(
+    arr => {
+      return arr.map((item, index) => {
+        return (
+          <View
+            key={`key_${index}`}
+            style={{
+              flexDirection: 'row',
+              backgroundColor: '#FFADD2',
+              borderWidth: 1,
+              borderColor: '#EB2F96',
+              marginHorizontal: 4,
+              paddingVertical: 4,
+              paddingHorizontal: 7,
+              borderRadius: BORDER_RADIUS - 3,
+              marginBottom: 4,
+            }}>
+            <Text
+              key={`_${index}`}
+              style={{
+                fontFamily: 'Poppins-Regular',
+                fontSize: 12,
+                color: '#EB2F96',
+              }}>
+              {item}
+            </Text>
+
+            <Entypo
+              onPress={() => {
+                let updatedList = selectedGroups.filter(elem => elem != item);
+                setSelectedGroups(updatedList);
+                _getEvents(
+                  searchState.searchText,
+                  selectedFed,
+                  selectedUnits,
+                  updatedList,
+                  selectedVenues,
+                  selectedHashtags,
+                  true,
+                );
+                // setSearchState({...searchState, searchInput: ''});
+              }}
+              name="cross"
+              size={18}
+              style={{paddingLeft: 7}}
+              color="#828282"
+            />
+          </View>
+        );
+      });
+    },
+    [selectedGroups],
+  );
+
+  const filterUnitTextViewRenderer = useCallback(
+    arr => {
+      return arr.map((item, index) => {
+        return (
+          <View
+            key={`key_${index}`}
+            style={{
+              flexDirection: 'row',
+              backgroundColor: '#FFADD2',
+              borderWidth: 1,
+              borderColor: '#EB2F96',
+              marginHorizontal: 4,
+              paddingVertical: 4,
+              paddingHorizontal: 7,
+              borderRadius: BORDER_RADIUS - 3,
+              marginBottom: 4,
+            }}>
+            <Text
+              key={`_${index}`}
+              style={{
+                fontFamily: 'Poppins-Regular',
+                fontSize: 12,
+                color: '#EB2F96',
+              }}>
+              {item}
+            </Text>
+
+            <Entypo
+              onPress={() => {
+                let updatedList = selectedUnits.filter(elem => elem != item);
+                setSelectedUnits(updatedList);
+                _getEvents(
+                  searchState.searchText,
+                  selectedFed,
+                  updatedList,
+                  selectedGroups,
+                  selectedVenues,
+                  selectedHashtags,
+                  true,
+                );
+                // setSearchState({...searchState, searchInput: ''});
+              }}
+              name="cross"
+              size={18}
+              style={{paddingLeft: 7}}
+              color="#828282"
+            />
+          </View>
+        );
+      });
+    },
+    [selectedUnits],
+  );
+
+  const filterFedTextViewRenderer = useCallback(
+    arr => {
+      return arr.map((item, index) => {
+        return (
+          <View
+            key={`key_${index}`}
+            style={{
+              flexDirection: 'row',
+              backgroundColor: '#FFADD2',
+              borderWidth: 1,
+              borderColor: '#EB2F96',
+              marginHorizontal: 4,
+              paddingVertical: 4,
+              paddingHorizontal: 7,
+              borderRadius: BORDER_RADIUS - 3,
+              marginBottom: 4,
+            }}>
+            <Text
+              key={`_${index}`}
+              style={{
+                fontFamily: 'Poppins-Regular',
+                fontSize: 12,
+                color: '#EB2F96',
+              }}>
+              {item}
+            </Text>
+
+            <Entypo
+              onPress={() => {
+                let updatedList = selectedFed.filter(elem => elem != item);
+                setSelectedFed(updatedList);
+                _getEvents(
+                  searchState.searchText,
+                  updatedList,
+                  selectedUnits,
+                  selectedGroups,
+                  selectedVenues,
+                  selectedHashtags,
+                  true,
+                );
+                // setSearchState({...searchState, searchInput: ''});
+              }}
+              name="cross"
+              size={18}
+              style={{paddingLeft: 7}}
+              color="#828282"
+            />
+          </View>
+        );
+      });
+    },
+    [selectedFed],
+  );
+
+  const filterVenueTextViewRenderer = useCallback(
+    arr => {
+      return arr.map((item, index) => {
+        return (
+          <View
+            key={`key_${index}`}
+            style={{
+              flexDirection: 'row',
+              backgroundColor: '#FFADD2',
+              borderWidth: 1,
+              borderColor: '#EB2F96',
+              marginHorizontal: 4,
+              paddingVertical: 4,
+              paddingHorizontal: 7,
+              borderRadius: BORDER_RADIUS - 3,
+              marginBottom: 4,
+            }}>
+            <Text
+              key={`_${index}`}
+              style={{
+                fontFamily: 'Poppins-Regular',
+                fontSize: 12,
+                color: '#EB2F96',
+              }}>
+              {item}
+            </Text>
+
+            <Entypo
+              onPress={() => {
+                let updatedList = selectedVenues.filter(elem => elem != item);
+                setSelectedVenues(updatedList);
+                _getEvents(
+                  searchState.searchText,
+                  selectedFed,
+                  selectedUnits,
+                  selectedGroups,
+                  updatedList,
+                  selectedHashtags,
+                  true,
+                );
+                // setSearchState({...searchState, searchInput: ''});
+              }}
+              name="cross"
+              size={18}
+              style={{paddingLeft: 7}}
+              color="#828282"
+            />
+          </View>
+        );
+      });
+    },
+    [selectedVenues],
+  );
+
+  const filterHashtagsTextViewRenderer = useCallback(
+    arr => {
+      return arr.map((item, index) => {
+        return (
+          <View
+            key={`key_${index}`}
+            style={{
+              flexDirection: 'row',
+              backgroundColor: '#FFADD2',
+              borderWidth: 1,
+              borderColor: '#EB2F96',
+              marginHorizontal: 4,
+              paddingVertical: 4,
+              paddingHorizontal: 7,
+              borderRadius: BORDER_RADIUS - 3,
+              marginBottom: 4,
+            }}>
+            <Text
+              key={`_${index}`}
+              style={{
+                fontFamily: 'Poppins-Regular',
+                fontSize: 12,
+                color: '#EB2F96',
+              }}>
+              {item}
+            </Text>
+
+            <Entypo
+              onPress={() => {
+                let updatedList = selectedHashtags.filter(elem => elem != item);
+                setSelectedHashtags(updatedList);
+                _getEvents(
+                  searchState.searchText,
+                  selectedFed,
+                  selectedUnits,
+                  selectedGroups,
+                  selectedVenues,
+                  updatedList,
+                  true,
+                );
+                // setSearchState({...searchState, searchInput: ''});
+              }}
+              name="cross"
+              size={18}
+              style={{paddingLeft: 7}}
+              color="#828282"
+            />
+          </View>
+        );
+      });
+    },
+    [selectedVenues],
   );
 
   return (
     <View style={{flex: 1, backgroundColor: '#FAFAFA'}}>
-      <Header getOut={() => {
-        // navigation.navigate('Login')
-      }
-        } />
-      {(loader == false && global.roleName == 'Federation President') ||
+      <Animated.View style={{height: 120, backgroundColor: '#FAFAFA'}}>
+        <Header
+          getOut={() => {
+            // navigation.navigate('Login')
+          }}
+        />
+        {/* {(loader == false && global.roleName == 'Federation President') ||
       global.roleName == 'Group President' ||
       global.roleName == 'Unit Director' ? (
         <SubHeader title="Events" onPress={() => setCreateMeetingModal(true)} />
-      ) : null}
+      ) : null} */}
+
+        <View style={{paddingHorizontal: 10, paddingTop: 10}}>
+          <View style={styles.containerViewStyle}>
+            {searchVisible ? (
+              <>
+                <TextInput
+                  placeholder="Seach Events"
+                  autoFocus
+                  value={searchState.searchInput}
+                  placeholderTextColor="#828282"
+                  onSubmitEditing={() => {
+                    //do here checking for
+
+                    let text = searchState.searchInput;
+                    if (!text.replace(/\s/g, '').length) {
+                      console.log(
+                        'string only contains whitespace (ie. spaces, tabs or line breaks)',
+                      );
+                      toast('Please Enter Valid Text ');
+                      return;
+                    }
+
+                    let newList = [
+                      ...searchState.searchText,
+                      searchState.searchInput,
+                    ];
+                    setSearchState({searchInput: '', searchText: newList});
+                    _getEvents(
+                      newList,
+                      selectedFed,
+                      selectedUnits,
+                      selectedGroups,
+                      selectedVenues,
+                    );
+                  }}
+                  onChangeText={e => {
+                    setSearchState({...searchState, searchInput: e});
+                    // onSearch(e);
+                  }}
+                  style={{flex: 1, backgroundColor: '#fff'}}
+                />
+                <AntDesign
+                  onPress={() => {
+                    setSearchVisible(false);
+                  }}
+                  name="search1"
+                  size={20}
+                  style={{paddingLef: 7}}
+                  color="#828282"
+                />
+              </>
+            ) : (
+              <>
+                <Text
+                  style={{
+                    fontFamily: 'Poppins-Medium',
+                    fontSize: 16,
+                    color: '#2E2E2E',
+                  }}>
+                  {'Events'}
+                </Text>
+                <TouchableOpacity style={styles.createButtonStyle}>
+                  <AntDesign
+                    onPress={() => {
+                      setSearchVisible(true);
+                    }}
+                    name="search1"
+                    size={20}
+                    style={{paddingLef: 7}}
+                    color="#47A7FF"
+                  />
+                  <AntDesign
+                    onPress={() => {
+                      setFilterModal(true);
+                      // toast("Coming Soon");
+                    }}
+                    name="filter"
+                    size={20}
+                    style={{paddingLeft: 10}}
+                    color="#47A7FF"
+                  />
+                </TouchableOpacity>
+              </>
+            )}
+          </View>
+        </View>
+      </Animated.View>
+
+      {/* Text Renderer   */}
 
       {commentModal.visible && (
         <EventComment
@@ -672,26 +1382,87 @@ console.log('global.roleName',global.roleName);
         {loaderAct && <FullScreenLoader />}
         {/* {loader && <FullScreenLoader />} */}
         {/* {loader && <PostShimmering />} */}
-       { loader ? (<PostShimmering/>) :  <FlatList
-          data={eventData}
-          // estimatedItemSize={500}
-          showsVerticalScrollIndicator={false}
-          ItemSeparatorComponent={() => (
-            <View
-              style={{height: 10, backgroundColor: '#FAFAFA', width: '100%'}}
-            />
-          )}
-          ref={flatRef}
-          keyExtractor={(_, index) => `keys_${index}`}
-          ListFooterComponent={ListFooterComponent}
-          contentContainerStyle={{paddingBottom: 146}}
-          onEndReached={onEndReached}
-          onEndReachedThreshold={0.4}
-          refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-          }
-          renderItem={_renderItem}
-        />}
+        {loader ? (
+          <PostShimmering />
+        ) : (
+          <FlatList
+            data={eventData}
+            // estimatedItemSize={500}
+            ListHeaderComponent={
+              <>
+                {(searchState.searchText.length >= 1 ||
+                  selectedGroups.length >= 1 ||
+                  selectedUnits.length >= 1 ||
+                  selectedFed.length >= 1 ||
+                  selectedVenues.length >= 1 ||
+                  selectedHashtags.length >= 1) && (
+                  <View
+                    style={{
+                      borderWidth: 0.7,
+                      borderColor: BOX_BORDER_COLOR,
+                      marginHorizontal: 20,
+                      borderRadius: BORDER_RADIUS,
+                      paddingTop: 4,
+                      marginTop: 7,
+                      overflow: 'hidden',
+                      backgroundColor: '#fff',
+                    }}>
+                    <ScrollView
+                      style={{maxHeight: deviceHeight * 0.15}}
+                      contentContainerStyle={{
+                        flexDirection: 'row',
+                        overflow: 'hidden',
+                        flexWrap: 'wrap',
+                        backgroundColor: '#fff',
+                        borderRadius: BORDER_RADIUS,
+                      }}>
+                      {/* {searchTextViewRenderer(searchState.searchText)} */}
+                      {searchTextViewRenderer(searchState.searchText)}
+                      {filterGroupTextViewRenderer(selectedGroups)}
+                      {filterUnitTextViewRenderer(selectedUnits)}
+                      {filterFedTextViewRenderer(selectedFed)}
+                      {filterVenueTextViewRenderer(selectedVenues)}
+                      {filterHashtagsTextViewRenderer(selectedHashtags)}
+                    </ScrollView>
+                  </View>
+                )}
+              </>
+            }
+            bounces={false}
+            onMomentumScrollBegin={e => {
+              console.log('onMomentumScrollBegin fired');
+              Animated.timing(animValue, {
+                toValue: 25,
+                duration: 900,
+                useNativeDriver: true,
+              }).start();
+            }}
+            onMomentumScrollEnd={e => {
+              console.log('onMomentumScrollEnd fired');
+              Animated.timing(animValue, {
+                toValue: 0,
+                duration: 900,
+                useNativeDriver: true,
+              }).start();
+            }}
+            showsVerticalScrollIndicator={false}
+            ItemSeparatorComponent={() => (
+              <View
+                style={{height: 10, backgroundColor: '#FAFAFA', width: '100%'}}
+              />
+            )}
+            ref={flatRef}
+            keyExtractor={(_, index) => `keys_${index}`}
+            ListFooterComponent={ListFooterComponent}
+            contentContainerStyle={{paddingBottom: 146}}
+            onEndReached={onEndReached}
+            onEndReachedThreshold={0.4}
+            refreshControl={
+              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+            }
+            renderItem={_renderItem}
+          />
+        )}
       </View>
 
       {/* {imageView.visible && (
@@ -709,12 +1480,59 @@ console.log('global.roleName',global.roleName);
           />
         </View>
       )} */}
-{createEventModal && (<CreateEvent getEV={_getEvents}  onClose={() => setCreateMeetingModal(false)} />)}
 
+      {global.roleName == 'Federation President' ||
+      global.roleName == 'Group President' ||
+      global.roleName == 'Unit Director' ? (
+        <Animated.View
+          style={{
+            backgroundColor: '#FAFAFA',
+            transform: [
+              {
+                rotate: animValue.interpolate({
+                  inputRange: [0, 25],
+                  outputRange: ['0deg', '90deg'],
+                }),
+              },
+            ],
+          }}>
+          <PlusBtn onPress={_createEventHandler} />
+        </Animated.View>
+      ) : null}
 
+      {createEventModal && (
+        <CreateEvent
+          getEV={_getEvents}
+          onClose={() => setCreateMeetingModal(false)}
+        />
+      )}
 
+      {imageView.visible && (
+        <ImageShower
+          data={imageView.data}
+          onClose={() => setImageView({visible: false, data: []})}
+        />
+      )}
 
-{imageView.visible && (<ImageShower data={imageView.data} onClose={() => setImageView({visible: false, data:[]})} />)}
+      {filterModal && (
+        <EventFilter
+          selectedFed={selectedFed}
+          setSelectedFed={setSelectedFed}
+          selectedGroups={selectedGroups}
+          setSelectedGroups={setSelectedGroups}
+          selectedUnits={selectedUnits}
+          setSelectedUnits={setSelectedUnits}
+          selectedVenues={selectedVenues}
+          setSelectedVenues={setSelectedVenues}
+          selectedHashtags={selectedHashtags}
+          setSelectedHashtags={setSelectedHashtags}
+          firstParam={searchState.searchText}
+          _getEvents={_getEvents}
+          date={date}
+          setDate={setDate}
+          onClose={() => setFilterModal(false)}
+        />
+      )}
     </View>
   );
 };
@@ -750,5 +1568,25 @@ const styles = StyleSheet.create({
     fontFamily: 'Poppins-Regular',
     fontSize: 12.7,
     color: '#A9A9A9',
+  },
+  createButtonStyle: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    // borderWidth: 1,
+    // borderColor: "#47A7FF",
+    borderRadius: BORDER_RADIUS,
+    height: 38,
+    paddingHorizontal: 14,
+  },
+  containerViewStyle: {
+    height: 58,
+    width: '100%',
+    backgroundColor: '#FFF',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+    borderRadius: BORDER_RADIUS,
   },
 });

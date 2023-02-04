@@ -6,7 +6,9 @@ import {
   RefreshControl,
   PermissionsAndroid,
   ActivityIndicator,
-  Animated
+  Animated,
+  TouchableOpacity,
+  TextInput,
 } from 'react-native';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import Header from '../../components/Header';
@@ -14,6 +16,7 @@ import SubHeader from '../../components/SubHeader';
 import {
   BASE_URL,
   BORDER_RADIUS,
+  BOX_BORDER_COLOR,
   deviceHeight,
   deviceWidth,
   PRIMARY_COLOR,
@@ -34,15 +37,48 @@ import CreateCircular from './CreateCircular';
 import ViewCircular from './ViewCircular';
 import RNHTMLtoPDF from 'react-native-html-to-pdf';
 import RNFS from 'react-native-fs';
-import FileViewer from "react-native-file-viewer";
+import FileViewer from 'react-native-file-viewer';
+import PlusBtn from '../../components/PlusBtn';
+import AntDesign from 'react-native-vector-icons/AntDesign';
+import CircularFilter from './CircularFilter';
+import {ScrollView} from 'react-native';
+import moment from 'moment';
+import { toast } from '../../global/GlobalFunctions';
+// import {transform} from '@babel/core';
+// import Animated , {useAnimatedScrollHandler, useSharedValue, withTiming, useAnimatedStyle, } from 'react-native-reanimated';
 
-const PAGE_SIZE = 6;
+const PAGE_SIZE = 5;
 
 const Circulars = ({navigation}) => {
   const flatRef = useRef();
   const pageIndexRef = useRef(1);
   const lastPageIndexRef = useRef(4);
   const isLoadingRef = useRef(false);
+
+  // const Y = useSharedValue(50);
+  const Y = useRef(new Animated.Value(0)).current;
+
+  //below states are for filter
+  const [date, setDate] = useState({
+    fromDate: null,
+    toDate: null,
+  });
+
+  const [selectedFed, setSelectedFed] = useState([]);
+  const [selectedGroups, setSelectedGroups] = useState([]);
+  const [selectedUnits, setSelectedUnits] = useState([]);
+  const [selectedCirculars, setSelectedCirculars] = useState([]);
+  const [selectedVenues, setSelectedVenues] = useState([]);
+
+  const [searchState, setSearchState] = useState({
+    searchInput: '',
+    searchText: [],
+  }); 
+
+  const [filterModal, setFilterModal] = useState(false);
+  //above states are for filter
+
+  const [searchVisible, setSearchVisible] = useState(false);
 
   const [circularViewModal, setCircularViewModal] = useState({
     visible: false,
@@ -64,6 +100,12 @@ const Circulars = ({navigation}) => {
     const unsubscribe = navigation.addListener('blur', () => {
       setPageIndex(1);
       setCircularData([]);
+      setSearchState({searchInput: '', searchText: []});
+      setDate({fromDate: null, toDate: null});
+      setSelectedFed([]);
+      setSelectedUnits([]);
+      setSelectedGroups([]);
+      setSelectedCirculars([]);
     });
 
     return unsubscribe;
@@ -83,6 +125,13 @@ const Circulars = ({navigation}) => {
   const onRefresh = () => {
     // console.log("refreshing called");
     setRefreshing(true);
+    setSearchState({searchInput: '', searchText: []});
+    setSelectedGroups([]);
+    setSelectedUnits([]);
+    setSelectedFed([]);
+    setSelectedVenues([]);
+    setSelectedCirculars([]);
+    setDate({fromDate: null, toDate: null});
     _getCirculars();
     setTimeout(() => {
       setRefreshing(false);
@@ -90,11 +139,20 @@ const Circulars = ({navigation}) => {
   };
 
   const _createCircularHandler = useCallback(() => {
-    navigation.navigate('CreateCircular_Stack');
+    // navigation.navigate('CreateCircular_Stack');
+    setCreateCircularModal(true);
   }, []);
 
   // console.log('flatlist count', circularData.length);
-  const _getCirculars = async () => {
+  const _getCirculars = async (
+    searchTextArray,
+    selectedFd,
+    selectedUnt,
+    selectedGrp,
+    selectedVns,
+    selectedCrs,
+    selectedDates,
+  ) => {
     try {
       if (pageIndex === 1) {
         setLoader(true);
@@ -105,8 +163,109 @@ const Circulars = ({navigation}) => {
       isLoadingRef.current = true;
       pageIndexRef.current = 1;
 
+      let searchFilter = '';
+      let temp = '';
+
+      if (searchTextArray?.length >= 1) {
+        searchFilter = ' AND ';
+
+        for (let i = 0; i < searchTextArray.length; i++) {
+          if (i == searchTextArray.length - 1) {
+            temp =
+              temp +
+              ` CREATOR_NAME like '%${searchTextArray[i]}%'  OR SUBJECT like '%${searchTextArray[i]}%'`;
+            break;
+          }
+          temp =
+            temp +
+            ` CREATOR_NAME like '%${searchTextArray[i]}%' OR SUBJECT like '%${searchTextArray[i]}%' OR`;
+        }
+        searchFilter = searchFilter + '(' + temp + ')';
+      }
+
+      let selectedGroupsFilter = ' AND ';
+      let temp2 = '';
+      if (selectedGrp?.length >= 1) {
+        console.log('in selected group condition', selectedGrp);
+        for (let i = 0; i < selectedGrp.length; i++) {
+          if (i == selectedGrp.length - 1) {
+            temp2 = temp2 + ` GROUP_NAME like '%${selectedGrp[i]}%'`;
+            break;
+          }
+
+          temp2 = temp2 + ` GROUP_NAME like '%${selectedGrp[i]}%' OR`;
+        }
+
+        selectedGroupsFilter = selectedGroupsFilter + '(' + temp2 + ')';
+      }
+
+      let selectedUnitsFilter = ' AND ';
+      let temp3 = '';
+      if (selectedUnt?.length >= 1) {
+        console.log('in selected group condition', selectedUnt);
+        for (let i = 0; i < selectedUnt.length; i++) {
+          if (i == selectedUnt.length - 1) {
+            temp3 = temp3 + ` UNIT_NAME like '%${selectedUnt[i]}%'`;
+            break;
+          }
+
+          temp3 = temp3 + ` UNIT_NAME like '%${selectedUnt[i]}%' OR`;
+        }
+
+        selectedUnitsFilter = selectedUnitsFilter + '(' + temp3 + ')';
+      }
+
+      let selectedFedFilter = ' AND ';
+      let temp4 = '';
+      if (selectedFd?.length >= 1) {
+        console.log('in selected federation condition', selectedFd);
+        for (let i = 0; i < selectedFd.length; i++) {
+          if (i == selectedFd.length - 1) {
+            temp4 = temp4 + ` FEDERATION_NAME like '%${selectedFd[i]}%'`;
+            break;
+          }
+
+          temp4 = temp4 + ` FEDERATION_NAME like '%${selectedFd[i]}%' OR`;
+        }
+
+        selectedFedFilter = selectedFedFilter + '(' + temp4 + ')';
+      }
+
+      let selectedCircularsFilter = ' AND ';
+      let temp6 = '';
+      if (selectedCrs?.length >= 1) {
+        console.log('in selected group condition', selectedCrs);
+        for (let i = 0; i < selectedCrs.length; i++) {
+          if (i == selectedCrs.length - 1) {
+            temp6 = temp6 + ` CIRCULAR_TYPE_NAME like '%${selectedCrs[i]}%'`;
+            break;
+          }
+
+          temp6 = temp6 + ` CIRCULAR_TYPE_NAME like '%${selectedCrs[i]}%' OR`;
+        }
+
+        selectedCircularsFilter = selectedCircularsFilter + '(' + temp6 + ')';
+      }
+
+      let dateFilter = '';
+      if (selectedDates && date.fromDate != null && date.toDate != null) {
+        dateFilter = ` AND ( (DATE BETWEEN '${moment(date.fromDate).format(
+          'YYYY-MM-DD',
+        )} 00:00:00' AND '${moment(date.toDate).format(
+          'YYYY-MM-DD',
+        )} 23:59:59') )`;
+      }
+
       let body = {
-        filter: '',
+        // filter: '',
+        filter:
+          '' +
+          (searchTextArray?.length == 0 ? '' : searchFilter) +
+          (selectedGrp?.length >= 1 ? selectedGroupsFilter : '') +
+          (selectedUnt?.length >= 1 ? selectedUnitsFilter : '') +
+          (selectedFd?.length >= 1 ? selectedFedFilter : '') +
+          (selectedCrs?.length >= 1 ? selectedCircularsFilter : '') +
+          (date.toDate != null ? dateFilter : ''),
         pageIndex: 1,
         pageSize: PAGE_SIZE,
         sortKey: 'CREATED_MODIFIED_DATE',
@@ -115,7 +274,8 @@ const Circulars = ({navigation}) => {
 
       let res = await apiCallPost('api/circular/get', body);
 
-      console.log('res getCirculars', res);
+      console.log('res getCirculars', res.count);
+      console.log('res getCirculars code', res.code);
       if (res.code === 200) {
         if (pageIndex === 1) {
           setCircularData(res.data);
@@ -136,6 +296,127 @@ const Circulars = ({navigation}) => {
       setLoader(false);
       setFooterLoader(false);
     }
+  };
+
+  const loadMoreCirculars = async pageIndex => {
+    setFooterLoader(true);
+    isLoadingRef.current = true;
+
+    try {
+      let searchFilter = ' AND';
+      let temp = '';
+      // console.log('arrrrr', searchState.searchText);
+      if (searchState.searchText.length >= 1) {
+        for (let i = 0; i < searchState.searchText.length; i++) {
+          if (i == searchState.searchText.length - 1) {
+            temp = temp + ` CREATOR_NAME like '%${searchState.searchText[i]}%'`;
+            break;
+          }
+          temp = temp + ` CREATOR_NAME like '%${searchState.searchText[i]}%' OR`;
+        }
+      }
+      console.log('searchState',searchState);
+      searchFilter = searchFilter + temp;
+  
+      let selectedGroupsFilter = ' AND ';
+      let temp2 = '';
+      console.log('selected groups length', selectedGroups.length);
+      console.log('selected groups data', selectedGroups);
+      if (selectedGroups.length >= 1) {
+        console.log('in selected group condition', selectedGroups);
+        for (let i = 0; i < selectedGroups.length; i++) {
+          if (i == selectedGroups.length - 1) {
+            temp2 = temp2 + ` GROUP_NAME like '%${selectedGroups[i]}%'`;
+            break;
+          }
+  
+          temp2 = temp2 + ` GROUP_NAME like '%${selectedGroups[i]}%' OR`;
+        }
+  
+        selectedGroupsFilter = selectedGroupsFilter + '(' + temp2 + ')';
+      }
+  
+      let selectedUnitsFilter = ' AND ';
+      let temp3 = '';
+      if (selectedUnits?.length >= 1) {
+        console.log('in selected units condition', selectedUnits);
+        for (let i = 0; i < selectedUnits.length; i++) {
+          if (i == selectedUnits.length - 1) {
+            temp3 = temp3 + ` UNIT_NAME like '%${selectedUnits[i]}%'`;
+            break;
+          }
+  
+          temp3 = temp3 + ` UNIT_NAME like '%${selectedUnits[i]}%' OR`;
+        }
+  
+        selectedUnitsFilter = selectedUnitsFilter + '(' + temp3 + ')';
+      }
+  
+      let selectedFedFilter = ' AND ';
+      let temp4 = '';
+      if (selectedFed?.length >= 1) {
+        console.log('in selected federation condition', selectedFed);
+        for (let i = 0; i < selectedFed.length; i++) {
+          if (i == selectedFed.length - 1) {
+            temp4 = temp4 + ` FEDERATION_NAME like '%${selectedFed[i]}%'`;
+            break;
+          }
+  
+          temp4 = temp4 + ` FEDERATION_NAME like '%${selectedFed[i]}%' OR`;
+        }
+  
+        selectedFedFilter = selectedFedFilter + '(' + temp4 + ')';
+      }
+  
+      let selectedCircularsFilter = ' AND ';
+      let temp6 = '';
+      if (selectedCirculars?.length >= 1) {
+        // console.log('in selected group condition', selecteselectedHashtagsdHts);
+        for (let i = 0; i < selectedCirculars.length; i++) {
+          if (i == selectedCirculars.length - 1) {
+            temp6 = temp6 + ` HASHTAGS like '%${selectedCirculars[i]}%'`;
+            break;
+          }
+  
+          temp6 = temp6 + ` HASHTAGS like '%${selectedCirculars[i]}%' OR`;
+        }
+  
+        selectedCircularsFilter = selectedCircularsFilter + '(' + temp6 + ')';
+      }
+  
+      let dateFilter = '';
+      if (date.fromDate != null && date.toDate != null) {
+        dateFilter = ` AND ( (DATE BETWEEN '${moment(date.fromDate).format(
+          'YYYY-MM-DD',
+        )} 00:00:00' AND '${moment(date.toDate).format(
+          'YYYY-MM-DD',
+        )} 23:59:59') )`;
+      }
+  
+      let res = await apiCallPost('api/circular/get', {
+        // filter: '',
+        filter:
+          '' +
+          (searchState.searchText.length == 0 ? '' : searchFilter) +
+          (selectedGroups.length >= 1 ? selectedGroupsFilter : '') +
+          (selectedUnits.length >= 1 ? selectedUnitsFilter : '') +
+          (selectedFed.length >= 1 ? selectedFedFilter : '') +
+          (selectedCirculars.length >= 1 ? selectedCircularsFilter : '') +
+          (date.toDate != null ? dateFilter : ''),
+        pageIndex: pageIndex,
+        pageSize: PAGE_SIZE,
+        sortKey: 'CREATED_MODIFIED_DATE',
+        sortValue: 'desc',
+      });
+             
+      setCircularData([...circularData, ...res.data]);
+      isLoadingRef.current = false;
+      setFooterLoader(false);
+    } catch (error) {
+      console.error('load more ',error);
+    }
+
+
   };
 
   const ItemSeparatorComponent = () => (
@@ -167,23 +448,6 @@ const Circulars = ({navigation}) => {
       ),
     [footerLoader],
   );
-
-  const loadMoreCirculars = async pageIndex => {
-    setFooterLoader(true);
-    isLoadingRef.current = true;
-
-    let res = await apiCallPost('api/circular/get', {
-      filter: '',
-      pageIndex: pageIndex,
-      pageSize: PAGE_SIZE,
-      sortKey: 'CREATED_MODIFIED_DATE',
-      sortValue: 'desc',
-    });
-
-    setCircularData([...circularData, ...res.data]);
-    isLoadingRef.current = false;
-    setFooterLoader(false);
-  };
 
   const onEndReached = () => {
     if (pageIndexRef.current >= lastPageIndexRef.current) return;
@@ -232,126 +496,505 @@ const Circulars = ({navigation}) => {
 
       try {
         let file = await RNHTMLtoPDF.convert(options);
-        console.log("filePath",file.filePath);
-        console.log("localFile", localFile);
+        console.log('filePath', file.filePath);
+        console.log('localFile', localFile);
 
-
-         FileViewer.open(file.filePath) // absolute-path-to-my-local-file.
+        FileViewer.open(file.filePath) // absolute-path-to-my-local-file.
           .then(() => {
-          // success
+            // success
           })
-          .catch((error) => {
-          // error
+          .catch(error => {
+            // error
           });
-  
-          // setFilePath(file.filePath);
-          } catch (error) {
-          console.error("file error", error);
-          }
 
+        // setFilePath(file.filePath);
+      } catch (error) {
+        console.error('file error', error);
+      }
     }
   };
 
   const renderItem = ({item, index}) => {
-    
-    
     return (
-    <View
-      style={{
-        padding: 10,
-        backgroundColor: '#FFF',
-        borderRadius: BORDER_RADIUS,
-      }}>
-      {/* Top View (image section) */}
-      <View style={{flexDirection: 'row'}}>
-        {/* Image View */}
-        {item.CREATOR_PROFILE_IMAGE == null ||
-        item.CREATOR_PROFILE_IMAGE.trim() == '' ? (
-          <Image
-            source={require('../../assets/user_avatar.jpg')}
-            style={{height: 70, width: 70, borderRadius: 35}}
-          />
-        ) : (
-          <Image
-            // source={require('../../assets/Avataar.png')}
-            source={{
-              uri: `${BASE_URL}static/profileImage/${item.CREATOR_PROFILE_IMAGE}`,
-            }}
-            style={{height: 70, width: 70, borderRadius: 35}}
-          />
-        )}
-
-        {/* Right side of image view */}
-        <View style={{flex: 1, marginLeft: 7}}>
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-            }}>
-            <Text style={styles.nameStyle}>{item.CREATOR_NAME}</Text>
-            {item.SIGNING_AUTHORITY1 == global.userID ||
-            item.SIGNING_AUTHORITY2 == global.userID ||
-            item.SIGNING_AUTHORITY3 == global.userID ? (
-              <Feather
-                onPress={() => {
-                  navigation.navigate('EditCircular_Stack', {
-                    item,
-                    from: 'editCircular',
-                  });
-                }}
-                // style={{alignSelf: 'center'}}
-                name="edit"
-                size={24}
-                color="#707070"
-              />
-            ) : null}
-          </View>
-
-          <Text style={styles.roleStyle}>{item.MEMBER_ROLE}</Text>
-
-          <View style={{flexDirection: 'row', alignItems: 'center'}}>
-            <Feather
-              name="calendar"
-              size={13}
-              color="#FF7A7A"
-              style={{marginRight: 5}}
+      <View
+        style={{
+          padding: 10,
+          backgroundColor: '#FFF',
+          borderRadius: BORDER_RADIUS,
+        }}>
+        {/* Top View (image section) */}
+        <View style={{flexDirection: 'row'}}>
+          {/* Image View */}
+          {item.CREATOR_PROFILE_IMAGE == null ||
+          item.CREATOR_PROFILE_IMAGE.trim() == '' ? (
+            <Image
+              source={require('../../assets/user_avatar.jpg')}
+              style={{height: 70, width: 70, borderRadius: 35}}
             />
-            <Text style={styles.dateStyle}> {item.DATE} </Text>
+          ) : (
+            <Image
+              // source={require('../../assets/Avataar.png')}
+              source={{
+                uri: `${BASE_URL}static/profileImage/${item.CREATOR_PROFILE_IMAGE}`,
+              }}
+              style={{height: 70, width: 70, borderRadius: 35}}
+            />
+          )}
+
+          {/* Right side of image view */}
+          <View style={{flex: 1, marginLeft: 7}}>
+            <View
+              style={{
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+              }}>
+              <Text style={styles.nameStyle}>{item.CREATOR_NAME}</Text>
+              {item.SIGNING_AUTHORITY1 == global.userID ||
+              item.SIGNING_AUTHORITY2 == global.userID ||
+              item.SIGNING_AUTHORITY3 == global.userID ? (
+                <Feather
+                  onPress={() => {
+                    navigation.navigate('EditCircular_Stack', {
+                      item,
+                      from: 'editCircular',
+                    });
+                  }}
+                  // style={{alignSelf: 'center'}}
+                  name="edit"
+                  size={24}
+                  color="#707070"
+                />
+              ) : null}
+            </View>
+
+            <Text style={styles.roleStyle}>{item.MEMBER_ROLE}</Text>
+
+            <View style={{flexDirection: 'row', alignItems: 'center'}}>
+              <Feather
+                name="calendar"
+                size={13}
+                color="#FF7A7A"
+                style={{marginRight: 5}}
+              />
+              <Text style={styles.dateStyle}> {item.DATE} </Text>
+            </View>
           </View>
         </View>
+
+        {/* Unique Number */}
+        <Text style={styles.uniqueStyle}>{item.CIRCULAR_NO}</Text>
+
+        {/* Announcement */}
+        <Text style={styles.annoucementStyle}>{item.CIRCULAR_TYPE_NAME}</Text>
+
+        {/* Subject */}
+        <Text style={styles.subject}>{item.SUBJECT}</Text>
+
+        <View style={{flexDirection: 'row', justifyContent: 'flex-end'}}>
+          <Entypo
+            onPress={() => setCircularViewModal({visible: true, data: item})}
+            name="attachment"
+            size={17}
+            color="#000000A6"
+            style={{paddingRight: 4}}
+          />
+          <Text
+            onPress={() => {
+              setCircularViewModal({visible: true, data: item});
+            }}
+            style={styles.detailTextStyle}>
+            View Circular
+          </Text>
+        </View>
       </View>
+    );
+  };
 
-      {/* Unique Number */}
-      <Text style={styles.uniqueStyle}>{item.CIRCULAR_NO}</Text>
+  const searchTextViewRenderer = useCallback(
+    arr => {
+      return arr.map((item, index) => {
+        return (
+          <View
+            key={`key_${index}`}
+            style={{
+              flexDirection: 'row',
+              backgroundColor: '#FFADD2',
+              borderWidth: 1,
+              borderColor: '#EB2F96',
+              marginHorizontal: 4,
+              paddingVertical: 4,
+              paddingHorizontal: 7,
+              borderRadius: BORDER_RADIUS - 3,
+              marginBottom: 4,
+            }}>
+            <Text
+              key={`_${index}`}
+              style={{
+                fontFamily: 'Poppins-Regular',
+                fontSize: 12,
+                color: '#EB2F96',
+              }}>
+              {item}
+            </Text>
 
-      {/* Announcement */}
-      <Text style={styles.annoucementStyle}>{item.CIRCULAR_TYPE_NAME}</Text>
+            <Entypo
+              onPress={() => {
+                let updatedList = searchState.searchText.filter(
+                  elem => elem != item,
+                );
+                setSearchState({...searchState, searchText: updatedList});
+                _getCirculars(
+                  updatedList,
+                  selectedFed,
+                  selectedUnits,
+                  selectedGroups,
+                  selectedVenues,
+                  selectedCirculars,
+                  true,
+                );
+                // setSearchState({...searchState, searchInput: ''});
+              }}
+              name="cross"
+              size={18}
+              style={{paddingLeft: 7}}
+              color="#828282"
+            />
+          </View>
+        );
+      });
+    },
+    [searchState.searchText],
+  );
 
-      {/* Subject */}
-      <Text style={styles.subject}>{item.SUBJECT}</Text>
+  const filterGroupTextViewRenderer = useCallback(
+    arr => {
+      return arr.map((item, index) => {
+        return (
+          <View
+            key={`key_${index}`}
+            style={{
+              flexDirection: 'row',
+              backgroundColor: '#FFADD2',
+              borderWidth: 1,
+              borderColor: '#EB2F96',
+              marginHorizontal: 4,
+              paddingVertical: 4,
+              paddingHorizontal: 7,
+              borderRadius: BORDER_RADIUS - 3,
+              marginBottom: 4,
+            }}>
+            <Text
+              key={`_${index}`}
+              style={{
+                fontFamily: 'Poppins-Regular',
+                fontSize: 12,
+                color: '#EB2F96',
+              }}>
+              {item}
+            </Text>
 
-      <View style={{flexDirection: 'row', justifyContent: 'flex-end'}}>
-        <Entypo
-          onPress={() => setCircularViewModal({visible: true, data: item})}
-          name="attachment"
-          size={17}
-          color="#000000A6"
-          style={{paddingRight: 4}}
-        />
-        <Text onPress={() => {setCircularViewModal({visible: true, data: item})}} style={styles.detailTextStyle}>View Circular</Text>
-      </View>
-    </View>
-  )};
+            <Entypo
+              onPress={() => {
+                let updatedList = selectedGroups.filter(elem => elem != item);
+                setSelectedGroups(updatedList);
+                _getCirculars(
+                  searchState.searchText,
+                  selectedFed,
+                  selectedUnits,
+                  updatedList,
+                  selectedVenues,
+                  selectedCirculars,
+                  true,
+                );
+                // setSearchState({...searchState, searchInput: ''});
+              }}
+              name="cross"
+              size={18}
+              style={{paddingLeft: 7}}
+              color="#828282"
+            />
+          </View>
+        );
+      });
+    },
+    [selectedGroups],
+  );
+
+  const filterUnitTextViewRenderer = useCallback(
+    arr => {
+      return arr.map((item, index) => {
+        return (
+          <View
+            key={`key_${index}`}
+            style={{
+              flexDirection: 'row',
+              backgroundColor: '#FFADD2',
+              borderWidth: 1,
+              borderColor: '#EB2F96',
+              marginHorizontal: 4,
+              paddingVertical: 4,
+              paddingHorizontal: 7,
+              borderRadius: BORDER_RADIUS - 3,
+              marginBottom: 4,
+            }}>
+            <Text
+              key={`_${index}`}
+              style={{
+                fontFamily: 'Poppins-Regular',
+                fontSize: 12,
+                color: '#EB2F96',
+              }}>
+              {item}
+            </Text>
+
+            <Entypo
+              onPress={() => {
+                let updatedList = selectedUnits.filter(elem => elem != item);
+                setSelectedUnits(updatedList);
+                _getCirculars(
+                  searchState.searchText,
+                  selectedFed,
+                  updatedList,
+                  selectedGroups,
+                  selectedVenues,
+                  selectedCirculars,
+                  true,
+                );
+                // setSearchState({...searchState, searchInput: ''});
+              }}
+              name="cross"
+              size={18}
+              style={{paddingLeft: 7}}
+              color="#828282"
+            />
+          </View>
+        );
+      });
+    },
+    [selectedUnits],
+  );
+
+  const filterFedTextViewRenderer = useCallback(
+    arr => {
+      return arr.map((item, index) => {
+        return (
+          <View
+            key={`key_${index}`}
+            style={{
+              flexDirection: 'row',
+              backgroundColor: '#FFADD2',
+              borderWidth: 1,
+              borderColor: '#EB2F96',
+              marginHorizontal: 4,
+              paddingVertical: 4,
+              paddingHorizontal: 7,
+              borderRadius: BORDER_RADIUS - 3,
+              marginBottom: 4,
+            }}>
+            <Text
+              key={`_${index}`}
+              style={{
+                fontFamily: 'Poppins-Regular',
+                fontSize: 12,
+                color: '#EB2F96',
+              }}>
+              {item}
+            </Text>
+
+            <Entypo
+              onPress={() => {
+                let updatedList = selectedFed.filter(elem => elem != item);
+                setSelectedFed(updatedList);
+                _getCirculars(
+                  searchState.searchText,
+                  updatedList,
+                  selectedUnits,
+                  selectedGroups,
+                  selectedVenues,
+                  selectedCirculars,
+                  true,
+                );
+                // setSearchState({...searchState, searchInput: ''});
+              }}
+              name="cross"
+              size={18}
+              style={{paddingLeft: 7}}
+              color="#828282"
+            />
+          </View>
+        );
+      });
+    },
+    [selectedFed],
+  );
+
+  const filterVenueTextViewRenderer = useCallback(
+    arr => {
+      return arr.map((item, index) => {
+        return (
+          <View
+            key={`key_${index}`}
+            style={{
+              flexDirection: 'row',
+              backgroundColor: '#FFADD2',
+              borderWidth: 1,
+              borderColor: '#EB2F96',
+              marginHorizontal: 4,
+              paddingVertical: 4,
+              paddingHorizontal: 7,
+              borderRadius: BORDER_RADIUS - 3,
+              marginBottom: 4,
+            }}>
+            <Text
+              key={`_${index}`}
+              style={{
+                fontFamily: 'Poppins-Regular',
+                fontSize: 12,
+                color: '#EB2F96',
+              }}>
+              {item}
+            </Text>
+
+            <Entypo
+              onPress={() => {
+                let updatedList = selectedVenues.filter(elem => elem != item);
+                setSelectedVenues(updatedList);
+                _getCirculars(
+                  searchState.searchText,
+                  selectedFed,
+                  selectedUnits,
+                  selectedGroups,
+                  updatedList,
+                  selectedCirculars,
+                  true,
+                );
+                // setSearchState({...searchState, searchInput: ''});
+              }}
+              name="cross"
+              size={18}
+              style={{paddingLeft: 7}}
+              color="#828282"
+            />
+          </View>
+        );
+      });
+    },
+    [selectedVenues],
+  );
+
+  const filterCircularsTextViewRenderer = useCallback(
+    arr => {
+      return arr.map((item, index) => {
+        return (
+          <View
+            key={`key_${index}`}
+            style={{
+              flexDirection: 'row',
+              backgroundColor: '#FFADD2',
+              borderWidth: 1,
+              borderColor: '#EB2F96',
+              marginHorizontal: 4,
+              paddingVertical: 4,
+              paddingHorizontal: 7,
+              borderRadius: BORDER_RADIUS - 3,
+              marginBottom: 4,
+            }}>
+            <Text
+              key={`_${index}`}
+              style={{
+                fontFamily: 'Poppins-Regular',
+                fontSize: 12,
+                color: '#EB2F96',
+              }}>
+              {item}
+            </Text>
+
+            <Entypo
+              onPress={() => {
+                let updatedList = selectedCirculars.filter(
+                  elem => elem != item,
+                );
+                setSelectedCirculars(updatedList);
+                _getCirculars(
+                  searchState.searchText,
+                  selectedFed,
+                  selectedUnits,
+                  selectedGroups,
+                  selectedVenues,
+                  updatedList,
+                  true,
+                );
+                // setSearchState({...searchState, searchInput: ''});
+              }}
+              name="cross"
+              size={18}
+              style={{paddingLeft: 7}}
+              color="#828282"
+            />
+          </View>
+        );
+      });
+    },
+    [selectedCirculars],
+  );
+
+  const slideInAnim = () => {
+    Animated.timing(Y, {
+      toValue: 0,
+      duration: 400,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  const slideOutAnim = () => {
+    Animated.timing(Y, {
+      toValue: -120,
+      duration: 400,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  const scrollHandler = event => {
+    let currentYPosition = event.nativeEvent.contentOffset.y;
+    // console.log(currentYPosition);
+    // console.log('hello');
+    // console.log(typeof currentYPosition);
+    
+
+    
+
+    if (currentYPosition <= 2) {
+      // console.log('slide in condi satis');
+      slideInAnim();
+    }
+
+    if (currentYPosition >= 2) {
+      // console.log('slide out condi satis');
+      slideOutAnim();
+    }
+    // Y.value = event.contentOffset.y;
+  };
+
   return (
     <View style={{flex: 1, backgroundColor: '#FAFAFA'}}>
-      <View>
-      <Header
-        getOut={() => {
-          // navigation.navigate('Login');
-        }}
-      />
-      </View>
-      {global.roleName == 'Federation President' ||
+      <Animated.View
+        style={{
+          height: 120,
+          backgroundColor: '#FAFAFA',
+          position: 'absolute',
+          top: 0,
+          right: 0,
+          left: 0,
+          zIndex: 100,
+          transform: [{translateY: Y}],
+        }}>
+        <Header
+          getOut={() => {
+            // navigation.navigate('Login');
+          }}
+        />
+
+        {/* {global.roleName == 'Federation President' ||
       global.roleName == 'Group President' ||
       global.roleName == 'Unit Director' ? (
         <SubHeader
@@ -360,7 +1003,101 @@ const Circulars = ({navigation}) => {
             setCreateCircularModal(true);
           }}
         />
-      ) : null}
+      ) : null} */}
+
+        <View style={{paddingHorizontal: 10, paddingTop: 10}}>
+          <View style={styles.containerViewStyle}>
+            {searchVisible ? (
+              <>
+                <TextInput
+                  placeholder="Seach Circulars"
+                  autoFocus
+                  value={searchState.searchInput}
+                  placeholderTextColor="#828282"
+                  onSubmitEditing={() => {
+
+
+                    let text = searchState.searchInput;
+                    if (!text.replace(/\s/g, '').length) {
+                      console.log(
+                        'string only contains whitespace (ie. spaces, tabs or line breaks)',
+                      );
+                      toast('Please Enter Valid Text ');
+                      return;
+                    }
+
+
+
+
+
+                    let newList = [
+                      ...searchState.searchText,
+                      searchState.searchInput,
+                    ];
+                    setSearchState({searchInput: '', searchText: newList});
+                    _getCirculars(
+                      newList,
+                      selectedFed,
+                      selectedUnits,
+                      selectedGroups,
+                      selectedVenues,
+                      true,
+                    );
+                  }}
+                  onChangeText={e => {
+                    setSearchState({...searchState, searchInput: e});
+                    // onSearch(e);
+                  }}
+                  style={{flex: 1, backgroundColor: '#fff'}}
+                />
+                <AntDesign
+                  onPress={() => {
+                    setSearchVisible(false);
+                  }}
+                  name="search1"
+                  size={20}
+                  style={{paddingLef: 7}}
+                  color="#828282"
+                />
+              </>
+            ) : (
+              <>
+                <Text
+                  style={{
+                    fontFamily: 'Poppins-Medium',
+                    fontSize: 16,
+                    color: '#2E2E2E',
+                  }}>
+                  {'Circulars'}
+                </Text>
+                <TouchableOpacity style={styles.createButtonStyle}>
+                  <AntDesign
+                    onPress={() => {
+                      setSearchVisible(true);
+                    }}
+                    name="search1"
+                    size={20}
+                    style={{paddingLef: 7}}
+                    color="#47A7FF"
+                  />
+                  <AntDesign
+                    onPress={() => {
+                      setFilterModal(true);
+                      // toast("Coming Soon");
+                    }}
+                    name="filter"
+                    size={20}
+                    style={{paddingLeft: 10}}
+                    color="#47A7FF"
+                  />
+                </TouchableOpacity>
+              </>
+            )}
+          </View>
+        </View>
+      </Animated.View>
+
+      {/* Text Renderer   */}
 
       <View style={{padding: 10, height: deviceHeight, width: deviceWidth}}>
         {/* {loader && <FullScreenLoader />} */}
@@ -370,15 +1107,57 @@ const Circulars = ({navigation}) => {
         {loader ? (
           <PostShimmering />
         ) : (
-          <FlatList
+          <Animated.FlatList
             data={circularData}
             // estimatedItemSize={180}
+            onScroll={scrollHandler}
+            scrollEventThrottle={8}
             showsVerticalScrollIndicator={false}
+            ListHeaderComponent={
+              <>
+                {(searchState.searchText.length >= 1 ||
+                  selectedGroups.length >= 1 ||
+                  selectedUnits.length >= 1 ||
+                  selectedFed.length >= 1 ||
+                  selectedVenues.length >= 1 ||
+                  selectedCirculars.length >= 1) && (
+                  <View
+                    style={{
+                      borderWidth: 0.7,
+                      borderColor: BOX_BORDER_COLOR,
+                      marginHorizontal: 20,
+                      borderRadius: BORDER_RADIUS,
+                      paddingTop: 4,
+                      marginTop: 7,
+                      overflow: 'hidden',
+                      backgroundColor: '#fff',
+                    }}>
+                    <ScrollView
+                      style={{maxHeight: deviceHeight * 0.15}}
+                      contentContainerStyle={{
+                        flexDirection: 'row',
+                        overflow: 'hidden',
+                        flexWrap: 'wrap',
+                        backgroundColor: '#fff',
+                        borderRadius: BORDER_RADIUS,
+                      }}>
+                      {/* {searchTextViewRenderer(searchState.searchText)} */}
+                      {searchTextViewRenderer(searchState.searchText)}
+                      {filterGroupTextViewRenderer(selectedGroups)}
+                      {filterUnitTextViewRenderer(selectedUnits)}
+                      {filterFedTextViewRenderer(selectedFed)}
+                      {filterVenueTextViewRenderer(selectedVenues)}
+                      {filterCircularsTextViewRenderer(selectedCirculars)}
+                    </ScrollView>
+                  </View>
+                )}
+              </>
+            }
             ItemSeparatorComponent={ItemSeparatorComponent}
             ref={flatRef}
             keyExtractor={(_, index) => `keys_${index}`}
             ListFooterComponent={ListFooterComponent}
-            contentContainerStyle={{paddingBottom: 246}}
+            contentContainerStyle={{paddingBottom: 246, paddingTop: 120}}
             onEndReached={onEndReached}
             onEndReachedThreshold={0.05}
             refreshControl={
@@ -388,6 +1167,12 @@ const Circulars = ({navigation}) => {
           />
         )}
       </View>
+
+      {global.roleName == 'Federation President' ||
+      global.roleName == 'Group President' ||
+      global.roleName == 'Unit Director' ? (
+        <PlusBtn onPress={_createCircularHandler} />
+      ) : null}
 
       {createCircularModal && (
         <CreateCircular
@@ -400,11 +1185,47 @@ const Circulars = ({navigation}) => {
         <ViewCircular
           data={circularViewModal.data}
           onClose={() => setCircularViewModal({visible: false, data: ''})}
-          leftID={circularViewModal.data.LETTER_HEAD_ID ? circularViewModal.data.LETTER_HEAD_ID : ''}
+          leftID={
+            circularViewModal.data.LETTER_HEAD_ID
+              ? circularViewModal.data.LETTER_HEAD_ID
+              : ''
+          }
           DATE={circularViewModal.data.DATE}
-          S1= { circularViewModal.data.SIGNING_AUTHORITY1 ? {S1: true, ID:circularViewModal.data.SIGNING_AUTHORITY1} : {S1: false, ID : ''} }
-          S2={ circularViewModal.data.SIGNING_AUTHORITY2 ? {S2: true, ID:circularViewModal.data.SIGNING_AUTHORITY2} : {S2: false, ID : ''} }
-          S3={ circularViewModal.data.SIGNING_AUTHORITY3 ? {S3: true, ID:circularViewModal.data.SIGNING_AUTHORITY3} : {S3: false, ID : ''} }
+          S1={
+            circularViewModal.data.SIGNING_AUTHORITY1
+              ? {S1: true, ID: circularViewModal.data.SIGNING_AUTHORITY1}
+              : {S1: false, ID: ''}
+          }
+          S2={
+            circularViewModal.data.SIGNING_AUTHORITY2
+              ? {S2: true, ID: circularViewModal.data.SIGNING_AUTHORITY2}
+              : {S2: false, ID: ''}
+          }
+          S3={
+            circularViewModal.data.SIGNING_AUTHORITY3
+              ? {S3: true, ID: circularViewModal.data.SIGNING_AUTHORITY3}
+              : {S3: false, ID: ''}
+          }
+        />
+      )}
+
+      {filterModal && (
+        <CircularFilter
+          selectedFed={selectedFed}
+          setSelectedFed={setSelectedFed}
+          selectedGroups={selectedGroups}
+          setSelectedGroups={setSelectedGroups}
+          selectedUnits={selectedUnits}
+          setSelectedUnits={setSelectedUnits}
+          selectedVenues={selectedVenues}
+          setSelectedVenues={setSelectedVenues}
+          selectedCirculars={selectedCirculars}
+          setSelectedCirculars={setSelectedCirculars}
+          firstParam={searchState.searchText}
+          _getCirculars={_getCirculars}
+          date={date}
+          setDate={setDate}
+          onClose={() => setFilterModal(false)}
         />
       )}
     </View>

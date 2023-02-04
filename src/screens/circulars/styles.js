@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { SECONDARY_COLOR } from "../../constants/Constants";
+import { BORDER_RADIUS, SECONDARY_COLOR } from "../../constants/Constants";
 
 
 
@@ -44,5 +44,25 @@ export const styles = StyleSheet.create({
         fontFamily: 'Poppins-Regular',
         fontSize: 12,
         color: '#000000A6',
+      },
+      createButtonStyle: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        // borderWidth: 1,
+        // borderColor: "#47A7FF",
+        borderRadius: BORDER_RADIUS,
+        height: 38,
+        paddingHorizontal: 14,
+      },
+      containerViewStyle: {
+        height: 58,
+        width: '100%',
+        backgroundColor: '#FFF',
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        paddingHorizontal: 10,
+        borderRadius: BORDER_RADIUS,
       },
 })

@@ -276,7 +276,7 @@ let temp2 = temp.toString();
                   ref={passRef}
                   // onFocus={() => {}}
                   style={styles.textinput}
-                  placeholder="Passworddddddddddddddddddddddd"
+                  placeholder="Password"
                   placeholderTextColor='#828282'
                   value={password}
                   onSubmitEditing={() => {
