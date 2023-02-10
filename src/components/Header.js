@@ -6,7 +6,7 @@ import {
   TextInput,
   ToastAndroid,
   TouchableOpacity,
-  View,
+  View, 
 } from 'react-native';
 import React, {useState} from 'react';
 import Ionicons from 'react-native-vector-icons/Ionicons';
@@ -38,9 +38,6 @@ const Header = ({setPrevent, mainPage, getOut}) => {
 
   const _logoutCall = async () => {
 
-    // navigation.navigate('Login');
-    // return;
-
     if(mainPage){
       const res = new Promise((resolve, reject) => {
         setPrevent();
@@ -48,15 +45,9 @@ const Header = ({setPrevent, mainPage, getOut}) => {
       })
 
       res.then(param => {
-        // param();
-        // if(res)
         console.log('param',param);
       })
     }
-
-
-
-
 
     try {
       setLoader(true);
@@ -68,19 +59,13 @@ const Header = ({setPrevent, mainPage, getOut}) => {
       }
       if (res?.code == 200) {
         storeData('NO');
-    // getOut();
-        // navigation.navigate('Login');
-        // dispatch(logout());
-
         dispatch(cleanToken())
-
       } else {
         alert('some thing went wrong');
       }
     } catch (error) {
       console.error('error while logging you out', error);
     } finally {
-      
       setLoader(false);
     }
   };
@@ -112,7 +97,10 @@ const Header = ({setPrevent, mainPage, getOut}) => {
         }}>
         {/* <Text>Icons</Text> */}
         <AntDesign
-          onPress={() => setUserModalVisible(true)}
+          onPress={() => {
+            toast("moved to drawer touch on more");
+            // setUserModalVisible(true)
+          }}
           name="user"
           color={'#000'}
           size={22}
@@ -219,6 +207,7 @@ const Header = ({setPrevent, mainPage, getOut}) => {
                       <TextInput
                         placeholder="Enter Your New Password"
                         value={newPassword}
+                        maxLength={16}
                         onChangeText={e => setNewPassword(e)}
                         style={styles.newTextinputStyle}
                       />
@@ -241,6 +230,7 @@ const Header = ({setPrevent, mainPage, getOut}) => {
                       <TextInput
                         placeholder="Enter Your Confirm Password"
                         value={confirmPassword}
+                        maxLength={16}
                         onChangeText={e => setConfirmPassword(e)}
                         style={styles.confirmTextinputStyle}
                       />
@@ -278,6 +268,11 @@ const Header = ({setPrevent, mainPage, getOut}) => {
                 <TouchableOpacity
                   onPress={async () => {
 
+                    //do here min 8 num validation
+                    if(confirmPassword.length <=8 || newPassword.length <=8){
+                      toast("Enter Minimum 8 Character");
+                      return
+                    }
                     if (newPassword == '') {
                       toast('Please Enter New Password');
                       return;
@@ -432,5 +427,6 @@ const styles = StyleSheet.create({
     textAlignVertical: 'center',
     justifyContent: 'center',
     marginBottom: 0,
+    borderRadius: BORDER_RADIUS,
   },
 });

@@ -1,4 +1,5 @@
 import {
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -10,34 +11,34 @@ import {PRIMARY_COLOR, SECONDARY_COLOR} from '../../constants/Constants';
 import {Image} from 'react-native';
 import {Modal} from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import { toast } from '../../global/GlobalFunctions';
-import { apiCallPost } from '../../services/Services';
+import {toast} from '../../global/GlobalFunctions';
+import {apiCallPost} from '../../services/Services';
 
 const NewPassword = ({onClose, closeOtpScreen, MOBILE_NUMBER}) => {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
+  const [showNewPassword, setShowNewPassword] = useState(true);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(true);
 
   const updatePasswordHandler = async () => {
-
-    if(newPassword !== confirmPassword){
-    return;
+    if (newPassword !== confirmPassword) {
+      return;
     }
 
     let body = {
-        MOBILE_NUMBER : MOBILE_NUMBER,
-        PASSWORD : confirmPassword
+      MOBILE_NUMBER: MOBILE_NUMBER,
+      PASSWORD: confirmPassword,
+    };
+    let res = await apiCallPost('member/forgotpassword', body);
+    if (res.code === 200) {
+      toast('Password Changed Successfully');
+      onClose();
+      closeOtpScreen();
+    } else {
+      toast('Something Went Wrong');
     }
-    let res = await apiCallPost('member/forgotpassword',body);
-    if(res.code === 200){
-        toast("Password Changed Successfully");
-        onClose();
-        closeOtpScreen();
-    }else {
-        toast("Something Went Wrong");
-    }
-
-  }
+  };
   return (
     <Modal visible={true} onRequestClose={onClose}>
       <View style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
@@ -62,6 +63,7 @@ const NewPassword = ({onClose, closeOtpScreen, MOBILE_NUMBER}) => {
             fontSize: 16,
             marginTop: 30,
             fontFamily: 'Poppins-Bold',
+            color: '#3E3E3E'
           }}>
           GIANTS WELLFARE FOUNDATION
         </Text>
@@ -69,68 +71,91 @@ const NewPassword = ({onClose, closeOtpScreen, MOBILE_NUMBER}) => {
           style={{
             fontSize: 16,
             fontFamily: 'Poppins-Regular',
+            color: '#828282'
           }}>
           Set Your New Password
         </Text>
 
-        <TextInput
-          value={newPassword}
-          onChangeText={text => {
+        <View style={styles.setNewPasswordContainer}>
+          <TextInput
+            value={newPassword}
+            onChangeText={text => {
               setNewPassword(text);
-          }}
-          placeholder="New Password"
-          maxLength={10}
-          style={{
-            fontFamily: 'Poppins-Regular',
-            backgroundColor: '#fff',
-            height: 48,
-            borderWidth: 0.7,
-            borderColor: '#D9D9D9',
-            width: '90%',
-            borderRadius: 24,
-            paddingHorizontal: 15,
-            marginTop: 10,
-            textAlignVertical: 'center',
-          }}
-          keyboardType="numeric"
-        />
+            }}
+            placeholder="New Password"
+            secureTextEntry={showNewPassword}
+            maxLength={16}
+            style={{
+              fontFamily: 'Poppins-Regular',
+              fontSize: 12,
+              color: '#000',
+              flex: 1,
+              backgroundColor: '#fff',
+            }}
+            // keyboardType="numeric"
+          />
 
-        <TextInput
-          value={confirmPassword}
-          onChangeText={text => {
+          {showNewPassword ? (
+            <Ionicons
+              onPress={() => setShowNewPassword(!showNewPassword)}
+              name="eye-off-outline"
+              color={'gray'}
+              size={22}
+            />
+          ) : (
+            <Ionicons
+              onPress={() => setShowNewPassword(!showNewPassword)}
+              name="eye-outline"
+              color={'gray'}
+              size={22}
+            />
+          )}
+        </View>
+
+        <View style={styles.setNewPasswordContainer}>
+          <TextInput
+            value={confirmPassword}
+            onChangeText={text => {
               setConfirmPassword(text);
-          }}
-          placeholder="Confirm Password"
-          maxLength={10}
-          style={{
-            fontFamily: 'Poppins-Regular',
-            backgroundColor: '#fff',
-            height: 48,
-            borderWidth: 0.7,
-            borderColor: '#D9D9D9',
-            width: '90%',
-            borderRadius: 24,
-            paddingHorizontal: 15,
-            marginTop: 10,
-            textAlignVertical: 'center',
-          }}
-          keyboardType="numeric"
-        />
+            }}
+            placeholder="Confirm Password"
+            secureTextEntry={showConfirmPassword}
+            maxLength={16}
+            style={{
+              fontFamily: 'Poppins-Regular',
+              fontSize: 12,
+              color: '#000',
+              flex: 1,
+              backgroundColor: '#fff',
+            }}
+            // keyboardType="numeric"
+          />
+          {showConfirmPassword ? (
+            <Ionicons
+              onPress={() => setShowConfirmPassword(!showConfirmPassword)}
+              name="eye-off-outline"
+              color={'gray'}
+              size={22}
+            />
+          ) : (
+            <Ionicons
+              onPress={() => setShowConfirmPassword(!showConfirmPassword)}
+              name="eye-outline"
+              color={'gray'}
+              size={22}
+            />
+          )}
+        </View>
 
         <TouchableOpacity
-        onPress={() => {
+          onPress={() => {
+            if (newPassword.length <= 8 || confirmPassword.length <= 8) {
+              toast('Enter Minimum 8 character');
+              return;
+            }
             updatePasswordHandler();
-
-        }}
-          style={{
-            height: 48,
-            borderRadius: 24,
-            backgroundColor: PRIMARY_COLOR,
-            width: '90%',
-            justifyContent: 'center',
-            alignItems: 'center',
-            marginTop: 15,
-          }}>
+          }}
+          style={styles.updateBtnStyle}>
           <Text style={{fontFamily: 'Poppins-Regular', color: '#fff'}}>
             Update Password
           </Text>
@@ -138,27 +163,14 @@ const NewPassword = ({onClose, closeOtpScreen, MOBILE_NUMBER}) => {
 
         <TouchableOpacity
           onPress={onClose}
-          style={{
-            height: 48,
-            width: 48,
-            borderRadius: 24,
-            borderWidth: 0.7,
-            backgroundColor: '#fff',
-            justifyContent: 'center',
-            alignItems: 'center',
-            borderColor: PRIMARY_COLOR,
-            position: 'absolute',
-            top: 20,
-            left: 20,
-          }}>
-               <Ionicons
-        //   onPress={onBack ? () => onBack() : null}
+          style={styles.backBtnStyle}>
+          <Ionicons
+            //   onPress={onBack ? () => onBack() : null}
             name="return-up-back"
             color={PRIMARY_COLOR}
             size={28}
             style={{marginRight: 10}}
           />
-
         </TouchableOpacity>
       </View>
     </Modal>
@@ -167,4 +179,41 @@ const NewPassword = ({onClose, closeOtpScreen, MOBILE_NUMBER}) => {
 
 export default NewPassword;
 
-const styles = StyleSheet.create({});
+const styles = StyleSheet.create({
+  updateBtnStyle: {
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: PRIMARY_COLOR,
+    width: '90%',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 15,
+  },
+  setNewPasswordContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#fff',
+    height: 48,
+    borderWidth: 0.7,
+    borderColor: '#D9D9D9',
+    width: '90%',
+    borderRadius: 24,
+    paddingHorizontal: 15,
+    marginTop: 10,
+    textAlignVertical: 'center',
+    overflow: 'hidden',
+  },
+  backBtnStyle: {
+    height: 48,
+    width: 48,
+    borderRadius: 24,
+    borderWidth: 0.7,
+    backgroundColor: '#fff',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderColor: PRIMARY_COLOR,
+    position: 'absolute',
+    top: 20,
+    left: 20,
+  }
+});

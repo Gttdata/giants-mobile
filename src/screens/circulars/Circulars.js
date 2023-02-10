@@ -576,7 +576,7 @@ const Circulars = ({navigation}) => {
                 color="#FF7A7A"
                 style={{marginRight: 5}}
               />
-              <Text style={styles.dateStyle}> {item.DATE} </Text>
+              <Text style={styles.dateStyle}> { moment(item.DATE).format('DD MMM YYYY') } </Text>
             </View>
           </View>
         </View>
@@ -1168,9 +1168,13 @@ const Circulars = ({navigation}) => {
         )}
       </View>
 
-      {global.roleName == 'Federation President' ||
+      {/* {global.roleName == 'Federation President' || 
       global.roleName == 'Group President' ||
       global.roleName == 'Unit Director' ? (
+        <PlusBtn onPress={_createCircularHandler} />
+      ) : null} */}
+      {
+      global.memberRole != 'Member' ? (
         <PlusBtn onPress={_createCircularHandler} />
       ) : null}
 

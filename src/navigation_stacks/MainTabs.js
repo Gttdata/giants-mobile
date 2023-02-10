@@ -22,6 +22,7 @@ import MeetingStack from './MeetingStack';
 import EventStack from './EventStack';
 import CircularStack from './CircularStack';
 import CommunityStack from './CommunityStack';
+import { Posts } from '../screens/posts';
 // import NewHashTags from '../components/NewHashTags';
 
 const Tab = createBottomTabNavigator();
@@ -49,7 +50,7 @@ const MainTabs = () => {
         }}>
         <Tab.Screen
           name="Posts"
-          component={PostStack}
+          component={Posts}
           // component={HelloJS}
           options={
             ({route, focused}) => ({
@@ -357,7 +358,6 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 8,
     borderTopLeftRadius: 8,
     elevation: 3,
-    backgroundColor: 'red'
   },
   tabBarBackground: {
     height: 70,

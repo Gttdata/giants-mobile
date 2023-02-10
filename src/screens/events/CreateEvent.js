@@ -844,7 +844,7 @@ const styles = StyleSheet.create({
     borderRadius: BORDER_RADIUS,
     paddingHorizontal: 10,
     backgroundColor: '#FFF',
-    // borderBottomColor: 'gray',
+    // borderBottomColor: 'gray',  
     // borderBottomWidth: 0.5,
   },
   placeholderStyle: {

@@ -477,7 +477,7 @@ const CreatePosts = ({navigation, getPosts, onClose}) => {
       <View style={{flex: 1, backgroundColor: '#FAFAFA'}}>
         {/* <Header/> */}
         <Header2 onBack={onClose} title={'Add Post'} />
-        {/* <SubHeader title="Add Post"  /> */}
+        {/* <SubHeader title="Add Post"    /> */}
 
         {loader ? (
           <View

@@ -13,7 +13,7 @@ import {useCallback} from 'react';
 import ImageView from 'react-native-image-viewing';
 
 const ImageShower = ({data, onClose}) => {
-  console.log('\n\n\n\ndata', data);
+  console.log('\n\n\n\n ImageShower ImageShower data', data);
   const [imageView, setImageView] = useState({});
 
   const ItemSeparatorComponent = useCallback(() => {

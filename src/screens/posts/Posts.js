@@ -13,6 +13,7 @@ import {
   View,
   Animated,
   TextInput,
+  DrawerLayoutAndroid,
 } from 'react-native';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import Post from '../../assets/svg/Post.svg';
@@ -26,6 +27,7 @@ import {
   BOX_BORDER_COLOR,
   deviceHeight,
   deviceWidth,
+  PAGE_SIZE,
   PRIMARY_COLOR,
   SECONDARY_COLOR,
 } from '../../constants/Constants';
@@ -43,59 +45,65 @@ import Feather from 'react-native-vector-icons/Feather';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Entypo from 'react-native-vector-icons/Entypo';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import {renderText, toast} from '../../global/GlobalFunctions';
+import {renderHashTags, renderText, toast} from '../../global/GlobalFunctions';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import CreatePosts from './CreatePosts';
 import ReadText from '../../components/ReadText';
-import { BackHandler } from 'react-native';
-import { Alert } from 'react-native';
+import {BackHandler} from 'react-native';
+import {Alert} from 'react-native';
 import PostFilter from './PostFilter';
 import PlusBtn from '../../components/PlusBtn';
+import {Button} from 'react-native';
+import Drawer from '../../components/Drawer';
+import ChangePassword from '../change_password/ChangePassword';
 // import { useIsFocused } from '@react-navigation/native';
+// import CommunitySVG from '../assets/svg/Community.svg';
+import CommunitySVG from '../../assets/svg/Community.svg';
+import RNFetchBlob from 'rn-fetch-blob';
+import Share from 'react-native-share';
+import ShareLoader from '../../components/ShareLoader';
 
 const {width, height} = Dimensions.get('screen');
-const PAGE_SIZE = 5;
+// const PAGE_SIZE = 5;
+const fs = RNFetchBlob.fs;
 
 const Posts = ({navigation}) => {
   const a = useRef(new Animated.Value(0)).current;
-  const isFocused = useIsFocused();
+  // const isFocused = useIsFocused();
 
+  const [drawer, setDrawer] = useState(false);
+
+  const [modalVisible, setModalVisible] = useState(false);
 
   const flatRef = useRef();
   const pageIndexRef = useRef(1);
   const lastPageIndexRef = useRef(4);
   const isLoadingRef = useRef(false);
 
+  //below states are for filter
+  const [date, setDate] = useState({
+    fromDate: null,
+    toDate: null,
+  });
 
-    //below states are for filter
-    const [date, setDate] = useState({
-      fromDate: null,
-      toDate: null,
-    });
-  
-    const [selectedFed, setSelectedFed] = useState([]);
-    const [selectedGroups, setSelectedGroups] = useState([]);
-    const [selectedUnits, setSelectedUnits] = useState([]);
-    const [selectedHashtags, setSelectedHashtags] = useState([]);
-    const [selectedPostCreatedBy, setSelectedPostCreatedBy] = useState([]);
-  
-    const [searchState, setSearchState] = useState({
-      searchInput: '',
-      searchText: [],
-    });
-  
-    const [filterModal, setFilterModal] = useState(false);
-    //above states are for filter
-  
-    const [searchVisible, setSearchVisible] = useState(false);
+  const [selectedFed, setSelectedFed] = useState([]);
+  const [selectedGroups, setSelectedGroups] = useState([]);
+  const [selectedUnits, setSelectedUnits] = useState([]);
+  const [selectedHashtags, setSelectedHashtags] = useState([]);
+  const [selectedPostCreatedBy, setSelectedPostCreatedBy] = useState([]);
 
+  const [searchState, setSearchState] = useState({
+    searchInput: '',
+    searchText: [],
+  });
 
+  const [filterModal, setFilterModal] = useState(false);
+  //above states are for filter
 
-
+  const [searchVisible, setSearchVisible] = useState(false);
 
   const [createPostModal, setCreatePostModal] = useState(false);
-
 
   const [posts, setPosts] = useState([]);
   const [imageView, setImageView] = useState(false);
@@ -110,16 +118,17 @@ const Posts = ({navigation}) => {
 
   const [pageIndex, setPageIndex] = useState(1);
   const [loader, setLoader] = useState(false);
+  const [shareLoader, setShareLoader] = useState(false)
   const [footerLoader, setFooterLoader] = useState(false);
 
   const [prevent, setPrevent] = useState(true);
 
-  const state = useSelector(state => state.user);
+  const [numCount, setNumCount] = useState(0);
+
+  // const state = useSelector(state => state.user);
   // console.log("\n\nuser data in redux", state.userData);
   // console.log("token",state.token);
   // console.log("\n\n\n\nuserID:",state.userData.USER_ID);
-
-
 
   useEffect(() => {
     console.log('in BLUR effect');
@@ -127,7 +136,6 @@ const Posts = ({navigation}) => {
       setPrevent(false);
       setPageIndex(1);
       setPosts([]);
-
 
       setSearchState({searchInput: '', searchText: []});
       setSelectedGroups([]);
@@ -137,16 +145,232 @@ const Posts = ({navigation}) => {
       console.log('blur gets called');
     });
 
-
     return () => {
-      unsubscribe()
-    }  
+      unsubscribe();
+    };
   }, []);
 
+  useFocusEffect(
+    useCallback(() => {
+      console.log('\n\n\n\nin focus');
+      setPrevent(true);
+      console.log('pageIndex', pageIndex);
+      getPosts();
 
-const _createPostHandler = useCallback(() => {
-  setCreatePostModal(true);
-}, []);
+      // Add Event Listener for hardwareBackPress
+      BackHandler.addEventListener(
+        'hardwareBackPress',
+        // onBackPress
+        back_Button_Press,
+      );
+
+      return () => {
+        // Once the Screen gets blur Remove Event Listener
+        BackHandler.removeEventListener(
+          'hardwareBackPress',
+          // onBackPress
+          back_Button_Press,
+        );
+      };
+    }, []),
+  );
+
+  console.log('post data', posts);
+
+  const multiPostShare = async (i1 = "", i2 = "", i3= "", DESCRIPTION= "", HASHTAGS = "") => {
+    let imagePath1 = null;
+    let imagePath2 = null;
+    let imagePath3 = null;
+
+    let imageUrl1 = null;
+    let imageUrl2 = null;
+    let imageUrl3 = null;
+
+    // let arg1 = imagesPATH[0];
+
+    console.log('multipost share called');
+
+    console.log('i1',i1);
+    console.log('i2',i2);
+    console.log('i3',i3);
+    let hashtags = "";
+    hashtags= HASHTAGS != "" ? renderHashTags(HASHTAGS) : '';
+
+    if(hashtags == undefined){
+      hashtags = "";
+    }
+
+    try {
+
+let imgs = [];
+
+
+setShareLoader(true);
+
+        if(i1 != ""){
+          await  RNFetchBlob.config({
+            fileCache: true,
+          })
+            .fetch('GET', i1)
+            // the image is now dowloaded to device's storage
+            .then(resp => {
+              // the image path you can use it directly with Image component
+              imagePath1 = resp.path();
+              return resp.readFile('base64');
+            })
+            .then(base64Data => {
+           
+              imageUrl1 = 'data:image/png;base64,' + base64Data;
+              imgs.push(imageUrl1);
+              // console.log('in then ',imageUrl1);
+              if(i2 == "" && i3 == "" ){
+                setShareLoader(false);
+              }
+            })
+            .catch(err => {
+              console.error('imagePath1 error', err);
+            });
+        }
+       
+
+
+
+
+
+      
+  
+
+
+        // let arg2 = imagesPATH[1];
+      if (i2 != '' ) {
+        await  RNFetchBlob.config({
+          fileCache: true,
+        })
+          .fetch('GET', i2)
+          // the image is now dowloaded to device's storage
+          .then(resp => {
+            // the image path you can use it directly with Image component
+            imagePath2 = resp.path();
+            return resp.readFile('base64');
+          })
+          .then(base64Data => {
+            imageUrl2 = 'data:image/png;base64,' + base64Data;
+            imgs.push(imageUrl2);
+            if(i3 == "" ){
+              setShareLoader(false);
+            }
+          })
+          .catch(err => {
+            console.error('imagePath1 error', err);
+          });
+      }
+  
+      // let arg3 = imagesPATH[2];
+      if (i3 != ''  ) {
+        await  RNFetchBlob.config({
+          fileCache: true,
+        })
+          .fetch('GET', i3)
+          // the image is now dowloaded to device's storage
+          .then(resp => {
+            // the image path you can use it directly with Image component
+            imagePath3 = resp.path();
+            return resp.readFile('base64');
+          })
+          .then(base64Data => {
+            imageUrl3 = 'data:image/png;base64,' + base64Data;
+            imgs.push(imageUrl3);
+            setShareLoader(false);
+          })
+          .catch(err => {
+            console.error('imagePath1 error', err);
+          });
+      }
+  
+      // let imgs = [imageUrl1, imageUrl2, imageUrl3];
+
+      if(imgs.length == 0) return
+
+      let shareImage = {
+        title: 'Title of the Post', //string
+        message:
+          '' +
+          DESCRIPTION + 
+          "\n" +
+          "Know more at" +
+          '\n' +
+          'https://giantsdemo.uvtechsoft.com' + '\n' + //string
+         hashtags ,
+        // url: imageUrl,
+        // urls: [imagesPATH[0],imagesPATH[1], imagesPATH[2]]
+        urls: imgs, 
+        // eg.'http://img.gemejo.com/product/8c/099/cf53b3a6008136ef0882197d5f5.jpg',
+      };
+
+console.log('\n\nimgs',imgs);
+console.log('imgs',imgs.length);
+console.log('imgs',imgs.length);
+  
+      Share.open(shareImage)
+        .then(res => {
+          console.log(res);
+        })
+        .catch(err => {
+          err && console.error("FFFFFFFFFF",err);
+        });
+  
+      imagePath1 != null ? fs.unlink(imagePath1) : null;
+      imagePath2 != null ? fs.unlink(imagePath2) : null;
+      imagePath3 != null ? fs.unlink(imagePath3) : null;
+      
+    } catch (error) {
+      console.error("multi error",error);
+    }
+
+
+  };
+
+  const postShare = imagesPATH => {
+    // let {productDetails} = this.state;
+    let imagePath = null;
+    RNFetchBlob.config({
+      fileCache: true,
+    })
+      .fetch('GET', imagesPATH)
+      // the image is now dowloaded to device's storage
+      .then(resp => {
+        // the image path you can use it directly with Image component
+        imagePath = resp.path();
+        return resp.readFile('base64');
+      })
+      .then(base64Data => {
+        // here's base64 encoded image
+        var imageUrl = 'data:image/png;base64,' + base64Data;
+        let shareImage = {
+          title: 'Title of the Post', //string
+          message:
+            'Description ' +
+            'We can put here detailed description' +
+            ' http://beparr.com/', //string
+          url: imageUrl,
+          // urls: [imageUrl, imageUrl], // eg.'http://img.gemejo.com/product/8c/099/cf53b3a6008136ef0882197d5f5.jpg',
+        };
+
+        Share.open(shareImage)
+          .then(res => {
+            console.log(res);
+          })
+          .catch(err => {
+            err && console.log(err);
+          });
+        // remove the file from storage
+        return fs.unlink(imagePath);
+      });
+  };
+
+  const _createPostHandler = useCallback(() => {
+    setCreatePostModal(true);
+  }, []);
 
   const onRefresh = () => {
     // console.log("refreshing called");
@@ -157,21 +381,28 @@ const _createPostHandler = useCallback(() => {
     setSelectedUnits([]);
     setSelectedGroups([]);
     setSelectedHashtags([]);
-    setDate({fromDate: null, toDate: null})
+    setDate({fromDate: null, toDate: null});
     setTimeout(() => {
       getPosts();
     }, 700);
     setRefreshing(false);
   };
 
-  useFocusEffect(
-    useCallback(() => {
-      console.log('\n\n\n\nin focus');
-      setPrevent(true);
-      console.log('pageIndex', pageIndex);
-      getPosts();
-    }, []),
-  );
+  const back_Button_Press = () => {
+    // Put your own code here, which you want to exexute on back button press.
+    Alert.alert(
+      ' Exit From App ',
+      ' Do you want to exit From App ?',
+      [
+        {text: 'Yes', onPress: () => BackHandler.exitApp()},
+        {text: 'No', onPress: () => console.log('NO Pressed')},
+      ],
+      {cancelable: false},
+    );
+
+    // Return true to enable back button over ride.
+    return true;
+  };
 
   const doIt = arr => {
     let postArray = [];
@@ -205,13 +436,15 @@ const _createPostHandler = useCallback(() => {
   };
 
   // console.log('flatlist count of', posts.length);
-  const getPosts = async (    searchTextArray,
+  const getPosts = async (
+    searchTextArray,
     selectedFd,
     selectedUnt,
     selectedGrp,
     selectedPcb,
     selectedHts,
-    selectedDates,) => {
+    selectedDates,
+  ) => {
     try {
       if (pageIndex === 1) {
         setLoader(true);
@@ -230,10 +463,14 @@ const _createPostHandler = useCallback(() => {
 
         for (let i = 0; i < searchTextArray.length; i++) {
           if (i == searchTextArray.length - 1) {
-            temp = temp + ` CREATER_MEMBER_NAME like '%${searchTextArray[i]}%' OR DESCRIPTION like '%${searchTextArray[i]}%' OR HASHTAGS like '%${searchTextArray[i]}%'`;
+            temp =
+              temp +
+              ` CREATER_MEMBER_NAME like '%${searchTextArray[i]}%' OR DESCRIPTION like '%${searchTextArray[i]}%' OR HASHTAGS like '%${searchTextArray[i]}%'`;
             break;
           }
-          temp = temp + ` CREATER_MEMBER_NAME like '%${searchTextArray[i]}%' OR DESCRIPTION like '%${searchTextArray[i]}%' OR HASHTAGS like '%${searchTextArray[i]}%' OR`;
+          temp =
+            temp +
+            ` CREATER_MEMBER_NAME like '%${searchTextArray[i]}%' OR DESCRIPTION like '%${searchTextArray[i]}%' OR HASHTAGS like '%${searchTextArray[i]}%' OR`;
         }
         searchFilter = searchFilter + '(' + temp + ')';
       }
@@ -286,8 +523,6 @@ const _createPostHandler = useCallback(() => {
         selectedFedFilter = selectedFedFilter + '(' + temp4 + ')';
       }
 
-
-
       let selectedPostCreatedByFilter = ' AND ';
       let temp5 = '';
       if (selectedPcb?.length >= 1) {
@@ -301,10 +536,9 @@ const _createPostHandler = useCallback(() => {
           temp5 = temp5 + ` CREATER_MEMBER_NAME like '%${selectedPcb[i]}%' OR`;
         }
 
-        selectedPostCreatedByFilter = selectedPostCreatedByFilter + '(' + temp5 + ')';
+        selectedPostCreatedByFilter =
+          selectedPostCreatedByFilter + '(' + temp5 + ')';
       }
-
-
 
       let selectedHashtagsFilter = ' AND ';
       let temp6 = '';
@@ -324,46 +558,45 @@ const _createPostHandler = useCallback(() => {
 
       let dateFilter = '';
       if (selectedDates && date.fromDate != null && date.toDate != null) {
-        dateFilter = ` AND ( (POST_CREATED_DATETIME BETWEEN '${moment(date.fromDate).format("YYYY-MM-DD",)} 00:00:00' AND '${moment(date.toDate).format(
-          "YYYY-MM-DD",
+        dateFilter = ` AND ( (POST_CREATED_DATETIME BETWEEN '${moment(
+          date.fromDate,
+        ).format('YYYY-MM-DD')} 00:00:00' AND '${moment(date.toDate).format(
+          'YYYY-MM-DD',
         )} 23:59:59') )`;
       }
-
 
       let body = {
         // filter: " AND ( (POST_CREATED_DATETIME BETWEEN '2023-01-01 00:00:00' AND '2023-01-31 23:59:59') )",
         filter:
-        '' +
-        (searchTextArray?.length == 0 ? '' : searchFilter) +
-        (selectedGrp?.length >= 1 ? selectedGroupsFilter : '') +
-        (selectedUnt?.length >= 1 ? selectedUnitsFilter : '') +
-        (selectedFd?.length >= 1 ? selectedFedFilter : '') +
-        (selectedPcb?.length >= 1 ? selectedPostCreatedByFilter : '') +
-        (selectedHts?.length >= 1 ? selectedHashtagsFilter : '') +
-        (date.toDate != null ? dateFilter : ''),
-        pageIndex: pageIndex, 
+          '' +
+          (searchTextArray?.length == 0 ? '' : searchFilter) +
+          (selectedGrp?.length >= 1 ? selectedGroupsFilter : '') +
+          (selectedUnt?.length >= 1 ? selectedUnitsFilter : '') +
+          (selectedFd?.length >= 1 ? selectedFedFilter : '') +
+          (selectedPcb?.length >= 1 ? selectedPostCreatedByFilter : '') +
+          (selectedHts?.length >= 1 ? selectedHashtagsFilter : '') +
+          (date.toDate != null ? dateFilter : ''),
+        pageIndex: pageIndex,
         // filter: " AND ( (POST_CREATED_DATETIME BETWEEN '2023-01-01 00:00:00' AND '2023-01-26 23:59:59') )",
         pageIndex: 1,
         pageSize: PAGE_SIZE,
         memberId: global.userID,
-        sortKey: "POST_CREATED_DATETIME",
-        sortValue: "desc"
+        sortKey: 'POST_CREATED_DATETIME',
+        sortValue: 'desc',
       };
 
       let res = await apiCallPost('api/post/getUser', body);
 
-      console.log('res posttttttttttttttttttttt', res);
+      // console.log('res posttttttttttttttttttttt', res);
       if (res.code === 200) {
-   
-          console.log('\n\npost count', res.count);
-          console.log('posts result', res.code);
-          let postArray = doIt(res.data);
-          setPosts(postArray);
-          isLoadingRef.current = false;
-          let lastPageNumber = Math.ceil(res.count / PAGE_SIZE);
-          lastPageIndexRef.current = lastPageNumber;
-          return;
-
+        console.log('\n\npost count', res.count);
+        console.log('posts result', res.code);
+        let postArray = doIt(res.data);
+        setPosts(postArray);
+        isLoadingRef.current = false;
+        let lastPageNumber = Math.ceil(res.count / PAGE_SIZE);
+        lastPageIndexRef.current = lastPageNumber;
+        return;
       }
     } catch (error) {
       console.error('get posts call error', error);
@@ -385,10 +618,14 @@ const _createPostHandler = useCallback(() => {
 
       for (let i = 0; i < searchState.searchText.length; i++) {
         if (i == searchState.searchText.length - 1) {
-          temp = temp + ` CREATER_MEMBER_NAME like '%${searchState.searchText[i]}%' OR DESCRIPTION like '%${searchState.searchText[i]}%' OR HASHTAGS like '%${searchState.searchText[i]}%'`;
+          temp =
+            temp +
+            ` CREATER_MEMBER_NAME like '%${searchState.searchText[i]}%' OR DESCRIPTION like '%${searchState.searchText[i]}%' OR HASHTAGS like '%${searchState.searchText[i]}%'`;
           break;
         }
-        temp = temp + ` CREATER_MEMBER_NAME like '%${searchState.searchText[i]}%' OR DESCRIPTION like '%${searchState.searchText[i]}%' OR HASHTAGS like '%${searchState.searchText[i]}%' OR`;
+        temp =
+          temp +
+          ` CREATER_MEMBER_NAME like '%${searchState.searchText[i]}%' OR DESCRIPTION like '%${searchState.searchText[i]}%' OR HASHTAGS like '%${searchState.searchText[i]}%' OR`;
       }
       searchFilter = searchFilter + '(' + temp + ')';
     }
@@ -441,25 +678,25 @@ const _createPostHandler = useCallback(() => {
       selectedFedFilter = selectedFedFilter + '(' + temp4 + ')';
     }
 
-
-
     let selectedPostCreatedByFilter = ' AND ';
     let temp5 = '';
     if (selectedPostCreatedBy?.length >= 1) {
       console.log('in selected selectedPcb condition', selectedPostCreatedBy);
       for (let i = 0; i < selectedPostCreatedBy.length; i++) {
         if (i == selectedPostCreatedBy.length - 1) {
-          temp5 = temp5 + ` CREATER_MEMBER_NAME like '%${selectedPostCreatedBy[i]}%'`;
+          temp5 =
+            temp5 + ` CREATER_MEMBER_NAME like '%${selectedPostCreatedBy[i]}%'`;
           break;
         }
 
-        temp5 = temp5 + ` CREATER_MEMBER_NAME like '%${selectedPostCreatedBy[i]}%' OR`;
+        temp5 =
+          temp5 +
+          ` CREATER_MEMBER_NAME like '%${selectedPostCreatedBy[i]}%' OR`;
       }
 
-      selectedPostCreatedByFilter = selectedPostCreatedByFilter + '(' + temp5 + ')';
+      selectedPostCreatedByFilter =
+        selectedPostCreatedByFilter + '(' + temp5 + ')';
     }
-
-
 
     let selectedHashtagsFilter = ' AND ';
     let temp6 = '';
@@ -479,37 +716,32 @@ const _createPostHandler = useCallback(() => {
 
     let dateFilter = '';
     if (date.fromDate != null && date.toDate != null) {
-      dateFilter = ` AND ( (POST_CREATED_DATETIME BETWEEN '${moment(date.fromDate).format("YYYY-MM-DD",)} 00:00:00' AND '${moment(date.toDate).format(
-        "YYYY-MM-DD",
+      dateFilter = ` AND ( (POST_CREATED_DATETIME BETWEEN '${moment(
+        date.fromDate,
+      ).format('YYYY-MM-DD')} 00:00:00' AND '${moment(date.toDate).format(
+        'YYYY-MM-DD',
       )} 23:59:59') )`;
     }
 
-
-
-
-
-
-
-
-
-
     let res = await apiCallPost('api/post/getUser', {
       filter:
-      '' +
-      (searchState.searchText.length == 0 ? '' : searchFilter) +
-      (selectedGroups?.length >= 1 ? selectedGroupsFilter : '') +
-      (selectedUnits?.length >= 1 ? selectedUnitsFilter : '') +
-      (selectedFed?.length >= 1 ? selectedFedFilter : '') +
-      (selectedPostCreatedBy?.length >= 1 ? selectedPostCreatedByFilter : '') +
-      (selectedHashtags?.length >= 1 ? selectedHashtagsFilter : '') +
-      (date.toDate != null ? dateFilter : ''),
+        '' +
+        (searchState.searchText.length == 0 ? '' : searchFilter) +
+        (selectedGroups?.length >= 1 ? selectedGroupsFilter : '') +
+        (selectedUnits?.length >= 1 ? selectedUnitsFilter : '') +
+        (selectedFed?.length >= 1 ? selectedFedFilter : '') +
+        (selectedPostCreatedBy?.length >= 1
+          ? selectedPostCreatedByFilter
+          : '') +
+        (selectedHashtags?.length >= 1 ? selectedHashtagsFilter : '') +
+        (date.toDate != null ? dateFilter : ''),
 
       // filter: " AND ( (POST_CREATED_DATETIME BETWEEN '2023-01-01 00:00:00' AND '2023-01-26 23:59:59') )",
       pageIndex: pageIndex,
       pageSize: PAGE_SIZE,
       memberId: global.userID,
-      sortKey: "POST_CREATED_DATETIME",
-      sortValue: "desc"
+      sortKey: 'POST_CREATED_DATETIME',
+      sortValue: 'desc',
     });
 
     let postArray = doIt(res.data);
@@ -563,7 +795,6 @@ const _createPostHandler = useCallback(() => {
     [posts],
   );
 
-
   const _increaseCommentCount = useCallback(increseCount => {
     if (increseCount) {
       let updatedList = posts.map(item =>
@@ -586,212 +817,247 @@ const _createPostHandler = useCallback(() => {
       loadMorePosts(pageIndexRef.current);
     }
   };
-  
+
   const _renderItem = useCallback(
     ({item, index}) => {
       return (
-      <View style={{width: '100%',}}>
-        <View
-          style={{
-            marginHorizontal: 10,
-            marginTop: 10,
-            backgroundColor: '#FFF',
-            borderRadius: BORDER_RADIUS,
-            padding: 10,
-          }}>
-          {/* User Info */}
-          <View style={{flexDirection: 'row', }}>
-            <Image
-              source={ item.CREATER_MEMBER_PROFILE ? {
-                // uri: "http://giantsdemo.uvtechsoft.com:8928/static/postImages/P748140.jpg",
-                uri: `${BASE_URL}static/profileImage/${item.CREATER_MEMBER_PROFILE}`,
-              } : require('../../assets/user_avatar.jpg') }
-              style={styles.userImageStyle}
-            />
-
-            <View>
-              <Text style={styles.userNameStyle}>
-                {item.CREATER_MEMBER_NAME}
-              </Text>
-              <Text style={styles.userRoleStyle}>{item.ROLE_NAME}</Text>
-              <Text style={styles.userHomeGroupStyle}>
-                Home Group: {item.HOME_GROUP_NAME}      
-              </Text>
-              <View style={{flexDirection: 'row'}}>
-                <Feather
-                  name="calendar"
-                  size={13}
-                  color="#FF7A7A"
-                  style={{marginRight: 5}}
-                />
-                <Text style={styles.userPostStyle}>
-                  {/* 15 Nov 2022 04:11 pm */}
-                  {moment(item.POST_CREATED_DATETIME).format(
-                    'DD MMM YYYY  h:mm A',
-                  )}
-                </Text>
-              </View>
-            </View>
-          </View>
-
-          {/* Post text */}
-          <ReadText text={item.DESCRIPTION} />
-
-          {/* Image Carousel */}
-
-          <View
-            // horizontal
-            showsHorizontalScrollIndicator={false}
-            >
-            {item?.IMAGE_URL1?.trim() !== '' ? (
-              <TouchableOpacity
-                onPress={() => {
-                  let temp = [];
-
-                  item?.IMAGE_URL1?.trim() != ''
-                    ? temp.push({
-                        uri: BASE_URL + 'static/postImages/' + item.IMAGE_URL1,
-                        descrip: item.DESCRIPTION1
-                      })
-                    : null;
-
-                  item?.IMAGE_URL2?.trim() != ''
-                    ? temp.push({
-                        uri: BASE_URL + 'static/postImages/' + item.IMAGE_URL2,
-                        descrip: item.DESCRIPTION2
-                      })
-                    : null;
-
-                  item?.IMAGE_URL3?.trim() != ''
-                    ? temp.push({
-                        uri: BASE_URL + 'static/postImages/' + item.IMAGE_URL3,
-                        descrip: item.DESCRIPTION3
-                      })
-                    : null;
-                  // setImageData(item.images);
-                  setImageData(temp);
-                  setImageView(true);
-                }}>
-                <Image
-                  source={{
-                    // uri: "http://giantsdemo.uvtechsoft.com:8928/static/postImages/P748140.jpg",
-                    uri:
-                      `${BASE_URL}static/postImages/` +
-                      item.IMAGE_URL1,
-                  }}
-                  // style={styles.imageSliderStyle}
-                  style={{
-                    width: width * 0.9,
-                    height: height * 0.4,
-                    borderRadius: BORDER_RADIUS,
-                    borderWidth: 1,
-                    borderColor: '#707070',
-                    // marginRight: 10,
-                  }}
-                  resizeMode="cover"
-                />
-
-                {item.images.length - 1 != 0 && (
-                  <View
-                    style={{
-                      height: 60,
-                      width: 60,
-                      backgroundColor: '#33333370',
-                      borderRadius: 30,
-                      position: 'absolute',
-                      bottom: height * 0.18,
-                      right: width * 0.4,
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                    }}>
-                    <Text style={{fontWeight: 'bold', color: '#FFF'}}>
-                      {'+'} {item.images.length - 1}
-                    </Text>
-                  </View>
-                )}
-              </TouchableOpacity>
-            ) : null}
-          </View>
-
-          {/* Hash Tags */}
-          <View style={{
-            flexDirection: 'row', 
-            overflow: 'hidden',
-            flexWrap: 'wrap',
-            paddingTop: 7,
-            }}>
-          {renderText(item.HASHTAGS)}
-          
-          </View>
-
-          {/* Response Icons */}
+        <View style={{width: '100%'}}>
           <View
             style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              paddingBottom: 14,
-              paddingTop: 7,
+              marginHorizontal: 10,
+              marginTop: 10,
+              backgroundColor: '#FFF',
+              borderRadius: BORDER_RADIUS,
+              padding: 10,
             }}>
-            {likeLoader ? (
-              <View style={{flex: 1, flexDirection: 'row'}}>
-                <ActivityIndicator color="#47A7FF" size="small" />
+            {/* User Info */}
+            <View style={{flexDirection: 'row'}}>
+              <Image
+                source={
+                  item.CREATER_MEMBER_PROFILE
+                    ? {
+                        // uri: "http://giantsdemo.uvtechsoft.com:8928/static/postImages/P748140.jpg",
+                        uri: `${BASE_URL}static/profileImage/${item.CREATER_MEMBER_PROFILE}`,
+                      }
+                    : require('../../assets/user_avatar.jpg')
+                }
+                style={styles.userImageStyle}
+              />
+
+              <View>
+                <Text style={styles.userNameStyle}>
+                  {item.CREATER_MEMBER_NAME}
+                </Text>
+                <Text style={styles.userRoleStyle}>{item.ROLE_NAME}</Text>
+                <Text style={styles.userHomeGroupStyle}>
+                  Home Group: {item.HOME_GROUP_NAME}
+                </Text>
+                <View style={{flexDirection: 'row'}}>
+                  <Feather
+                    name="calendar"
+                    size={13}
+                    color="#FF7A7A"
+                    style={{marginRight: 5}}
+                  />
+                  <Text style={styles.userPostStyle}>
+                    {/* 15 Nov 2022 04:11 pm */}
+                    {moment(item.POST_CREATED_DATETIME).format(
+                      'DD MMM YYYY  h:mm A',
+                    )}
+                  </Text>
+                </View>
               </View>
-            ) : (
+            </View>
+
+            {/* Post text */}
+            <ReadText text={item.DESCRIPTION} />
+
+            {/* Image Carousel   */}
+
+            <View
+              // horizontal
+              showsHorizontalScrollIndicator={false}>
+              {item?.IMAGE_URL1?.trim() !== '' ? (
+                <TouchableOpacity
+                  onPress={() => {
+                    let temp = [];
+
+                    item?.IMAGE_URL1?.trim() != ''
+                      ? temp.push({
+                          uri:
+                            BASE_URL + 'static/postImages/' + item.IMAGE_URL1,
+                          descrip: item.DESCRIPTION1,
+                        })
+                      : null;
+
+                    item?.IMAGE_URL2?.trim() != ''
+                      ? temp.push({
+                          uri:
+                            BASE_URL + 'static/postImages/' + item.IMAGE_URL2,
+                          descrip: item.DESCRIPTION2,
+                        })
+                      : null;
+
+                    item?.IMAGE_URL3?.trim() != ''
+                      ? temp.push({
+                          uri:
+                            BASE_URL + 'static/postImages/' + item.IMAGE_URL3,
+                          descrip: item.DESCRIPTION3,
+                        })
+                      : null;
+                    // setImageData(item.images);
+                    setImageData(temp);
+                    setImageView(true);
+                  }}>
+                  <Image
+                    source={{
+                      // uri: "http://giantsdemo.uvtechsoft.com:8928/static/postImages/P748140.jpg",
+                      uri: `${BASE_URL}static/postImages/` + item.IMAGE_URL1,
+                    }}
+                    // style={styles.imageSliderStyle}
+                    style={{
+                      width: width * 0.9,
+                      height: height * 0.4,
+                      borderRadius: BORDER_RADIUS,
+                      borderWidth: 1,
+                      borderColor: '#707070',
+                      // marginRight: 10,
+                    }}
+                    resizeMode="cover"
+                  />
+
+                  {item.images.length - 1 != 0 && (
+                    <View
+                      style={{
+                        height: 60,
+                        width: 60,
+                        backgroundColor: '#33333370',
+                        borderRadius: 30,
+                        position: 'absolute',
+                        bottom: height * 0.18,
+                        right: width * 0.4,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      }}>
+                      <Text style={{fontWeight: 'bold', color: '#FFF'}}>
+                        {'+'} {item.images.length - 1}
+                      </Text>
+                    </View>
+                  )}
+                </TouchableOpacity>
+              ) : null}
+            </View>
+
+            {/* Hash Tags */}
+            <View
+              style={{
+                flexDirection: 'row',
+                overflow: 'hidden',
+                flexWrap: 'wrap',
+                paddingTop: 7,
+              }}>
+              {renderText(item.HASHTAGS)}
+            </View>
+
+            {/* Response Icons */}
+            <View
+              style={{
+                flexDirection: 'row',
+                justifyContent: 'space-evenly',
+                alignItems: 'center',
+                paddingBottom: 14,
+                paddingTop: 7,
+              }}>
+              {likeLoader ? (
+                <View style={{flex: 1, flexDirection: 'row'}}>
+                  <ActivityIndicator color="#47A7FF" size="small" />
+                </View>
+              ) : (
+                <TouchableOpacity
+                  style={{
+                    flexDirection: 'row',
+                    // backgroundColor: 'yellow',
+                    flex: 1,
+                    justifyContent: 'center',
+                  }}
+                  onPress={() => {
+                    _likeButtonPressed(item);
+                  }}>
+                  {item.LIKE_STATUS === 1 ? (
+                    <AntDesign name="like1" size={18} color="#47A7FF" />
+                  ) : (
+                    <AntDesign name="like2" size={18} color="#a9a9a9" />
+                  )}
+                  <Text style={[styles.svgBtnTextStyle, {}]}>
+                    {item.LIKE_COUNT}
+                  </Text>
+                </TouchableOpacity>
+              )}
               <TouchableOpacity
+                onPress={() => {
+                  // navigation.navigate('Posts_Comments', {
+                  //   postID: '',
+                  // });
+                  setCommentModal({visible: true, postID: item.ID});
+                }}
                 style={{
                   flexDirection: 'row',
-                }}
-                onPress={() => {
-                  _likeButtonPressed(item);
+                  flex: 1,
+                  // backgroundColor: 'red',
+                  justifyContent: 'center',
+                  borderRightWidth: 0.7,
+                  borderRightColor: "#a9a9a9",
+                  borderLeftColor: "#a9a9a9",
+                  borderLeftWidth: 0.7
                 }}>
-
-                {item.LIKE_STATUS === 1 ? (
-                  <AntDesign name="like1" size={18} color="#47A7FF" />
-                ) : (
-                  <AntDesign name="like2" size={18} color="#a9a9a9" />
-                )}
-                <Text style={[styles.svgBtnTextStyle, {}]}>
-                  {item.LIKE_COUNT}
-                </Text>
+                {/* <CommentSVG width={18} height={18} /> */}
+                <MaterialCommunityIcons
+                  name="comment-outline"
+                  size={17}
+                  color="#a9a9a9"
+                />
+                <Text style={styles.svgBtnTextStyle}>{item.COMMENT_COUNT}</Text>
               </TouchableOpacity>
-            )}
-            <TouchableOpacity
-              onPress={() => {
-                // navigation.navigate('Posts_Comments', {  
-                //   postID: '',
-                // });
-                setCommentModal({visible: true, postID: item.ID});
-              }}
-              style={{
-                flexDirection: 'row',
-              }}>
-              {/* <CommentSVG width={18} height={18} /> */}
-              <MaterialCommunityIcons
-                name="comment-outline"
-                size={17}
-                color="#a9a9a9"
-              />
-              <Text style={styles.svgBtnTextStyle}>{item.COMMENT_COUNT}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => {
-                navigation.navigate('Posts_Comments');
-              }}
-              style={{
-                flexDirection: 'row',
-              }}>
-              <Ionicons
-                name="ios-arrow-redo-outline"
-                size={17}
-                color="#a9a9a9"
-              />
-              <Text style={styles.svgBtnTextStyle}>0</Text>
-            </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => {
+
+                  let img1 = "";
+                  let img2 = "";
+                  let img3 = "";
+                  if(item.IMAGE_URL1!= " ") img1 = `${BASE_URL}static/postImages/` + item.IMAGE_URL1
+                  if(item.IMAGE_URL2!= " ") img2 = `${BASE_URL}static/postImages/` + item.IMAGE_URL2
+                  if(item.IMAGE_URL3 != " ") img3 = `${BASE_URL}static/postImages/` + item.IMAGE_URL3
+                  // navigation.navigate('Posts_Comments');
+                  let arr = [
+                    `${BASE_URL}static/postImages/` + item.IMAGE_URL1,
+                    `${BASE_URL}static/postImages/` + item.IMAGE_URL2,
+                    `${BASE_URL}static/postImages/` + item.IMAGE_URL3,
+                  ]
+                  multiPostShare(img1, img2, img3, item.DESCRIPTION, item.HASHTAGS );
+
+                  // postShare(`${BASE_URL}static/postImages/` + item.IMAGE_URL1);
+                }}
+                style={{
+                  flexDirection: 'row',
+                  flex:1,
+                  // backgroundColor: 'green',
+                  justifyContent: 'center',
+                }}>
+                <Ionicons
+                  // onPress={() => postShare(`${BASE_URL}static/postImages/` +
+                  // item.IMAGE_URL1)}
+                  name="share-social-outline"
+                  size={17}
+                  color="#a9a9a9"
+                />
+                {/* <Text style={styles.svgBtnTextStyle}>0</Text> */}
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
-      </View>
-    )},
-    [posts]
+      );
+    },
+    [posts],
   );
 
   const ListFooterComponent = useCallback(
@@ -807,7 +1073,7 @@ const _createPostHandler = useCallback(() => {
             alignItems: 'flex-end',
             padding: 20,
           }}>
-          {/* <FontAwesome5
+          <FontAwesome5
             name="arrow-up"
             size={26}
             color={PRIMARY_COLOR}
@@ -816,21 +1082,14 @@ const _createPostHandler = useCallback(() => {
               flatRef.current.scrollToOffset({
                 x: 0,
                 y: 0,
-                animated: false,
+                animated: true,
               })
             }
-          /> */}
+          />
         </View>
       ),
     [footerLoader],
   );
-
-  const printInfo = async () => {
-    global.token = await getData1('token');
-    global.userPassword = await getData1('userPassword');
-    global.support_key = await getData1('support_key');
-
-  };
 
   const getData1 = async key => {
     try {
@@ -905,8 +1164,8 @@ const _createPostHandler = useCallback(() => {
                   selectedGroups,
                   selectedPostCreatedBy,
                   selectedHashtags,
-                  true
-                  );
+                  true,
+                );
                 // setSearchState({...searchState, searchInput: ''});
               }}
               name="cross"
@@ -959,7 +1218,7 @@ const _createPostHandler = useCallback(() => {
                   updatedList,
                   selectedPostCreatedBy,
                   selectedHashtags,
-                  true
+                  true,
                 );
                 // setSearchState({...searchState, searchInput: ''});
               }}
@@ -1013,7 +1272,7 @@ const _createPostHandler = useCallback(() => {
                   selectedGroups,
                   selectedPostCreatedBy,
                   selectedHashtags,
-                  true
+                  true,
                 );
                 // setSearchState({...searchState, searchInput: ''});
               }}
@@ -1067,7 +1326,7 @@ const _createPostHandler = useCallback(() => {
                   selectedGroups,
                   selectedPostCreatedBy,
                   selectedHashtags,
-                  true
+                  true,
                 );
                 // setSearchState({...searchState, searchInput: ''});
               }}
@@ -1112,7 +1371,9 @@ const _createPostHandler = useCallback(() => {
 
             <Entypo
               onPress={() => {
-                let updatedList = selectedPostCreatedBy.filter(elem => elem != item);
+                let updatedList = selectedPostCreatedBy.filter(
+                  elem => elem != item,
+                );
                 setSelectedPostCreatedBy(updatedList);
                 getPosts(
                   searchState.searchText,
@@ -1121,7 +1382,7 @@ const _createPostHandler = useCallback(() => {
                   selectedGroups,
                   updatedList,
                   selectedHashtags,
-                  true
+                  true,
                 );
                 // setSearchState({...searchState, searchInput: ''});
               }}
@@ -1175,7 +1436,7 @@ const _createPostHandler = useCallback(() => {
                   selectedGroups,
                   selectedPostCreatedBy,
                   updatedList,
-                  true
+                  true,
                 );
                 // setSearchState({...searchState, searchInput: ''});
               }}
@@ -1194,15 +1455,23 @@ const _createPostHandler = useCallback(() => {
   return (
     <View style={{flex: 1, backgroundColor: '#F2F2F2F2'}}>
       <Header
-        mainPage={true}
-        setPrevent={() => setPrevent(false)}
         getOut={() => {
-          // navigation.navigate('Login');
+          navigation.navigate('Login');
         }}
       />
-      {/* Sub Header */}
+
+      {drawer && (
+        <Drawer
+          navigation={navigation}
+          onClose={() => setDrawer(false)}
+          setModalVisible={setModalVisible}
+        />
+      )}
+
+      {modalVisible && <ChangePassword setModalVisible={setModalVisible} />}
+
       {/* {loader == false ? (
-        <SubHeader
+        <SubHeader  
           title="Posts"
           onPress={() => {
             // navigation.navigate('CreatePosts_Stack');
@@ -1211,20 +1480,18 @@ const _createPostHandler = useCallback(() => {
         />
       ) : null} */}
 
+      {shareLoader && <ShareLoader/>}
 
-
-<View style={{paddingHorizontal: 10, paddingTop: 10}}>
+      <View style={{paddingHorizontal: 10, paddingTop: 10}}>
         <View style={styles.containerViewStyle}>
           {searchVisible ? (
             <>
               <TextInput
-                placeholder="Seach Posts"
+                placeholder="Search Posts"
                 autoFocus
                 value={searchState.searchInput}
                 placeholderTextColor="#828282"
                 onSubmitEditing={() => {
-
-
                   let text = searchState.searchInput;
                   if (!text.replace(/\s/g, '').length) {
                     console.log(
@@ -1233,8 +1500,6 @@ const _createPostHandler = useCallback(() => {
                     toast('Please Enter Valid Text ');
                     return;
                   }
-
-
 
                   let newList = [
                     ...searchState.searchText,
@@ -1267,14 +1532,20 @@ const _createPostHandler = useCallback(() => {
             </>
           ) : (
             <>
-              <Text
-                style={{
-                  fontFamily: 'Poppins-Medium',
-                  fontSize: 16,
-                  color: '#2E2E2E',
-                }}>
-                {'Posts'}
-              </Text>
+              <View style={{flexDirection: 'row'}}>
+                <Entypo name="menu" size={24} onPress={() => setDrawer(true)} />
+                <Text
+                  style={{
+                    fontFamily: 'Poppins-Medium',
+                    fontSize: 16,
+                    color: '#2E2E2E',
+                    justifyContent: 'flex-start',
+                    marginLeft: 10,
+                  }}>
+                  {'Posts'}
+                </Text>
+              </View>
+
               <TouchableOpacity style={styles.createButtonStyle}>
                 <AntDesign
                   onPress={() => {
@@ -1340,9 +1611,7 @@ const _createPostHandler = useCallback(() => {
         </View>
       )}
 
-
-
-      <View style={{ flex: 1,}}>
+      <View style={{flex: 1}}>
         {loader ? (
           <PostShimmering />
         ) : (
@@ -1357,9 +1626,9 @@ const _createPostHandler = useCallback(() => {
             keyExtractor={(_, index) => `keys_${index}`}
             initialNumToRender={7}
             ListFooterComponent={ListFooterComponent}
-            contentContainerStyle={{paddingBottom: 246}}
+            contentContainerStyle={{paddingBottom: 60}}
             onEndReached={onEndReached}
-            onEndReachedThreshold={0.2}
+            onEndReachedThreshold={0.1}
             refreshControl={
               <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
             }
@@ -1368,11 +1637,7 @@ const _createPostHandler = useCallback(() => {
         )}
         {/* </View> */}
 
-
-
-
-          <PlusBtn onPress={_createPostHandler} />
-    
+        <PlusBtn onPress={_createPostHandler} />
 
         {imageView && (
           <View style={{flex: 1, width: '100%', height: '100%'}}>
@@ -1400,8 +1665,7 @@ const _createPostHandler = useCallback(() => {
                     : {...item},
                 );
 
-                for (let i = 0; i < posts.length; i++) {
-                }
+                for (let i = 0; i < posts.length; i++) {}
                 setPosts(updatedList);
               }
 
@@ -1412,29 +1676,32 @@ const _createPostHandler = useCallback(() => {
           />
         )}
 
-
-
-        {createPostModal && <CreatePosts onClose={() => setCreatePostModal(false)} getPosts={getPosts} />}
+        {createPostModal && (
+          <CreatePosts
+            onClose={() => setCreatePostModal(false)}
+            getPosts={getPosts}
+          />
+        )}
 
         {filterModal && (
-        <PostFilter
-          selectedFed={selectedFed}
-          setSelectedFed={setSelectedFed}
-          selectedGroups={selectedGroups}
-          setSelectedGroups={setSelectedGroups}
-          selectedUnits={selectedUnits}
-          setSelectedUnits={setSelectedUnits}
-          selectedPostCreatedBy={selectedPostCreatedBy}
-          setSelectedPostCreatedBy={setSelectedPostCreatedBy}
-          selectedHashtags={selectedHashtags}
-          setSelectedHashtags={setSelectedHashtags}
-          firstParam={searchState.searchText}
-          getPosts={getPosts}
-          date={date}
-          setDate={setDate}
-          onClose={() => setFilterModal(false)}
-        />
-      )}
+          <PostFilter
+            selectedFed={selectedFed}
+            setSelectedFed={setSelectedFed}
+            selectedGroups={selectedGroups}
+            setSelectedGroups={setSelectedGroups}
+            selectedUnits={selectedUnits}
+            setSelectedUnits={setSelectedUnits}
+            selectedPostCreatedBy={selectedPostCreatedBy}
+            setSelectedPostCreatedBy={setSelectedPostCreatedBy}
+            selectedHashtags={selectedHashtags}
+            setSelectedHashtags={setSelectedHashtags}
+            firstParam={searchState.searchText}
+            getPosts={getPosts}
+            date={date}
+            setDate={setDate}
+            onClose={() => setFilterModal(false)}
+          />
+        )}
       </View>
     </View>
   );

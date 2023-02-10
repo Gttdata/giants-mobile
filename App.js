@@ -10,9 +10,12 @@ import { useState } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import Splash from './Splash';
-import { setToken } from './src/redux/features/userDataSlice';
+import { setDrawerDetails, setToken } from './src/redux/features/userDataSlice';
 import FedCouncilList from './src/screens/circulars/federation_council_list/FedCouncilList';
 import AddMemberInCouncil from './src/screens/circulars/federation_council_list/AddMemberInCouncil';
+import Project from './src/screens/projects/project/Project';
+import UserUpdate from './src/components/UserUpdate';
+import ChangePassword from './src/screens/change_password/ChangePassword';
 // setToken
 const Stack = createNativeStackNavigator();
 
@@ -71,8 +74,16 @@ const App = () => {
         global.token = await getData1('token');
         global.userPassword = await getData1('userPassword');
         global.support_key = await getData1('support_key');
-        global.roleName = await getData1('roleName');
-  
+        // global.roleName = await getData1('roleName');
+        global.memberRole = await getData1('MEMBER_ROLE');
+        if(await getData1('drawerDetails')){
+          let data = await getData1('drawerDetails');
+          console.log('\n\ndata drawerdetails',data)
+          console.log('\n\ndata drawerdetails',data)
+          console.log('\n\ndata drawerdetails',data)
+          console.log('\n\ndata drawerdetails',data)
+          dispatch(setDrawerDetails(data))
+        }
         console.log('\n\n\n\na', a);
   
         if (a == 'YES') {
@@ -167,6 +178,9 @@ const App = () => {
         <Stack.Screen name="MainTabs" component={MainTabs} />
         <Stack.Screen name="FedCouncilList" component={FedCouncilList} />
         <Stack.Screen name="AddMemberInCouncil" component={AddMemberInCouncil} />
+        <Stack.Screen name="Project" component={Project} />
+        <Stack.Screen name="UserUpdate" component={UserUpdate} />
+        <Stack.Screen name="ChangePassword" component={ChangePassword} options={{presentation: 'modal'}} />
         </>
       )}
     </Stack.Navigator>

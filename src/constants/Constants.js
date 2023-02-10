@@ -22,5 +22,6 @@ const APPLICATION_KEY = 'EdodCfyQwy11XCDd';
 const {width, height} = Dimensions.get('screen');
 const deviceWidth = width;
 const deviceHeight = height;
+const PAGE_SIZE = 7;
 
-export {BORDER_RADIUS, BASE_URL, PRIMARY_COLOR, SECONDARY_COLOR, BOX_BORDER_COLOR, SHIMMERING_HIGHLITER, APIKEY, APPLICATION_KEY, deviceWidth , deviceHeight};
+export {BORDER_RADIUS, BASE_URL, PRIMARY_COLOR, SECONDARY_COLOR, BOX_BORDER_COLOR, SHIMMERING_HIGHLITER, APIKEY, APPLICATION_KEY, deviceWidth , deviceHeight, PAGE_SIZE};

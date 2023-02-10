@@ -1,0 +1,279 @@
+import {
+  Modal,
+  StyleSheet,
+  Text,
+  View,
+  Animated,
+  TouchableOpacity,
+  Pressable,
+  ScrollView,
+} from 'react-native';
+import React, {useEffect, useRef, useState} from 'react';
+import {
+  BASE_URL,
+  deviceHeight,
+  deviceWidth,
+  SECONDARY_COLOR,
+} from '../constants/Constants';
+import AntDesign from 'react-native-vector-icons/AntDesign';
+import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import {useDispatch, useSelector} from 'react-redux';
+import {Image} from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { apiCallPost } from '../services/Services';
+import { cleanToken } from '../redux/features/userDataSlice';
+import { toast } from '../global/GlobalFunctions';
+// import CommunitySVG from '../assets/svg/Community.svg';
+import CommunitySVG from '../assets/svg/Community.svg';
+
+const AntDesignDATA = [
+  {
+    name: 'Project',
+    lable: 'Project',
+    // icon: <FontAwesome5 name={'project-diagram'} size={22} color={'#000'}  />,
+    icon: <CommunitySVG fill='#000' width={20} height={20} />,
+  },
+
+  {
+    name: 'User Profile',
+    lable: 'UserUpdate',
+    icon: <AntDesign
+    name="user"
+    color={'#000'}
+    size={22}
+    style={{marginRight: 10}}
+  />
+  },
+  {
+    name: 'Notification',
+    lable: 'Notification',
+    icon:   <AntDesign
+    name="bells"
+    color={'#000'}
+    size={22}
+    style={{marginRight: 10}}
+  />
+  },
+  {
+    name: 'Change Password',
+    lable: 'ChangePassword',
+    icon:         <Ionicons
+    // onPress={() => {
+    //   setModalVisible(true);
+    // }}
+    name="settings-outline"
+    color={'#000'}
+    size={22}
+    style={{marginRight: 10}}
+  />
+  },
+  {
+    name: 'Logout',
+    lable: 'Logout',
+    icon: <AntDesign
+    name="logout"
+    color={'#000'}
+    size={22}
+    style={{marginRight: 10}}
+  />,
+  },
+
+];
+
+const Drawer = ({navigation, onClose, setModalVisible}) => {
+  const animValue = useRef(new Animated.Value(-300)).current;
+  const [loader, setLoader] = useState(false);
+  const dispatch = useDispatch();
+
+  const state1 = useSelector(state => state.user.drawerDetails);
+  let par = JSON.parse(state1);
+  console.log('redux drawerdetails0000', par[0]);
+  console.log('redux drawerdetails0000', typeof par);
+
+  useEffect(() => {
+    slideIn();
+  }, []);
+
+  const storeData = async (value) => {
+    try {
+      await AsyncStorage.setItem('isLoggedIn', value)
+    } catch (e) {
+      console.error('error while setting isLoggedIn',e);
+      // saving error
+    }
+  }
+
+  const _logoutCall = async () => {
+
+    // if(mainPage){
+    //   const res = new Promise((resolve, reject) => {
+    //     setPrevent();
+    //     resolve ("hello");
+    //   })
+
+    //   res.then(param => {
+    //     console.log('param',param);
+    //   })
+    // }
+
+    try {
+      setLoader(true);
+      const body = {EMPLOYEE_ID: global.userID};
+      const res = await apiCallPost('api/employee/clearToken', body);
+      console.log('ek', res);
+      if (!res) {
+        alert('some thing went wrong');
+      }
+      if (res?.code == 200) {
+        storeData('NO');
+        dispatch(cleanToken())
+      } else {
+        alert('some thing went wrong');
+      }
+    } catch (error) {
+      console.error('error while logging you out', error);
+    } finally {
+      setLoader(false);
+    }
+  };
+  const slideIn = () => {
+    Animated.timing(animValue, {
+      toValue: 0,
+      duration: 400,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  const slideOut = () => {
+    Animated.timing(animValue, {
+      toValue: -300,
+      duration: 200,
+      useNativeDriver: true,
+    }).start(({finished}) => {
+      /* completion callback */
+      if (finished) {
+        onClose();
+      }
+    });
+  };
+
+  return (
+    <Modal visible={true} onRequestClose={onClose} transparent>
+      <Animated.View
+        style={[
+          {
+            flex: 1,
+            // backgroundColor: '#33333370',
+            flexDirection: 'row',
+            // opacity: animValue.interpolate({
+            //   inputRange: [-300, -40,  0],
+            //   outputRange: [0, 0, 1],
+            //   extrapolate: 'clamp'
+            // }),
+          },
+          {
+            transform: [{translateX: animValue}],
+          },
+        ]}>
+        <View
+          style={{
+            flex: 1,
+            alignSelf: 'flex-start',
+            height: deviceHeight,
+            width: deviceWidth * 0.7,
+            backgroundColor: '#fff',
+          }}>
+          <View
+            style={{
+              height: deviceHeight * 0.25,
+              backgroundColor: SECONDARY_COLOR,
+              alignItems: 'center',
+            }}>
+            <Image
+              source={
+                par[0].PROFILE_IMAGE
+                  ? {
+                      uri: `${BASE_URL}static/profileImage/${par[0].PROFILE_IMAGE}`,
+                    }
+                  : require('../assets/user_avatar.jpg')
+              }
+              style={{height: 100, width: 100, borderRadius: 50,  marginTop: 5,}}
+              resizeMode="contain"
+            />
+            <Text
+              style={{
+                fontFamily: 'Poppins-Regular',
+                fontSize: 16,
+                color: '#fff',
+                marginTop: 5,
+              }}>
+              Welcome
+            </Text>
+            <Text
+              style={{fontFamily: 'Poppins-Bold', fontSize: 18, color: '#fff'}}>
+              {par[0].NAME}
+            </Text>
+            <Text
+              style={{
+                fontFamily: 'Poppins-SemiBold',
+                fontSize: 12,
+                color: '#fff',
+              }}>
+              {global.memberRole}
+            </Text>
+          </View>
+
+
+
+<View style={{justifyContent: 'space-between', flex: 1}}>
+              <ScrollView>
+          {AntDesignDATA.map((item, index) => (
+            <TouchableOpacity
+            
+              onPress={() => {
+                slideOut();
+
+                setTimeout(() => {
+                  if(item.lable === 'Logout'){
+                    _logoutCall();
+                  }else if(item.lable === 'ChangePassword'){
+                    setModalVisible(true);
+                  }else if(item.lable === 'Notification'){
+                    toast('Available Soon...')
+                  }
+                  else
+                navigation.navigate(item.lable);
+                },210)
+            }}
+              key={`indexx_${index}`}
+              style={{flexDirection: 'row', height: 48, width: '100%', alignItems: 'center', paddingHorizontal: 10, marginTop: 10,backgroundColor: '#fff'}}>
+              {item.icon}
+              <Text style={{marginLeft: item.name === 'Project' ? 20 : 10, fontFamily: 'Poppins-SemiBold', fontSize:12, color: '#000'}}>{item.name}</Text>
+            </TouchableOpacity>
+          ))}
+          </ScrollView>
+
+
+
+          </View>
+
+
+
+        </View>
+        <Pressable
+          onPress={() => {
+            slideOut();
+            // onClose();
+            // setTimeout(() => {onClose()},300);
+          }}
+          style={{width: deviceWidth * 0.3}}
+        />
+      </Animated.View>
+    </Modal>
+  );
+};
+
+export default Drawer;
+
+const styles = StyleSheet.create({});

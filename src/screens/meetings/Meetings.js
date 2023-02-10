@@ -104,6 +104,7 @@ const Meetings = ({navigation}) => {
 
   const [loaderAct, setLoaderAct] = useState(false);
 
+
   const state = useSelector(state => state.user);
   useEffect(() => {
     console.log('in effect');
@@ -632,6 +633,8 @@ const Meetings = ({navigation}) => {
     [footerLoader],
   );
 
+  // console.log('hi',meetingsData);
+  console.log('userid',global.userID);
   const _renderItem = useCallback(
     ({item, index}) => {
       return (
@@ -640,7 +643,7 @@ const Meetings = ({navigation}) => {
             {/* Subject Row */}
             <View style={styles.subjectRowView}>
               <Text style={styles.meetingSubText}>{item.MEETING_SUB}</Text>
-              {item.MINUTES == '' ? (
+              {(item.MINUTES == '' && item.CREATOR_ID === global.userID) ? (
                 <Feather
                   onPress={() => {
                     navigation.navigate('EditMeet_Stack', {
@@ -663,24 +666,26 @@ const Meetings = ({navigation}) => {
               }}>
               <View style={styles.timeRowView}>
                 <View style={styles.timeViewLeftSide}>
-                  <Feather name="calendar" size={18} color="#FF7A7A" />
+                  <Feather name="calendar" size={13} color="#FF7A7A" />
                   <Text style={styles.timeTextStyle}>
                     {moment(item.DATE).format('DD MMM YYYY')}
                   </Text>
                 </View>
                 <View style={styles.timeViewRightSide}>
-                  <Feather name="clock" size={18} color="#FF7A7A" />
+                  <Feather name="clock" size={13} color="#FF7A7A" />
                   <Text style={styles.timeTextStyle}>
                     {moment('2000-11-01' + ' ' + item.FROM_TIME).format(
                       'h:mm A',
                     )}
+                    {' '}
                     To
+                    {' '}
                     {moment('2000-11-01' + ' ' + item.TO_TIME).format('h:mm A')}
                   </Text>
                 </View>
               </View>
               <View style={styles.venueView}>
-                <Ionicons name="location-outline" size={18} color="#FF7A7A" />
+                <Ionicons name="location-outline" size={13} color="#FF7A7A" />
                 <Text style={styles.venueText}>{item.VENUE}</Text>
               </View>
             </View>
@@ -730,9 +735,7 @@ const Meetings = ({navigation}) => {
 
             {/* Response Icons */}
             {(item.MINUTES == null || item.MINUTES == '') &&
-              (global.roleName == 'Federation President' ||
-                global.roleName == 'Group President' ||
-                global.roleName == 'Unit Director') && (
+              (global.userID == item.CREATOR_ID) && (
                 <View style={styles.responseIconView}>
                   <TouchableOpacity
                     meetID={attendanceModal.meetID}
@@ -793,9 +796,7 @@ const Meetings = ({navigation}) => {
 
             {/* {View Attendance} */}
             {item.MINUTES != '' &&
-              (global.roleName == 'Federation President' ||
-                global.roleName == 'Group President' ||
-                global.roleName == 'Unit Director') && (
+              (global.memberRole != 'Member') && (
                 <Text
                   style={{
                     color: '#1890ff',
@@ -1291,7 +1292,7 @@ const Meetings = ({navigation}) => {
           <FlatList
             data={meetingsData}
             ref={flatRef}
-            initialNumToRender={7}
+            initialNumToRender={5}
             // estimatedItemSize={644}
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{paddingBottom: 180}}
@@ -1313,9 +1314,16 @@ const Meetings = ({navigation}) => {
         />
       )}
 
-      {global.roleName == 'Federation President' ||
-      global.roleName == 'Group President' ||
+      {/* {global.roleName == 'Federation President' ||
+      global.roleName == 'Group President' || 
       global.roleName == 'Unit Director' ? (
+        <Animated.View style={{}}>
+          <PlusBtn onPress={_createMeetHandler} />
+        </Animated.View>
+      ) : null} */}
+
+
+      {global.memberRole != 'Member' ? (
         <Animated.View style={{}}>
           <PlusBtn onPress={_createMeetHandler} />
         </Animated.View>
@@ -1360,7 +1368,7 @@ export default Meetings;
 
 const styles = StyleSheet.create({
   containerView: {
-    marginHorizontal: 10,
+    // marginHorizontal: 10,  
     marginTop: 10,
     backgroundColor: '#FFF',
     borderRadius: BORDER_RADIUS,

@@ -38,7 +38,7 @@ const data = [
   {label: 'Separated', value: 'S'},
 ];
 
-const UserUpdate = ({onClose}) => {
+const UserUpdate = ({navigation}) => {
   const [user, setUser] = useState({
     name: '',
     imageName: '',
@@ -227,7 +227,7 @@ const UserUpdate = ({onClose}) => {
 
     if (res.code === 200) {
       toast('Profile Updated Successfully');
-      onClose();
+      navigation.goBack();
     } else {
       toast('Something went wrong');
     }
@@ -292,7 +292,7 @@ const UserUpdate = ({onClose}) => {
   console.log(`${BASE_URL}static/profileImage/${user?.imageName}`);
   console.log('user',user);
   return (
-    <Modal visible={true} onRequestClose={onClose} animationType="slide">
+    // <Modal visible={true} onRequestClose={onClose} animationType="slide">
       <View style={{flex: 1, alignItems: 'center'}}>
         <View style={styles.headerView}>
           <Text
@@ -302,7 +302,7 @@ const UserUpdate = ({onClose}) => {
             }}>
             My Profile
           </Text>
-          <AntDesign name="close" size={32} color="#000" onPress={onClose} />
+          <AntDesign name="close" size={32} color="#000" onPress={() => navigation.goBack()} />
         </View>
         <ScrollView>
           {/* Image section */}
@@ -619,7 +619,7 @@ const UserUpdate = ({onClose}) => {
 
         <View style={styles.bottomViewStyle}>
           {/* <ActivityIndicator size="small" color="#0000ff" /> */}
-          <TouchableOpacity onPress={onClose} style={styles.cancelButtonStyle}>
+          <TouchableOpacity onPress={() => navigation.goBack() } style={styles.cancelButtonStyle}>
             <Text style={{color: '#FF4B4B', letterSpacing: 0.5}}>Cancel</Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -638,7 +638,7 @@ const UserUpdate = ({onClose}) => {
           </TouchableOpacity>
         </View>
       </View>
-    </Modal>
+    // </Modal>
   );
 };
 

@@ -83,6 +83,7 @@ const OtpScreen = ({onClose}) => {
             fontSize: 16,
             marginTop: 30,
             fontFamily: 'Poppins-Bold',
+            color: '#3E3E3E'
           }}>
           GIANTS WELLFARE FOUNDATION
         </Text>
@@ -90,6 +91,7 @@ const OtpScreen = ({onClose}) => {
           style={{
             fontSize: 16,
             fontFamily: 'Poppins-Regular',
+            color: '#828282'
           }}>
           Enter Your Registered Mobile Number
         </Text>
@@ -205,6 +207,8 @@ const styles = StyleSheet.create({
   },
   textinputStyle: {
     fontFamily: 'Poppins-Regular',
+    fontSize: 12,
+    color: '#000',
     backgroundColor: '#fff',
     height: 48,
     borderWidth: 0.7,

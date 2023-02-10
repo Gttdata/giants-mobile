@@ -954,7 +954,7 @@ const styles = StyleSheet.create({
   },
   dropdown: {
     height: 48,
-    // backgroundColor: 'transparent',
+    // backgroundColor: 'transparent',  
     borderRadius: BORDER_RADIUS,
     paddingHorizontal: 10,
     backgroundColor: '#FFF',

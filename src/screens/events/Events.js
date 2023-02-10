@@ -32,7 +32,7 @@ import {
 import {Image} from 'react-native';
 import {apiCallPost} from '../../services/Services';
 import moment from 'moment';
-import {renderText, toast} from '../../global/GlobalFunctions';
+import {renderText, toast, shakeAnimation} from '../../global/GlobalFunctions';
 import EventComment from './EventComment';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
 import AntDesign from 'react-native-vector-icons/AntDesign';
@@ -47,12 +47,19 @@ import EventFilter from './EventFilter';
 import PlusBtn from '../../components/PlusBtn';
 import DeviceInfo from 'react-native-device-info';
 
+
 const PAGE_SIZE = 5;
+
+
+
+
+
 
 const Events = ({navigation}) => {
   const flatRef = useRef();
 
   const animValue = useRef(new Animated.Value(0)).current;
+
 
   //below states are for filter
   const [date, setDate] = useState({
@@ -77,6 +84,7 @@ const Events = ({navigation}) => {
   const [searchVisible, setSearchVisible] = useState(false);
 
   const pageIndexRef = useRef(1);
+  const xyz = useRef(10000);
   const lastPageIndexRef = useRef(4);
   const isLoadingRef = useRef(false);
 
@@ -98,10 +106,8 @@ const Events = ({navigation}) => {
 
   const [loaderAct, setLoaderAct] = useState(false);
 
-  const _createEventHandler = () => {
-    // navigation.navigate('CreateEvent_Stack');
-    setCreateMeetingModal(true);
-  };
+
+
 
   useEffect(() => {
     console.log('in effect event');
@@ -124,9 +130,23 @@ const Events = ({navigation}) => {
     useCallback(() => {
       console.log('in focus');
       console.log('pageIndex', pageIndex);
+      getUserInfooooooo();
       _getEvents();
     }, []),
   );
+
+  const getUserInfooooooo = async () => {
+    let res = await apiCallPost('api/member/get', {
+      filter: ` AND ID=${global.userID}`,
+    });
+    console.log('getUserInfooooooo', res);
+  };
+
+  const _createEventHandler = () => {
+    // navigation.navigate('CreateEvent_Stack');
+    setCreateMeetingModal(true);
+  };
+
 
   const onRefresh = () => {
     // console.log("refreshing called");
@@ -186,9 +206,6 @@ const Events = ({navigation}) => {
 
     return arr;
   };
-
-  console.log('\n\npageIndex', pageIndex);
-  console.log('flatlist count', eventData.length);
 
   const _getEvents = async (
     searchTextArray,
@@ -598,6 +615,7 @@ const Events = ({navigation}) => {
     }
   };
 
+
   const _renderItem = useCallback(
     ({item, index}) => (
       <View
@@ -606,7 +624,7 @@ const Events = ({navigation}) => {
           backgroundColor: '#FFF',
           borderRadius: BORDER_RADIUS,
         }}>
-        {/* Title Line */}
+        {/* Title Line   */}
         <View
           style={{
             flexDirection: 'row',
@@ -615,9 +633,7 @@ const Events = ({navigation}) => {
           }}>
           <Text style={styles.eventTitleStyle}>{item.PROJECT_NAME}</Text>
           {item.STATUS === 'P' &&
-          (global.roleName == 'Federation President' ||
-            global.roleName == 'Group President' ||
-            global.roleName == 'Unit Director') ? (
+          (global.userID == item.CREATOR_ID) ? (
             <Feather
               onPress={() => {
                 navigation.navigate('EditEvent_Stack', {
@@ -640,7 +656,7 @@ const Events = ({navigation}) => {
             <Text style={[styles.timeTextStyle]}>{item.VENUE}</Text>
             <Feather name="calendar" size={18} color="#FF7A7A" />
             <Text style={[styles.timeTextStyle]}>
-              {moment(item.DATE).format('DD MMM')}
+              {moment(item.DATE).format('DD MMM YYYY')}
             </Text>
           </View>
         </View>
@@ -785,11 +801,13 @@ const Events = ({navigation}) => {
               onPress={() => {
                 _likeButtonPressed(item);
               }}>
-              {item.LIKE_STATUS === 1 ? (
-                <AntDesign name="like1" size={18} color="#47A7FF" />
-              ) : (
-                <AntDesign name="like2" size={18} color="#a9a9a9" />
-              )}
+                
+                {item.LIKE_STATUS === 1 ? (
+                  <AntDesign name="like1" size={18} color="#47A7FF" />
+                ) : (
+                  <AntDesign name="like2" size={18} color="#a9a9a9" />
+                )}
+              
               <Text style={[styles.svgBtnTextStyle, {paddingLeft: 4}]}>
                 {item.LIKE_COUNT}
               </Text>
@@ -797,9 +815,9 @@ const Events = ({navigation}) => {
 
             <TouchableOpacity
               onPress={() => {
-                // navigation.navigate('Posts_Comments', {
-                //   postID: '',
-                // });
+                navigation.navigate('Posts_Comments', {
+                  postID: '',
+                });
                 setCommentModal({visible: true, eventID: item.ID});
               }}
               style={{
@@ -816,9 +834,7 @@ const Events = ({navigation}) => {
           </View>
 
           {item.STATUS == 'P' &&
-          (global.roleName == 'Federation President' ||
-            global.roleName == 'Group President' ||
-            global.roleName == 'Unit Director') ? (
+          (global.userID == item.CREATOR_ID) ? (
             <TouchableOpacity
               onPress={() =>
                 navigation.navigate('UploadDetailsEvent_Stack', {
@@ -1254,6 +1270,10 @@ const Events = ({navigation}) => {
     [selectedVenues],
   );
 
+  console.log('global.memberRole', global.memberRole);
+  console.log('global.memberRole', global.memberRole);
+  console.log('global.memberRole', global.memberRole);
+  console.log('global.memberRole', global.memberRole);
   return (
     <View style={{flex: 1, backgroundColor: '#FAFAFA'}}>
       <Animated.View style={{height: 120, backgroundColor: '#FAFAFA'}}>
@@ -1481,9 +1501,25 @@ const Events = ({navigation}) => {
         </View>
       )} */}
 
-      {global.roleName == 'Federation President' ||
+      {/* {global.roleName == 'Federation President' ||
       global.roleName == 'Group President' ||
       global.roleName == 'Unit Director' ? (
+        <Animated.View
+          style={{
+            backgroundColor: '#FAFAFA',
+            transform: [
+              {
+                rotate: animValue.interpolate({
+                  inputRange: [0, 25],
+                  outputRange: ['0deg', '90deg'],
+                }),
+              },
+            ],
+          }}>
+          <PlusBtn onPress={_createEventHandler} />
+        </Animated.View>
+      ) : null} */}
+      {global.memberRole != 'Member' ? (
         <Animated.View
           style={{
             backgroundColor: '#FAFAFA',

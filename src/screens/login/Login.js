@@ -18,13 +18,14 @@ import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityI
 import {useDispatch, useSelector} from 'react-redux';
 import {login, logout} from '../../redux/features/loginStateSlice';
 import {BASE_URL, APIKEY, APPLICATION_KEY, SECONDARY_COLOR, PRIMARY_COLOR} from '../../constants/Constants';
-import {setToken, setUserData} from '../../redux/features/userDataSlice';
+import {setDrawerDetails, setToken, setUserData} from '../../redux/features/userDataSlice';
 import {toast} from '../../global/GlobalFunctions';
 import {useRef} from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Alert } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import OtpScreen from './OtpScreen';
+import { apiCallPost } from '../../services/Services';
 // import hello from '../../assets/'
 const Login = ({navigation}) => {
   const passRef = useRef(null);
@@ -122,14 +123,27 @@ const Login = ({navigation}) => {
           storeData('YES');
           console.log('\n\nres.data', json.data);
           console.log('\n\nres.data[0].UserData', json.data[0].UserData);
+          dispatch(setDrawerDetails(JSON.stringify(json.data[0].UserData)))
+          await storeData1('drawerDetails', JSON.stringify(json.data[0].UserData));
+
+
           console.log(
-            '\n\nres.data[0].UserData.ROLE_DETAILS',
+            '\n\nres.data[0].UserData.ROLE_DETAILS',  
             json.data[0].UserData[0].ROLE_DETAILS,
           );
-          findRole(json.data[0].UserData[0].ROLE_DETAILS);
+          // findRole(json.data[0].UserData[0].ROLE_DETAILS);
           global.userID = json.data[0].UserData[0].USER_ID;
           global.token = json.data[0].token;
           global.userPassword = password;
+
+          let res = await apiCallPost('api/member/get',{ 
+            filter: ` AND ID=${global.userID}`
+          })
+
+          if(res.code == 200){
+            global.memberRole = res.data[0].MEMBER_ROLE;
+            await storeData1('MEMBER_ROLE', res.data[0].MEMBER_ROLE);
+          }
 
           console.log('userID',json.data[0].UserData[0].USER_ID);
           console.log('userID',json.data[0].UserData[0].USER_ID);
@@ -137,7 +151,6 @@ const Login = ({navigation}) => {
           console.log('userID',json.data[0].UserData[0].USER_ID);
           console.log('userID',json.data[0].UserData[0].USER_ID);
           console.log('userID global',global.userID);
-
 
 let temp = json.data[0].UserData[0].USER_ID;
 let temp2 = temp.toString();
@@ -193,6 +206,16 @@ let temp2 = temp.toString();
 
     if (global.roleName == '') {
       for (let i = 0; i < arr.length; i++) {
+        if (arr[i].ROLE_NAME === 'Unit Director') {
+          global.roleName = 'Unit Director';
+          await storeData1('roleName', 'Unit Director');
+          return;
+        }
+      }
+    }
+
+    if (global.roleName == '') {
+      for (let i = 0; i < arr.length; i++) {
         if (arr[i].ROLE_NAME === 'Group President') {
           global.roleName = 'Group President';
           await storeData1('roleName', 'Group President');
@@ -201,15 +224,18 @@ let temp2 = temp.toString();
       }
     }
 
+
     if (global.roleName == '') {
       for (let i = 0; i < arr.length; i++) {
-        if (arr[i].ROLE_NAME === 'Unit Director') {
-          global.roleName = 'Unit Director';
-          await storeData1('roleName', 'Unit Director');
+        if (arr[i].ROLE_NAME === 'Member') {
+          global.roleName = 'Member';
+          await storeData1('roleName', 'Member');
           return;
         }
       }
     }
+
+
   };
 
   return (
