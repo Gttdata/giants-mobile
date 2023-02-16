@@ -13,7 +13,7 @@ import {
 import React, {useEffect, useState} from 'react';
 import SubHeader from '../../components/SubHeader';
 import Header2 from '../../components/Header2';
-import {BASE_URL, BORDER_RADIUS, PRIMARY_COLOR, SECONDARY_COLOR, SHIMMERING_HIGHLITER} from '../../constants/Constants';
+import {BASE_URL, BORDER_RADIUS, BOX_BORDER_COLOR, PRIMARY_COLOR, SECONDARY_COLOR, SHIMMERING_HIGHLITER} from '../../constants/Constants';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import {apiCallPost} from '../../services/Services';
 import {useSelector} from 'react-redux';
@@ -139,6 +139,8 @@ const PostsComments = ({onClose, _increaseCommentCount, ID}) => {
                 value={comment}
                 multiline={true}
                 numberOfLines={3}
+                placeholder='Enter Comments'
+                placeholderTextColor='#828282'
                 onChangeText={e => {
                   setComment(e);
                 }}
@@ -150,6 +152,7 @@ const PostsComments = ({onClose, _increaseCommentCount, ID}) => {
                   textAlignVertical: 'top',
                   borderColor: '#D9D9D9',
                   borderWidth: 1,
+                  color: '#000',
                 }}
               />
             </View>
@@ -268,10 +271,11 @@ const PostsComments = ({onClose, _increaseCommentCount, ID}) => {
                             fontFamily: 'Poppins-Bold',
                             fontSize: 14,
                             marginTop: 10,
+                            color: '#2E2E2E',
                           }}>
                           {item.CREATER_MEMBER_NAME}
                         </Text>
-                        <Text style={{fontFamily: 'Poppins-Medium', fontSize: 12,}}>
+                        <Text style={{fontFamily: 'Poppins-Medium', fontSize: 12, color: '#828282'}}>
                           {item.COMMENT}
                         </Text>
                       </View>
@@ -283,6 +287,7 @@ const PostsComments = ({onClose, _increaseCommentCount, ID}) => {
                         paddingRight: 10,
                         fontFamily: 'Poppins-Regular',
                         fontSize: 11,
+                        color: '#828282'
                       }}>
                       {moment(item.COMMENT_CREATED_DATETIME).format(
                         'DD MMM YYYY,    h:mm A',
@@ -327,6 +332,7 @@ const styles = StyleSheet.create({
   text: {
     paddingBottom: 4,
     fontFamily: 'Poppins-Bold',
+    color: '#2E2E2E'
   },
   sendBtnStyle: {
     justifyContent: 'center',

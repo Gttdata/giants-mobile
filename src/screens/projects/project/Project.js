@@ -911,7 +911,7 @@ const Project = ({navigation}) => {
                   setSearchState({...searchState, searchInput: e});
                   // onSearch(e);
                 }}
-                style={{flex: 1, backgroundColor: '#fff'}}
+                style={{flex: 1, backgroundColor: '#fff', fontFamily: 'Poppins-Regular', color: '#000', fontSize: 12}}
               />
               <AntDesign
                 onPress={() => {

@@ -243,7 +243,7 @@ const Groups = ({navigation, route}) => {
         }}
       />
 
-      <View style={{padding: 10, flex: 1}}>
+      <View style={{ flex: 1}}>
         <View style={styles.searchViewStyle}>
           <TextInput
             placeholder="Seach Groups"
@@ -268,7 +268,7 @@ const Groups = ({navigation, route}) => {
           )}
         </View>
 
-        <Spacer />
+        {/* <Spacer /> */}
         {/* Group Template Sample */}
 
         {approval && <FullScreenLoader/> }
@@ -289,7 +289,7 @@ const Groups = ({navigation, route}) => {
             ref={flatRef}
             ItemSeparatorComponent={() => <View style={{height: 10}} />}
             ListFooterComponent={myList}
-            contentContainerStyle={{paddingBottom: 120}}
+            contentContainerStyle={{paddingBottom: 120, paddingHorizontal: 10, paddingTop: 10}}
             onEndReached={onEndReached}
             onEndReachedThreshold={0.0}
             refreshControl={
@@ -312,7 +312,7 @@ const Groups = ({navigation, route}) => {
                       alignItems: 'center',
                       marginBottom: 10,
                     }}>
-                    <Feather
+                    {/* <Feather
                       name="user"
                       onPress={() => {
                         setCreateMemberModal({visible: true, item: item});
@@ -320,9 +320,9 @@ const Groups = ({navigation, route}) => {
                       size={22}
                       // color={'#fa82fa'}
                       style={{marginRight: 7}}
-                    />
+                    /> */}
 
-                    <Feather
+                    {/* <Feather
                       onPress={() => {
                         // setEdit({visible:true, item: item});
                         navigation.push('Community_Edit_Groups', {
@@ -333,7 +333,7 @@ const Groups = ({navigation, route}) => {
                       name="edit"
                       size={24}
                       color="#707070"
-                    />
+                    /> */}
                   </View>
                 </View>
 
@@ -542,11 +542,11 @@ const Groups = ({navigation, route}) => {
           />
         )}
 
-        <PlusBtn
+        {/* <PlusBtn
           onPress={() => {
             navigation.navigate('Community_Create_Groups');
           }}
-        />
+        /> */}
 
         {edit.visible && <EditGroup item={edit.item} />}
         {createMemberModal.visible && (
@@ -574,15 +574,18 @@ const styles = StyleSheet.create({
     borderRadius: BORDER_RADIUS,
     paddingHorizontal: 10,
     backgroundColor: '#fff',
+    marginHorizontal: 10,
+    marginTop:10,
   },
   btnTextStyle: {fontFamily: 'Poppins-Regular', fontSize: 10},
   containerViewStyle: {
     padding: 10,
     backgroundColor: '#fff',
     // borderColor: PRIMARY_COLOR,
-    borderColor: '#A9A9A9',
-    borderWidth: 0.7,
+    // borderColor: '#A9A9A9',
+    // borderWidth: 0.7,
     borderRadius: BORDER_RADIUS,
+    elevation: 7,
   },
   shortNameStyle: {
     fontFamily: 'Poppins-Regular',

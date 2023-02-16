@@ -3,7 +3,7 @@ import React, {useCallback, useState} from 'react';
 import Header2 from '../../components/Header2';
 import {ScrollView} from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
-import {BORDER_RADIUS} from '../../constants/Constants';
+import {BORDER_RADIUS, PLACEHOLDER_TEXT_COLOR, PRIMARY_TEXT_COLOR} from '../../constants/Constants';
 import {ActivityIndicator} from 'react-native';
 import {TouchableOpacity} from 'react-native';
 import moment from 'moment';
@@ -33,18 +33,6 @@ const CreateMeet = ({navigation, onClose, _getMeetings}) => {
     toTime: false,
   });
 
-  function convertTime12To24(time) {
-    var hours = Number(time.match(/^(\d+)/)[1]);
-    var minutes = Number(time.match(/:(\d+)/)[1]);
-    var AMPM = time.match(/\s(.*)$/)[1];
-    if (AMPM === 'PM' && hours < 12) hours = hours + 12;
-    if (AMPM === 'AM' && hours === 12) hours = hours - 12;
-    var sHours = hours.toString();
-    var sMinutes = minutes.toString();
-    if (hours < 10) sHours = '0' + sHours;
-    if (minutes < 10) sMinutes = '0' + sMinutes;
-    return sHours + ':' + sMinutes;
-  }
 
   const _addMeetHandler = async () => {
 
@@ -184,8 +172,9 @@ const CreateMeet = ({navigation, onClose, _getMeetings}) => {
                     setMeetData({...meetData, venue: e});
                   }}
                   placeholder="Enter Venue"
+                  placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
                   value={meetData.venue}
-                  style={{flex: 1, backgroundColor: '#fff'}}
+                  style={{flex: 1, backgroundColor: '#fff',  color: '#000'}}
                 />
               </View>
             </View>
@@ -202,6 +191,7 @@ const CreateMeet = ({navigation, onClose, _getMeetings}) => {
                 <TextInput
                   editable={false}
                   placeholder="Select From Time"
+                  placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
                   value={
                     meetData.fromTime == ''
                       ? null
@@ -225,6 +215,7 @@ const CreateMeet = ({navigation, onClose, _getMeetings}) => {
                 <TextInput
                   editable={false}
                   placeholder="Select To Time"
+                  placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
                   value={
                     meetData.toTime == ''
                       ? null
@@ -250,6 +241,7 @@ const CreateMeet = ({navigation, onClose, _getMeetings}) => {
                 setMeetData({...meetData, subjet: e});
               }}
               placeholder="Enter Subject"
+              placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
               multiline={true}
               numberOfLines={3}
               maxLength={1000}
@@ -263,6 +255,7 @@ const CreateMeet = ({navigation, onClose, _getMeetings}) => {
                 borderRadius: BORDER_RADIUS,
                 paddingHorizontal: 10,
                 textAlignVertical: 'top',
+                color: '#000'
               }}
             />
           </View>
@@ -277,6 +270,7 @@ const CreateMeet = ({navigation, onClose, _getMeetings}) => {
                 setMeetData({...meetData, agenda: e});
               }}
               placeholder="Enter Meeting Agenda"
+              placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
               multiline={true}
               numberOfLines={3}
               maxLength={2000}
@@ -289,6 +283,7 @@ const CreateMeet = ({navigation, onClose, _getMeetings}) => {
                 borderRadius: BORDER_RADIUS,
                 textAlignVertical: 'top',
                 paddingHorizontal: 10,
+                color: '#000'
               }}
             />
           </View>
@@ -405,7 +400,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     paddingHorizontal: 7,
   },
-  textLableStyle: {fontFamily: 'Poppins-Medium', fontSize: 15},
+  textLableStyle: {fontFamily: 'Poppins-Medium', fontSize: 14, color : PRIMARY_TEXT_COLOR},
   bottomViewStyle: {
     height: 60,
     width: '100%',

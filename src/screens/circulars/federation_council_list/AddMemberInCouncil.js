@@ -126,7 +126,7 @@ const AddMemberInCouncil = ({navigation, route}) => {
         filter: ` AND BOD_POSITION_ID=1 AND UNIT_ID=${UNIT_ID}`,
       };
       let res = await apiCallPost('api/unitBOD/get', body);
-      // console.log('getMEMMEMEMEEM', res);
+      console.log('getUnitBOD', res);
       if (res.code === 200) {
         setBOD(res.data);
       }else {

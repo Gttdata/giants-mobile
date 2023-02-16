@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
   BackHandler,
   View,
-  Keyboard
+  Keyboard,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import styles from './styles';
@@ -17,7 +17,7 @@ import SimpleLineIcons from 'react-native-vector-icons/SimpleLineIcons';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import {useDispatch, useSelector} from 'react-redux';
 import {login, logout} from '../../redux/features/loginStateSlice';
-import {BASE_URL, APIKEY, APPLICATION_KEY, SECONDARY_COLOR, PRIMARY_COLOR} from '../../constants/Constants';
+import {BASE_URL, APIKEY, APPLICATION_KEY, SECONDARY_COLOR, PRIMARY_COLOR, colors} from '../../constants/Constants';
 import {setDrawerDetails, setToken, setUserData} from '../../redux/features/userDataSlice';
 import {toast} from '../../global/GlobalFunctions';
 import {useRef} from 'react';
@@ -27,6 +27,15 @@ import { useIsFocused } from '@react-navigation/native';
 import OtpScreen from './OtpScreen';
 import { apiCallPost } from '../../services/Services';
 // import hello from '../../assets/'
+
+
+
+
+
+
+
+
+
 const Login = ({navigation}) => {
   const passRef = useRef(null);
   const mailRef = useRef(null);
@@ -39,42 +48,8 @@ const Login = ({navigation}) => {
 
   const dispatch = useDispatch();
 
-  const isFocused = useIsFocused(); 
+  // const isFocused = useIsFocused(); 
 
-  useEffect(() => {
-    navigation.addListener('beforeRemove', (e) => {
-      // e.preventDefault();
-      
-      if(isFocused){
-        e.preventDefault();
-        Alert.alert("Exit", "Are you sure you want to exit App?", [
-          {
-            text: "Cancel",
-            onPress: () => e.preventDefault(),
-            style: "cancel"
-          },
-          { text: "YES", onPress: () => BackHandler.exitApp() }
-        ]);
-      }else {
-        return
-      }
-
-    })
-  },[navigation]);
-
-  useEffect(() => {
-    const showSubscription = Keyboard.addListener("keyboardDidShow", () => {
-      // setKeyboardStatus("Keyboard Shown");
-    });
-    const hideSubscription = Keyboard.addListener("keyboardDidHide", () => {
-      // setKeyboardStatus("Keyboard Hidden");
-    });
-
-    return () => {
-      showSubscription.remove();
-      hideSubscription.remove();
-    };
-  }, []);
 
 
   const _loginCall = async () => {
@@ -139,16 +114,14 @@ const Login = ({navigation}) => {
           let res = await apiCallPost('api/member/get',{ 
             filter: ` AND ID=${global.userID}`
           })
-
+  
+          console.log('member data fetch', res);
           if(res.code == 200){
             global.memberRole = res.data[0].MEMBER_ROLE;
             await storeData1('MEMBER_ROLE', res.data[0].MEMBER_ROLE);
+            await storeData1('GET_USER', JSON.stringify(res.data[0]));
           }
 
-          console.log('userID',json.data[0].UserData[0].USER_ID);
-          console.log('userID',json.data[0].UserData[0].USER_ID);
-          console.log('userID',json.data[0].UserData[0].USER_ID);
-          console.log('userID',json.data[0].UserData[0].USER_ID);
           console.log('userID',json.data[0].UserData[0].USER_ID);
           console.log('userID global',global.userID);
 
@@ -194,49 +167,49 @@ let temp2 = temp.toString();
     }
   };
 
-  const findRole = async arr => {
-    global.roleName = '';
-    for (let i = 0; i < arr.length; i++) {
-      if (arr[i].ROLE_NAME === 'Federation President') {
-        global.roleName = 'Federation President';
-        await storeData1('roleName', 'Federation President');
-        return;
-      }
-    }
+  // const findRole = async arr => {
+  //   global.roleName = '';
+  //   for (let i = 0; i < arr.length; i++) {
+  //     if (arr[i].ROLE_NAME === 'Federation President') {
+  //       global.roleName = 'Federation President';
+  //       await storeData1('roleName', 'Federation President');
+  //       return;
+  //     }
+  //   }
 
-    if (global.roleName == '') {
-      for (let i = 0; i < arr.length; i++) {
-        if (arr[i].ROLE_NAME === 'Unit Director') {
-          global.roleName = 'Unit Director';
-          await storeData1('roleName', 'Unit Director');
-          return;
-        }
-      }
-    }
+  //   if (global.roleName == '') {
+  //     for (let i = 0; i < arr.length; i++) {
+  //       if (arr[i].ROLE_NAME === 'Unit Director') {
+  //         global.roleName = 'Unit Director';
+  //         await storeData1('roleName', 'Unit Director');
+  //         return;
+  //       }
+  //     }
+  //   }
 
-    if (global.roleName == '') {
-      for (let i = 0; i < arr.length; i++) {
-        if (arr[i].ROLE_NAME === 'Group President') {
-          global.roleName = 'Group President';
-          await storeData1('roleName', 'Group President');
-          return;
-        }
-      }
-    }
-
-
-    if (global.roleName == '') {
-      for (let i = 0; i < arr.length; i++) {
-        if (arr[i].ROLE_NAME === 'Member') {
-          global.roleName = 'Member';
-          await storeData1('roleName', 'Member');
-          return;
-        }
-      }
-    }
+  //   if (global.roleName == '') {
+  //     for (let i = 0; i < arr.length; i++) {
+  //       if (arr[i].ROLE_NAME === 'Group President') {
+  //         global.roleName = 'Group President';
+  //         await storeData1('roleName', 'Group President');
+  //         return;
+  //       }
+  //     }
+  //   }
 
 
-  };
+  //   if (global.roleName == '') {
+  //     for (let i = 0; i < arr.length; i++) {
+  //       if (arr[i].ROLE_NAME === 'Member') {
+  //         global.roleName = 'Member';
+  //         await storeData1('roleName', 'Member');
+  //         return;
+  //       }
+  //     }
+  //   }
+
+
+  // };
 
   return (
     <View style={styles.container}>

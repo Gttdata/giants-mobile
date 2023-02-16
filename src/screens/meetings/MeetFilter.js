@@ -15,7 +15,9 @@ import {
   BOX_BORDER_COLOR,
   deviceHeight,
   PRIMARY_COLOR,
+  PRIMARY_TEXT_COLOR,
   SECONDARY_COLOR,
+  SECONDARY_TEXT_COLOR,
 } from '../../constants/Constants';
 import {MultiSelect} from 'react-native-element-dropdown';
 import {apiCallPost} from '../../services/Services';
@@ -99,8 +101,8 @@ const MeetFilter = ({
 
   console.log('group list length', groupList.length);
   return (
-    <Modal visible={true} onRequestClose={onClose}>
-      <View style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
+    <Modal visible={true} onRequestClose={onClose} transparent>
+      <View style={{flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#33333395'}}>
         {/* Main Container */}
         <View style={styles.mainContainerView}>
           <View style={styles.headerContainerView}>
@@ -109,6 +111,7 @@ const MeetFilter = ({
                 fontFamily: 'Poppins-SemiBold',
                 fontSize: 16,
                 paddingHorizontal: 10,
+                color: PRIMARY_TEXT_COLOR
               }}>
               Advance Filter
             </Text>
@@ -240,7 +243,7 @@ const MeetFilter = ({
                     paddingVertical: 4,
                     marginBottom: 4,
                   }}>
-                  <Text>{item}</Text>
+                  <Text style={styles.selectedText}>{item}</Text>
                   <Entypo
                     onPress={() => {
                       let updatedList = selectedFed.filter(
@@ -271,7 +274,7 @@ const MeetFilter = ({
                   borderRadius: BORDER_RADIUS,
                   padding: 10,
                 }}>
-                <Text style={{fontFamily: 'Poppins-SemiBold', fontSize: 12}}>
+                <Text style={styles.searched}>
                   {federList.length>=1 ?  "Search Results" : "No Search Result Found" }
                 </Text>
                 <ScrollView horizontal contentContainerStyle={{width: '100%'}}>
@@ -286,7 +289,7 @@ const MeetFilter = ({
                       key={`key_${index}`}
                       style={{marginBottom: 7}}>
                       <Text
-                        style={{fontFamily: 'Poppins-Regular', fontSize: 12}}>
+                        style={styles.searchedItem}>
                         {item.NAME}
                       </Text>
                     </TouchableOpacity>
@@ -349,7 +352,7 @@ const MeetFilter = ({
                     paddingVertical: 4,
                     marginBottom: 4,
                   }}>
-                  <Text style={{fontFamily: 'Poppins-Regular', fontSize: 10}}>{item}</Text>
+                  <Text style={styles.selectedText}>{item}</Text>
                   <Entypo
                     onPress={() => {
                       let updatedList = selectedUnits.filter(
@@ -380,7 +383,7 @@ const MeetFilter = ({
                   borderRadius: BORDER_RADIUS,
                   padding: 10,
                 }}>
-                <Text style={{fontFamily: 'Poppins-SemiBold', fontSize: 12}}>
+                <Text style={styles.searched}>
                   {unitList.length>=1 ?  "Search Results" : "No Search Result Found" }
                 </Text>
                 <ScrollView horizontal contentContainerStyle={{width: '100%'}}>
@@ -396,7 +399,7 @@ const MeetFilter = ({
                       key={`key_${index}`}
                       style={{marginBottom: 7}}>
                       <Text
-                        style={{fontFamily: 'Poppins-Regular', fontSize: 12}}>
+                        style={styles.searchedItem}>
                         {item.NAME}
                       </Text>
                     </TouchableOpacity>
@@ -456,7 +459,7 @@ const MeetFilter = ({
                     paddingVertical: 4,
                     marginBottom: 4,
                   }}>
-                  <Text style={{fontFamily: 'Poppins-Regular', fontSize: 10}}>{item}</Text>
+                  <Text style={styles.selectedText}>{item}</Text>
                   <Entypo
                     onPress={() => {
                       let updatedList = selectedGroups.filter(
@@ -487,7 +490,7 @@ const MeetFilter = ({
                   borderRadius: BORDER_RADIUS,
                   padding: 10,
                 }}>
-                <Text style={{fontFamily: 'Poppins-SemiBold', fontSize: 12}}>
+                <Text style={styles.searched}>
                   {groupList.length>=1 ?  "Search Results" : "No Search Result Found" }
                 </Text>
                 <ScrollView horizontal contentContainerStyle={{width: '100%'}}>
@@ -503,7 +506,7 @@ const MeetFilter = ({
                       key={`key_${index}`}
                       style={{marginBottom: 7}}>
                       <Text
-                        style={{fontFamily: 'Poppins-Regular', fontSize: 12}}>
+                        style={styles.searchedItem}>
                         {item.NAME}
                       </Text>
                     </TouchableOpacity>
@@ -571,7 +574,7 @@ const MeetFilter = ({
                     paddingVertical: 4,
                     marginBottom: 4,
                   }}>
-                  <Text style={{fontFamily: 'Poppins-Regular', fontSize: 10}}>{item}</Text>
+                  <Text style={styles.selectedText}>{item}</Text>
                   <Entypo
                     onPress={() => {
                       let updatedList = selectedVenues.filter(
@@ -694,6 +697,7 @@ export default MeetFilter;
 
 const styles = StyleSheet.create({
   mainContainerView: {
+    backgroundColor: '#fff',
     borderColor: '#D9D9D9',
     borderWidth: 1,
     width: '95%',
@@ -722,7 +726,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderBottomWidth: 0.7,
   },
-  textLabelStyle: {fontFamily: 'Poppins-Regular', fontSize: 12, marginTop: 10,  },
+  textLabelStyle: {fontFamily: 'Poppins-Regular', fontSize: 12, marginTop: 10, color: PRIMARY_TEXT_COLOR },
+  selectedText: {fontFamily: 'Poppins-Regular', fontSize: 12, color: PRIMARY_TEXT_COLOR},
   dateAndIconWrapper: {
     flexDirection: 'row',
     borderWidth: 0.7,
@@ -736,6 +741,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
     // backgroundColor: 'yellow',
   },
+  searched: {fontFamily: 'Poppins-SemiBold', fontSize: 12, color: SECONDARY_TEXT_COLOR},
+  searchedItem:{fontFamily: 'Poppins-Regular', fontSize: 12, color: SECONDARY_TEXT_COLOR},
   dropdown: {
     height: 48,
     // backgroundColor: 'transparent',

@@ -14,6 +14,7 @@ import AntDesign from 'react-native-vector-icons/AntDesign';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import {apiCallPost} from '../../../services/Services';
 import {
+  BASE_URL,
   BORDER_RADIUS,
   deviceHeight,
   deviceWidth,
@@ -79,7 +80,8 @@ const Members = ({navigation, route}) => {
       console.log(' resss size', res.data.length);
       setMember(res.data);
       isLoadingRef.current = false;
-      let lastPageNumber = Math.ceil(count.totalMembersCount / PAGE_SIZE);
+      // let lastPageNumber = Math.ceil(count.totalMembersCount / PAGE_SIZE);
+      let lastPageNumber = Math.ceil(res.count / PAGE_SIZE);
       lastPageIndexRef.current = lastPageNumber;
     } catch (error) {
       console.error('get units error', error);
@@ -123,25 +125,25 @@ const Members = ({navigation, route}) => {
           justifyContent: 'center',
           alignItems: 'center',
         }}>
-        <ActivityIndicator color={SECONDARY_COLOR} size="large" />
+        { searchText.length >= 1 ? null : <ActivityIndicator color={SECONDARY_COLOR} size="large" />}
       </View>
     ) : (
       <View style={{width: '100%', alignItems: 'flex-end', padding: 20}}>
         {searchText.length >= 1 ? (
-          <FontAwesome5
-            name="arrow-up"
-            size={26}
-            color={PRIMARY_COLOR}
-            style={styles.goToUpBtnStyle}
-            onPress={() =>
-              flatRef.current.scrollToOffset({
-                x: 0,
-                y: 0,
-                animated: false,
-              })
-            }
-          />
-        ) : null}
+          null
+        ) :  <FontAwesome5
+        name="arrow-up"
+        size={26}
+        color={PRIMARY_COLOR}
+        style={styles.goToUpBtnStyle}
+        onPress={() =>
+          flatRef.current.scrollToOffset({
+            x: 0,
+            y: 0,
+            animated: false,
+          })
+        }
+      /> }
       </View>
     );
   };
@@ -190,6 +192,9 @@ const Members = ({navigation, route}) => {
     // setMember(res.data);
   };
 
+  console.log('pageIndexRef.current',pageIndexRef.current);
+  console.log('lastPageIndexRef.current',lastPageIndexRef.current);
+
   const onEndReached = () => {
     if (pageIndexRef.current >= lastPageIndexRef.current) return;
     if (isLoadingRef.current == false) {
@@ -202,10 +207,12 @@ const Members = ({navigation, route}) => {
     ({item, index}) => (
       <View
         style={{
-          borderWidth: 0.7,
-          borderColor: '#A9A9A9',
+          // borderWidth: 0.7,
+          // borderColor: '#A9A9A9',
           borderRadius: BORDER_RADIUS,
           padding: 10,
+          backgroundColor: '#fff',
+          elevation: 7
         }}>
         {/* Image View */}
         <View
@@ -227,7 +234,7 @@ const Members = ({navigation, route}) => {
               marginBottom: 10,
             }}>
             <Image
-              source={require('../../../assets/Avataar.jpg')}
+              source={ item.PROFILE_IMAGE == null || item.PROFILE_IMAGE == " " ? require('../../../assets/Avataar.jpg') : {uri: `${BASE_URL}static/profileImage/${item.PROFILE_IMAGE}`}}
               style={{height: 70, width: 70, borderRadius: 35}}
             />
 
@@ -284,9 +291,11 @@ const Members = ({navigation, route}) => {
           </View>
 
           <View style={{alignItems: 'flex-end'}}>
-            <Feather
+            {/* <Feather
               onPress={() => {
-                navigation.navigate('CommunityEditMember',{item});
+                // navigation.navigate('CommunityEditMember',{item});
+
+
                 // navigation.navigate('EditEvent_Stack', {
                 //   item,
                 //   from: 'editEvent',
@@ -295,8 +304,8 @@ const Members = ({navigation, route}) => {
               // style={{alignSelf: 'center'}}
               name="edit"
               size={24}
-              color="#707070"
-            />
+              color="#fff"
+            /> */}
           </View>
         </View>
 
@@ -353,7 +362,7 @@ const Members = ({navigation, route}) => {
         }}
       />
 
-      <View style={{flex: 1, padding: 10}}>
+      <View style={{flex: 1, }}>
         <View
           style={{
             flexDirection: 'row',
@@ -363,6 +372,8 @@ const Members = ({navigation, route}) => {
             borderRadius: BORDER_RADIUS,
             paddingHorizontal: 10,
             backgroundColor: '#fff',
+            marginHorizontal: 10,
+            marginTop: 10
           }}>
           <TextInput
             placeholder="Seach Member"
@@ -389,7 +400,6 @@ const Members = ({navigation, route}) => {
 
         {/* New Tile  */}
 
-        <View style={{height: 10}}></View>
 
         {/* <Text>Hello Members</Text> */}
 
@@ -406,8 +416,8 @@ const Members = ({navigation, route}) => {
           <FlatList
             data={member}
             ref={flatRef}
-            contentContainerStyle={{paddingBottom: 70}}
-            estimatedItemSize={153.1}
+            contentContainerStyle={{paddingBottom: 70, paddingHorizontal: 10, paddingTop: 10}}
+            // estimatedItemSize={153.1}
             getItemLayout={(data, index) => ({
               length: 153.1,
               offset: 153.1 * index + 10,
@@ -427,7 +437,7 @@ const Members = ({navigation, route}) => {
         {/* {footerLoader ? (
           <ActivityIndicator size={'large'} color="blue" />
         ) : null} */}
-        <PlusBtn onPress={() => navigation.push('CommunityCreateMember')} />
+        {/* <PlusBtn onPress={() => navigation.push('CommunityCreateMember')} /> */}
       </View>
     </View>
   );

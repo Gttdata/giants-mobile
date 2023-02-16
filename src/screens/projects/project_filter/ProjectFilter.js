@@ -15,6 +15,7 @@ import {
   BOX_BORDER_COLOR,
   deviceHeight,
   PRIMARY_COLOR,
+  PRIMARY_TEXT_COLOR,
   SECONDARY_COLOR,
 } from '../../../constants/Constants';
 import {MultiSelect} from 'react-native-element-dropdown';
@@ -117,8 +118,8 @@ const ProjectFilter = ({
 
   console.log('group list length', groupList.length);
   return (
-    <Modal visible={true} onRequestClose={onClose}>
-      <View style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
+    <Modal visible={true} onRequestClose={onClose} transparent>
+      <View style={{flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#33333395'}}>
         {/* Main Container */}
         <View style={styles.mainContainerView}>
           <View style={styles.headerContainerView}>
@@ -127,6 +128,7 @@ const ProjectFilter = ({
                 fontFamily: 'Poppins-SemiBold',
                 fontSize: 16,
                 paddingHorizontal: 10,
+                color: PRIMARY_TEXT_COLOR
               }}>
               Advance Filter
             </Text>
@@ -274,7 +276,7 @@ const ProjectFilter = ({
                     paddingVertical: 4,
                     marginBottom: 4,
                   }}>
-                  <Text>{item}</Text>
+                  <Text style={styles.selectedText}>{item}</Text>
                   <Entypo
                     onPress={() => {
                       let updatedList = selectedFed.filter(
@@ -302,7 +304,7 @@ const ProjectFilter = ({
                   borderRadius: BORDER_RADIUS,
                   padding: 10,
                 }}>
-                <Text style={{fontFamily: 'Poppins-SemiBold', fontSize: 12}}>
+                <Text style={styles.searched}>
                   {federList.length >= 1
                     ? 'Search Results'
                     : 'No Search Result Found'}
@@ -319,7 +321,7 @@ const ProjectFilter = ({
                         key={`key_${index}`}
                         style={{marginBottom: 7}}>
                         <Text
-                          style={{fontFamily: 'Poppins-Regular', fontSize: 12}}>
+                          style={styles.searchedItem}>
                           {item.NAME}
                         </Text>
                       </TouchableOpacity>
@@ -388,9 +390,7 @@ const ProjectFilter = ({
                     paddingVertical: 4,
                     marginBottom: 4,
                   }}>
-                  <Text style={{fontFamily: 'Poppins-Regular', fontSize: 10}}>
-                    {item}
-                  </Text>
+                   <Text style={styles.selectedText}>{item}</Text>
                   <Entypo
                     onPress={() => {
                       let updatedList = selectedUnits.filter(
@@ -418,7 +418,7 @@ const ProjectFilter = ({
                   borderRadius: BORDER_RADIUS,
                   padding: 10,
                 }}>
-                <Text style={{fontFamily: 'Poppins-SemiBold', fontSize: 12}}>
+                <Text style={styles.searched}>
                   {unitList.length >= 1
                     ? 'Search Results'
                     : 'No Search Result Found'}
@@ -435,8 +435,8 @@ const ProjectFilter = ({
                         }}
                         key={`key_${index}`}
                         style={{marginBottom: 7}}>
-                        <Text
-                          style={{fontFamily: 'Poppins-Regular', fontSize: 12}}>
+                       <Text
+                          style={styles.searchedItem}>
                           {item.NAME}
                         </Text>
                       </TouchableOpacity>
@@ -505,9 +505,7 @@ const ProjectFilter = ({
                     paddingVertical: 4,
                     marginBottom: 4,
                   }}>
-                  <Text style={{fontFamily: 'Poppins-Regular', fontSize: 10}}>
-                    {item}
-                  </Text>
+                   <Text style={styles.selectedText}>{item}</Text>
                   <Entypo
                     onPress={() => {
                       let updatedList = selectedGroups.filter(
@@ -528,7 +526,7 @@ const ProjectFilter = ({
             {groupTextinput.length >= 3 && (
               <View
                 style={styles.styles}>
-                <Text style={{fontFamily: 'Poppins-SemiBold', fontSize: 12}}>
+                <Text style={styles.searched}>
                   {groupList.length >= 1
                     ? 'Search Results'
                     : 'No Search Result Found'}
@@ -546,7 +544,7 @@ const ProjectFilter = ({
                         key={`key_${index}`}
                         style={{marginBottom: 7}}>
                         <Text
-                          style={{fontFamily: 'Poppins-Regular', fontSize: 12}}>
+                          style={styles.searchedItem}>
                           {item.NAME}
                         </Text>
                       </TouchableOpacity>
@@ -563,7 +561,7 @@ const ProjectFilter = ({
               placeholderTextColor="#828282"
               value={projectTypesTextinput}
               onSubmitEditing={() => {
-                let updatedList = [...selectedProjectTypes, venueTextinput];
+                let updatedList = [...selectedProjectTypes, projectTypesTextinput];
                 setSelectedProjectTypes(updatedList);
                 setProjectTypesTextinput('');
               }}
@@ -620,9 +618,7 @@ const ProjectFilter = ({
                     paddingVertical: 4,
                     marginBottom: 4,
                   }}>
-                  <Text style={{fontFamily: 'Poppins-Regular', fontSize: 10}}>
-                    {item}
-                  </Text>
+                  <Text style={styles.selectedText}>{item}</Text>
                   <Entypo
                     onPress={() => {
                       let updatedList = selectedProjectTypes.filter(
@@ -650,7 +646,7 @@ const ProjectFilter = ({
                   borderRadius: BORDER_RADIUS,
                   padding: 10,
                 }}>
-                <Text style={{fontFamily: 'Poppins-SemiBold', fontSize: 12}}>
+                <Text style={styles.searched}>
                   {projectTypeList.length >= 1
                     ? 'Search Results'
                     : 'No Search Result Found'}
@@ -667,8 +663,8 @@ const ProjectFilter = ({
                         }}
                         key={`key_${index}`}
                         style={{marginBottom: 7}}>
-                        <Text
-                          style={{fontFamily: 'Poppins-Regular', fontSize: 12}}>
+                       <Text
+                          style={styles.searchedItem}>
                           {item.NAME}
                         </Text>
                       </TouchableOpacity>

@@ -295,56 +295,172 @@ const CreatePosts = ({navigation, getPosts, onClose}) => {
 
   // console.log("selected groups", selectedGroups);
 
-  const _photoSelector = async (photoNumber, image) => {
-    try {
-      // let res = await DocumentPicker.pickSingle({
-      //   type: [DocumentPicker.types.images],
-      // });
+//   const _photoSelector = async (photoNumber, image) => {
+//     try {
+//       // let res = await DocumentPicker.pickSingle({
+//       //   type: [DocumentPicker.types.images],
+//       // });
 
-      // console.log('single pick', res);
+//       // console.log('single pick', res);
 
-      setLoader(true);
-      let photoRes = await apiUploadImagination(
-        'upload/uploadPostImage',
-        image,
-      );
+//       setLoader(true);
+//       let photoRes = await apiUploadImagination(
+//         'upload/uploadPostImage',
+//         image,
+//       );
+//       console.log('photoRes', photoRes);
+//       if (photoRes?.code === 200) {
+//         console.log('photoRes', photoRes);
+//         console.log('\n\nphoto uploaded successfully');
+//         if (photoNumber === 1) {
+//           setImagesUrl({
+//             ...imagesUrl,
+//             image1: photoRes.name,
+//             image1Uri: image.path,
+//           });
+//         } else if (photoNumber === 2) {
+//           setImagesUrl({
+//             ...imagesUrl,
+//             image2: photoRes.name,
+//             image2Uri: image.path,
+//           });
+//         } else if (photoNumber === 3) {
+//           setImagesUrl({
+//             ...imagesUrl,
+//             image3: photoRes.name,
+//             image3Uri: image.path,
+//           });
+//         }
+//         return;
+//       }
+//     } catch (err) {
+//       // if (DocumentPicker.isCancel(err)) {
+//       //   console.log('Canceled from single doc picker');
+//       // } else {
+// console.log("error in _photoselector");
+//       // _photoSelector(photoNumber, image);
+//       // alert('Not Successfully Selected Please Select It Again');
+//       // throw err;
+//       // }
+//     } finally {
+//       setLoader(false);
+//     }
+//   };
+
+const _photoSelector = async (photoNumber, image) => {
+  try {
+    // let permissionStatus = androidCameraPermission();
+
+    // if (permissionStatus) {
+
+    // let res = await DocumentPicker.pickSingle({
+    //   type: [DocumentPicker.types.images],
+    // });
+
+    // console.log('single pick', res);
+
+    setLoader(true);
+    let photoRes = await apiUploadImagination('upload/uploadPostImage', image);
+    if (photoRes.code === 200) {
       console.log('photoRes', photoRes);
-      if (photoRes?.code === 200) {
-        console.log('photoRes', photoRes);
-        console.log('\n\nphoto uploaded successfully');
-        if (photoNumber === 1) {
-          setImagesUrl({
-            ...imagesUrl,
-            image1: photoRes.name,
-            image1Uri: image.path,
-          });
-        } else if (photoNumber === 2) {
-          setImagesUrl({
-            ...imagesUrl,
-            image2: photoRes.name,
-            image2Uri: image.path,
-          });
-        } else if (photoNumber === 3) {
-          setImagesUrl({
-            ...imagesUrl,
-            image3: photoRes.name,
-            image3Uri: image.path,
-          });
-        }
-        return;
-      }
-    } catch (err) {
-      // if (DocumentPicker.isCancel(err)) {
-      //   console.log('Canceled from single doc picker');
-      // } else {
+      if (photoNumber === 1) {
+        setImagesUrl({
+          ...imagesUrl,
+          image1: photoRes.name,
+          image1Uri: image.path,
+        });
+      } else if (photoNumber === 2) {
+        setImagesUrl({
+          ...imagesUrl,
+          image2: photoRes.name,
+          image2Uri: image.path,
+        });
+      } else if (photoNumber === 3) {
+        setImagesUrl({
+          ...imagesUrl,
+          image3: photoRes.name,
+          image3Uri: image.path,
+        });
+      } 
+      
+      // else if (photoNumber === 4) {
+      //   setUploadData({
+      //     ...uploadData,
+      //     photo4: photoRes.name,
+      //     photo4Uri: image.path,
+      //   });
+      // } else if (photoNumber === 5) {
+      //   setUploadData({
+      //     ...uploadData,
+      //     photo5: photoRes.name,
+      //     photo5Uri: image.path,
+      //   });
+      // }
 
+      return;
+    }
+    // }
+  } catch (err) {
+    // console.error("error while selecting pdf",error);
+    if (DocumentPicker.isCancel(err)) {
+      //If user canceled the document selection
+      console.log('Canceled from single doc picker');
+      // alert('Canceled from single doc picker');
+    } else {
+      //For Unknown Error
+      console.error('error in _photoSelector ',err);
       _photoSelector(photoNumber, image);
       // alert('Not Successfully Selected Please Select It Again');
+      // alert('Unknown Error: ' + JSON.stringify(err));
       // throw err;
-      // }
-    } finally {
-      setLoader(false);
     }
+  } finally {
+    setLoader(false);
+  }
+};
+
+  const newPhotoSelector = async number => {
+    Alert.alert('Image', 'Do you want take photo or pick from gallery', [
+      {
+        text: 'Cancel',
+        onPress: () => {},
+        style: 'cancel',
+      },
+      {
+        text: 'Gallery',
+        onPress: () => {
+          ImagePicker.openPicker({
+            // width: 300,
+            // height: 400,
+            mediaType: 'photo',
+            compressImageMaxHeight: 1280,
+            compressImageMaxWidth: 960,
+            compressImageQuality: 0.9
+            // cropping: true
+          }).then(async image => {
+            console.log('gallery', image);
+            await _photoSelector(number, image);
+          });
+        },
+      },
+      {
+        text: 'Camera',
+        onPress: () => {
+          ImagePicker.openCamera({
+            // width: 300,
+            // height: 400,
+            mediaType: 'photo',
+            compressImageMaxHeight: 1280,
+            compressImageMaxWidth: 960,
+            compressImageQuality: 0.9
+            // cropping: true,
+          }).then(async image => {
+            console.log('\n\n\n\nimage from camera', image);
+            await _photoSelector(number, image);
+          });
+        },
+      },
+    ]);
   };
 
   const _addImages = async () => {
@@ -490,45 +606,8 @@ const CreatePosts = ({navigation, getPosts, onClose}) => {
               <View style={{paddingHorizontal: 0}}>
                 <TouchableOpacity
                   onPress={() => {
-                    Alert.alert(
-                      'Image',
-                      'Do you want take photo or pick from gallery',
-                      [
-                        {
-                          text: 'Cancel',
-                          onPress: () => {},
-                          style: 'cancel',
-                        },
-                        {
-                          text: 'Gallery',
-                          onPress: () => {
-                            ImagePicker.openPicker({
-                              width: 300,
-                              height: 400,
-                              mediaType: 'photo',
-                              // cropping: true
-                            }).then(async image => {
-                              console.log('gallery', image);
-                              await _photoSelector(1, image);
-                            });
-                          },
-                        },
-                        {
-                          text: 'Camera',
-                          onPress: () => {
-                            ImagePicker.openCamera({
-                              width: 300,
-                              height: 400,
-                              mediaType: 'photo',
-                              // cropping: true,
-                            }).then(async image => {
-                              console.log('\n\n\n\nimage from camera', image);
-                              await _photoSelector(1, image);
-                            });
-                          },
-                        },
-                      ],
-                    );
+                    newPhotoSelector(1);
+
 
                     // _photoSelector(1)
                   }}
@@ -559,46 +638,8 @@ const CreatePosts = ({navigation, getPosts, onClose}) => {
 
                 <TouchableOpacity
                   onPress={() => {
-                    Alert.alert(
-                      'Image',
-                      'Do you want take photo or pick from gallery',
-                      [
-                        {
-                          text: 'Cancel',
-                          onPress: () => {},
-                          style: 'cancel',
-                        },
-                        {
-                          text: 'Gallery',
-                          onPress: () => {
-                            ImagePicker.openPicker({
-                              width: 300,
-                              height: 400,
-                              mediaType: 'photo',
-                              // cropping: true
-                            }).then(async image => {
-                              console.log('gallery', image);
-                              await _photoSelector(2, image);
-                            });
-                          },
-                          style: 'cancel',
-                        },
-                        {
-                          text: 'Camera',
-                          onPress: () => {
-                            ImagePicker.openCamera({
-                              width: 300,
-                              height: 400,
-                              mediaType: 'photo',
-                              // cropping: true,
-                            }).then(async image => {
-                              console.log('\n\n\n\nimage from camera', image);
-                              await _photoSelector(2, image);
-                            });
-                          },
-                        },
-                      ],
-                    );
+                    newPhotoSelector(2);
+
 
                     // _photoSelector(2)
                   }}
@@ -629,46 +670,8 @@ const CreatePosts = ({navigation, getPosts, onClose}) => {
 
                 <TouchableOpacity
                   onPress={() => {
-                    Alert.alert(
-                      'Image',
-                      'Do you want take photo or pick from gallery',
-                      [
-                        {
-                          text: 'Cancel',
-                          onPress: () => {},
-                          style: 'cancel',
-                        },
-                        {
-                          text: 'Gallery',
-                          onPress: () => {
-                            ImagePicker.openPicker({
-                              width: 300,
-                              height: 400,
-                              mediaType: 'photo',
-                              // cropping: true
-                            }).then(async image => {
-                              console.log('gallery', image);
-                              await _photoSelector(3, image);
-                            });
-                          },
-                          style: 'cancel',
-                        },
-                        {
-                          text: 'Camera',
-                          onPress: () => {
-                            ImagePicker.openCamera({
-                              width: 300,
-                              height: 400,
-                              mediaType: 'photo',
-                              // cropping: true,
-                            }).then(async image => {
-                              console.log('\n\n\n\nimage from camera', image);
-                              await _photoSelector(3, image);
-                            });
-                          },
-                        },
-                      ],
-                    );
+                    newPhotoSelector(3);
+
 
                     // _photoSelector(2)
                   }}
@@ -704,6 +707,8 @@ const CreatePosts = ({navigation, getPosts, onClose}) => {
               <View style={styles.container}>
                 <TextInput
                   value={discription}
+                  placeholderTextColor='#828282'
+                  placeholder='Write Something'
                   multiline={true}
                   numberOfLines={3}
                   onChangeText={e => {
@@ -726,6 +731,8 @@ const CreatePosts = ({navigation, getPosts, onClose}) => {
                     borderRadius: BORDER_RADIUS,
                     padding: 10,
                     textAlignVertical: 'top',
+                    fontFamily: 'Poppins-Regular',
+                    color: '#2E2E2E',
                   }}
                 />
               </View>
@@ -772,12 +779,13 @@ const CreatePosts = ({navigation, getPosts, onClose}) => {
 
               <Spacer />
 
-              <Text>HashTags</Text>
+              <Text style={styles.textLableStyle} >HashTags</Text>
               <TextInput
                 ref={hashRef}
                 // onBlur={() => setHashSuggestion(false)}
                 // onFocus={() => setHashSuggestion(true)}
                 placeholder="Type HashTags"
+                placeholderTextColor='#828282'
                 multiline={true}
                 numberOfLines={3}
                 value={hashText}
@@ -797,6 +805,7 @@ const CreatePosts = ({navigation, getPosts, onClose}) => {
                   paddingHorizontal: 10,
                   textAlignVertical: 'top',
                   backgroundColor: '#fff',
+                  color: '#2E2E2E',
                 }}
               />
 
@@ -996,7 +1005,7 @@ const CreatePosts = ({navigation, getPosts, onClose}) => {
 
               {/* Switch */}
               <View style={{alignSelf: 'flex-start'}}>
-                <Text>{unitStatus ? 'All' : 'None'}</Text>
+                <Text style={styles.textLableStyle}>{unitStatus ? 'All' : 'None'}</Text>
                 <Switch
                   value={unitStatus}
                   onValueChange={value => setUnitStatus(value)}
@@ -1010,6 +1019,7 @@ const CreatePosts = ({navigation, getPosts, onClose}) => {
                     placeholderStyle={styles.placeholderStyle}
                     selectedTextStyle={styles.selectedTextStyle}
                     inputSearchStyle={styles.inputSearchStyle}
+                    itemTextStyle={styles.itemTextStyle}
                     iconStyle={styles.iconStyle}
                     search
                     data={unitsData}
@@ -1046,7 +1056,7 @@ const CreatePosts = ({navigation, getPosts, onClose}) => {
 
                 {/* Switch */}
                 <View style={{alignSelf: 'flex-start'}}>
-                  <Text>{groupStatus ? 'All' : 'None'}</Text>
+                  <Text style={styles.textLableStyle}>{groupStatus ? 'All' : 'None'}</Text>
                   <Switch
                     value={groupStatus}
                     onValueChange={value => setGroupStatus(value)}
@@ -1060,6 +1070,7 @@ const CreatePosts = ({navigation, getPosts, onClose}) => {
                       selectedTextStyle={styles.selectedTextStyle}
                       inputSearchStyle={styles.inputSearchStyle}
                       iconStyle={styles.iconStyle}
+                      itemTextStyle={styles.itemTextStyle}
                       search
                       data={groupsData}
                       activeColor="#FF7A7A"
@@ -1133,7 +1144,7 @@ const styles = StyleSheet.create({
   text: {
     paddingBottom: 4,
   },
-  textLableStyle: {fontFamily: 'Poppins-Medium', fontSize: 15},
+  textLableStyle: {fontFamily: 'Poppins-Medium', fontSize: 15, color:'#2E2E2E'},
   bottomViewStyle: {
     height: 60,
     width: '100%',
@@ -1171,6 +1182,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFF',
     // borderBottomColor: 'gray',
     // borderBottomWidth: 0.5,
+    color: '#2E2E2E'
   },
   addBtnStyle: {
     fontFamily: 'Poppins-Regular',
@@ -1184,10 +1196,17 @@ const styles = StyleSheet.create({
     marginVertical: 4,
   },
   placeholderStyle: {
-    fontSize: 16,
+    fontSize: 14,
+    color:'#828282'
   },
   selectedTextStyle: {
     fontSize: 14,
+    color:'#000'
+  },
+  itemTextStyle: {
+    fontFamily: 'Poppins-Regular',
+    fontSize: 12,
+    color: '#000',
   },
   iconStyle: {
     width: 20,
@@ -1195,7 +1214,8 @@ const styles = StyleSheet.create({
   },
   inputSearchStyle: {
     height: 40,
-    fontSize: 16,
+    fontSize: 14,  
+    color: '#2E2E2E'
   },
   icon: {
     marginRight: 5,
@@ -1204,6 +1224,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     // borderWidth: 1,
     // borderColor: '#000'
+    color: '#2E2E2E'
   },
   crossTouchableBtnStyle: {
     height: 48,
@@ -1212,6 +1233,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#33333370',
     justifyContent: 'center',
     alignItems: 'center',
+    color: '#2E2E2E',
     // position: 'absolute',
     // top: 55,
     // right: 25,

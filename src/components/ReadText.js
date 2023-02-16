@@ -2,10 +2,9 @@ import {StyleSheet, Text, View} from 'react-native';
 import React from 'react';
 import {useState} from 'react';
 import {useEffect} from 'react';
+import { SECONDARY_TEXT_COLOR } from '../constants/Constants';
 
 const ReadText = ({text, paddingHorizontal}) => {
-  console.log('paddingHorizontalpaddingHorizontal', paddingHorizontal);
-  console.log('paddingHorizontalpaddingHorizontal', paddingHorizontal ? paddingHorizontal : 23);
 
   const [readtext, setReadtext] = useState(true);
 
@@ -63,5 +62,6 @@ const styles = StyleSheet.create({
   mainTextStyle: {
     fontFamily: 'Poppins-Regular',
     fontSize: 11,
+    color: SECONDARY_TEXT_COLOR
   },
 });

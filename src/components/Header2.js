@@ -23,7 +23,9 @@ import {
             style={{height: 40, width: 40}}
             resizeMode="contain"
           /> */}
-          <Text style={{fontSize: 16, marginHorizontal: 10, fontFamily: 'Poppins-Regular', fontWeight: '700'}}>{title}</Text>
+          <Text style={{fontSize: 16, marginHorizontal: 10, fontFamily: 'Poppins-Regular', fontWeight: '700',
+        color: '#2e2e2e'
+        }}>{title}</Text>
         </View>
         <View
           style={{

@@ -197,8 +197,11 @@ export const apiUploadImagination = async (apiName, file) => {
   imageData.append("Image",{
     uri: file.path,
     name: name ,
-    // name : fileName,
-    type: file.mime
+    // name : fileName, originalImage
+    type: file.mime,
+
+
+
   })
 
   let url = BASE_URL  + apiName + ''

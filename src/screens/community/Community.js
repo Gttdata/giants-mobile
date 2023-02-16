@@ -5,7 +5,7 @@ import SubHeader2 from '../../components/SubHeader2';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import Fontisto from 'react-native-vector-icons/Fontisto';
 import Feather from 'react-native-vector-icons/Feather';
-import {SECONDARY_COLOR} from '../../constants/Constants';
+import {COLORS, PRIMARY_TEXT_COLOR, SECONDARY_COLOR} from '../../constants/Constants';
 import { apiCallPost } from '../../services/Services';
 import { useDispatch } from 'react-redux';
 import { setGroupsCount, setMembersCount, setUnitsCount } from '../../redux/features/communitySlice';
@@ -102,8 +102,8 @@ try {
             style={{marginRight: 20}}
           />
           <View>
-            <Text style={{fontFamily: 'Poppins-Medium', fontSize:18}}>{fed}</Text>
-            <Text style={{fontFamily: 'Poppins-Regular', fontSize:14}}>Federeation</Text>
+            <Text style={{fontFamily: 'Poppins-Medium', fontSize:18,color: PRIMARY_TEXT_COLOR }}> {''}{fed}</Text>
+            <Text style={{fontFamily: 'Poppins-Regular', fontSize:14, color: PRIMARY_TEXT_COLOR}}>Federeation</Text>
           </View>
         </TouchableOpacity>
 
@@ -121,8 +121,8 @@ try {
             style={{marginRight: 24}}
           />
           <View>
-          <Text style={{fontFamily: 'Poppins-Medium', fontSize:18}}>{units}</Text>
-          <Text style={{fontFamily: 'Poppins-Regular', fontSize:14}}>Units</Text>
+          <Text style={{fontFamily: 'Poppins-Medium', fontSize:18, color: PRIMARY_TEXT_COLOR}}>{units}</Text>
+          <Text style={{fontFamily: 'Poppins-Regular', fontSize:14, color: PRIMARY_TEXT_COLOR}}>Units</Text>
           </View>
         </TouchableOpacity>
 
@@ -139,8 +139,8 @@ try {
             style={{marginRight: 24}}
           />
           <View>
-          <Text style={{fontFamily: 'Poppins-Medium', fontSize:18}}>{groups}</Text>
-          <Text style={{fontFamily: 'Poppins-Regular', fontSize:14}}>Groups</Text>
+          <Text style={{fontFamily: 'Poppins-Medium', fontSize:18, color: PRIMARY_TEXT_COLOR}}>{groups}</Text>
+          <Text style={{fontFamily: 'Poppins-Regular', fontSize:14, color: PRIMARY_TEXT_COLOR}}>Groups</Text>
           </View>
         </TouchableOpacity>
 
@@ -157,8 +157,8 @@ try {
             style={{marginRight: 24}}
           />
           <View>
-          <Text style={{fontFamily: 'Poppins-Medium', fontSize:18}}>{member}</Text>
-          <Text style={{fontFamily: 'Poppins-Regular', fontSize:14}}>Members</Text>
+          <Text style={{fontFamily: 'Poppins-Medium', fontSize:18, color: PRIMARY_TEXT_COLOR}}>{member}</Text>
+          <Text style={{fontFamily: 'Poppins-Regular', fontSize:14, color: PRIMARY_TEXT_COLOR}}>Members</Text>
           </View>
         </TouchableOpacity>
       </View>

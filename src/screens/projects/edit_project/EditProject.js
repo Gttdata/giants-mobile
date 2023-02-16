@@ -326,6 +326,7 @@ console.log('totalExpensestotalExpenses',totalExpenses);
         selectedTextStyle={styles.selectedTextStyle}
         inputSearchStyle={styles.inputSearchStyle}
         iconStyle={styles.iconStyle}
+        itemTextStyle={styles.itemTextStyle}
         data={projectList}
         search
         maxHeight={300}
@@ -391,8 +392,9 @@ console.log('totalExpensestotalExpenses',totalExpenses);
             paddingVertical: 4,
             paddingHorizontal: 7,
             marginRight: 4,
+            marginTop: 4,
           }}>
-          <Text>{item}</Text>
+          <Text style={{fontFamily: 'Poppins-Regular', fontSize: 12, color: '#000'}}>{item}</Text>
           <Entypo
             onPress={() => {
               let updatedList = enteredAward.filter(elem => elem != item);
@@ -461,6 +463,7 @@ console.log('totalExpensestotalExpenses',totalExpenses);
         selectedTextStyle={styles.selectedTextStyle}
         inputSearchStyle={styles.inputSearchStyle}
         iconStyle={styles.iconStyle}
+        itemTextStyle={styles.itemTextStyle}
         data={CURRENT_STATUS}
         // search
         maxHeight={300}

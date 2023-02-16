@@ -21,6 +21,8 @@ import {
   BORDER_RADIUS,
   deviceHeight,
   deviceWidth,
+  PLACEHOLDER_TEXT_COLOR,
+  PRIMARY_TEXT_COLOR,
   SECONDARY_COLOR,
 } from '../../constants/Constants';
 import {Dropdown, MultiSelect} from 'react-native-element-dropdown';
@@ -222,7 +224,7 @@ const UploadDetailsEvent = ({navigation}) => {
         toast('Please Enter Details');
         return;
       }
-      // setLoader(true);
+      setLoader(true);
 
       let hStr = '';
 
@@ -491,6 +493,9 @@ const UploadDetailsEvent = ({navigation}) => {
             width: 300,
             height: 400,
             mediaType: 'photo',
+            compressImageMaxHeight: 1280,
+            compressImageMaxWidth: 960,
+            compressImageQuality: 0.9
             // cropping: true
           }).then(async image => {
             console.log('gallery', image);
@@ -505,6 +510,9 @@ const UploadDetailsEvent = ({navigation}) => {
             width: 300,
             height: 400,
             mediaType: 'photo',
+            compressImageMaxHeight: 1280,
+            compressImageMaxWidth: 960,
+            compressImageQuality: 0.9
             // cropping: true,
           }).then(async image => {
             console.log('\n\n\n\nimage from camera', image);
@@ -569,6 +577,7 @@ const UploadDetailsEvent = ({navigation}) => {
             selectedTextStyle={styles.selectedTextStyle}
             inputSearchStyle={styles.inputSearchStyle}
             iconStyle={styles.iconStyle}
+            itemTextStyle={styles.itemTextStyle}
             data={eventData.eventTypeData}
             search
             maxHeight={300}
@@ -611,6 +620,7 @@ const UploadDetailsEvent = ({navigation}) => {
           <TextInput
             value={eventData.details}
             placeholder="Enter Details"
+            placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
             multiline={true}
             numberOfLines={3}
             onChangeText={e => {
@@ -622,18 +632,21 @@ const UploadDetailsEvent = ({navigation}) => {
               borderRadius: BORDER_RADIUS,
               padding: 10,
               textAlignVertical: 'top',
+              color: '#000',
+              fontFamily: 'Poppins-Regular',
             }}
           />
         </View>
 
         <Spacer />
 
-        <Text>HashTags</Text>
+        <Text style={styles.textLableStyle}>HashTags</Text>
         <TextInput
           ref={hashRef}
           // onBlur={() => setHashSuggestion(false)}
           // onFocus={() => setHashSuggestion(true)}
           placeholder="Type HashTags"
+          placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
           multiline={true}
           numberOfLines={3}
           value={hashText}
@@ -653,6 +666,7 @@ const UploadDetailsEvent = ({navigation}) => {
             paddingHorizontal: 10,
             textAlignVertical: 'top',
             backgroundColor: '#fff',
+            color: '#000'
           }}
         />
 
@@ -672,7 +686,7 @@ const UploadDetailsEvent = ({navigation}) => {
               {hashData.map((item, index) => {
                 return (
                   <Text
-                  style={{paddingBottom: 14, paddingHorizontal: 15}}
+                  style={{paddingBottom: 14, paddingHorizontal: 15, color: '#000', fontSize: 12, fontFamily: 'Poppins-Regular'}}
                     onPress={() => {
                       let temp = item.NAME;
                       let hT = hashText;
@@ -971,6 +985,7 @@ const UploadDetailsEvent = ({navigation}) => {
                 setUploadData({...uploadData, description1: e});
               }}
               placeholder="Enter Description for Photo"
+              placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
               multiline={true}
               numberOfLines={2}
               maxLength={1000}
@@ -1015,6 +1030,7 @@ const UploadDetailsEvent = ({navigation}) => {
                 setUploadData({...uploadData, description2: e});
               }}
               placeholder="Enter Description for Photo"
+              placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
               multiline={true}
               numberOfLines={2}
               maxLength={1000}
@@ -1059,6 +1075,7 @@ const UploadDetailsEvent = ({navigation}) => {
                 setUploadData({...uploadData, description3: e});
               }}
               placeholder="Enter Description for Photo"
+              placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
               multiline={true}
               numberOfLines={2}
               maxLength={1000}
@@ -1103,6 +1120,7 @@ const UploadDetailsEvent = ({navigation}) => {
                 setUploadData({...uploadData, description4: e});
               }}
               placeholder="Enter Description for Photo"
+              placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
               multiline={true}
               numberOfLines={2}
               maxLength={1000}
@@ -1147,6 +1165,7 @@ const UploadDetailsEvent = ({navigation}) => {
                 setUploadData({...uploadData, description5: e});
               }}
               placeholder="Enter Description for Photo"
+              placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
               multiline={true}
               numberOfLines={2}
               maxLength={1000}
@@ -1309,6 +1328,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     paddingHorizontal: 7,
   },
+  chooseIMGTextStyle:{
+fontFamily: 'Poppins-Regular',
+fontSize: 12,
+color: PRIMARY_TEXT_COLOR
+  },
   chooseImageTouchableBtnStyle: {
     width: '100%',
     height: 48,
@@ -1352,6 +1376,7 @@ const styles = StyleSheet.create({
     textAlignVertical: 'top',
     borderWidth: 1,
     borderColor: '#D9D9D9',
+    color: '#000',
   },
   addBtnStyle: {
     fontFamily: 'Poppins-Regular',
@@ -1393,7 +1418,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginLeft: 3.5,
   },
-  textLableStyle: {fontFamily: 'Poppins-Medium', fontSize: 15},
+  textLableStyle: {fontFamily: 'Poppins-Medium', fontSize: 15, color: '#2e2e2e'},
   container: {
     borderWidth: 1,
     borderColor: '#D9D9D9',
@@ -1409,14 +1434,24 @@ const styles = StyleSheet.create({
     // borderBottomWidth: 0.5,
   },
   placeholderStyle: {
-    fontSize: 16,
+    fontSize: 14,
+    color: PLACEHOLDER_TEXT_COLOR,
+    fontFamily: 'Poppins-Regular'
   },
   selectedTextStyle: {
     fontSize: 14,
+    fontFamily: 'Poppins-Regular',
+    color: '#000',
+  },
+  itemTextStyle: {
+    fontFamily: 'Poppins-Regular',
+    fontSize: 12,
+    color: '#000',
   },
   iconStyle: {
     width: 20,
     height: 20,
+    color: '#000',
   },
   inputSearchStyle: {
     height: 40,
@@ -1427,5 +1462,7 @@ const styles = StyleSheet.create({
   },
   selectedStyle: {
     borderRadius: 12,
+    fontFamily: 'Poppins-Regular',
+    color: PRIMARY_TEXT_COLOR
   },
 });

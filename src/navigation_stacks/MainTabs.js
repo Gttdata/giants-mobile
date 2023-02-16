@@ -23,6 +23,8 @@ import EventStack from './EventStack';
 import CircularStack from './CircularStack';
 import CommunityStack from './CommunityStack';
 import { Posts } from '../screens/posts';
+import { Dashboard } from '../screens/dashboard';
+import AntDesign from 'react-native-vector-icons/AntDesign';
 // import NewHashTags from '../components/NewHashTags';
 
 const Tab = createBottomTabNavigator();
@@ -30,6 +32,7 @@ const MainTabs = () => {
   return (
     // <NavigationContainer>
       <Tab.Navigator
+      // initialRouteName={ global.memberRole != 'Member' ? 'Dashboard' : 'Posts'}
       initialRouteName='Posts'
         screenOptions={{
           headerShown: false,
@@ -48,6 +51,48 @@ const MainTabs = () => {
           tabBarStyle: styles.tabBarStyle,
           tabBarLabelStyle: {fontSize: 11.5, paddingBottom:10}
         }}>
+
+
+
+{/* { global.memberRole != 'Member' &&  <Tab.Screen
+          name="Dashboard"
+          component={Dashboard}
+          // component={HelloJS}
+          options={
+            ({route, focused}) => ({
+              tabBarStyle: (route => {
+                return {
+                  height: 70,
+                  borderTopRightRadius: 8,
+                  borderTopLeftRadius: 8,
+                  elevation: 3,
+                };
+              })(route),
+
+              //Posts_Comments
+              tabBarIcon: ({focused, route}) => {
+                return (
+                  <View style={{alignItems: 'center'}}>
+                    {focused ? (
+                      <LinearGradient
+                        colors={['#FF4B4B', '#FF7A7A']}  
+                        style={styles.svgContainer}>
+                        <PostSVG fill="#FFF" />
+                      </LinearGradient>
+                    ) : (
+                      <View style={styles.svgContainer}>
+                        <PostSVG fill="#707070" />
+                      </View>
+                    )}
+                  </View>
+                );
+              },
+            })
+
+          }
+        />} */}
+
+        {/* Posts Tab */}
         <Tab.Screen
           name="Posts"
           component={Posts}
@@ -117,6 +162,8 @@ const MainTabs = () => {
             // },
           }
         />
+
+        {/* Meetings Tab */}
         <Tab.Screen
           name="Meetings"
           component={MeetingStack}

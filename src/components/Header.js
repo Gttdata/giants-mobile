@@ -16,7 +16,7 @@ import {useDispatch} from 'react-redux';
 import {logout} from '../redux/features/loginStateSlice';
 
 import LinearGradient from 'react-native-linear-gradient';
-import {BORDER_RADIUS} from '../constants/Constants';
+import {BORDER_RADIUS, PRIMARY_TEXT_COLOR} from '../constants/Constants';
 import {toast} from '../global/GlobalFunctions';
 import UserUpdate from './UserUpdate';
 import FullScreenLoader from './FullScreenLoader';
@@ -87,7 +87,7 @@ const Header = ({setPrevent, mainPage, getOut}) => {
           style={{height: 40, width: 40}}
           resizeMode="contain"
         />
-        <Text style={{fontSize: 16, marginHorizontal: 10}}>Giants</Text>
+        <Text style={{fontSize: 16, marginHorizontal: 10, fontFamily: 'Poppins-SemiBold', color: PRIMARY_TEXT_COLOR, marginTop: 3}}>Giants</Text>
       </View>
       <View
         style={{

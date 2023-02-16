@@ -6,7 +6,7 @@ import AntDesign from 'react-native-vector-icons/AntDesign';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import Entypo from 'react-native-vector-icons/Entypo';
 import Fontisto from 'react-native-vector-icons/Fontisto';
-import {BORDER_RADIUS, PRIMARY_COLOR, SECONDARY_COLOR} from '../../../constants/Constants';
+import {BORDER_RADIUS, PLACEHOLDER_TEXT_COLOR, PRIMARY_COLOR, PRIMARY_TEXT_COLOR, SECONDARY_COLOR, SECONDARY_TEXT_COLOR} from '../../../constants/Constants';
 import {Spacer} from '../../../components/Spacer';
 import { apiCallPost } from '../../../services/Services';
 import { FlatList } from 'react-native';
@@ -22,7 +22,7 @@ const Federation = ({navigation}) => {
   // const reduxState = useSelector(state => state.user.shouldFedCouncilListUpdate);
   // const reduxxx = useSelector(state => state.user);
   // console.log("\n\n\n\nreduxState",reduxState);
-  // console.log("\n\n\n\nreduxxxxxxxx",reduxxx);
+  // console.log("\n\n\n\nreduxxxxxxxx",reduxxx);  
 
 
 
@@ -95,7 +95,7 @@ const Federation = ({navigation}) => {
         justifyContent: 'flex-end',
         marginBottom: 10,
       }}>
-      <View
+{ item.FEDERATION_SHORT_NAME != null || item.FEDERATION_SHORT_NAME != " " ||  item.FEDERATION_SHORT_NAME != ""  &&  <View
         style={{
           borderWidth: 0.7,
           borderColor: '#000',
@@ -106,7 +106,7 @@ const Federation = ({navigation}) => {
           {/* FED_SH_NM */}
           {item.FEDERATION_SHORT_NAME}
         </Text>
-      </View>
+      </View>}
     </View>
 
     {/* Center Member Count */}
@@ -215,35 +215,36 @@ const Federation = ({navigation}) => {
       }}>
       <View>
         <Text style={styles.countsStyle}>
-          44
-          {/* {item.POST_COUNT} */}
+          {/* 44 */}
+          {item.POST_COUNT}
         </Text>
         <Text style={styles.countsDetailsTextStyle}>Posts</Text>
       </View>
       <View>
         <Text style={styles.countsStyle}>
-          55
-          {/* {item.MEETING_COUNT} */}
+          {/* 55 */}
+          {item.MEETING_COUNT}
         </Text>
         <Text style={styles.countsDetailsTextStyle}>Meetings</Text>
       </View>
       <View>
         <Text style={styles.countsStyle}>
-          11
-          {/* {item.EVENT_COUNT} */}
+          {/* 11 */}
+          {item.EVENT_COUNT}
         </Text>
         <Text style={styles.countsDetailsTextStyle}>Events</Text>
       </View>
       <View>
         <Text style={styles.countsStyle}>
-          {/* {item.CIRCULAR_COUNT} */}295
+          {item.CIRCULAR_COUNT}
+          {/* 295 */}
         </Text>
         <Text style={styles.countsDetailsTextStyle}>Circulars</Text>
       </View>
       <View>
         <Text style={styles.countsStyle}>
-          45
-          {/* {item.PROJECT_COUNT} */}
+          {/* 45 */}
+          {item.PROJECT_COUNT}
         </Text>
         <Text style={styles.countsDetailsTextStyle}>Projects</Text>
       </View>
@@ -371,15 +372,16 @@ const Federation = ({navigation}) => {
         }}
       />
 
-      <View style={{padding: 10, flex: 1}}>
+      <View style={{ flex: 1}}>
         <View style={styles.searchViewStyle}>
           <TextInput
             placeholder="Seach Federation"
+            placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
             value={searchText}
             onChangeText={e => {
               onSearch(e);
             }}
-            style={{flex: 1, backgroundColor: '#fff'}}
+            style={{flex: 1, backgroundColor: '#fff', color: '#000'}}
           />
           {searchText.length >= 1 ? (
             <Entypo
@@ -396,12 +398,13 @@ const Federation = ({navigation}) => {
           )}
         </View>
 
-        <Spacer />
+        {/* <Spacer /> */}
 
         {loader ? <View style={{flex:1, justifyContent: 'center', alignItems: 'center'}}>
           <ActivityIndicator size='small' color={PRIMARY_COLOR} />
         </View>:<FlatList
          data={data}
+         contentContainerStyle={{padding:10}}
          ItemSeparatorComponent={() => (<View style={{height:10, width: '100%'}}/>)}
          renderItem={renderItem}
         />}
@@ -424,6 +427,8 @@ const styles = StyleSheet.create({
     borderRadius: BORDER_RADIUS,
     paddingHorizontal: 10,
     backgroundColor: '#fff',
+    marginHorizontal: 10, 
+    marginTop: 10,
   },
   mainTextStyle: {
     paddingVertical: 10,
@@ -431,10 +436,12 @@ const styles = StyleSheet.create({
     marginLeft: 5,
     fontFamily: 'Poppins-SemiBold',
     fontSize: 10,
+    color: PRIMARY_TEXT_COLOR
   },
   groupNameStyle: {
     fontFamily: 'Poppins-SemiBold',
     fontSize: 14,
+    color: PRIMARY_TEXT_COLOR
   },
   mainTextCountStyle: {
     borderLeftColor: '#000',
@@ -444,29 +451,34 @@ const styles = StyleSheet.create({
     paddingLeft: 10,
     fontFamily: 'Poppins-SemiBold',
     fontSize: 10,
+    color: '#707070',
   },
   containerViewStyle: {
     padding: 10,
     backgroundColor: '#fff',
     // borderColor: PRIMARY_COLOR,
-    borderColor: '#A9A9A9',
-    borderWidth: 0.7,
+    // borderColor: '#A9A9A9',
+    // borderWidth: 0.7,
     borderRadius: BORDER_RADIUS,
+    elevation: 7
   },
   shortNameStyle: {
     fontFamily: 'Poppins-Regular',
     fontSize: 10,
     paddingHorizontal: 7,
     paddingVertical: 3,
+    color:'#707070'
   },
-  btnTextStyle: {fontFamily: 'Poppins-Regular', fontSize: 10},
+  btnTextStyle: {fontFamily: 'Poppins-Regular', fontSize: 10, color: SECONDARY_TEXT_COLOR},
   countsStyle: {
     fontFamily: 'Poppins-SemiBold',
     fontSize: 11,
     textAlign: 'center',
+    color: '#707070',
   },
   countsDetailsTextStyle: {
     fontFamily: 'Poppins-Regular',
     fontSize: 12,
+    color: SECONDARY_TEXT_COLOR
   },
 });

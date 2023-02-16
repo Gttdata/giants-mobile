@@ -190,7 +190,7 @@ const Units = ({navigation, route}) => {
           }}>
           <Text style={styles.groupNameStyle}>{item.NAME}</Text>
 
-          <Feather
+          {/* <Feather
             onPress={() => {
               setEditUnitModal({visible: true, item: item});
               // navigation.push('Community_Edit_Units', {item, from: 'editUnit'});
@@ -198,7 +198,7 @@ const Units = ({navigation, route}) => {
             name="edit"
             size={24}
             color="#707070"
-          />
+          /> */}
         </View>
 
         <View
@@ -351,7 +351,7 @@ const Units = ({navigation, route}) => {
         }}
       />
 
-      <View style={{flex: 1, padding: 10}}>
+      <View style={{flex: 1,  }}>
         <View
           style={{
             flexDirection: 'row',
@@ -361,6 +361,9 @@ const Units = ({navigation, route}) => {
             borderRadius: BORDER_RADIUS,
             paddingHorizontal: 10,
             backgroundColor: '#fff',
+            marginHorizontal: 10,
+            marginTop: 10,
+
           }}>
           <TextInput
             placeholder="Seach Member"
@@ -385,7 +388,6 @@ const Units = ({navigation, route}) => {
           )}
         </View>
 
-        <Spacer />
 
         {loader ? (
           <View
@@ -402,6 +404,7 @@ const Units = ({navigation, route}) => {
             ItemSeparatorComponent={() => <View style={{height: 10}} />}
             ListFooterComponent={myList}
             onEndReached={onEndReached}
+            contentContainerStyle={{paddingHorizontal: 10, paddingVertical:10}}
             onEndReachedThreshold={0.05}
             refreshControl={
               <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
@@ -410,11 +413,11 @@ const Units = ({navigation, route}) => {
           />
         )}
 
-        <PlusBtn
+        {/* <PlusBtn
           onPress={() => {
             setCreateUnitModal(true);
           }}
-        />
+        /> */}
       </View>
 
       {editUnitModal.visible && (
@@ -471,9 +474,10 @@ const styles = StyleSheet.create({
     padding: 10,
     backgroundColor: '#fff',
     // borderColor: PRIMARY_COLOR,
-    borderColor: '#A9A9A9',
-    borderWidth: 0.7,
+    // borderColor: '#A9A9A9',
+    // borderWidth: 0.7,
     borderRadius: BORDER_RADIUS,
+    elevation: 7,
   },
   shortNameStyle: {
     fontFamily: 'Poppins-Regular',

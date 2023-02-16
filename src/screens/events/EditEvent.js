@@ -20,6 +20,8 @@ import {
   BORDER_RADIUS,
   deviceHeight,
   deviceWidth,
+  PLACEHOLDER_TEXT_COLOR,
+  PRIMARY_TEXT_COLOR,
   SECONDARY_COLOR,
 } from '../../constants/Constants';
 import {Dropdown, MultiSelect} from 'react-native-element-dropdown';
@@ -375,7 +377,8 @@ const EditEvent = ({navigation}) => {
               style={[styles.dateViewStyle, {width: '100%'}]}>
               <TextInput
                 editable={false}
-                placeholder="20/jan/2022"
+                placeholder={moment(eventData.date).format('DD/MMM/YYYY')}
+                placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
                 value={moment(eventData.date).format('DD/MMM/YYYY')}
                 style={{
                   flex: 1,
@@ -397,8 +400,9 @@ const EditEvent = ({navigation}) => {
                   setEventData({...eventData, venue: e});
                 }}
                 placeholder="Enter Venue"
+                placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
                 value={eventData.venue}
-                style={{flex: 1, backgroundColor: '#fff'}}
+                style={{flex: 1, backgroundColor: '#fff', color: '#000'}}
               />
             </View>
           </View>
@@ -414,6 +418,7 @@ const EditEvent = ({navigation}) => {
             selectedTextStyle={styles.selectedTextStyle}
             inputSearchStyle={styles.inputSearchStyle}
             iconStyle={styles.iconStyle}
+            itemTextStyle={styles.itemTextStyle}
             data={eventData.eventTypeData}
             search
             maxHeight={300}
@@ -457,6 +462,7 @@ const EditEvent = ({navigation}) => {
           <TextInput
             value={eventData.details}
             placeholder="Enter Details"
+            placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
             multiline={true}
             numberOfLines={3}
             onChangeText={e => {
@@ -468,18 +474,20 @@ const EditEvent = ({navigation}) => {
               borderRadius: BORDER_RADIUS,
               padding: 10,
               textAlignVertical: 'top',
+              color: '#000'
             }}
           />
         </View>
 
         <Spacer />
 
-        <Text>HashTags</Text>
+        <Text style={styles.textLableStyle}>HashTags</Text>
         <TextInput
           ref={hashRef}
           // onBlur={() => setHashSuggestion(false)}
           // onFocus={() => setHashSuggestion(true)}
           placeholder="Type HashTags"
+          placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
           multiline={true}
           numberOfLines={3}
           value={hashText}
@@ -499,6 +507,7 @@ const EditEvent = ({navigation}) => {
             paddingHorizontal: 10,
             textAlignVertical: 'top',
             backgroundColor: '#fff',
+            color: '#000'
           }}
         />
 
@@ -518,7 +527,7 @@ const EditEvent = ({navigation}) => {
               {hashData.map((item, index) => {
                 return (
                   <Text
-                  style={{paddingBottom: 14, paddingHorizontal: 15}}
+                  style={{paddingBottom: 14, paddingHorizontal: 15, color: '#000', fontFamily: 'Poppins-Regular',}}
                     onPress={() => {
                       let temp = item.NAME;
                       let hT = hashText;
@@ -884,7 +893,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginLeft: 3.5,
   },
-  textLableStyle: {fontFamily: 'Poppins-Medium', fontSize: 15},
+  textLableStyle: {fontFamily: 'Poppins-Medium', fontSize: 14, color: PRIMARY_TEXT_COLOR},
   container: {
     borderWidth: 1,
     borderColor: '#D9D9D9',
@@ -896,18 +905,29 @@ const styles = StyleSheet.create({
     borderRadius: BORDER_RADIUS,
     paddingHorizontal: 10,
     backgroundColor: '#FFF',
-    // borderBottomColor: 'gray',
+    // borderBottomColor: 'gray',  
     // borderBottomWidth: 0.5,
+    color: '#000',
   },
   placeholderStyle: {
-    fontSize: 16,
+    fontSize: 14,
+    color: PLACEHOLDER_TEXT_COLOR,
+    fontFamily: 'Poppins-Regular'
   },
   selectedTextStyle: {
     fontSize: 14,
+    fontFamily: 'Poppins-Regular',
+    color: '#000',
+  },
+  itemTextStyle: {
+    fontFamily: 'Poppins-Regular',
+    fontSize: 12,
+    color: '#000',
   },
   iconStyle: {
     width: 20,
     height: 20,
+    color: '#000',
   },
   inputSearchStyle: {
     height: 40,
@@ -918,5 +938,7 @@ const styles = StyleSheet.create({
   },
   selectedStyle: {
     borderRadius: 12,
+    fontFamily: 'Poppins-Regular',
+    color: PRIMARY_TEXT_COLOR
   },
 });

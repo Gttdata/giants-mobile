@@ -18,7 +18,9 @@ import {
   deviceHeight,
   deviceWidth,
   PRIMARY_COLOR,
+  PRIMARY_TEXT_COLOR,
   SECONDARY_COLOR,
+  SECONDARY_TEXT_COLOR,
 } from '../../constants/Constants';
 import {Dropdown} from 'react-native-element-dropdown';
 import {Spacer} from '../../components/Spacer';
@@ -405,6 +407,7 @@ const EditCircular = ({navigation, route}) => {
                 textAlignVertical: 'center',
                 flex: 1,
                 paddingHorizontal: 10,
+                color: '#000'
               }}>
               {moment(formData.date).format('DD/MMM/YYYY')}
             </Text>
@@ -436,6 +439,8 @@ const EditCircular = ({navigation, route}) => {
             selectedTextStyle={styles.selectedTextStyle}
             inputSearchStyle={styles.inputSearchStyle}
             iconStyle={styles.iconStyle}
+            // itemContainerStyle={styles.itemContainerStyle}
+            itemTextStyle={styles.itemContainerStyle}
             data={formData.circularTypeData}
             search
             maxHeight={300}
@@ -488,7 +493,7 @@ const EditCircular = ({navigation, route}) => {
               flexDirection: 'row',
             }}>
             <MaterialIcons name="add" size={24} color="black" />
-            <Text>Add Description</Text>
+            <Text style={styles.textLableStyle}>Add Description</Text>
           </TouchableOpacity>
         </View>
 
@@ -505,6 +510,7 @@ const EditCircular = ({navigation, route}) => {
             marginTop: 10,
             padding: 10,
             textAlign: 'right',
+            color: SECONDARY_TEXT_COLOR
           }}>
           See Preview
         </Text>
@@ -693,6 +699,7 @@ const EditCircular = ({navigation, route}) => {
             placeholderStyle={styles.placeholderStyle}
             selectedTextStyle={styles.selectedTextStyle}
             inputSearchStyle={styles.inputSearchStyle}
+            itemTextStyle={styles.itemContainerStyle}
             iconStyle={styles.iconStyle}
             data={signDropData}
             search
@@ -939,7 +946,11 @@ const EditCircular = ({navigation, route}) => {
 export default EditCircular;
 
 const styles = StyleSheet.create({
-  textLableStyle: {fontFamily: 'Poppins-Medium', fontSize: 15},
+  textLableStyle: {
+    fontFamily: 'Poppins-Medium',
+    fontSize: 15,
+    color: PRIMARY_TEXT_COLOR,
+  },
   dateViewStyle: {
     flexDirection: 'row',
     width: '100%',
@@ -993,6 +1004,7 @@ const styles = StyleSheet.create({
     borderRadius: BORDER_RADIUS,
     textAlignVertical: 'top',
     paddingHorizontal: 10,
+    color: '#000',
   },
   dropdown: {
     height: 48,
@@ -1009,6 +1021,7 @@ const styles = StyleSheet.create({
   },
   selectedTextStyle: {
     fontSize: 14,
+    color: '#000',
   },
   iconStyle: {
     width: 20,
@@ -1016,12 +1029,19 @@ const styles = StyleSheet.create({
   },
   inputSearchStyle: {
     height: 40,
-    fontSize: 16,
+    fontSize: 14,
+    color: '#000',
+  },
+  itemContainerStyle: {
+    fontFamily: 'Poppins-Regular',
+    fontSize: 12,
+    color: '#000',
   },
   icon: {
     marginRight: 5,
   },
   selectedStyle: {
     borderRadius: 12,
+    color: '#000',
   },
 });

@@ -1,4 +1,5 @@
 import {StyleSheet} from 'react-native';
+import { PRIMARY_TEXT_COLOR } from '../../constants/Constants';
 
 export default styles = StyleSheet.create({
   container: {
@@ -9,7 +10,8 @@ export default styles = StyleSheet.create({
     backgroundColor: '#FFF',
     flex: 1,
     paddingHorizontal: 14,
-    color: '#828282'
+    // color: '#828282'
+    color: PRIMARY_TEXT_COLOR
   },
   textinput_container: {
     flexDirection: 'row',

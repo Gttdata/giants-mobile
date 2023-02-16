@@ -1,8 +1,9 @@
 import { StyleSheet } from "react-native";
-import { BORDER_RADIUS, BOX_BORDER_COLOR, deviceHeight, PRIMARY_COLOR, SECONDARY_COLOR } from "../../../constants/Constants";
+import { BORDER_RADIUS, BOX_BORDER_COLOR, deviceHeight, PRIMARY_COLOR, PRIMARY_TEXT_COLOR, SECONDARY_COLOR, SECONDARY_TEXT_COLOR } from "../../../constants/Constants";
 
 export const styles = StyleSheet.create({
     mainContainerView: {
+      backgroundColor: '#fff',
       borderColor: '#D9D9D9',
       borderWidth: 1,
       width: '95%',
@@ -39,7 +40,10 @@ export const styles = StyleSheet.create({
       justifyContent: 'center',
       borderBottomWidth: 0.7,
     },
-    textLabelStyle: {fontFamily: 'Poppins-Regular', fontSize: 12, marginTop: 10},
+    textLabelStyle: {fontFamily: 'Poppins-Regular', fontSize: 12, marginTop: 10, color: PRIMARY_TEXT_COLOR},
+    selectedText: {fontFamily: 'Poppins-Regular', fontSize: 12, color: PRIMARY_TEXT_COLOR},
+    searched: {fontFamily: 'Poppins-SemiBold', fontSize: 12, color: SECONDARY_TEXT_COLOR},
+    searchedItem:{fontFamily: 'Poppins-Regular', fontSize: 12, color: SECONDARY_TEXT_COLOR},
     dateAndIconWrapper: {
       flexDirection: 'row',
       borderWidth: 0.7,

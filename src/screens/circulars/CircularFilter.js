@@ -16,7 +16,9 @@ import {
   BOX_BORDER_COLOR,
   deviceHeight,
   PRIMARY_COLOR,
+  PRIMARY_TEXT_COLOR,
   SECONDARY_COLOR,
+  SECONDARY_TEXT_COLOR,
 } from '../../constants/Constants';
 import {MultiSelect} from 'react-native-element-dropdown';
 import {apiCallPost} from '../../services/Services';
@@ -123,8 +125,8 @@ console.log("circular type",res);
 
   console.log('group list length', groupList.length);
   return (
-    <Modal visible={true} onRequestClose={onClose}>
-      <View style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
+    <Modal visible={true} onRequestClose={onClose} transparent>
+      <View style={{flex: 1, justifyContent: 'center', alignItems: 'center',backgroundColor: '#33333395'}}>
         {/* Main Container */}
         <View style={styles.mainContainerView}>
           <View style={styles.headerContainerView}>
@@ -133,6 +135,7 @@ console.log("circular type",res);
                 fontFamily: 'Poppins-SemiBold',
                 fontSize: 16,
                 paddingHorizontal: 10,
+                color: PRIMARY_TEXT_COLOR
               }}>
               Advance Filter
             </Text>
@@ -267,7 +270,7 @@ console.log("circular type",res);
                     paddingVertical: 4,
                     marginBottom: 4,
                   }}>
-                  <Text>{item}</Text>
+                  <Text style={styles.selectedText}>{item}</Text>
                   <Entypo
                     onPress={() => {
                       let updatedList = selectedFed.filter(
@@ -299,7 +302,7 @@ console.log("circular type",res);
                   borderRadius: BORDER_RADIUS,
                   padding: 10,
                 }}>
-                <Text key={`idntest`} style={{fontFamily: 'Poppins-SemiBold', fontSize: 12}}>
+                <Text key={`idntest`} style={styles.searched}>
                   {federList.length>=1 ?  "Search Results" : "No Search Result Found" }
                 </Text>
                 <ScrollView horizontal contentContainerStyle={{width: '100%'}}>
@@ -315,7 +318,7 @@ console.log("circular type",res);
                       key={`key_${index}`}
                       style={{marginBottom: 7}}>
                       <Text
-                        style={{fontFamily: 'Poppins-Regular', fontSize: 12}}>
+                        style={styles.searchedItem}>
                         {item.NAME}
                       </Text>
                     </TouchableOpacity>
@@ -380,7 +383,7 @@ console.log("circular type",res);
                     paddingVertical: 4,
                     marginBottom: 4,
                   }}>
-                  <Text style={{fontFamily: 'Poppins-Regular', fontSize: 10}}>{item}</Text>
+                  <Text style={styles.selectedText}>{item}</Text>
                   <Entypo
                     onPress={() => {
                       let updatedList = selectedUnits.filter(
@@ -412,7 +415,7 @@ console.log("circular type",res);
                   borderRadius: BORDER_RADIUS,
                   padding: 10,
                 }}>
-                <Text key={`idnss`} style={{fontFamily: 'Poppins-SemiBold', fontSize: 12}}>
+                <Text key={`idnss`} style={styles.searched}>
                   {unitList.length>=1 ?  "Search Results" : "No Search Result Found" }
                 </Text>
                 <ScrollView horizontal contentContainerStyle={{width: '100%'}}>
@@ -428,8 +431,8 @@ console.log("circular type",res);
                       }}
                       key={`key_${index}`}
                       style={{marginBottom: 7}}>
-                      <Text
-                        style={{fontFamily: 'Poppins-Regular', fontSize: 12}}>
+                     <Text
+                        style={styles.searchedItem}>
                         {item.NAME}
                       </Text>
                     </TouchableOpacity>
@@ -491,7 +494,7 @@ console.log("circular type",res);
                     paddingVertical: 4,
                     marginBottom: 4,
                   }}>
-                  <Text style={{fontFamily: 'Poppins-Regular', fontSize: 10}}>{item}</Text>
+                  <Text style={styles.selectedText}>{item}</Text>
                   <Entypo
                     onPress={() => {
                       let updatedList = selectedGroups.filter(
@@ -523,7 +526,7 @@ console.log("circular type",res);
                   borderRadius: BORDER_RADIUS,
                   padding: 10,
                 }}>
-                <Text style={{fontFamily: 'Poppins-SemiBold', fontSize: 12}}>
+                <Text style={styles.searched}>
                   {groupList.length>=1 ?  "Search Results" : "No Search Result Found" }
                 </Text>
                 <ScrollView horizontal contentContainerStyle={{width: '100%'}}>
@@ -538,8 +541,8 @@ console.log("circular type",res);
                       }}
                       key={`key_${index}`}
                       style={{marginBottom: 7}}>
-                      <Text
-                        style={{fontFamily: 'Poppins-Regular', fontSize: 12}}>
+                     <Text
+                        style={styles.searchedItem}>
                         {item.NAME}
                       </Text>
                     </TouchableOpacity>
@@ -600,7 +603,7 @@ console.log("circular type",res);
                     paddingVertical: 4,
                     marginBottom: 4,
                   }}>
-                  <Text style={{fontFamily: 'Poppins-Regular', fontSize: 10}}>{item}</Text>
+                  <Text style={styles.selectedText}>{item}</Text>
                   <Entypo
                     onPress={() => {
                       let updatedList = selectedCirculars.filter(
@@ -632,7 +635,7 @@ console.log("circular type",res);
                   borderRadius: BORDER_RADIUS,
                   padding: 10,
                 }}>
-                <Text key={`idnsswzd`} style={{fontFamily: 'Poppins-SemiBold', fontSize: 12}}>
+                <Text key={`idnsswzd`} style={styles.searched}>
                   {circularList.length>=1 ?  "Search Results" : "No Search Result Found" }
                 </Text>
                 <ScrollView horizontal contentContainerStyle={{width: '100%'}}>
@@ -648,7 +651,7 @@ console.log("circular type",res);
                       key={`key_${index}`}
                       style={{marginBottom: 7}}>
                       <Text
-                        style={{fontFamily: 'Poppins-Regular', fontSize: 12}}>
+                        style={styles.searchedItem}>
                         {item.NAME}
                       </Text>
                     </TouchableOpacity>
@@ -761,6 +764,7 @@ export default CircularFilter;
 
 const styles = StyleSheet.create({
   mainContainerView: {
+    backgroundColor: '#fff',
     borderColor: '#D9D9D9',
     borderWidth: 1,
     width: '95%',
@@ -789,7 +793,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderBottomWidth: 0.7,
   },
-  textLabelStyle: {fontFamily: 'Poppins-Regular', fontSize: 12, marginTop: 10,  },
+  selectedText: {fontFamily: 'Poppins-Regular', fontSize: 12, color: PRIMARY_TEXT_COLOR},
+  searched: {fontFamily: 'Poppins-SemiBold', fontSize: 12, color: SECONDARY_TEXT_COLOR},
+  searchedItem:{fontFamily: 'Poppins-Regular', fontSize: 12, color: SECONDARY_TEXT_COLOR},
+  textLabelStyle: {fontFamily: 'Poppins-Regular', fontSize: 12, marginTop: 10, color: PRIMARY_TEXT_COLOR  },
   dateAndIconWrapper: {
     flexDirection: 'row',
     borderWidth: 0.7,

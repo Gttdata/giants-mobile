@@ -6,7 +6,6 @@ import {
   RefreshControl,
   PermissionsAndroid,
   ActivityIndicator,
-  Animated,
   TouchableOpacity,
   TextInput,
 } from 'react-native';
@@ -19,6 +18,7 @@ import {
   BOX_BORDER_COLOR,
   deviceHeight,
   deviceWidth,
+  PAGE_SIZE,
   PRIMARY_COLOR,
   SECONDARY_COLOR,
 } from '../../constants/Constants';
@@ -44,10 +44,8 @@ import CircularFilter from './CircularFilter';
 import {ScrollView} from 'react-native';
 import moment from 'moment';
 import { toast } from '../../global/GlobalFunctions';
-// import {transform} from '@babel/core';
-// import Animated , {useAnimatedScrollHandler, useSharedValue, withTiming, useAnimatedStyle, } from 'react-native-reanimated';
 
-const PAGE_SIZE = 5;
+// const PAGE_SIZE = 5;
 
 const Circulars = ({navigation}) => {
   const flatRef = useRef();
@@ -55,8 +53,6 @@ const Circulars = ({navigation}) => {
   const lastPageIndexRef = useRef(4);
   const isLoadingRef = useRef(false);
 
-  // const Y = useSharedValue(50);
-  const Y = useRef(new Animated.Value(0)).current;
 
   //below states are for filter
   const [date, setDate] = useState({
@@ -938,55 +934,16 @@ const Circulars = ({navigation}) => {
     [selectedCirculars],
   );
 
-  const slideInAnim = () => {
-    Animated.timing(Y, {
-      toValue: 0,
-      duration: 400,
-      useNativeDriver: true,
-    }).start();
-  };
 
-  const slideOutAnim = () => {
-    Animated.timing(Y, {
-      toValue: -120,
-      duration: 400,
-      useNativeDriver: true,
-    }).start();
-  };
 
-  const scrollHandler = event => {
-    let currentYPosition = event.nativeEvent.contentOffset.y;
-    // console.log(currentYPosition);
-    // console.log('hello');
-    // console.log(typeof currentYPosition);
-    
 
-    
-
-    if (currentYPosition <= 2) {
-      // console.log('slide in condi satis');
-      slideInAnim();
-    }
-
-    if (currentYPosition >= 2) {
-      // console.log('slide out condi satis');
-      slideOutAnim();
-    }
-    // Y.value = event.contentOffset.y;
-  };
 
   return (
     <View style={{flex: 1, backgroundColor: '#FAFAFA'}}>
-      <Animated.View
+      <View
         style={{
           height: 120,
           backgroundColor: '#FAFAFA',
-          position: 'absolute',
-          top: 0,
-          right: 0,
-          left: 0,
-          zIndex: 100,
-          transform: [{translateY: Y}],
         }}>
         <Header
           getOut={() => {
@@ -1048,7 +1005,7 @@ const Circulars = ({navigation}) => {
                     setSearchState({...searchState, searchInput: e});
                     // onSearch(e);
                   }}
-                  style={{flex: 1, backgroundColor: '#fff'}}
+                  style={{flex: 1, backgroundColor: '#fff', fontFamily: 'Poppins-Regular', color: '#000', fontSize: 12}}
                 />
                 <AntDesign
                   onPress={() => {
@@ -1095,27 +1052,11 @@ const Circulars = ({navigation}) => {
             )}
           </View>
         </View>
-      </Animated.View>
+      </View>
 
       {/* Text Renderer   */}
 
-      <View style={{padding: 10, height: deviceHeight, width: deviceWidth}}>
-        {/* {loader && <FullScreenLoader />} */}
-        {loaderAct && <FullScreenLoader />}
-        {/* {loader && <PostShimmering />} */}
-
-        {loader ? (
-          <PostShimmering />
-        ) : (
-          <Animated.FlatList
-            data={circularData}
-            // estimatedItemSize={180}
-            onScroll={scrollHandler}
-            scrollEventThrottle={8}
-            showsVerticalScrollIndicator={false}
-            ListHeaderComponent={
-              <>
-                {(searchState.searchText.length >= 1 ||
+      {(searchState.searchText.length >= 1 ||
                   selectedGroups.length >= 1 ||
                   selectedUnits.length >= 1 ||
                   selectedFed.length >= 1 ||
@@ -1125,7 +1066,7 @@ const Circulars = ({navigation}) => {
                     style={{
                       borderWidth: 0.7,
                       borderColor: BOX_BORDER_COLOR,
-                      marginHorizontal: 20,
+                      marginHorizontal: 10,
                       borderRadius: BORDER_RADIUS,
                       paddingTop: 4,
                       marginTop: 7,
@@ -1151,13 +1092,25 @@ const Circulars = ({navigation}) => {
                     </ScrollView>
                   </View>
                 )}
-              </>
-            }
+
+      <View style={{padding: 10, height: deviceHeight, width: deviceWidth}}>
+        {/* {loader && <FullScreenLoader />} */}
+        {loaderAct && <FullScreenLoader />}
+        {/* {loader && <PostShimmering />} */}
+
+        {loader ? (
+          <PostShimmering />
+        ) : (
+          <FlatList
+            data={circularData}
+            // estimatedItemSize={180}
+            scrollEventThrottle={8}
+            showsVerticalScrollIndicator={false}
             ItemSeparatorComponent={ItemSeparatorComponent}
             ref={flatRef}
             keyExtractor={(_, index) => `keys_${index}`}
             ListFooterComponent={ListFooterComponent}
-            contentContainerStyle={{paddingBottom: 246, paddingTop: 120}}
+            contentContainerStyle={{paddingBottom: 246,}}
             onEndReached={onEndReached}
             onEndReachedThreshold={0.05}
             refreshControl={

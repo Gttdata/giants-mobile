@@ -219,6 +219,9 @@ onClose();
               width: 300,
               height: 400,
               mediaType: 'photo',
+              compressImageMaxHeight: 1280,
+              compressImageMaxWidth: 960,
+              compressImageQuality: 0.9
               // cropping: true   
             }).then(async image => {
               console.log('gallery', image);
@@ -234,6 +237,9 @@ onClose();
               width: 300,
               height: 400,
               mediaType: 'photo',
+              compressImageMaxHeight: 1280,
+              compressImageMaxWidth: 960,
+              compressImageQuality: 0.9
               // cropping: true, 
             }).then(async image => {
               console.log('\n\n\n\nimage from camera', image);
@@ -250,7 +256,12 @@ onClose();
       <View style={{flex: 1, backgroundColor: '#FAFAFA'}}>
         <Header2 onBack={onClose} title={'Add Project'} />
 
-        <ScrollView style={{flex: 1, padding: 10}}>
+        {loader ? (
+          <View
+            style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
+            <ActivityIndicator color={'#FF4B4B'} size={'large'} />
+          </View>
+        ) : ( <ScrollView style={{flex: 1, padding: 10}}>
           <Text style={styles.textLableStyle}>Date</Text>
           <TouchableOpacity onPress={() => {setDate({...date, visible: true})}} style={styles.dateContainer}>
             <Text style={{fontFamily: 'Poppins-Regular', fontSize: 12, color: '#828282', marginBottom: -2}}>{date.value == null ? "Select Date" : moment(date.value).format('DD/MMM/YYYY')}</Text>
@@ -282,6 +293,7 @@ onClose();
               placeholderStyle={styles.placeholderStyle}
               selectedTextStyle={styles.selectedTextStyle}
               inputSearchStyle={styles.inputSearchStyle}
+              itemTextStyle={styles.itemTextStyle}
               iconStyle={styles.iconStyle}
               data={projectList}
               search
@@ -346,8 +358,9 @@ onClose();
                   paddingVertical: 4,
                   paddingHorizontal: 7,
                   marginRight: 4,
+                  marginTop: 4,
                 }}>
-                <Text>{item}</Text>
+                <Text style={{fontFamily: 'Poppins-Regular', fontSize: 12, color: '#000'}}>{item}</Text>
                 <Entypo
                   onPress={() => {
                     let updatedList = enteredAward.filter(elem => elem != item);
@@ -406,6 +419,7 @@ onClose();
               selectedTextStyle={styles.selectedTextStyle}
               inputSearchStyle={styles.inputSearchStyle}
               iconStyle={styles.iconStyle}
+              itemTextStyle={styles.itemTextStyle}
               data={CURRENT_STATUS}
               // search
               maxHeight={300}
@@ -497,7 +511,7 @@ onClose();
           }}
           style={styles.chooseImageTouchableBtnStyle}>
           <MaterialIcons name="add" size={24} color="black" />
-          <Text style={styles.chooseIMGTextStyle}>Choose Image 1</Text>
+          <Text style={styles.chooseIMGTextStyle}>Choose Image 3</Text>
         </TouchableOpacity>
 
         {projectData.photo3Uri != '' && (
@@ -523,7 +537,7 @@ onClose();
         
 
        
-        </ScrollView>
+        </ScrollView>)}
 
         <View style={styles.bottomViewStyle}>
           {/* <ActivityIndicator size="small" color="#0000ff" /> */}

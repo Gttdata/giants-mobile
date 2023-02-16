@@ -4,6 +4,8 @@ import {
   BOX_BORDER_COLOR,
   deviceHeight,
   deviceWidth,
+  PLACEHOLDER_TEXT_COLOR,
+  PRIMARY_TEXT_COLOR,
 } from '../../../constants/Constants';
 
 export const styles = StyleSheet.create({
@@ -122,15 +124,24 @@ export const styles = StyleSheet.create({
     // borderBottomWidth: 0.5,
   },
   placeholderStyle: {
-    fontSize: 12,
-    color: '#a9a9a9',
+    fontSize: 14,
+    color: PLACEHOLDER_TEXT_COLOR,
+    fontFamily: 'Poppins-Regular'
   },
   selectedTextStyle: {
     fontSize: 12,
+    fontFamily: 'Poppins-Regular',
+    color: '#000',
+  },
+  itemTextStyle: {
+    fontFamily: 'Poppins-Regular',
+    fontSize: 12,
+    color: '#000',
   },
   iconStyle: {
     width: 20,
     height: 20,
+    color: '#000',
   },
   inputSearchStyle: {
     height: 40,
@@ -141,5 +152,7 @@ export const styles = StyleSheet.create({
   },
   selectedStyle: {
     borderRadius: 12,
+    fontFamily: 'Poppins-Regular',
+    color: PRIMARY_TEXT_COLOR
   },
 });

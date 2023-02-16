@@ -16,7 +16,9 @@ import {
   BOX_BORDER_COLOR,
   deviceHeight,
   PRIMARY_COLOR,
+  PRIMARY_TEXT_COLOR,
   SECONDARY_COLOR,
+  SECONDARY_TEXT_COLOR,
 } from '../../constants/Constants';
 import {MultiSelect} from 'react-native-element-dropdown';
 import {apiCallPost} from '../../services/Services';
@@ -141,8 +143,8 @@ const PostFilter = ({
 
   console.log('group list length', groupList.length);
   return (
-    <Modal visible={true} onRequestClose={onClose}>
-      <View style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
+    <Modal visible={true} onRequestClose={onClose} transparent>
+      <View style={{flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#33333395'}}>
         {/* Main Container */}
         <View style={styles.mainContainerView}>
           <View style={styles.headerContainerView}>
@@ -151,6 +153,7 @@ const PostFilter = ({
                 fontFamily: 'Poppins-SemiBold',
                 fontSize: 16,
                 paddingHorizontal: 10,
+                color: PRIMARY_TEXT_COLOR
               }}>
               Advance Filter
             </Text>
@@ -284,8 +287,9 @@ const PostFilter = ({
                     paddingHorizontal: 7,
                     paddingVertical: 4,
                     marginBottom: 4,
+                    alignItems: 'center',
                   }}>
-                  <Text>{item}</Text>
+                  <Text style={[styles.textLabelStyle, {marginTop: 0,}]}>{item}</Text>
                   <Entypo
                     onPress={() => {
                       let updatedList = selectedFed.filter(
@@ -317,7 +321,7 @@ const PostFilter = ({
                   borderRadius: BORDER_RADIUS,
                   padding: 10,
                 }}>
-                <Text key={`idntest`} style={{fontFamily: 'Poppins-SemiBold', fontSize: 12}}>
+                <Text key={`idntest`} style={{fontFamily: 'Poppins-SemiBold', fontSize: 12, color: SECONDARY_TEXT_COLOR}}>
                   {federList.length>=1 ?  "Search Results" : "No Search Result Found" }
                 </Text>
                 <ScrollView horizontal contentContainerStyle={{width: '100%'}}>
@@ -333,7 +337,7 @@ const PostFilter = ({
                       key={`key_${index}`}
                       style={{marginBottom: 7}}>
                       <Text
-                        style={{fontFamily: 'Poppins-Regular', fontSize: 12}}>
+                        style={{fontFamily: 'Poppins-Regular', fontSize: 12, color: '#000'}}>
                         {item.NAME}
                       </Text>
                     </TouchableOpacity>
@@ -398,7 +402,7 @@ const PostFilter = ({
                     paddingVertical: 4,
                     marginBottom: 4,
                   }}>
-                  <Text style={{fontFamily: 'Poppins-Regular', fontSize: 10}}>{item}</Text>
+                  <Text style={{fontFamily: 'Poppins-Regular', fontSize: 10, color: '#000'}}>{item}</Text>
                   <Entypo
                     onPress={() => {
                       let updatedList = selectedUnits.filter(
@@ -430,7 +434,7 @@ const PostFilter = ({
                   borderRadius: BORDER_RADIUS,
                   padding: 10,
                 }}>
-                <Text key={`idnss`} style={{fontFamily: 'Poppins-SemiBold', fontSize: 12}}>
+                <Text key={`idnss`} style={{fontFamily: 'Poppins-SemiBold', fontSize: 12, color: SECONDARY_TEXT_COLOR}}>
                   {unitList.length>=1 ?  "Search Results" : "No Search Result Found" }
                 </Text>
                 <ScrollView horizontal contentContainerStyle={{width: '100%'}}>
@@ -447,7 +451,7 @@ const PostFilter = ({
                       key={`key_${index}`}
                       style={{marginBottom: 7}}>
                       <Text
-                        style={{fontFamily: 'Poppins-Regular', fontSize: 12}}>
+                        style={{fontFamily: 'Poppins-Regular', fontSize: 12, color: SECONDARY_TEXT_COLOR}}>
                         {item.NAME}
                       </Text>
                     </TouchableOpacity>
@@ -509,7 +513,7 @@ const PostFilter = ({
                     paddingVertical: 4,
                     marginBottom: 4,
                   }}>
-                  <Text style={{fontFamily: 'Poppins-Regular', fontSize: 10}}>{item}</Text>
+                  <Text style={{fontFamily: 'Poppins-Regular', fontSize: 10, color: PRIMARY_TEXT_COLOR}}>{item}</Text>
                   <Entypo
                     onPress={() => {
                       let updatedList = selectedGroups.filter(
@@ -541,7 +545,7 @@ const PostFilter = ({
                   borderRadius: BORDER_RADIUS,
                   padding: 10,
                 }}>
-                <Text style={{fontFamily: 'Poppins-SemiBold', fontSize: 12}}>
+                <Text style={{fontFamily: 'Poppins-SemiBold', fontSize: 12, color: SECONDARY_TEXT_COLOR}}>
                   {groupList.length>=1 ?  "Search Results" : "No Search Result Found" }
                 </Text>
                 <ScrollView horizontal contentContainerStyle={{width: '100%'}}>
@@ -557,7 +561,7 @@ const PostFilter = ({
                       key={`key_${index}`}
                       style={{marginBottom: 7}}>
                       <Text
-                        style={{fontFamily: 'Poppins-Regular', fontSize: 12}}>
+                        style={{fontFamily: 'Poppins-Regular', fontSize: 12, color: SECONDARY_TEXT_COLOR}}>
                         {item.NAME}
                       </Text>
                     </TouchableOpacity>
@@ -626,7 +630,7 @@ const PostFilter = ({
                     paddingVertical: 4,
                     marginBottom: 4,
                   }}>
-                  <Text style={{fontFamily: 'Poppins-Regular', fontSize: 10}}>{item}</Text>
+                  <Text style={{fontFamily: 'Poppins-Regular', fontSize: 10, color: PRIMARY_TEXT_COLOR}}>{item}</Text>
                   <Entypo
                     onPress={() => {
                       let updatedList = selectedPostCreatedBy.filter(
@@ -658,7 +662,7 @@ const PostFilter = ({
                   borderRadius: BORDER_RADIUS,
                   padding: 10,
                 }}>
-                <Text key={`idnsswzd`} style={{fontFamily: 'Poppins-SemiBold', fontSize: 12}}>
+                <Text key={`idnsswzd`} style={{fontFamily: 'Poppins-SemiBold', fontSize: 12, color: SECONDARY_TEXT_COLOR}}>
                   {postCreatedByList.length>=1 ?  "Search Results" : "No Search Result Found" }
                 </Text>
                 <ScrollView horizontal contentContainerStyle={{width: '100%'}}>
@@ -674,7 +678,7 @@ const PostFilter = ({
                       key={`key_${index}`}
                       style={{marginBottom: 7}}>
                       <Text
-                        style={{fontFamily: 'Poppins-Regular', fontSize: 12}}>
+                        style={{fontFamily: 'Poppins-Regular', fontSize: 12, color: SECONDARY_TEXT_COLOR}}>
                         {item.NAME}
                       </Text>
                     </TouchableOpacity>
@@ -741,7 +745,7 @@ const PostFilter = ({
                     paddingVertical: 4,
                     marginBottom: 4,
                   }}>
-                  <Text style={{fontFamily: 'Poppins-Regular', fontSize: 10}}>{item}</Text>
+                  <Text style={{fontFamily: 'Poppins-Regular', fontSize: 10, color: PRIMARY_TEXT_COLOR}}>{item}</Text>
                   <Entypo
                     onPress={() => {
                       let updatedList = selectedHashtags.filter(
@@ -773,7 +777,7 @@ const PostFilter = ({
                   borderRadius: BORDER_RADIUS,
                   padding: 10,
                 }}>
-                <Text key={`idnsswzd`} style={{fontFamily: 'Poppins-SemiBold', fontSize: 12}}>
+                <Text key={`idnsswzd`} style={{fontFamily: 'Poppins-SemiBold', fontSize: 12, color: SECONDARY_TEXT_COLOR}}>
                   {hashList.length>=1 ?  "Search Results" : "No Search Result Found" }
                 </Text>
                 <ScrollView horizontal contentContainerStyle={{width: '100%'}}>
@@ -789,7 +793,7 @@ const PostFilter = ({
                       key={`key_${index}`}
                       style={{marginBottom: 7}}>
                       <Text
-                        style={{fontFamily: 'Poppins-Regular', fontSize: 12}}>
+                        style={{fontFamily: 'Poppins-Regular', fontSize: 12, color: SECONDARY_TEXT_COLOR}}>
                         {item.NAME}
                       </Text>
                     </TouchableOpacity>
@@ -887,6 +891,7 @@ export default PostFilter;
 
 const styles = StyleSheet.create({
   mainContainerView: {
+    backgroundColor: '#fff',
     borderColor: '#D9D9D9',
     borderWidth: 1,
     width: '95%',
@@ -915,7 +920,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderBottomWidth: 0.7,
   },
-  textLabelStyle: {fontFamily: 'Poppins-Regular', fontSize: 12, marginTop: 10,  },
+  textLabelStyle: {fontFamily: 'Poppins-Regular', fontSize: 12, marginTop: 10, color: PRIMARY_TEXT_COLOR },
   dateAndIconWrapper: {
     flexDirection: 'row',
     borderWidth: 0.7,

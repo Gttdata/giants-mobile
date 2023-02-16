@@ -19,8 +19,11 @@ import {
   BORDER_RADIUS,
   deviceHeight,
   deviceWidth,
+  PLACEHOLDER_TEXT_COLOR,
   PRIMARY_COLOR,
+  PRIMARY_TEXT_COLOR,
   SECONDARY_COLOR,
+  SECONDARY_TEXT_COLOR,
 } from '../../constants/Constants';
 import {Dropdown} from 'react-native-element-dropdown';
 import {Spacer} from '../../components/Spacer';
@@ -122,8 +125,8 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
       if (res.code === 200) {
         setSignDropData(res.data);
       }
-    } catch (error) {}
-    finally{
+    } catch (error) {
+    } finally {
       setCircularListLoader(false);
     }
   };
@@ -145,7 +148,7 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
       }
     } catch (error) {
       console.log(('get circular error', error));
-    } finally{
+    } finally {
       setCircularListLoader(false);
     }
   };
@@ -230,7 +233,8 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
       } else {
         toast('Something Went Wrong');
       }
-    } catch (error) {}finally{
+    } catch (error) {
+    } finally {
       setShowUpdateBtn(true);
     }
   };
@@ -355,6 +359,7 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
                   textAlignVertical: 'center',
                   flex: 1,
                   paddingHorizontal: 10,
+                  color: '#000',
                 }}>
                 {moment(formData.date).format('DD/MMM/YYYY')}
               </Text>
@@ -370,36 +375,44 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
           <Spacer />
 
           <View>
-          
             <Text style={styles.textLableStyle}>Circular Type</Text>
-            <View style={[
-              styles.dropdown,
-              {flex: 1, borderWidth: 1, borderColor: '#D9D9D9', flexDirection: 'row'},
-            ]}>
-            <Dropdown
-              style={{flex: 1}}
-              autoScroll={false}
-              disable={circularListLoader}
-              placeholderStyle={styles.placeholderStyle}
-              selectedTextStyle={styles.selectedTextStyle}
-              inputSearchStyle={styles.inputSearchStyle}
-              iconStyle={styles.iconStyle}
-              data={formData.circularTypeData}
-              search
-              maxHeight={300}
-              labelField="NAME"
-              valueField="ID"
-              placeholder="Select Circular Type"
-              searchPlaceholder="Search..."
-              value={formData.selectedCircularValue}
-              onChange={item => {
-                // setValue(item.value);
-                console.log('hello', item.ID);
-                setFormData({...formData, selectedCircularValue: item.ID});
-              }}
-            />
-            {circularListLoader && <ActivityIndicator size='small' color={SECONDARY_COLOR} />}
-          </View>
+            <View
+              style={[
+                styles.dropdown,
+                {
+                  flex: 1,
+                  borderWidth: 1,
+                  borderColor: '#D9D9D9',
+                  flexDirection: 'row',
+                },
+              ]}>
+              <Dropdown
+                style={{flex: 1}}
+                autoScroll={false}
+                disable={circularListLoader}
+                placeholderStyle={styles.placeholderStyle}
+                selectedTextStyle={styles.selectedTextStyle}
+                inputSearchStyle={styles.inputSearchStyle}
+                itemTextStyle={styles.itemTextStyle}
+                iconStyle={styles.iconStyle}
+                data={formData.circularTypeData}
+                search
+                maxHeight={300}
+                labelField="NAME"
+                valueField="ID"
+                placeholder="Select Circular Type"
+                searchPlaceholder="Search..."
+                value={formData.selectedCircularValue}
+                onChange={item => {
+                  // setValue(item.value);
+                  console.log('hello', item.ID);
+                  setFormData({...formData, selectedCircularValue: item.ID});
+                }}
+              />
+              {circularListLoader && (
+                <ActivityIndicator size="small" color={SECONDARY_COLOR} />
+              )}
+            </View>
           </View>
 
           <Spacer />
@@ -412,6 +425,7 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
                 setFormData({...formData, subject: e});
               }}
               placeholder="Enter Subject"
+              placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
               multiline={true}
               maxLength={2000}
               style={styles.subjectTextInputStyle}
@@ -435,7 +449,7 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
                 flexDirection: 'row',
               }}>
               <MaterialIcons name="add" size={24} color="black" />
-              <Text>Add Description</Text>
+              <Text style={styles.textLableStyle}>Add Description</Text>
             </TouchableOpacity>
           </View>
 
@@ -452,6 +466,7 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
               marginTop: 10,
               padding: 10,
               textAlign: 'right',
+              color: SECONDARY_TEXT_COLOR
             }}>
             See Preview
           </Text>
@@ -522,52 +537,60 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
 
           <View>
             <Text style={styles.textLableStyle}>Signing Authority 1</Text>
-            <View style={[
-              styles.dropdown,
-              {flex: 1, borderWidth: 1, borderColor: '#D9D9D9', flexDirection: 'row'},
-            ]}>
-            <Dropdown
-              style={{
-                flex: 1, 
-              }}
-              autoScroll={false}
-              disable={signListLoader}
-              placeholderStyle={styles.placeholderStyle}
-              selectedTextStyle={styles.selectedTextStyle}
-              inputSearchStyle={styles.inputSearchStyle}
-              iconStyle={styles.iconStyle}
-              data={signDropData}
-              search
-              maxHeight={300}
-              labelField="NAME"
-              valueField="ID"
-              placeholder="Select Signing Authority 1"
-              searchPlaceholder="Search..."
-              value={selectedDropdownValue.signAuth1}
-              onChange={item => {
-                // setValue(item.value);
-                console.log('hello', item.ID);
-                setSelectedDropdownValue({
-                  ...selectedDropdownValue,
-                  signAuth1: item.ID,
-                });
+            <View
+              style={[
+                styles.dropdown,
+                {
+                  flex: 1,
+                  borderWidth: 1,
+                  borderColor: '#D9D9D9',
+                  flexDirection: 'row',
+                },
+              ]}>
+              <Dropdown
+                style={{
+                  flex: 1,
+                }}
+                autoScroll={false}
+                disable={signListLoader}
+                placeholderStyle={styles.placeholderStyle}
+                selectedTextStyle={styles.selectedTextStyle}
+                inputSearchStyle={styles.inputSearchStyle}
+                iconStyle={styles.iconStyle}
+                itemTextStyle={styles.itemTextStyle}
+                data={signDropData}
+                search
+                maxHeight={300}
+                labelField="NAME"
+                valueField="ID"
+                placeholder="Select Signing Authority 1"
+                searchPlaceholder="Search..."
+                value={selectedDropdownValue.signAuth1}
+                onChange={item => {
+                  // setValue(item.value);
+                  console.log('hello', item.ID);
+                  setSelectedDropdownValue({
+                    ...selectedDropdownValue,
+                    signAuth1: item.ID,
+                  });
 
-                signingAuthority.auth1 == true
-                  ? setTopLeftLetterHeadID(item.ID)
-                  : null;
+                  signingAuthority.auth1 == true
+                    ? setTopLeftLetterHeadID(item.ID)
+                    : null;
 
-                global.userID == selectedDropdownValue.signAuth1
-                  ? setUploadStatusPre('S1')
-                  : null;
+                  global.userID == selectedDropdownValue.signAuth1
+                    ? setUploadStatusPre('S1')
+                    : null;
 
-                if (signingAuthority.auth1 == true) {
-                  leftIDRef.current = item.ID;
-                }
-              }}
-            />
-            {circularListLoader && <ActivityIndicator size='small' color={SECONDARY_COLOR} />}
-          </View>
-
+                  if (signingAuthority.auth1 == true) {
+                    leftIDRef.current = item.ID;
+                  }
+                }}
+              />
+              {circularListLoader && (
+                <ActivityIndicator size="small" color={SECONDARY_COLOR} />
+              )}
+            </View>
 
             {selectedDropdownValue.signAuth1 === global.userID && (
               <TouchableOpacity
@@ -593,19 +616,22 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
                   </Text>
                 </TouchableOpacity>
 
-                { user.SIGNATURE && <AntDesign
-                  onPress={() => {
-                    setUser({...user, SIGNATURE: ''});
-                  }}
-                  name="delete"
-                  size={18}
-                  color={PRIMARY_COLOR}
-                  style={{paddingHorizontal: 10, textAlignVertical: 'bottom'}}
-                />}
+                {user.SIGNATURE && (
+                  <AntDesign
+                    onPress={() => {
+                      setUser({...user, SIGNATURE: ''});
+                    }}
+                    name="delete"
+                    size={18}
+                    color={PRIMARY_COLOR}
+                    style={{paddingHorizontal: 10, textAlignVertical: 'bottom'}}
+                  />
+                )}
               </TouchableOpacity>
             )}
 
-            { user.SIGNATURE && selectedDropdownValue.signAuth1 === global.userID &&
+            {user.SIGNATURE &&
+            selectedDropdownValue.signAuth1 === global.userID &&
             selectedDropdownValue.signAuth1 !=
               selectedDropdownValue.signAuth2 &&
             selectedDropdownValue.signAuth1 !=
@@ -622,54 +648,62 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
                 resizeMode="contain"
               />
             ) : null}
-
           </View>
 
           <Spacer />
 
           <View>
             <Text style={styles.textLableStyle}>Signing Authority 2</Text>
-            <View style={[
-              styles.dropdown,
-              {flex: 1, borderWidth: 1, borderColor: '#D9D9D9', flexDirection: 'row'},
-            ]}>
-            <Dropdown
-              style={{flex:1}}
-              autoScroll={false}
-              disable={signListLoader}
-              placeholderStyle={styles.placeholderStyle}
-              selectedTextStyle={styles.selectedTextStyle}
-              inputSearchStyle={styles.inputSearchStyle}
-              iconStyle={styles.iconStyle}
-              data={signDropData}
-              search
-              maxHeight={300}
-              labelField="NAME"
-              valueField="ID"
-              placeholder="Select Signing Authority 2"
-              searchPlaceholder="Search..."
-              value={selectedDropdownValue.signAuth2}
-              onChange={item => {
-                // setValue(item.value);
-                console.log('hello', item.ID);
-                setSelectedDropdownValue({
-                  ...selectedDropdownValue,
-                  signAuth2: item.ID,
-                });
+            <View
+              style={[
+                styles.dropdown,
+                {
+                  flex: 1,
+                  borderWidth: 1,
+                  borderColor: '#D9D9D9',
+                  flexDirection: 'row',
+                },
+              ]}>
+              <Dropdown
+                style={{flex: 1}}
+                autoScroll={false}
+                disable={signListLoader}
+                placeholderStyle={styles.placeholderStyle}
+                selectedTextStyle={styles.selectedTextStyle}
+                inputSearchStyle={styles.inputSearchStyle}
+                itemTextStyle={styles.itemTextStyle}
+                iconStyle={styles.iconStyle}
+                data={signDropData}
+                search
+                maxHeight={300}
+                labelField="NAME"
+                valueField="ID"
+                placeholder="Select Signing Authority 2"
+                searchPlaceholder="Search..."
+                value={selectedDropdownValue.signAuth2}
+                onChange={item => {
+                  // setValue(item.value);
+                  console.log('hello', item.ID);
+                  setSelectedDropdownValue({
+                    ...selectedDropdownValue,
+                    signAuth2: item.ID,
+                  });
 
-                signingAuthority.auth2 == true
-                  ? setTopLeftLetterHeadID(item.ID)
-                  : null;
+                  signingAuthority.auth2 == true
+                    ? setTopLeftLetterHeadID(item.ID)
+                    : null;
 
-                if (signingAuthority.auth2 == true) {
-                  leftIDRef.current = item.ID;
-                }
-              }}
-            />
-            {circularListLoader && <ActivityIndicator size='small' color={SECONDARY_COLOR} />}
-          </View>
+                  if (signingAuthority.auth2 == true) {
+                    leftIDRef.current = item.ID;
+                  }
+                }}
+              />
+              {circularListLoader && (
+                <ActivityIndicator size="small" color={SECONDARY_COLOR} />
+              )}
+            </View>
 
-{selectedDropdownValue.signAuth2 === global.userID && (
+            {selectedDropdownValue.signAuth2 === global.userID && (
               <TouchableOpacity
                 style={{
                   flexDirection: 'row',
@@ -693,23 +727,22 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
                   </Text>
                 </TouchableOpacity>
 
-                { user.SIGNATURE && <AntDesign
-                  onPress={() => {
-                    setUser({...user, SIGNATURE: ''});
-                  }}
-                  name="delete"
-                  size={18}
-                  color={PRIMARY_COLOR}
-                  style={{paddingHorizontal: 10, textAlignVertical: 'bottom'}}
-                />}
+                {user.SIGNATURE && (
+                  <AntDesign
+                    onPress={() => {
+                      setUser({...user, SIGNATURE: ''});
+                    }}
+                    name="delete"
+                    size={18}
+                    color={PRIMARY_COLOR}
+                    style={{paddingHorizontal: 10, textAlignVertical: 'bottom'}}
+                  />
+                )}
               </TouchableOpacity>
             )}
 
-
-
-
-
-            { user.SIGNATURE && selectedDropdownValue.signAuth2 === global.userID &&
+            {user.SIGNATURE &&
+            selectedDropdownValue.signAuth2 === global.userID &&
             selectedDropdownValue.signAuth1 !=
               selectedDropdownValue.signAuth2 &&
             selectedDropdownValue.signAuth2 !=
@@ -732,47 +765,57 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
 
           <View>
             <Text style={styles.textLableStyle}>Signing Authority 3</Text>
-            <View style={[
-              styles.dropdown,
-              {flex: 1, borderWidth: 1, borderColor: '#D9D9D9', flexDirection: 'row'},
-            ]}>
-            <Dropdown
-              style={{flex:1}}
-              autoScroll={false}
-              disable={signListLoader}
-              placeholderStyle={styles.placeholderStyle}
-              selectedTextStyle={styles.selectedTextStyle}
-              inputSearchStyle={styles.inputSearchStyle}
-              iconStyle={styles.iconStyle}
-              data={signDropData}
-              search
-              maxHeight={300}
-              labelField="NAME"
-              valueField="ID"
-              placeholder="Select Signing Authority 3"
-              searchPlaceholder="Search..."
-              value={selectedDropdownValue.signAuth3}
-              onChange={item => {
-                // setValue(item.value);
-                console.log('hello', item.ID);
-                setSelectedDropdownValue({
-                  ...selectedDropdownValue,
-                  signAuth3: item.ID,
-                });
+            <View
+              style={[
+                styles.dropdown,
+                {
+                  flex: 1,
+                  borderWidth: 1,
+                  borderColor: '#D9D9D9',
+                  flexDirection: 'row',
+                },
+              ]}>
+              <Dropdown
+                style={{flex: 1}}
+                autoScroll={false}
+                disable={signListLoader}
+                placeholderStyle={styles.placeholderStyle}
+                selectedTextStyle={styles.selectedTextStyle}
+                inputSearchStyle={styles.inputSearchStyle}
+                iconStyle={styles.iconStyle}
+                // itemContainerStyle={styles.itemContainerStyle}
+                itemTextStyle={styles.itemTextStyle}
+                data={signDropData}
+                search
+                maxHeight={300}
+                labelField="NAME"
+                valueField="ID"
+                placeholder="Select Signing Authority 3"
+                searchPlaceholder="Search..."
+                value={selectedDropdownValue.signAuth3}
+                onChange={item => {
+                  // setValue(item.value);
+                  console.log('hello', item.ID);
+                  setSelectedDropdownValue({
+                    ...selectedDropdownValue,
+                    signAuth3: item.ID,
+                  });
 
-                signingAuthority.auth3 == true
-                  ? setTopLeftLetterHeadID(item.ID)
-                  : null;
+                  signingAuthority.auth3 == true
+                    ? setTopLeftLetterHeadID(item.ID)
+                    : null;
 
-                if (signingAuthority.auth3 == true) {
-                  leftIDRef.current = item.ID;
-                }
-              }}
-            />
-            {circularListLoader && <ActivityIndicator size='small' color={SECONDARY_COLOR} />}
-          </View>
+                  if (signingAuthority.auth3 == true) {
+                    leftIDRef.current = item.ID;
+                  }
+                }}
+              />
+              {circularListLoader && (
+                <ActivityIndicator size="small" color={SECONDARY_COLOR} />
+              )}
+            </View>
 
-{selectedDropdownValue.signAuth3 === global.userID && (
+            {selectedDropdownValue.signAuth3 === global.userID && (
               <TouchableOpacity
                 style={{
                   flexDirection: 'row',
@@ -796,24 +839,22 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
                   </Text>
                 </TouchableOpacity>
 
-                { user.SIGNATURE && <AntDesign
-                  onPress={() => {
-                    setUser({...user, SIGNATURE: ''});
-                  }}
-                  name="delete"
-                  size={18}
-                  color={PRIMARY_COLOR}
-                  style={{paddingHorizontal: 10, textAlignVertical: 'bottom'}}
-                />}
+                {user.SIGNATURE && (
+                  <AntDesign
+                    onPress={() => {
+                      setUser({...user, SIGNATURE: ''});
+                    }}
+                    name="delete"
+                    size={18}
+                    color={PRIMARY_COLOR}
+                    style={{paddingHorizontal: 10, textAlignVertical: 'bottom'}}
+                  />
+                )}
               </TouchableOpacity>
             )}
 
-
-
-
-
-
-            { user.SIGNATURE &&  selectedDropdownValue.signAuth3 === global.userID &&
+            {user.SIGNATURE &&
+            selectedDropdownValue.signAuth3 === global.userID &&
             selectedDropdownValue.signAuth3 !=
               selectedDropdownValue.signAuth2 &&
             selectedDropdownValue.signAuth3 !=
@@ -897,7 +938,11 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
 export default CreateCircular;
 
 const styles = StyleSheet.create({
-  textLableStyle: {fontFamily: 'Poppins-Medium', fontSize: 15},
+  textLableStyle: {
+    fontFamily: 'Poppins-Medium',
+    fontSize: 15,
+    color: PRIMARY_TEXT_COLOR,
+  },
   dateViewStyle: {
     flexDirection: 'row',
     width: '100%',
@@ -951,10 +996,11 @@ const styles = StyleSheet.create({
     borderRadius: BORDER_RADIUS,
     textAlignVertical: 'top',
     paddingHorizontal: 10,
+    color: '#000'
   },
   dropdown: {
     height: 48,
-    // backgroundColor: 'transparent',  
+    // backgroundColor: 'transparent',
     borderRadius: BORDER_RADIUS,
     paddingHorizontal: 10,
     backgroundColor: '#FFF',
@@ -967,6 +1013,7 @@ const styles = StyleSheet.create({
   },
   selectedTextStyle: {
     fontSize: 14,
+    color: '#000',
   },
   iconStyle: {
     width: 20,
@@ -974,12 +1021,19 @@ const styles = StyleSheet.create({
   },
   inputSearchStyle: {
     height: 40,
-    fontSize: 16,
+    fontSize: 14,
+    color: '#000',
+  },
+  itemTextStyle: {
+    fontFamily: 'Poppins-Regular',
+    fontSize: 12,
+    color: '#000',
   },
   icon: {
     marginRight: 5,
   },
   selectedStyle: {
     borderRadius: 12,
+    color: '#000',
   },
 });

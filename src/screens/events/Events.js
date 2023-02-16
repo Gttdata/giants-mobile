@@ -8,7 +8,6 @@ import {
   View,
   TextInput,
   ScrollView,
-  Animated,
 } from 'react-native';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import Header2 from '../../components/Header2';
@@ -26,8 +25,10 @@ import {
   BOX_BORDER_COLOR,
   deviceHeight,
   deviceWidth,
+  PAGE_SIZE,
   PRIMARY_COLOR,
   SECONDARY_COLOR,
+  TIRNARY_TEXT_COLOR,
 } from '../../constants/Constants';
 import {Image} from 'react-native';
 import {apiCallPost} from '../../services/Services';
@@ -46,9 +47,10 @@ import CreateEvent from './CreateEvent';
 import EventFilter from './EventFilter';
 import PlusBtn from '../../components/PlusBtn';
 import DeviceInfo from 'react-native-device-info';
+import LikedMember from './LikedMember';
 
 
-const PAGE_SIZE = 5;
+// const PAGE_SIZE = 5;
 
 
 
@@ -58,7 +60,6 @@ const PAGE_SIZE = 5;
 const Events = ({navigation}) => {
   const flatRef = useRef();
 
-  const animValue = useRef(new Animated.Value(0)).current;
 
 
   //below states are for filter
@@ -72,6 +73,8 @@ const Events = ({navigation}) => {
   const [selectedUnits, setSelectedUnits] = useState([]);
   const [selectedHashtags, setSelectedHashtags] = useState([]);
   const [selectedVenues, setSelectedVenues] = useState([]);
+
+  const [likeModal, setLikeModal] = useState({visible: false, ID: -1});
 
   const [searchState, setSearchState] = useState({
     searchInput: '',
@@ -567,9 +570,11 @@ const Events = ({navigation}) => {
     try {
       setLoaderAct(true);
       // first download file
-      const url =
-        'http://giantsdemo.uvtechsoft.com:8928/static/groupActivity/' +
-        fileName;
+      // const url =
+      //   'http://giantsdemo.uvtechsoft.com:8928/static/groupActivity/' +
+      //   fileName;
+
+      const url = `${BASE_URL}static/groupActivity/${fileName}`;
 
       const extension = getUrlExtension(url);
       // const {config, fs} = RNFetchBlob;
@@ -798,6 +803,8 @@ const Events = ({navigation}) => {
               style={{
                 flexDirection: 'row',
               }}
+              delayLongPress={160}
+              onLongPress={()=> {setLikeModal({visible: true, ID: item.ID})}}
               onPress={() => {
                 _likeButtonPressed(item);
               }}>
@@ -849,7 +856,7 @@ const Events = ({navigation}) => {
                 color="rgba(0,0,0,0.65)"
                 style={{paddingRight: 5}}
               />
-              <Text style={{fontFamily: 'Poppins-Regular', fontSize: 12}}>
+              <Text style={{fontFamily: 'Poppins-Regular', fontSize: 12, color: TIRNARY_TEXT_COLOR}}>
                 Upload Details
               </Text>
             </TouchableOpacity>
@@ -1271,12 +1278,9 @@ const Events = ({navigation}) => {
   );
 
   console.log('global.memberRole', global.memberRole);
-  console.log('global.memberRole', global.memberRole);
-  console.log('global.memberRole', global.memberRole);
-  console.log('global.memberRole', global.memberRole);
   return (
     <View style={{flex: 1, backgroundColor: '#FAFAFA'}}>
-      <Animated.View style={{height: 120, backgroundColor: '#FAFAFA'}}>
+      <View style={{height: 120, backgroundColor: '#FAFAFA'}}>
         <Header
           getOut={() => {
             // navigation.navigate('Login')
@@ -1285,8 +1289,10 @@ const Events = ({navigation}) => {
         {/* {(loader == false && global.roleName == 'Federation President') ||
       global.roleName == 'Group President' ||
       global.roleName == 'Unit Director' ? (
-        <SubHeader title="Events" onPress={() => setCreateMeetingModal(true)} />
+        <SubHeader title="Events" onPress={() => setCreateMeetingModal(true)} /> 
       ) : null} */}
+
+{likeModal.visible && <LikedMember ID={likeModal.ID} onClose={() => setLikeModal({visible: false, ID: -1})}/>}
 
         <View style={{paddingHorizontal: 10, paddingTop: 10}}>
           <View style={styles.containerViewStyle}>
@@ -1326,7 +1332,7 @@ const Events = ({navigation}) => {
                     setSearchState({...searchState, searchInput: e});
                     // onSearch(e);
                   }}
-                  style={{flex: 1, backgroundColor: '#fff'}}
+                  style={{flex: 1, backgroundColor: '#fff', fontFamily: 'Poppins-Regular', color: '#000', fontSize: 12}}
                 />
                 <AntDesign
                   onPress={() => {
@@ -1373,44 +1379,10 @@ const Events = ({navigation}) => {
             )}
           </View>
         </View>
-      </Animated.View>
+      </View>
 
       {/* Text Renderer   */}
-
-      {commentModal.visible && (
-        <EventComment
-          onClose={count => {
-            if (count != 0) {
-              let updatedList = eventData.map(item => {
-                if (item.ID === commentModal.eventID) {
-                  // do the logic of comment increase count
-                  return {...item, COMMENT_COUNT: count};
-                } else {
-                  return {...item};
-                }
-              });
-              setEventData(updatedList);
-            }
-
-            setCommentModal({visible: false, eventID: null});
-          }}
-          ID={commentModal.eventID}
-        />
-      )}
-
-      <View style={{flex: 1, padding: 10}}>
-        {loaderAct && <FullScreenLoader />}
-        {/* {loader && <FullScreenLoader />} */}
-        {/* {loader && <PostShimmering />} */}
-        {loader ? (
-          <PostShimmering />
-        ) : (
-          <FlatList
-            data={eventData}
-            // estimatedItemSize={500}
-            ListHeaderComponent={
-              <>
-                {(searchState.searchText.length >= 1 ||
+      {(searchState.searchText.length >= 1 ||
                   selectedGroups.length >= 1 ||
                   selectedUnits.length >= 1 ||
                   selectedFed.length >= 1 ||
@@ -1420,7 +1392,7 @@ const Events = ({navigation}) => {
                     style={{
                       borderWidth: 0.7,
                       borderColor: BOX_BORDER_COLOR,
-                      marginHorizontal: 20,
+                      marginHorizontal: 10,
                       borderRadius: BORDER_RADIUS,
                       paddingTop: 4,
                       marginTop: 7,
@@ -1446,25 +1418,42 @@ const Events = ({navigation}) => {
                     </ScrollView>
                   </View>
                 )}
-              </>
+
+
+
+
+      {commentModal.visible && (
+        <EventComment
+          onClose={count => {
+            if (count != 0) {
+              let updatedList = eventData.map(item => {
+                if (item.ID === commentModal.eventID) {
+                  // do the logic of comment increase count
+                  return {...item, COMMENT_COUNT: count};
+                } else {
+                  return {...item};
+                }
+              });
+              setEventData(updatedList);
             }
+
+            setCommentModal({visible: false, eventID: null});
+          }}
+          ID={commentModal.eventID}
+        />
+      )}
+
+      <View style={{flex: 1, padding: 10}}>
+        {loaderAct && <FullScreenLoader />}
+        {/* {loader && <FullScreenLoader />} */}
+        {/* {loader && <PostShimmering />}  */}
+        {loader ? (
+          <PostShimmering />
+        ) : (
+          <FlatList
+            data={eventData}
+            // estimatedItemSize={500}
             bounces={false}
-            onMomentumScrollBegin={e => {
-              console.log('onMomentumScrollBegin fired');
-              Animated.timing(animValue, {
-                toValue: 25,
-                duration: 900,
-                useNativeDriver: true,
-              }).start();
-            }}
-            onMomentumScrollEnd={e => {
-              console.log('onMomentumScrollEnd fired');
-              Animated.timing(animValue, {
-                toValue: 0,
-                duration: 900,
-                useNativeDriver: true,
-              }).start();
-            }}
             showsVerticalScrollIndicator={false}
             ItemSeparatorComponent={() => (
               <View
@@ -1520,20 +1509,7 @@ const Events = ({navigation}) => {
         </Animated.View>
       ) : null} */}
       {global.memberRole != 'Member' ? (
-        <Animated.View
-          style={{
-            backgroundColor: '#FAFAFA',
-            transform: [
-              {
-                rotate: animValue.interpolate({
-                  inputRange: [0, 25],
-                  outputRange: ['0deg', '90deg'],
-                }),
-              },
-            ],
-          }}>
           <PlusBtn onPress={_createEventHandler} />
-        </Animated.View>
       ) : null}
 
       {createEventModal && (

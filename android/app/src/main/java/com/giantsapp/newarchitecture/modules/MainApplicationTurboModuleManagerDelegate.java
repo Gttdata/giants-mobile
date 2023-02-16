@@ -1,4 +1,4 @@
-package com.giantsapp.newarchitecture.modules;
+package com.uvtechsoft.giants.newarchitecture.modules;
 
 import com.facebook.jni.HybridData;
 import com.facebook.react.ReactPackage;

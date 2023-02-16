@@ -21,6 +21,7 @@ import {
   BORDER_RADIUS,
   BOX_BORDER_COLOR,
   deviceHeight,
+  PAGE_SIZE,
   PRIMARY_COLOR,
   SECONDARY_COLOR,
 } from '../../constants/Constants';
@@ -48,7 +49,7 @@ import MeetFilter from './MeetFilter';
 import {ScrollView} from 'react-native';
 
 const {width, height} = Dimensions.get('screen');
-const PAGE_SIZE = 5;
+// const PAGE_SIZE = 5;
 
 const Meetings = ({navigation}) => {
   const flatRef = useRef();
@@ -365,10 +366,6 @@ const Meetings = ({navigation}) => {
     [meetingsData, selectedGroups, date.toDate],
   );
 
-  console.log('toDateeeeeeeeeeeeeeeeee',date.toDate);
-  console.log('toDateeeeeeeeeeeeeeeeee',date.toDate);
-  console.log('toDateeeeeeeeeeeeeeeeee',date.toDate);
-  console.log('toDateeeeeeeeeeeeeeeeee',date.toDate);
 
   const loadMoreMeetings = async pageIndex => {
     try {
@@ -477,7 +474,7 @@ const Meetings = ({navigation}) => {
           (selectedFed.length >= 1 ? selectedFedFilter : '') +
           (selectedVenues.length >= 1 ? selectedVenuesFilter : '') +
           (date.toDate != null ? dateFilter : ''),
-        // filter: searchTextArray?.length == 0 ? '' : searchFilter + selectedGroups.length>=1 ? selectedGroupsFilter : '' ,
+        // filter: searchTextArray?.length == 0 ? '' : searchFilter + selectedGroups.length>=1 ? selectedGroupsFilter : '' ,  
         pageIndex: pageIndex,
         pageSize: PAGE_SIZE,
         sortKey: 'id',
@@ -507,8 +504,10 @@ const Meetings = ({navigation}) => {
     try {
       setLoaderAct(true);
       // first download file
-      const url =
-        'http://giantsdemo.uvtechsoft.com:8928/static/groupMeeting/' + fileName;
+      // const url =
+        // 'http://giantsdemo.uvtechsoft.com:8928/static/groupMeeting/' + fileName;
+
+    const url = `${BASE_URL}static/groupMeeting/${fileName}`;
 
       const extension = getUrlExtension(url);
       // const {config, fs} = RNFetchBlob;
@@ -707,12 +706,14 @@ const Meetings = ({navigation}) => {
 
             <View style={{paddingHorizontal: 10}}>
               {item?.PHOTO1 && item.PHOTO1.trim() ? (
-                <TouchableOpacity onPress={() => imagePressHandler(item)}>
+                <TouchableOpacity
+                style={{width: '100%', height: deviceHeight * 0.4}}
+                onPress={() => imagePressHandler(item)}>
                   <Image
                     source={{
                       uri: `${BASE_URL}static/groupMeeting/` + item.PHOTO1,
                     }}
-                    style={styles.imageSliderStyle}
+                    style={[styles.imageSliderStyle, {height: '100%', width: '100%'}]}
                   />
                   {item.images.length - 1 != 0 && (
                     <View style={styles.imageCountView}>
@@ -1178,7 +1179,7 @@ const Meetings = ({navigation}) => {
                   setSearchState({...searchState, searchInput: e});
                   // onSearch(e);
                 }}
-                style={{flex: 1, backgroundColor: '#fff'}}
+                style={{flex: 1, backgroundColor: '#fff',fontFamily: 'Poppins-Regular', color: '#000', fontSize: 12}}
               />
               <AntDesign
                 onPress={() => {
@@ -1226,7 +1227,7 @@ const Meetings = ({navigation}) => {
         </View>
       </View>
 
-      {/* Text Renderer   */}
+      {/* Text Renderer    */}
 
       {(searchState.searchText.length >= 1 || selectedGroups.length >= 1 || selectedUnits.length >= 1 || selectedFed.length >= 1 || selectedVenues.length >= 1) && (
         <View

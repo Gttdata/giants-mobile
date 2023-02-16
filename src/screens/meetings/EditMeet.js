@@ -19,6 +19,8 @@ import {
   BORDER_RADIUS,
   deviceHeight,
   deviceWidth,
+  PLACEHOLDER_TEXT_COLOR,
+  PRIMARY_TEXT_COLOR,
   SECONDARY_COLOR,
 } from '../../constants/Constants';
 import {androidCameraPermission} from '../../permissions/permissions';
@@ -321,6 +323,9 @@ const EditMeet = ({navigation}) => {
               width: 300,
               height: 400,
               mediaType: 'photo',
+              compressImageMaxHeight: 1280,
+              compressImageMaxWidth: 720,
+              compressImageQuality: 0.9
               // cropping: true   
             }).then(async image => {
               console.log('gallery', image);
@@ -336,7 +341,10 @@ const EditMeet = ({navigation}) => {
               width: 300,
               height: 400,
               mediaType: 'photo',
-              // cropping: true, 
+              compressImageMaxHeight: 1280,
+              compressImageMaxWidth: 720,
+              compressImageQuality: 0.9
+              // cropping: true,  
             }).then(async image => {
               console.log('\n\n\n\nimage from camera', image);
               await _photoSelector(number, image);
@@ -363,7 +371,8 @@ const EditMeet = ({navigation}) => {
               style={[styles.dateViewStyle, {width: '100%'}]}>
               <TextInput
                 editable={false}
-                placeholder="20/jan/2022"
+                placeholder={moment(meetData.date).format('DD/MMM/YYYY')}
+                placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
                 value={moment(meetData.date).format('DD/MMM/YYYY')}
                 style={{
                   flex: 1,
@@ -383,8 +392,9 @@ const EditMeet = ({navigation}) => {
                   setMeetData({...meetData, venue: e});
                 }}
                 placeholder="Enter Venue"
+                placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
                 value={meetData.venue}
-                style={{flex: 1, backgroundColor: '#fff'}}
+                style={{flex: 1, backgroundColor: '#fff', color: PRIMARY_TEXT_COLOR}}
               />
             </View>
           </View>
@@ -406,6 +416,7 @@ const EditMeet = ({navigation}) => {
               <TextInput
                 editable={false}
                 placeholder="Select From Time"
+                placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
                 value={
                   dateData.defaultFromTime === true
                     ? moment( '2022-10-22' + ' ' + route.params.item.FROM_TIME,
@@ -430,6 +441,7 @@ const EditMeet = ({navigation}) => {
               <TextInput
                 editable={false}
                 placeholder="Select To Time"
+                placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
                 value={
                   dateData.defaultToTime === true
                     ? moment(
@@ -457,6 +469,7 @@ const EditMeet = ({navigation}) => {
               setMeetData({...meetData, subjet: e});
             }}
             placeholder="Enter Subject"
+            placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
             maxLength={1000}
             multiline={true}
             numberOfLines={3}
@@ -477,6 +490,7 @@ const EditMeet = ({navigation}) => {
               setMeetData({...meetData, agenda: e});
             }}
             placeholder="Enter Meeting Agenda"
+            placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
             maxLength={2000}
             style={[styles.mediumHeightTextinput, {height: 96}]}
           />
@@ -493,6 +507,7 @@ const EditMeet = ({navigation}) => {
               setMeetData({...meetData, minutes: e});
             }}
             placeholder="Enter Minutes"
+            placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
             multiline={true}
             numberOfLines={3}
             maxLength={1000}
@@ -596,6 +611,7 @@ const EditMeet = ({navigation}) => {
               multiline={true}
               numberOfLines={2}
               placeholder="Enter Description for Photo1"
+              placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
               maxLength={1000}
               value={meetData.description1}
               style={[styles.mediumHeightTextinput, {marginTop: 4}]}
@@ -638,6 +654,7 @@ const EditMeet = ({navigation}) => {
                 setMeetData({...meetData, description2: e});
               }}
               placeholder="Enter Description for Photo2"
+              placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
               multiline={true}
               numberOfLines={2}
               maxLength={1000}
@@ -682,6 +699,7 @@ const EditMeet = ({navigation}) => {
                 setMeetData({...meetData, description3: e});
               }}
               placeholder="Enter Description for Photo3"
+              placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
               multiline={true}
               numberOfLines={2}
               maxLength={1000}
@@ -726,6 +744,7 @@ const EditMeet = ({navigation}) => {
                 setMeetData({...meetData, description4: e});
               }}
               placeholder="Enter Description for Photo4"
+              placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
               multiline={true}
               numberOfLines={2}
               maxLength={1000}
@@ -770,6 +789,7 @@ const EditMeet = ({navigation}) => {
                 setMeetData({...meetData, description5: e});
               }}
               placeholder="Enter Description for Photo5"
+              placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
               multiline={true}
               numberOfLines={2}
               maxLength={1000}
@@ -895,6 +915,11 @@ const styles = StyleSheet.create({
     borderRadius: BORDER_RADIUS,
     overflow: 'hidden',
   },
+  chooseIMGTextStyle: {
+    fontFamily: 'Poppins-Regular',
+    fontSize: 14,
+    color: PRIMARY_TEXT_COLOR
+  },
   crossTouchableBtnStyle: {
     height: 48,
     width: 48,
@@ -938,6 +963,7 @@ const styles = StyleSheet.create({
     textAlignVertical: 'top',
     borderWidth: 1,
     borderColor: '#D9D9D9',
+    color: PRIMARY_TEXT_COLOR
   },
   fromToStyle: {
     flexDirection: 'row',
@@ -966,7 +992,7 @@ const styles = StyleSheet.create({
     borderColor: '#D9D9D9',
     justifyContent: 'space-between',
   },
-  textLableStyle: {fontFamily: 'Poppins-Medium', fontSize: 15},
+  textLableStyle: {fontFamily: 'Poppins-Medium', fontSize: 15, color : PRIMARY_TEXT_COLOR},
   bottomViewStyle: {
     height: 60,
     width: '100%',

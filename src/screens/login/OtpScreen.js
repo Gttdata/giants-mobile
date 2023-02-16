@@ -2,7 +2,11 @@ import {StyleSheet, Text, View} from 'react-native';
 import React, {useEffect} from 'react';
 import {Modal} from 'react-native';
 import {Image} from 'react-native';
-import {PRIMARY_COLOR, SECONDARY_COLOR} from '../../constants/Constants';
+import {
+  PLACEHOLDER_TEXT_COLOR,
+  PRIMARY_COLOR,
+  SECONDARY_COLOR,
+} from '../../constants/Constants';
 import {TextInput} from 'react-native';
 import {TouchableOpacity} from 'react-native';
 import {useState} from 'react';
@@ -53,8 +57,8 @@ const OtpScreen = ({onClose}) => {
     let res = await apiCallPost('member/sendOTP', body);
 
     if (res.code === 200) {
-    toast(res.message);
-    setOtpSent(true);
+      toast(res.message);
+      setOtpSent(true);
     } else {
       toast('Something Went Wrong');
     }
@@ -83,7 +87,7 @@ const OtpScreen = ({onClose}) => {
             fontSize: 16,
             marginTop: 30,
             fontFamily: 'Poppins-Bold',
-            color: '#3E3E3E'
+            color: '#3E3E3E',
           }}>
           GIANTS WELLFARE FOUNDATION
         </Text>
@@ -91,9 +95,11 @@ const OtpScreen = ({onClose}) => {
           style={{
             fontSize: 16,
             fontFamily: 'Poppins-Regular',
-            color: '#828282'
+            color: '#828282',
           }}>
-          Enter Your Registered Mobile Number
+          {otpSent == false
+            ? 'Enter Your Registered Mobile Number'
+            : `Enter OTP code that received on ${mobileNumber}.`}
         </Text>
 
         {!otpSent ? (
@@ -105,6 +111,7 @@ const OtpScreen = ({onClose}) => {
               } else toast('Enter Valid Number');
             }}
             placeholder="Mobile Number"
+            placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
             maxLength={10}
             style={styles.textinputStyle}
             keyboardType="numeric"
@@ -118,6 +125,7 @@ const OtpScreen = ({onClose}) => {
               } else toast('Enter Valid OTP');
             }}
             placeholder="Enter OTP"
+            placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
             maxLength={6}
             style={styles.textinputStyle}
             keyboardType="numeric"

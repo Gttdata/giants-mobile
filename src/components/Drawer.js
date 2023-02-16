@@ -140,7 +140,7 @@ const Drawer = ({navigation, onClose, setModalVisible}) => {
   const slideIn = () => {
     Animated.timing(animValue, {
       toValue: 0,
-      duration: 400,
+      duration: 300,
       useNativeDriver: true,
     }).start();
   };

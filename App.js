@@ -1,4 +1,4 @@
-import {LogBox, StyleSheet, Text, View} from 'react-native';
+import {LogBox, StyleSheet, } from 'react-native';
 import React, {useEffect} from 'react';
 import {Login} from './src/screens/login';
 import {useDispatch, useSelector} from 'react-redux';
@@ -37,7 +37,17 @@ const App = () => {
   useEffect(() => {
     setTimeout(() => {
 
-      getSupportKeyCall();
+      (async() => {
+        if(await getData1('support_key')){
+          console.log("support key already exits");
+        }else {
+          getSupportKeyCall();
+        }
+      })();
+
+
+      
+      // getSupportKeyCall();
 
       async function x() {
         const getData = async () => {
@@ -78,9 +88,6 @@ const App = () => {
         global.memberRole = await getData1('MEMBER_ROLE');
         if(await getData1('drawerDetails')){
           let data = await getData1('drawerDetails');
-          console.log('\n\ndata drawerdetails',data)
-          console.log('\n\ndata drawerdetails',data)
-          console.log('\n\ndata drawerdetails',data)
           console.log('\n\ndata drawerdetails',data)
           dispatch(setDrawerDetails(data))
         }
@@ -136,6 +143,19 @@ const App = () => {
         });
     } catch (error) {
       console.log('error in useeffect of app.js', error);
+    }
+  };
+
+  const getData1 = async key => {
+    try {
+      const value = await AsyncStorage.getItem(key);
+      if (value !== null) {
+        // value previously stored
+        return value;
+      }
+    } catch (e) {
+      // error reading value
+      console.log('error while getting isLoggedIn', e);
     }
   };
 

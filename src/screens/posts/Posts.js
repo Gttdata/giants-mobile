@@ -3,8 +3,6 @@ import {
   Dimensions,
   FlatList,
   Image,
-  Modal,
-  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -12,16 +10,14 @@ import {
   TouchableOpacity,
   View,
   Animated,
+  BackHandler,
   TextInput,
-  DrawerLayoutAndroid,
+  Alert,
 } from 'react-native';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import Post from '../../assets/svg/Post.svg';
 import Header from '../../components/Header';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
 import {
-  APIKEY,
-  APPLICATION_KEY,
   BASE_URL,
   BORDER_RADIUS,
   BOX_BORDER_COLOR,
@@ -31,14 +27,11 @@ import {
   PRIMARY_COLOR,
   SECONDARY_COLOR,
 } from '../../constants/Constants';
-import SubHeader from '../../components/SubHeader';
 import {useFocusEffect, useIsFocused} from '@react-navigation/native';
 import {apiCallPost} from '../../services/Services';
-import CommentSVG from '../../assets/svg/commentSvg.svg';
-import ShareSVG from '../../assets/svg/ShareSVG.svg';
 import ImageView from 'react-native-image-viewing';
 import moment from 'moment';
-import {useSelector} from 'react-redux';
+import LikedMember from './LikedMember';
 import PostsComments from './PostsComments';
 import PostShimmering from '../../components/PostShimmering';
 import Feather from 'react-native-vector-icons/Feather';
@@ -50,16 +43,10 @@ import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityI
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import CreatePosts from './CreatePosts';
 import ReadText from '../../components/ReadText';
-import {BackHandler} from 'react-native';
-import {Alert} from 'react-native';
 import PostFilter from './PostFilter';
 import PlusBtn from '../../components/PlusBtn';
-import {Button} from 'react-native';
 import Drawer from '../../components/Drawer';
 import ChangePassword from '../change_password/ChangePassword';
-// import { useIsFocused } from '@react-navigation/native';
-// import CommunitySVG from '../assets/svg/Community.svg';
-import CommunitySVG from '../../assets/svg/Community.svg';
 import RNFetchBlob from 'rn-fetch-blob';
 import Share from 'react-native-share';
 import ShareLoader from '../../components/ShareLoader';
@@ -123,7 +110,7 @@ const Posts = ({navigation}) => {
 
   const [prevent, setPrevent] = useState(true);
 
-  const [numCount, setNumCount] = useState(0);
+  const [likeModal, setLikeModal] = useState({visible: false, ID: -1});
 
   // const state = useSelector(state => state.user);
   // console.log("\n\nuser data in redux", state.userData);
@@ -186,8 +173,6 @@ const Posts = ({navigation}) => {
     let imageUrl2 = null;
     let imageUrl3 = null;
 
-    // let arg1 = imagesPATH[0];
-
     console.log('multipost share called');
 
     console.log('i1',i1);
@@ -201,11 +186,9 @@ const Posts = ({navigation}) => {
     }
 
     try {
-
 let imgs = [];
 
-
-setShareLoader(true);
+        setShareLoader(true);
 
         if(i1 != ""){
           await  RNFetchBlob.config({
@@ -232,15 +215,6 @@ setShareLoader(true);
             });
         }
        
-
-
-
-
-
-      
-  
-
-
         // let arg2 = imagesPATH[1];
       if (i2 != '' ) {
         await  RNFetchBlob.config({
@@ -589,8 +563,6 @@ console.log('imgs',imgs.length);
 
       // console.log('res posttttttttttttttttttttt', res);
       if (res.code === 200) {
-        console.log('\n\npost count', res.count);
-        console.log('posts result', res.code);
         let postArray = doIt(res.data);
         setPosts(postArray);
         isLoadingRef.current = false;
@@ -834,12 +806,13 @@ console.log('imgs',imgs.length);
             <View style={{flexDirection: 'row'}}>
               <Image
                 source={
-                  item.CREATER_MEMBER_PROFILE
-                    ? {
+                  item.CREATER_MEMBER_PROFILE == null || item.CREATER_MEMBER_PROFILE.trim() == ""
+                    ? 
+                    require('../../assets/user_avatar.jpg') :
+                    {
                         // uri: "http://giantsdemo.uvtechsoft.com:8928/static/postImages/P748140.jpg",
                         uri: `${BASE_URL}static/profileImage/${item.CREATER_MEMBER_PROFILE}`,
                       }
-                    : require('../../assets/user_avatar.jpg')
                 }
                 style={styles.userImageStyle}
               />
@@ -965,7 +938,7 @@ console.log('imgs',imgs.length);
                 flexDirection: 'row',
                 justifyContent: 'space-evenly',
                 alignItems: 'center',
-                paddingBottom: 14,
+                // paddingBottom: 14,
                 paddingTop: 7,
               }}>
               {likeLoader ? (
@@ -974,22 +947,31 @@ console.log('imgs',imgs.length);
                 </View>
               ) : (
                 <TouchableOpacity
+                delayLongPress={160}
+                onLongPress={() => {
+                  setLikeModal({visible: true, ID: item.ID})
+                }}
                   style={{
                     flexDirection: 'row',
                     // backgroundColor: 'yellow',
                     flex: 1,
                     justifyContent: 'center',
+                    // alignItems: 'center'
                   }}
-                  onPress={() => {
-                    _likeButtonPressed(item);
-                  }}>
+                  >
                   {item.LIKE_STATUS === 1 ? (
-                    <AntDesign name="like1" size={18} color="#47A7FF" />
+                    <AntDesign name="like1" size={18} color="#47A7FF" onPress={() => {
+                      _likeButtonPressed(item);
+                    }} />
                   ) : (
-                    <AntDesign name="like2" size={18} color="#a9a9a9" />
+                    <AntDesign name="like2" size={18} color="#a9a9a9" onPress={() => {
+                      _likeButtonPressed(item);
+                    }} />
                   )}
-                  <Text style={[styles.svgBtnTextStyle, {}]}>
-                    {item.LIKE_COUNT}
+                  <Text
+                  onPress={() => setLikeModal({visible: true, ID: item.ID})}
+                  style={[styles.svgBtnTextStyle]}>
+                    {item.LIKE_COUNT}   
                   </Text>
                 </TouchableOpacity>
               )}
@@ -1005,6 +987,7 @@ console.log('imgs',imgs.length);
                   flex: 1,
                   // backgroundColor: 'red',
                   justifyContent: 'center',
+                  alignItems: 'center',
                   borderRightWidth: 0.7,
                   borderRightColor: "#a9a9a9",
                   borderLeftColor: "#a9a9a9",
@@ -1042,6 +1025,7 @@ console.log('imgs',imgs.length);
                   flex:1,
                   // backgroundColor: 'green',
                   justifyContent: 'center',
+                  alignItems: 'center'
                 }}>
                 <Ionicons
                   // onPress={() => postShare(`${BASE_URL}static/postImages/` +
@@ -1481,6 +1465,7 @@ console.log('imgs',imgs.length);
       ) : null} */}
 
       {shareLoader && <ShareLoader/>}
+      {likeModal.visible && <LikedMember ID={likeModal.ID} onClose={() => setLikeModal({visible: false, ID: -1})}/>}
 
       <View style={{paddingHorizontal: 10, paddingTop: 10}}>
         <View style={styles.containerViewStyle}>
@@ -1518,13 +1503,14 @@ console.log('imgs',imgs.length);
                   setSearchState({...searchState, searchInput: e});
                   // onSearch(e);
                 }}
-                style={{flex: 1, backgroundColor: '#fff'}}
+                style={{flex: 1, backgroundColor: '#fff', fontFamily: 'Poppins-Regular', color: '#000', fontSize: 12}}
               />
               <AntDesign
                 onPress={() => {
                   setSearchVisible(false);
                 }}
                 name="search1"
+                
                 size={20}
                 style={{paddingLef: 7}}
                 color="#828282"
@@ -1533,7 +1519,7 @@ console.log('imgs',imgs.length);
           ) : (
             <>
               <View style={{flexDirection: 'row'}}>
-                <Entypo name="menu" size={24} onPress={() => setDrawer(true)} />
+                <Entypo name="menu" color={'#2E2E2E'} size={28} onPress={() => setDrawer(true)} />
                 <Text
                   style={{
                     fontFamily: 'Poppins-Medium',
@@ -1725,7 +1711,8 @@ const styles = StyleSheet.create({
     height: 70,
     width: 70,
     borderRadius: 35,
-    marginVertical: 10,
+    // marginVertical: 10,
+    marginBottom: 10,
     marginRight: 10,
   },
   imageSliderStyle: {
@@ -1738,7 +1725,7 @@ const styles = StyleSheet.create({
   },
   userNameStyle: {
     fontFamily: 'Poppins-Medium',
-    paddingTop: 4,
+    // paddingTop: 4,
     fontSize: 14,
     fontWeight: '700',
     color: '#2E2E2E',
@@ -1768,11 +1755,11 @@ const styles = StyleSheet.create({
   },
   svgBtnTextStyle: {
     fontFamily: 'Poppins-Medium',
-    fontSize: 12,
+    fontSize: 13,
     color: '#707070',
     // paddingHorizontal: 10,
-    paddingRight: 12,
-    paddingLeft: 6,
+    // paddingRight: 12,
+    marginLeft: 9,
   },
   createButtonStyle: {
     flexDirection: 'row',
