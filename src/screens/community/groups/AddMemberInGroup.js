@@ -5,8 +5,10 @@ import {ScrollView} from 'react-native';
 import {TouchableOpacity} from 'react-native';
 import {
   BORDER_RADIUS,
+  BOX_BORDER_COLOR,
   deviceHeight,
   deviceWidth,
+  SECONDARY_COLOR,
 } from '../../../constants/Constants';
 import {Dropdown, MultiSelect} from 'react-native-element-dropdown';
 import moment from 'moment';
@@ -14,10 +16,12 @@ import {apiCallPost, apiUploadPdf} from '../../../services/Services';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import FullScreenLoader from '../../../components/FullScreenLoader';
 import DocumentPicker from 'react-native-document-picker';
+// import Entypo from 'react-native-vector-icons/Entypo';
 import Entypo from 'react-native-vector-icons/Entypo';
 import {toast} from '../../../global/GlobalFunctions';
 import {useRef} from 'react';
-import { Modal } from 'react-native';
+import {Modal} from 'react-native';
+import {Switch} from 'react-native-elements';
 
 const MaritalData = [
   {NAME: 'Single', ID: 'S'},
@@ -35,14 +39,10 @@ const GenderData = [
 const Spacer = () => <View style={{height: 20, backgroundColor: '#FAFAFA'}} />;
 const SpacerWhite = () => <View style={{height: 10}} />;
 
-
-
-
-
-const AddMemberInGroup = ({ item, getGroups, onClose}) => {
+const AddMemberInGroup = ({item, getGroups, onClose}) => {
   const passRef = useRef(null);
 
-  console.log("\n\n\nmy item",item);
+  console.log('\n\n\nmy item', item);
   const [loader, setLoader] = useState(false);
 
   const [part1, setPart1] = useState({
@@ -50,6 +50,8 @@ const AddMemberInGroup = ({ item, getGroups, onClose}) => {
     photoUri: '',
     sign: '',
     signUri: '',
+    bio: '',
+    bioUri: '',
   });
 
   const [showUpdateBtn, setShowUpdateBtn] = useState(true);
@@ -57,6 +59,7 @@ const AddMemberInGroup = ({ item, getGroups, onClose}) => {
   const [part2, setPart2] = useState({
     name: '',
     mobile: '',
+    communicationmobileCurrent: '',
     password: '',
     dob: new Date(),
     anniDate: null,
@@ -65,7 +68,12 @@ const AddMemberInGroup = ({ item, getGroups, onClose}) => {
     marStatus: '',
     commMail: '',
     busMail: '',
+    isNCF: false,
   });
+
+  const [commMobileHolder, setCommMobileHolder] = useState([]);
+  const [communicationEmailHolder, setCommunicationEmailHolder] = useState([]);
+  const [businessEmailHolder, setBusinessEmailHolder] = useState([]);
 
   const [part3, setPart3] = useState({
     addline1: '',
@@ -73,7 +81,6 @@ const AddMemberInGroup = ({ item, getGroups, onClose}) => {
     city: '',
     pincode: '',
   });
-
 
   const [date, setDate] = useState(false);
   const [anniDate, setAnniDate] = useState(false);
@@ -97,19 +104,16 @@ const AddMemberInGroup = ({ item, getGroups, onClose}) => {
     getGroup(item.UNIT_ID);
 
     setSelectedDrpValues({
-        fed: item.FEDERATION_ID, unit: item.UNIT_ID, group: item.ID
-    })
-
+      fed: item.FEDERATION_ID,
+      unit: item.UNIT_ID,
+      group: item.ID,
+    });
 
     return () => {};
   }, []);
 
-
-
   const getFed = async () => {
-    let res = await apiCallPost('api/federation/get', {
-
-    });
+    let res = await apiCallPost('api/federation/get', {});
 
     console.log('fed res', res);
     setFed(res.data);
@@ -219,22 +223,25 @@ const AddMemberInGroup = ({ item, getGroups, onClose}) => {
     }
 
     let body = {
-      ACTIVE_STATUS: 'A',
+      ACTIVE_STATUS: 'P',
       ADDRESS1: part3.addline1,
       ADDRESS2: part3.addline2,
-      // ANNIVERSARY_DATE: '1900-01-01',
-      BUSINESS_EMAIL: part2.busMail,
+      ANNIVERSARY_DATE: '1900-01-01',
+      BIODATA_URL: part1.bio, //see needed to add
+      BUSINESS_EMAIL: businessEmailHolder.join(),
       CITY: part3.city,
       CLIENT_ID: 1,
+      COMMUNICATION_MOBILE_NUMBER: commMobileHolder.join(),
       DOB: moment(part2.dob).format('YYYY-MM-DD'),
-      EMAIL_ID: part2.commMail,
-      EXPIRY_DATE: '2023-12-20',
+      EMAIL_ID: communicationEmailHolder.join(),
+      EXPIRY_DATE: '2050-12-31',
       FEDERATION_ID: selectedDrpValues.fed,
       GENDER: part2.gender,
       GROUP_ID: selectedDrpValues.group,
-      INCHARGE_OF: ' ',
-      IS_FEDERATION_OFFICER: false,
-      MARITAL_STATUS: part2.marStatus,
+      INCHARGE_OF: ' ', //ask to ashish sir
+      IS_FEDERATION_OFFICER: false, //ask to ashish sir
+      IS_NCF: part2.isNCF, 
+      MARITAL_STATUS: part2.marStatus,  //earlier was there not now ask why
       MEMBERSHIP_DATE: moment(part2.mdf).format('YYYY-MM-DD'), //
       MOBILE_NUMBER: part2.mobile,
       NAME: part2.name,
@@ -254,500 +261,747 @@ const AddMemberInGroup = ({ item, getGroups, onClose}) => {
     let res = await apiCallPost('api/member/create', body);
 
     console.log('create', res);
-    if(res.code === 200){
-        toast("Member Added Successfully");
-        getGroups();
-        onClose();
-    }else {
-        toast("Something Went Wrong");
+    if (res.code === 200) {
+      toast('Member Added Successfully');
+      getGroups();
+      onClose();
+    } else {
+      toast(res.message);
     }
   };
 
+  const bioDataHandler = async () => {
+    console.log('bioDataHandler');
 
-  console.log('part1 ', part1); 
-  return (<Modal visible={true} onRequestClose={onClose}>
-    <View style={{flex: 1, backgroundColor: '#FFF'}}>
-      <Header2
-        title={'Add Member'}
-        onBack={() => {
-          onClose();
-        }}
-      />
-      {loader && <FullScreenLoader />}
-      <ScrollView
-        style={{
-          // backgroundColor: '#FFF',
-          flex: 1,
-        }}
-        contentContainerStyle={{padding: 10}}>
-        {/* Part 1 */}
-        <View style={styles.partViewStyle}>
-          <View style={{backgroundColor: '#FAFAFA'}}>
-            <Text style={styles.nameStyle}>Photo</Text>
-            <TouchableOpacity
-              onPress={() => {
-                uploadImage(1);
-              }}
-              style={styles.chooseFileView}>
-              <Text style={{fontFamily: 'Poppins-Regular'}}>Choose File</Text>
-            </TouchableOpacity>
+    try {
+      let res = await DocumentPicker.pickSingle({
+        type: [DocumentPicker.types.pdf],
+      });
+      console.log('single pick', res);
 
-            {part1.photoUri != '' && (
-              <TouchableOpacity
-                onPress={() => setPart1({...part1, photoUri: '', photo: ''})}
-                style={[
-                  styles.crossTouchableBtnStyle,
-                  {alignSelf: 'flex-end'},
-                ]}>
-                <Entypo name="cross" size={34} color="#FFF" style={{}} />
-              </TouchableOpacity>
-            )}
+      setLoader(true);
+      let photoRes = await apiUploadPdf('upload/biodataUrl', res);
+      if (photoRes.code === 200) {
+        console.log('photoRes', photoRes);
+        setPart1({
+          ...part1,
+          bio: photoRes.name,
+          bioUri: res.uri,
+        });
+        return;
+      }
+      // }
+    } catch (err) {
+      if (DocumentPicker.isCancel(err)) {
+        console.log('Canceled from single doc picker');
+      } else {
+        alert('Not Successfully Selected Please Select It Again');
+        throw err;
+      }
+    } finally {
+      setLoader(false);
+    }
+  }
 
-            {part1.photoUri == '' ? null : (
-              <Image
-                source={{uri: part1.photoUri}}
-                style={styles.selectedIMGStyle}
-                resizeMode="contain"
-              />
-            )}
-          </View>
-          <Spacer />
-
-          <View style={{backgroundColor: '#FAFAFA'}}>
-            <Text style={styles.nameStyle}>Signature</Text>
-            <TouchableOpacity
-              onPress={() => {
-                uploadSign();
-              }}
-              style={styles.chooseFileView}>
-              <Text style={{fontFamily: 'Poppins-Regular'}}>Choose File</Text>
-            </TouchableOpacity>
-
-            {part1.signUri != '' && (
-              <TouchableOpacity
-                onPress={() => setPart1({...part1, signUri: '', sign: ''})}
-                style={[
-                  styles.crossTouchableBtnStyle,
-                  {alignSelf: 'flex-end'},
-                ]}>
-                <Entypo name="cross" size={34} color="#FFF" style={{}} />
-              </TouchableOpacity>
-            )}
-
-            {part1.signUri == '' ? null : (
-              <Image
-                source={{uri: part1.signUri}}
-                style={styles.selectedIMGStyle}
-                resizeMode="contain"
-              />
-            )}
-          </View>
-        </View>
-
-        <SpacerWhite />
-
-        <View style={styles.partViewStyle}>
-          <Text style={styles.nameStyle}>Name</Text>
-          <TextInput
-            placeholder="Enter Name"
-            value={part2.name}
-            style={styles.textInputStyle}
-            onChangeText={e => {
-              setPart2({...part2, name: e});
-            }}
-          />
-
-          <Spacer />
-
-          <Text style={styles.nameStyle}>Mobile Number</Text>
-          <TextInput
-            placeholder="Enter Mobile Number"
-            value={part2.mobile}
-            keyboardType="number-pad"
-            style={styles.textInputStyle}
-            onSubmitEditing={e => {
-              passRef.current.focus();
-              console.log(e);
-            }}
-            onChangeText={e => {
-              var numbers = /^[0-9]+$/;
-              if (numbers.test(e)) {
-                console.log('you entered right ');
-                setPart2({...part2, mobile: e});
-              } else {
-                console.log('you entered wrong');
-              }
-            }}
-          />
-
-          <Spacer />
-
-          <Text style={styles.nameStyle}>Password</Text>
-          <TextInput
-            ref={passRef}
-            placeholder="Enter Password"
-            value={part2.password}
-            style={styles.textInputStyle}
-            onChangeText={e => {
-              setPart2({...part2, password: e});
-            }}
-          />
-
-          <Spacer />
-
-          <Text style={styles.nameStyle}>Date Of Birth</Text>
-          <TouchableOpacity
-            onPress={() => {
-              setDate(true);
-            }}
-            style={{
-              height: 48,
-              backgroundColor: '#fff',
-              borderColor: '#D9D9D9',
-              borderRadius: BORDER_RADIUS,
-              borderWidth: 1,
-              justifyContent: 'center',
-              alignItems: 'flex-start',
-              paddingHorizontal: 10,
-            }}>
-            <Text style={{color: '#BFBFBF'}}>
-              {moment(part2.dob).format('YYYY/MMM/DD')}
-            </Text>
-          </TouchableOpacity>
-
-          <Spacer />
-
-          <Text style={styles.nameStyle}>Gender</Text>
-          <Dropdown
-            style={[styles.dropdown, {flex: 1}]}
-            placeholderStyle={styles.placeholderStyle}
-            selectedTextStyle={styles.selectedTextStyle}
-            inputSearchStyle={styles.inputSearchStyle}
-            iconStyle={styles.iconStyle}
-            data={GenderData}
-            // search
-            maxHeight={300}
-            labelField="NAME"
-            valueField="ID"
-            placeholder="Select Event Type"
-            searchPlaceholder="Search..."
-            value={GenderData}
-            onChange={item => {
-              console.log('item', item);
-              console.log('hello', item.ID);
-              // setEventData({...eventData, selectedEventsValue: item.ID});
-              setPart2({...part2, gender: item.ID});
-            }}
-          />
-
-          <Spacer />
-
-          <View style={{flexDirection: 'row'}}>
-            <View style={{flex: 1, marginRight: 5}}>
-              <Text style={styles.nameStyle}>Marital Status</Text>
-              <Dropdown
-                style={[styles.dropdown, {flex: 1}]}
-                placeholderStyle={[styles.placeholderStyle, {fontSize: 12}]}
-                selectedTextStyle={styles.selectedTextStyle}
-                inputSearchStyle={styles.inputSearchStyle}
-                iconStyle={styles.iconStyle}
-                data={MaritalData}
-                // search
-                maxHeight={300}
-                labelField="NAME"
-                valueField="ID"
-                placeholder="Select Event Type"
-                searchPlaceholder="Search..."
-                value={MaritalData}
-                onChange={item => {
-                  // setValue(item.value);
-                  console.log('hello', item.ID);
-                  // setEventData({...eventData, selectedEventsValue: item.ID});
-                  setPart2({...part2, marStatus: item.ID});
-                }}
-              />
-            </View>
-
-            {part2.marStatus == 'M' && (
-              <View style={{flex: 1, marginLeft: 5}}>
-                <Text style={styles.nameStyle}>Anniversary Date</Text>
-                <TouchableOpacity
-                  onPress={() => {
-                    setDate(true);
-                  }}
-                  style={{
-                    height: 48,
-                    backgroundColor: '#fff',
-                    borderColor: '#D9D9D9',
-                    borderRadius: BORDER_RADIUS,
-                    borderWidth: 1,
-                    justifyContent: 'center',
-                    alignItems: 'flex-start',
-                    paddingHorizontal: 10,
-                  }}>
-                  <Text style={{color: '#BFBFBF', fontSize: 12}}>
-                    {part2.anniDate == null
-                      ? 'Select Anniversary Date'
-                      : moment(part2.anniDate).format('YYYY/MMM/DD')}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            )}
-          </View>
-
-          <Spacer />
-
-          <Text style={styles.nameStyle}>Communication Email</Text>
-          <TextInput
-            placeholder="Enter Communication Email"
-            value={part2.commMail}
-            style={styles.textInputStyle}
-            onChangeText={e => {
-              setPart2({...part2, commMail: e});
-            }}
-          />
-
-          <Spacer />
-
-          <Text style={styles.nameStyle}>Business Email</Text>
-          <TextInput
-            placeholder="Enter Business Email"
-            value={part2.busMail}
-            style={styles.textInputStyle}
-            onChangeText={e => {
-              setPart2({...part2, busMail: e});
-            }}
-          />
-
-          <Spacer />
-
-          <Text style={styles.nameStyle}>Membership date from</Text>
-          <TouchableOpacity
-            onPress={() => {
-              setMfd(true);
-            }}
-            style={{
-              height: 48,
-              backgroundColor: '#fff',
-              borderColor: '#D9D9D9',
-              borderRadius: BORDER_RADIUS,
-              borderWidth: 1,
-              justifyContent: 'center',
-              alignItems: 'flex-start',
-              paddingHorizontal: 10,
-            }}>
-            <Text style={{color: '#BFBFBF'}}>
-              {moment(part2.mdf).format('YYYY/MMM/DD')}
-            </Text>
-          </TouchableOpacity>
-        </View>
-
-        <SpacerWhite />
-
-        <View style={styles.partViewStyle}>
-          <Text style={styles.nameStyle}>Address Line 1</Text>
-          <TextInput
-            placeholder="Enter Address Line 1"
-            value={part3.addline1}
-            style={styles.textInputStyle}
-            onChangeText={e => {
-              setPart3({...part3, addline1: e});
-            }}
-          />
-
-          <Spacer />
-
-          <Text style={styles.nameStyle}>Address Line 2</Text>
-          <TextInput
-            placeholder="Enter Address Line 2"
-            value={part3.addline2}
-            style={styles.textInputStyle}
-            onChangeText={e => {
-              setPart3({...part3, addline2: e});
-            }}
-          />
-
-          <Spacer />
-
-          <View style={{flexDirection: 'row', alignItems: 'center'}}>
-            <View style={{flex: 1, marginRight: 5}}>
-              <Text style={styles.nameStyle}>City</Text>
-              <TextInput
-                placeholder="Enter City"
-                value={part3.city}
-                style={styles.textInputStyle}
-                onChangeText={e => {
-                  setPart3({...part3, city: e});
-                }}
-              />
-            </View>
-
-            <View style={{flex: 1, marginLeft: 5}}>
-              <Text style={styles.nameStyle}>Pincode</Text>
-              <TextInput
-                placeholder="Enter Pincode"
-                value={part3.pincode}
-                style={[styles.textInputStyle]}
-                onChangeText={e => {
-                  setPart3({...part3, pincode: e});
-                }}
-              />
-            </View>
-          </View>
-        </View>
-
-        <SpacerWhite />
-
-        <View style={styles.partViewStyle}>
-          <Text style={styles.nameStyle}>Federation</Text>
-          <Dropdown
-            style={[styles.dropdown, {flex: 1}]}
-            placeholderStyle={styles.placeholderStyle}
-            selectedTextStyle={styles.selectedTextStyle}
-            inputSearchStyle={styles.inputSearchStyle}
-            iconStyle={styles.iconStyle}
-            data={fed}
-            search
-            maxHeight={300}
-            labelField="NAME"
-            valueField="ID"
-            placeholder="Select Federation"
-            searchPlaceholder="Search..."
-            value={selectedDrpValues.fed}
-            onChange={item => {
-              // setValue(item.value);
-              console.log('hello', item);
-              setSelectedDrpValues({...selectedDrpValues, fed: item.ID});
-              getUnit(item.ID);
-              // setEventData({...eventData, selectedEventsValue: item.ID});
-              // _getHashtags(item.ID);
-            }}
-          />
-
-          <Spacer />
-
-          <Text style={styles.nameStyle}>Unit</Text>
-          <Dropdown
-            style={[styles.dropdown, {flex: 1}]}
-            placeholderStyle={styles.placeholderStyle}
-            selectedTextStyle={styles.selectedTextStyle}
-            inputSearchStyle={styles.inputSearchStyle}
-            iconStyle={styles.iconStyle}
-            data={unit}
-            search
-            maxHeight={300}
-            labelField="NAME"
-            valueField="ID"
-            placeholder="Select Unit"
-            searchPlaceholder="Search..."
-            value={selectedDrpValues.unit}
-            onChange={item => {
-              // setValue(item.value);
-              console.log('hello unit', item.ID);
-              setSelectedDrpValues({...selectedDrpValues, unit: item.ID});
-              getGroup(item.ID);
-            }}
-          />
-          <Spacer />
-          <Text style={styles.nameStyle}>Group</Text>
-          <Dropdown
-            style={[styles.dropdown, {flex: 1}]}
-            placeholderStyle={styles.placeholderStyle}
-            selectedTextStyle={styles.selectedTextStyle}
-            inputSearchStyle={styles.inputSearchStyle}
-            iconStyle={styles.iconStyle}
-            data={group}
-            search
-            maxHeight={300}
-            labelField="NAME"
-            valueField="ID"
-            placeholder="Select Group"
-            searchPlaceholder="Search..."
-            value={selectedDrpValues.group}
-            onChange={item => {
-              console.log('hello group', item.ID);
-              setSelectedDrpValues({...selectedDrpValues, group: item.ID});
-            }}
-          />
-        </View>
-      </ScrollView>
-
-      <View style={styles.bottomViewStyle}>
-        {/* <ActivityIndicator size="small" color="#0000ff" /> */}
-        <TouchableOpacity
-          onPress={() => {
+  console.log('part1 ', part1);
+  return (
+    <Modal visible={true} onRequestClose={onClose}>
+      <View style={{flex: 1, backgroundColor: '#FFF'}}>
+        <Header2
+          title={'Add Member'}
+          onBack={() => {
             onClose();
           }}
-          style={styles.cancelButtonStyle}>
-          <Text style={{color: '#FF4B4B', letterSpacing: 0.5}}>Cancel</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={showUpdateBtn ? () => createMemberHandler() : null}
-          style={styles.updateButtonStyle}>
-          {showUpdateBtn ? (
-            <Text style={{color: '#FFF', letterSpacing: 0.5}}>
-              Save & Close
-            </Text>
-          ) : (
-            <View>
-              {/* <Text>Hi dkfdk</Text> */}
-              <ActivityIndicator size="small" color="#FFF" />
+        />
+        {loader && <FullScreenLoader />}
+        <ScrollView
+          style={{
+            // backgroundColor: '#FFF',
+            flex: 1,
+          }}
+          contentContainerStyle={{padding: 10}}>
+          {/* Part 1 */}
+          <View style={styles.partViewStyle}>
+            <View style={{backgroundColor: '#FAFAFA'}}>
+              <Text style={styles.nameStyle}>Photo</Text>
+
+              <View style={{flexDirection: 'row', marginBottom: 10 }}>
+                  <TouchableOpacity onPress={() => {
+                  uploadImage(1);
+                }}
+                 style={{borderWidth: 1, borderColor: SECONDARY_COLOR, padding: 10, borderRadius: 4}}>
+                    <Text style={{fontFamily: "Poppins-Regular", color: SECONDARY_COLOR}}>Choose File</Text>
+                  </TouchableOpacity>
+                </View>
+
+              {/* <TouchableOpacity
+                onPress={() => {
+                  uploadImage(1);
+                }}
+                style={styles.chooseFileView}>
+                <Text style={{fontFamily: 'Poppins-Regular'}}>Choose File</Text>
+              </TouchableOpacity> */}
+
+              {part1.photoUri != '' && (
+                <TouchableOpacity
+                  onPress={() => setPart1({...part1, photoUri: '', photo: ''})}
+                  style={[
+                    styles.crossTouchableBtnStyle,
+                    {alignSelf: 'flex-end'},
+                  ]}>
+                  <Entypo name="cross" size={34} color="#FFF" style={{}} />
+                </TouchableOpacity>
+              )}
+
+              {part1.photoUri == '' ? null : (
+                <View style={styles.selectedIMGStyle}>
+                <Image
+                  source={{uri: part1.photoUri}}
+                  style={{width: '100%', height: '100%'}}
+                  resizeMode="contain"
+                />
+                </View>
+              )}
             </View>
-          )}
-        </TouchableOpacity>
-      </View>
+            {/* <Spacer /> */}
 
-      {date && (
-        <DateTimePicker
-          testID="dateTimePickerd2d3"
-          value={part2.dob}
-          mode={'date'}
-          // is24Hour={true}
-          onChange={(event, selectedDate) => {
-            if (event.type === 'dismissed') {
+            <View style={{backgroundColor: '#FAFAFA'}}>
+              <Text style={styles.nameStyle}>Signature</Text>
+
+              <View style={{flexDirection: 'row', marginBottom: 10}}>
+                  <TouchableOpacity onPress={uploadSign} style={{borderWidth: 1, borderColor: SECONDARY_COLOR, padding: 10, borderRadius: 4}}>
+                    <Text style={{fontFamily: "Poppins-Regular", color: SECONDARY_COLOR}}>Choose File</Text>
+                  </TouchableOpacity>
+                </View>
+
+              {/* <TouchableOpacity
+                onPress={() => {
+                  uploadSign();
+                }}
+                style={styles.chooseFileView}>
+                <Text style={{fontFamily: 'Poppins-Regular'}}>Choose File</Text>
+              </TouchableOpacity> */}
+
+              {part1.signUri != '' && (
+                <TouchableOpacity
+                  onPress={() => setPart1({...part1, signUri: '', sign: ''})}
+                  style={[
+                    styles.crossTouchableBtnStyle,
+                    {alignSelf: 'flex-end'},
+                  ]}>
+                  <Entypo name="cross" size={34} color="#FFF" style={{}} />
+                </TouchableOpacity>
+              )}
+
+              {part1.signUri == '' ? null : (
+                <View style={styles.selectedIMGStyle}>
+                <Image
+                  source={{uri: part1.signUri}}
+                  // style={styles.selectedIMGStyle}
+                  style={{width: '100%', height: '100%'}}
+                  resizeMode="contain"
+                />
+                </View>
+              )}
+            </View>
+
+            <View style={{backgroundColor: '#FAFAFA'}}>
+                <Text>Bio Data (pdf)</Text>
+
+                <View style={{flexDirection: 'row'}}>
+                  <TouchableOpacity onPress={bioDataHandler} style={{borderWidth: 1, borderColor: SECONDARY_COLOR, padding: 10, borderRadius: 4}}>
+                    <Text style={{fontFamily: "Poppins-Regular", color: SECONDARY_COLOR}}>Choose File</Text>
+                  </TouchableOpacity>
+                </View>
+
+                {part1.bio != "" && <Text style={{fontFamily: "Poppins-Regular", color: SECONDARY_COLOR, }}>PDF Successfully Selected</Text>}
+            </View>
+          </View>
+
+          <SpacerWhite />
+
+          <View style={styles.partViewStyle}>
+            <Text style={styles.nameStyle}>Name</Text>
+            <TextInput
+              placeholder="Enter Name"
+              value={part2.name}
+              style={styles.textInputStyle}
+              onChangeText={e => {
+                setPart2({...part2, name: e});
+              }}
+            />
+
+            <Spacer />
+
+            <Text style={styles.nameStyle}>Mobile Number</Text>
+            <TextInput
+              placeholder="Enter Mobile Number"
+              value={part2.mobile}
+              keyboardType="number-pad"
+              style={styles.textInputStyle}
+              onSubmitEditing={e => {
+                passRef.current.focus();
+                console.log(e);
+              }}
+              onChangeText={e => {
+                var numbers = /^[0-9]+$/;
+                if (numbers.test(e)) {
+                  console.log('you entered right ');
+                  setPart2({...part2, mobile: e});
+                } else {
+                  console.log('you entered wrong');
+                }
+              }}
+            />
+
+            <Spacer />
+
+            <Text style={styles.nameStyle}>Communication Mobile Numbers</Text>
+            <TextInput
+              placeholder="Enter Mobile Number"
+              value={part2.communicationmobileCurrent}
+              keyboardType="number-pad"
+              style={styles.textInputStyle}
+              onBlur={() => {
+                let updatedList = [
+                  ...commMobileHolder,
+                  part2.communicationmobileCurrent,
+                ];
+
+                setCommMobileHolder(updatedList);
+                setPart2({...part2, communicationmobileCurrent: ''});
+              }}
+              // onSubmitEditing={e => {
+              //   let updatedList = [
+              //     ...commMobileHolder,
+              //     part2.communicationmobileCurrent,
+              //   ];
+
+              //   setCommMobileHolder(updatedList);
+              //   setPart2({...part2, communicationmobileCurrent: ''});
+              //   // passRef.current.focus();
+              //   // console.log(e);
+              // }}
+              onChangeText={e => {
+                // var numbers = /^[0-9]+$/;
+                // if (numbers.test(e)) {
+                // console.log('you entered right ');
+                setPart2({...part2, communicationmobileCurrent: e});
+                // } else {
+                // console.log('you entered wrong');
+                // }
+              }}
+            />
+
+            <View
+              style={{
+                flexDirection: 'row',
+                width: '100%',
+                overflow: 'hidden',
+                flexWrap: 'wrap',
+                marginTop: 4,
+              }}>
+              {commMobileHolder.map((item, index) => (
+                <View
+                  key={`index${index}`}
+                  style={{
+                    flexDirection: 'row',
+                    borderColor: BOX_BORDER_COLOR,
+                    borderWidth: 1,
+                    padding: 4,
+                    borderRadius: 4,
+                    marginRight: 4,
+                  }}>
+                  <Text>{item} </Text>
+                  <Entypo
+                    onPress={() => {
+                      let updatedList = commMobileHolder.filter(
+                        elem => elem != item,
+                      );
+                      setCommMobileHolder(updatedList);
+                      // setSearchState({...searchState, searchInput: ''});
+                    }}
+                    name="cross"
+                    size={18}
+                    // style={{paddingLeft: 4}}
+                    color="#828282"
+                  />
+                </View>
+              ))}
+            </View>
+
+            <Spacer />
+
+            <Text style={styles.nameStyle}>Gender</Text>
+            <Dropdown
+              style={[styles.dropdown, {flex: 1}]}
+              placeholderStyle={styles.placeholderStyle}
+              selectedTextStyle={styles.selectedTextStyle}
+              inputSearchStyle={styles.inputSearchStyle}
+              iconStyle={styles.iconStyle}
+              data={GenderData}
+              // search
+              maxHeight={300}
+              labelField="NAME"
+              valueField="ID"
+              placeholder="Select Event Type"
+              searchPlaceholder="Search..."
+              value={GenderData}
+              onChange={item => {
+                console.log('item', item);
+                console.log('hello', item.ID);
+                // setEventData({...eventData, selectedEventsValue: item.ID});
+                setPart2({...part2, gender: item.ID});
+              }}
+            />
+
+            <Spacer />
+
+            <Text style={styles.nameStyle}>Date Of Birth</Text>
+            <TouchableOpacity
+              onPress={() => {
+                setDate(true);
+              }}
+              style={{
+                height: 48,
+                backgroundColor: '#fff',
+                borderColor: '#D9D9D9',
+                borderRadius: BORDER_RADIUS,
+                borderWidth: 1,
+                justifyContent: 'center',
+                alignItems: 'flex-start',
+                paddingHorizontal: 10,
+              }}>
+              <Text style={{color: '#BFBFBF'}}>
+                {moment(part2.dob).format('YYYY/MMM/DD')}
+              </Text>
+            </TouchableOpacity>
+
+            <Spacer />
+
+            <View style={{flexDirection: 'row'}}>
+              <View style={{flex: 1, marginRight: 5}}>
+                <Text style={styles.nameStyle}>Marital Status</Text>
+                <Dropdown
+                  style={[styles.dropdown, {flex: 1}]}
+                  placeholderStyle={[styles.placeholderStyle, {fontSize: 12}]}
+                  selectedTextStyle={styles.selectedTextStyle}
+                  inputSearchStyle={styles.inputSearchStyle}
+                  iconStyle={styles.iconStyle}
+                  data={MaritalData}
+                  // search
+                  maxHeight={300}
+                  labelField="NAME"
+                  valueField="ID"
+                  placeholder="Select Event Type"
+                  searchPlaceholder="Search..."
+                  value={MaritalData}
+                  onChange={item => {
+                    // setValue(item.value);
+                    console.log('hello', item.ID);
+                    // setEventData({...eventData, selectedEventsValue: item.ID});
+                    setPart2({...part2, marStatus: item.ID});
+                  }}
+                />
+              </View>
+
+              {part2.marStatus == 'M' && (
+                <View style={{flex: 1, marginLeft: 5}}>
+                  <Text style={styles.nameStyle}>Anniversary Date</Text>
+                  <TouchableOpacity
+                    onPress={() => {
+                      setDate(true);
+                    }}
+                    style={{
+                      height: 48,
+                      backgroundColor: '#fff',
+                      borderColor: '#D9D9D9',
+                      borderRadius: BORDER_RADIUS,
+                      borderWidth: 1,
+                      justifyContent: 'center',
+                      alignItems: 'flex-start',
+                      paddingHorizontal: 10,
+                    }}>
+                    <Text style={{color: '#BFBFBF', fontSize: 12}}>
+                      {part2.anniDate == null
+                        ? 'Select Anniversary Date'
+                        : moment(part2.anniDate).format('YYYY/MMM/DD')}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+            </View>
+
+            <Spacer />
+
+            <Text style={styles.nameStyle}>Communication Email</Text>
+            <TextInput
+              placeholder="Enter Communication Email"
+              value={part2.commMail}
+              style={styles.textInputStyle}
+              onBlur={() => {
+                let updatedList = [...communicationEmailHolder, part2.commMail];
+                setCommunicationEmailHolder(updatedList);
+                console.log("commMail jjjjjjj",updatedList);
+                setPart2({...part2, commMail: ""});
+              }}
+              // onSubmitEditing={(e) => {
+              //   let updatedList = [...communicationEmailHolder, part2.commMail];
+              //   setCommunicationEmailHolder(updatedList);
+              //   console.log("commMail jjjjjjj",updatedList);
+              //   setPart2({...part2, commMail: ""});
+              //   console.log('submit end',e.focusable);
+              // }}
+              onChangeText={e => {
+                setPart2({...part2, commMail: e});
+              }}
+            />
+
+<View
+              style={{
+                flexDirection: 'row',
+                width: '100%',
+                overflow: 'hidden',
+                flexWrap: 'wrap',
+                marginTop: 4,
+              }}>
+              {communicationEmailHolder.map((item, index) => (
+                <View
+                  key={`index${index}`}
+                  style={{
+                    flexDirection: 'row',
+                    borderColor: BOX_BORDER_COLOR,
+                    borderWidth: 1,
+                    padding: 4,
+                    borderRadius: 4,
+                    marginRight: 4,
+                  }}>
+                  <Text>{item} </Text>
+                  <Entypo
+                    onPress={() => {
+                      let updatedList = communicationEmailHolder.filter(
+                        elem => elem != item,
+                      );
+                      setCommunicationEmailHolder(updatedList);
+                      // setSearchState({...searchState, searchInput: ''});
+                    }}
+                    name="cross"
+                    size={18}
+                    // style={{paddingLeft: 4}}
+                    color="#828282"
+                  />
+                </View>
+              ))}
+            </View>
+
+            <Spacer />
+
+            <Text style={styles.nameStyle}>Business Email</Text>
+            <TextInput
+              placeholder="Enter Business Email"
+              value={part2.busMail}
+              style={styles.textInputStyle}
+              onBlur={() => {
+                let updatedList = [...businessEmailHolder, part2.busMail];
+                setBusinessEmailHolder(updatedList);
+                console.log("commMail jjjjjjj",updatedList);
+                setPart2({...part2, busMail: ""});
+              }}
+              onChangeText={e => {
+                setPart2({...part2, busMail: e});
+              }}
+            />
+
+<View
+              style={{
+                flexDirection: 'row',
+                width: '100%',
+                overflow: 'hidden',
+                flexWrap: 'wrap',
+                marginTop: 4,
+              }}>
+              {businessEmailHolder.map((item, index) => (
+                <View
+                  key={`index${index}`}
+                  style={{
+                    flexDirection: 'row',
+                    borderColor: BOX_BORDER_COLOR,
+                    borderWidth: 1,
+                    padding: 4,
+                    borderRadius: 4,
+                    marginRight: 4,
+                  }}>
+                  <Text>{item} </Text>
+                  <Entypo
+                    onPress={() => {
+                      let updatedList = commMobileHolder.filter(
+                        elem => elem != item,
+                      );
+                      setCommMobileHolder(updatedList);
+                      // setSearchState({...searchState, searchInput: ''});
+                    }}
+                    name="cross"
+                    size={18}
+                    // style={{paddingLeft: 4}}
+                    color="#828282"
+                  />
+                </View>
+              ))}
+            </View>
+
+            <Spacer />
+
+            <Text style={styles.nameStyle}>Joining Date</Text>
+            <TouchableOpacity
+              onPress={() => {
+                setMfd(true);
+              }}
+              style={{
+                height: 48,
+                backgroundColor: '#fff',
+                borderColor: '#D9D9D9',
+                borderRadius: BORDER_RADIUS,
+                borderWidth: 1,
+                justifyContent: 'center',
+                alignItems: 'flex-start',
+                paddingHorizontal: 10,
+              }}>
+              <Text style={{color: '#BFBFBF'}}>
+                {moment(part2.mdf).format('YYYY/MMM/DD')}
+              </Text>
+            </TouchableOpacity>
+
+            <Spacer />
+
+            <Text style={styles.nameStyle}>Password</Text>
+            <TextInput
+              ref={passRef}
+              placeholder="Enter Password"
+              value={part2.password}
+              style={styles.textInputStyle}
+              onChangeText={e => {
+                setPart2({...part2, password: e});
+              }}
+            />
+
+            <Spacer />
+
+            {/* Switch */}
+            <View style={{alignSelf: 'flex-start'}}>
+              <Text style={styles.textLableStyle}>Is NCF</Text>
+              <Switch
+                value={part2.isNCF}
+                onValueChange={value => setPart2({...part2, isNCF: value})}
+              />
+            </View>
+          </View>
+
+          <SpacerWhite />
+
+          <View style={styles.partViewStyle}>
+            <Text style={styles.nameStyle}>Address Line 1</Text>
+            <TextInput
+              placeholder="Enter Address Line 1"
+              value={part3.addline1}
+              style={styles.textInputStyle}
+              onChangeText={e => {
+                setPart3({...part3, addline1: e});
+              }}
+            />
+
+            <Spacer />
+
+            <Text style={styles.nameStyle}>Address Line 2</Text>
+            <TextInput
+              placeholder="Enter Address Line 2"
+              value={part3.addline2}
+              style={styles.textInputStyle}
+              onChangeText={e => {
+                setPart3({...part3, addline2: e});
+              }}
+            />
+
+            <Spacer />
+
+            <View style={{flexDirection: 'row', alignItems: 'center'}}>
+              <View style={{flex: 1, marginRight: 5}}>
+                <Text style={styles.nameStyle}>City</Text>
+                <TextInput
+                  placeholder="Enter City"
+                  value={part3.city}
+                  style={styles.textInputStyle}
+                  onChangeText={e => {
+                    setPart3({...part3, city: e});
+                  }}
+                />
+              </View>
+
+              <View style={{flex: 1, marginLeft: 5}}>
+                <Text style={styles.nameStyle}>Pincode</Text>
+                <TextInput
+                  placeholder="Enter Pincode"
+                  value={part3.pincode}
+                  style={[styles.textInputStyle]}
+                  onChangeText={e => {
+                    setPart3({...part3, pincode: e});
+                  }}
+                />
+              </View>
+            </View>
+          </View>
+
+          <SpacerWhite />
+
+          <View style={styles.partViewStyle}>
+            <Text style={styles.nameStyle}>Federation</Text>
+            <Dropdown
+              style={[styles.dropdown, {flex: 1}]}
+              placeholderStyle={styles.placeholderStyle}
+              selectedTextStyle={styles.selectedTextStyle}
+              inputSearchStyle={styles.inputSearchStyle}
+              iconStyle={styles.iconStyle}
+              data={fed}
+              search
+              maxHeight={300}
+              labelField="NAME"
+              valueField="ID"
+              placeholder="Select Federation"
+              searchPlaceholder="Search..."
+              value={selectedDrpValues.fed}
+              onChange={item => {
+                // setValue(item.value);
+                console.log('hello', item);
+                setSelectedDrpValues({...selectedDrpValues, fed: item.ID});
+                getUnit(item.ID);
+                // setEventData({...eventData, selectedEventsValue: item.ID});
+                // _getHashtags(item.ID);
+              }}
+            />
+
+            <Spacer />
+
+            <Text style={styles.nameStyle}>Unit</Text>
+            <Dropdown
+              style={[styles.dropdown, {flex: 1}]}
+              placeholderStyle={styles.placeholderStyle}
+              selectedTextStyle={styles.selectedTextStyle}
+              inputSearchStyle={styles.inputSearchStyle}
+              iconStyle={styles.iconStyle}
+              data={unit}
+              search
+              maxHeight={300}
+              labelField="NAME"
+              valueField="ID"
+              placeholder="Select Unit"
+              searchPlaceholder="Search..."
+              value={selectedDrpValues.unit}
+              onChange={item => {
+                // setValue(item.value);
+                console.log('hello unit', item.ID);
+                setSelectedDrpValues({...selectedDrpValues, unit: item.ID});
+                getGroup(item.ID);
+              }}
+            />
+            <Spacer />
+            <Text style={styles.nameStyle}>Group</Text>
+            <Dropdown
+              style={[styles.dropdown, {flex: 1}]}
+              placeholderStyle={styles.placeholderStyle}
+              selectedTextStyle={styles.selectedTextStyle}
+              inputSearchStyle={styles.inputSearchStyle}
+              iconStyle={styles.iconStyle}
+              data={group}
+              search
+              maxHeight={300}
+              labelField="NAME"
+              valueField="ID"
+              placeholder="Select Group"
+              searchPlaceholder="Search..."
+              value={selectedDrpValues.group}
+              onChange={item => {
+                console.log('hello group', item.ID);
+                setSelectedDrpValues({...selectedDrpValues, group: item.ID});
+              }}
+            />
+          </View>
+        </ScrollView>
+
+        <View style={styles.bottomViewStyle}>
+          {/* <ActivityIndicator size="small" color="#0000ff" /> */}
+          <TouchableOpacity
+            onPress={() => {
+              onClose();
+            }}
+            style={styles.cancelButtonStyle}>
+            <Text style={{color: '#FF4B4B', letterSpacing: 0.5}}>Cancel</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={showUpdateBtn ? () => createMemberHandler() : null}
+            style={styles.updateButtonStyle}>
+            {showUpdateBtn ? (
+              <Text style={{color: '#FFF', letterSpacing: 0.5}}>
+                Save & Close
+              </Text>
+            ) : (
+              <View>
+                {/* <Text>Hi dkfdk</Text> */}
+                <ActivityIndicator size="small" color="#FFF" />
+              </View>
+            )}
+          </TouchableOpacity>
+        </View>
+
+        {date && (
+          <DateTimePicker
+            testID="dateTimePickerd2d3"
+            value={part2.dob}
+            mode={'date'}
+            // is24Hour={true}
+            onChange={(event, selectedDate) => {
+              if (event.type === 'dismissed') {
+                setDate(false);
+                return;
+              }
               setDate(false);
-              return;
-            }
-            setDate(false);
-            setPart2({...part2, dob: selectedDate});
-          }}
-        />
-      )}
+              setPart2({...part2, dob: selectedDate});
+            }}
+          />
+        )}
 
-      {anniDate && (
-        <DateTimePicker
-          testID="dateTimePickerd2d3"
-          value={part2.dob}
-          mode={'date'}
-          // is24Hour={true}
-          onChange={(event, selectedDate) => {
-            if (event.type === 'dismissed') {
-              setDate(false);
-              return;
-            }
-            setAnniDate(false);
-            setPart2({...part2, anniDate: selectedDate});
-          }}
-        />
-      )}
+        {anniDate && (
+          <DateTimePicker
+            testID="dateTimePickerd2d3"
+            value={part2.dob}
+            mode={'date'}
+            // is24Hour={true}
+            onChange={(event, selectedDate) => {
+              if (event.type === 'dismissed') {
+                setDate(false);
+                return;
+              }
+              setAnniDate(false);
+              setPart2({...part2, anniDate: selectedDate});
+            }}
+          />
+        )}
 
-      {mdf && (
-        <DateTimePicker
-          testID="dateTimePickerd2d3"
-          value={part2.dob}
-          mode={'date'}
-          // is24Hour={true}
-          onChange={(event, selectedDate) => {
-            if (event.type === 'dismissed') {
+        {mdf && (
+          <DateTimePicker
+            testID="dateTimePickerd2d3"
+            value={part2.dob}
+            mode={'date'}
+            // is24Hour={true}
+            onChange={(event, selectedDate) => {
+              if (event.type === 'dismissed') {
+                setMfd(false);
+                return;
+              }
               setMfd(false);
-              return;
-            }
-            setMfd(false);
-            setPart2({...part2, mdf: selectedDate});
-          }}
-        />
-      )}
-    </View>
+              setPart2({...part2, mdf: selectedDate});
+            }}
+          />
+        )}
+      </View>
     </Modal>
   );
 };

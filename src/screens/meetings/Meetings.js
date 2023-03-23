@@ -47,6 +47,7 @@ import PlusBtn from '../../components/PlusBtn';
 import {toast} from '../../global/GlobalFunctions';
 import MeetFilter from './MeetFilter';
 import {ScrollView} from 'react-native';
+import {MathJaxSvg} from 'react-native-mathjax-html-to-svg';
 
 const {width, height} = Dimensions.get('screen');
 // const PAGE_SIZE = 5;
@@ -105,7 +106,6 @@ const Meetings = ({navigation}) => {
 
   const [loaderAct, setLoaderAct] = useState(false);
 
-
   const state = useSelector(state => state.user);
   useEffect(() => {
     console.log('in effect');
@@ -138,7 +138,7 @@ const Meetings = ({navigation}) => {
     setSelectedUnits([]);
     setSelectedFed([]);
     setSelectedVenues([]);
-    setDate({fromDate: null, toDate: null})
+    setDate({fromDate: null, toDate: null});
     setTimeout(() => {
       _getMeetings();
       setRefreshing(false);
@@ -223,11 +223,18 @@ const Meetings = ({navigation}) => {
   };
 
   const _getMeetings = useCallback(
-    async (searchTextArray, selectedFd, selectedUnt, selectedGrp, selectedVns, selectedDates) => {
-      console.log('date params in get meeting',selectedDates);
-      if(selectedDates){
-        console.log('date states',date);
-        console.log('toDateeeeeddddddddddddddee',date.toDate);
+    async (
+      searchTextArray,
+      selectedFd,
+      selectedUnt,
+      selectedGrp,
+      selectedVns,
+      selectedDates,
+    ) => {
+      console.log('date params in get meeting', selectedDates);
+      if (selectedDates) {
+        console.log('date states', date);
+        console.log('toDateeeeeddddddddddddddee', date.toDate);
       }
       try {
         setLoader(true);
@@ -243,10 +250,14 @@ const Meetings = ({navigation}) => {
 
           for (let i = 0; i < searchTextArray.length; i++) {
             if (i == searchTextArray.length - 1) {
-              temp = temp + ` MEETING_SUB like '%${searchTextArray[i]}%' OR VENUE like '%${searchTextArray[i]}%' OR AGENDA like '%${searchTextArray[i]}%' OR MINUTES like '%${searchTextArray[i]}%'`;
+              temp =
+                temp +
+                ` MEETING_SUB like '%${searchTextArray[i]}%' OR VENUE like '%${searchTextArray[i]}%' OR AGENDA like '%${searchTextArray[i]}%' OR MINUTES like '%${searchTextArray[i]}%'`;
               break;
             }
-            temp = temp + ` MEETING_SUB like '%${searchTextArray[i]}%' OR VENUE like '%${searchTextArray[i]}%' OR AGENDA like '%${searchTextArray[i]}%' OR MINUTES like '%${searchTextArray[i]}%' OR`;
+            temp =
+              temp +
+              ` MEETING_SUB like '%${searchTextArray[i]}%' OR VENUE like '%${searchTextArray[i]}%' OR AGENDA like '%${searchTextArray[i]}%' OR MINUTES like '%${searchTextArray[i]}%' OR`;
           }
           searchFilter = searchFilter + '(' + temp + ')';
         }
@@ -283,7 +294,6 @@ const Meetings = ({navigation}) => {
           selectedUnitsFilter = selectedUnitsFilter + '(' + temp3 + ')';
         }
 
-
         let selectedFedFilter = ' AND ';
         let temp4 = '';
         if (selectedFd?.length >= 1) {
@@ -300,7 +310,6 @@ const Meetings = ({navigation}) => {
           selectedFedFilter = selectedFedFilter + '(' + temp4 + ')';
         }
 
-
         let selectedVenuesFilter = ' AND ';
         let temp5 = '';
         if (selectedVns?.length >= 1) {
@@ -316,8 +325,6 @@ const Meetings = ({navigation}) => {
 
           selectedVenuesFilter = selectedVenuesFilter + '(' + temp5 + ')';
         }
-
-
 
         let dateFilter = '';
         if (selectedDates && date.fromDate != null && date.toDate != null) {
@@ -366,7 +373,6 @@ const Meetings = ({navigation}) => {
     [meetingsData, selectedGroups, date.toDate],
   );
 
-
   const loadMoreMeetings = async pageIndex => {
     try {
       setFooterLoader(true);
@@ -378,10 +384,14 @@ const Meetings = ({navigation}) => {
       if (searchState.searchText.length >= 1) {
         for (let i = 0; i < searchState.searchText.length; i++) {
           if (i == searchState.searchText.length - 1) {
-            temp = temp + ` MEETING_SUB like '%${searchState.searchText[i]}%' OR VENUE like '%${searchState.searchText[i]}%'`;
+            temp =
+              temp +
+              ` MEETING_SUB like '%${searchState.searchText[i]}%' OR VENUE like '%${searchState.searchText[i]}%'`;
             break;
           }
-          temp = temp + ` MEETING_SUB like '%${searchState.searchText[i]}%' OR VENUE like '%${searchState.searchText[i]}%' OR`;
+          temp =
+            temp +
+            ` MEETING_SUB like '%${searchState.searchText[i]}%' OR VENUE like '%${searchState.searchText[i]}%' OR`;
         }
       }
       searchFilter = searchFilter + temp;
@@ -394,15 +404,18 @@ const Meetings = ({navigation}) => {
         console.log('in selected group condition', selectedGroups);
         for (let i = 0; i < selectedGroups.length; i++) {
           if (i == selectedGroups.length - 1) {
-            temp = temp + ` MEETING_SUB like '%${selectedGroups[i]}%' OR VENUE like '%${selectedGroups[i]}%' OR AGENDA like '%${selectedGroups[i]}%' OR MINUTES like '%${selectedGroups[i]}%'`;
+            temp =
+              temp +
+              ` MEETING_SUB like '%${selectedGroups[i]}%' OR VENUE like '%${selectedGroups[i]}%' OR AGENDA like '%${selectedGroups[i]}%' OR MINUTES like '%${selectedGroups[i]}%'`;
             break;
           }
-          temp = temp + ` MEETING_SUB like '%${selectedGroups[i]}%' OR VENUE like '%${selectedGroups[i]}%' OR AGENDA like '%${selectedGroups[i]}%' OR MINUTES like '%${selectedGroups[i]}%' OR`;
+          temp =
+            temp +
+            ` MEETING_SUB like '%${selectedGroups[i]}%' OR VENUE like '%${selectedGroups[i]}%' OR AGENDA like '%${selectedGroups[i]}%' OR MINUTES like '%${selectedGroups[i]}%' OR`;
         }
 
         selectedGroupsFilter = selectedGroupsFilter + '(' + temp2 + ')';
       }
-
 
       let selectedUnitsFilter = ' AND ';
       let temp3 = '';
@@ -420,7 +433,6 @@ const Meetings = ({navigation}) => {
         selectedUnitsFilter = selectedUnitsFilter + '(' + temp3 + ')';
       }
 
-
       let selectedFedFilter = ' AND ';
       let temp4 = '';
       if (selectedFed?.length >= 1) {
@@ -437,7 +449,6 @@ const Meetings = ({navigation}) => {
         selectedFedFilter = selectedFedFilter + '(' + temp4 + ')';
       }
 
-
       let selectedVenuesFilter = ' AND ';
       let temp5 = '';
       if (selectedVenues?.length >= 1) {
@@ -453,8 +464,6 @@ const Meetings = ({navigation}) => {
 
         selectedVenuesFilter = selectedVenuesFilter + '(' + temp5 + ')';
       }
-
-
 
       let dateFilter = '';
       if (date.fromDate != null && date.toDate != null) {
@@ -474,21 +483,20 @@ const Meetings = ({navigation}) => {
           (selectedFed.length >= 1 ? selectedFedFilter : '') +
           (selectedVenues.length >= 1 ? selectedVenuesFilter : '') +
           (date.toDate != null ? dateFilter : ''),
-        // filter: searchTextArray?.length == 0 ? '' : searchFilter + selectedGroups.length>=1 ? selectedGroupsFilter : '' ,  
+        // filter: searchTextArray?.length == 0 ? '' : searchFilter + selectedGroups.length>=1 ? selectedGroupsFilter : '' ,
         pageIndex: pageIndex,
         pageSize: PAGE_SIZE,
         sortKey: 'id',
         sortValue: 'desc',
       });
 
-      if (res.code == 200){
+      if (res.code == 200) {
         let meetArray = doIt(res.data);
         let arr = [...meetingsData, ...meetArray];
         setMeetingsData(arr);
         isLoadingRef.current = false;
         setFooterLoader(false);
       }
-     
     } catch (error) {
       console.error('load more ', error);
     } finally {
@@ -505,9 +513,9 @@ const Meetings = ({navigation}) => {
       setLoaderAct(true);
       // first download file
       // const url =
-        // 'http://giantsdemo.uvtechsoft.com:8928/static/groupMeeting/' + fileName;
+      // 'http://giantsdemo.uvtechsoft.com:8928/static/groupMeeting/' + fileName;
 
-    const url = `${BASE_URL}static/groupMeeting/${fileName}`;
+      const url = `${BASE_URL}static/groupMeeting/${fileName}`;
 
       const extension = getUrlExtension(url);
       // const {config, fs} = RNFetchBlob;
@@ -633,7 +641,7 @@ const Meetings = ({navigation}) => {
   );
 
   // console.log('hi',meetingsData);
-  console.log('userid',global.userID);
+  console.log('userid', global.userID);
   const _renderItem = useCallback(
     ({item, index}) => {
       return (
@@ -641,8 +649,11 @@ const Meetings = ({navigation}) => {
           <View style={styles.containerView}>
             {/* Subject Row */}
             <View style={styles.subjectRowView}>
-              <Text style={styles.meetingSubText}>{item.MEETING_SUB}</Text>
-              {(item.MINUTES == '' && item.CREATOR_ID === global.userID) ? (
+              {/* <Text style={styles.meetingSubText}>{item.MEETING_SUB}</Text> */}
+              <MathJaxSvg fontSize={16} color="#000000" fontCache={true}>
+                {`<div>${item.MEETING_SUB}</div>`}
+              </MathJaxSvg>
+              {item.MINUTES == '' && item.CREATOR_ID === global.userID ? (
                 <Feather
                   onPress={() => {
                     navigation.navigate('EditMeet_Stack', {
@@ -675,10 +686,8 @@ const Meetings = ({navigation}) => {
                   <Text style={styles.timeTextStyle}>
                     {moment('2000-11-01' + ' ' + item.FROM_TIME).format(
                       'h:mm A',
-                    )}
-                    {' '}
-                    To
-                    {' '}
+                    )}{' '}
+                    To{' '}
                     {moment('2000-11-01' + ' ' + item.TO_TIME).format('h:mm A')}
                   </Text>
                 </View>
@@ -698,8 +707,13 @@ const Meetings = ({navigation}) => {
             </View>
 
             {/* Post text */}
-            <View>
-              <Text style={styles.postText}>{item.AGENDA}</Text>
+            <View style={{paddingHorizontal: 10,
+                paddingBottom: 10,}}>
+              {/* <Text style={styles.postText}>{item.AGENDA}</Text> */}
+
+              <MathJaxSvg fontSize={16} color="#000000" fontCache={true}>
+                {`<div>${item.AGENDA}</div>`}
+              </MathJaxSvg>
             </View>
 
             {/* Image Carousel */}
@@ -707,13 +721,16 @@ const Meetings = ({navigation}) => {
             <View style={{paddingHorizontal: 10}}>
               {item?.PHOTO1 && item.PHOTO1.trim() ? (
                 <TouchableOpacity
-                style={{width: '100%', height: deviceHeight * 0.4}}
-                onPress={() => imagePressHandler(item)}>
+                  style={{width: '100%', height: deviceHeight * 0.4}}
+                  onPress={() => imagePressHandler(item)}>
                   <Image
                     source={{
                       uri: `${BASE_URL}static/groupMeeting/` + item.PHOTO1,
                     }}
-                    style={[styles.imageSliderStyle, {height: '100%', width: '100%'}]}
+                    style={[
+                      styles.imageSliderStyle,
+                      {height: '100%', width: '100%'},
+                    ]}
                   />
                   {item.images.length - 1 != 0 && (
                     <View style={styles.imageCountView}>
@@ -727,16 +744,24 @@ const Meetings = ({navigation}) => {
             </View>
 
             {/* After Meet Description */}
-            <View style={{paddingVertical: 10}}>
-              <Text style={styles.minuteTextStyle}>
-                {/* {item.HASHTAGS} */}
+            <View
+              style={{
+                paddingVertical: 10,
+                paddingHorizontal: 10,
+                paddingBottom: 10,
+              }}>
+              {/* <Text style={styles.minuteTextStyle}>
                 {item.MINUTES}
-              </Text>
+              </Text> */}
+
+              <MathJaxSvg fontSize={16} color="#000000" fontCache={true}>
+                {`<div>${item.MINUTES}</div>`}
+              </MathJaxSvg>
             </View>
 
             {/* Response Icons */}
             {(item.MINUTES == null || item.MINUTES == '') &&
-              (global.userID == item.CREATOR_ID) && (
+              global.userID == item.CREATOR_ID && (
                 <View style={styles.responseIconView}>
                   <TouchableOpacity
                     meetID={attendanceModal.meetID}
@@ -796,24 +821,23 @@ const Meetings = ({navigation}) => {
               )}
 
             {/* {View Attendance} */}
-            {item.MINUTES != '' &&
-              (global.memberRole != 'Member') && (
-                <Text
-                  style={{
-                    color: '#1890ff',
-                    fontSize: 12,
-                    paddingHorizontal: 10,
-                  }}
-                  onPress={() =>
-                    setViewAttendance({
-                      visible: true,
-                      MEETING_ID: item.ID,
-                      GROUP_ID: item.GROUP_ID,
-                    })
-                  }>
-                  View Attendace
-                </Text>
-              )}
+            {item.MINUTES != '' && global.memberRole != 'Member' && (
+              <Text
+                style={{
+                  color: '#1890ff',
+                  fontSize: 12,
+                  paddingHorizontal: 10,
+                }}
+                onPress={() =>
+                  setViewAttendance({
+                    visible: true,
+                    MEETING_ID: item.ID,
+                    GROUP_ID: item.GROUP_ID,
+                  })
+                }>
+                View Attendace
+              </Text>
+            )}
 
             {/* PDF Attachments */}
             {item.MINUTES != '' && (
@@ -911,7 +935,14 @@ const Meetings = ({navigation}) => {
                   elem => elem != item,
                 );
                 setSearchState({...searchState, searchText: updatedList});
-                _getMeetings(updatedList, selectedFed, selectedUnits, selectedGroups, selectedVenues, true);
+                _getMeetings(
+                  updatedList,
+                  selectedFed,
+                  selectedUnits,
+                  selectedGroups,
+                  selectedVenues,
+                  true,
+                );
                 // setSearchState({...searchState, searchInput: ''});
               }}
               name="cross"
@@ -957,7 +988,14 @@ const Meetings = ({navigation}) => {
               onPress={() => {
                 let updatedList = selectedGroups.filter(elem => elem != item);
                 setSelectedGroups(updatedList);
-                _getMeetings(searchState.searchText, selectedFed, selectedUnits,   updatedList, selectedVenues, true);
+                _getMeetings(
+                  searchState.searchText,
+                  selectedFed,
+                  selectedUnits,
+                  updatedList,
+                  selectedVenues,
+                  true,
+                );
                 // setSearchState({...searchState, searchInput: ''});
               }}
               name="cross"
@@ -1009,7 +1047,7 @@ const Meetings = ({navigation}) => {
                   updatedList,
                   selectedGroups,
                   selectedVenues,
-                  true
+                  true,
                 );
                 // setSearchState({...searchState, searchInput: ''});
               }}
@@ -1062,7 +1100,7 @@ const Meetings = ({navigation}) => {
                   selectedUnits,
                   selectedGroups,
                   selectedVenues,
-                  true
+                  true,
                 );
                 // setSearchState({...searchState, searchInput: ''});
               }}
@@ -1115,7 +1153,7 @@ const Meetings = ({navigation}) => {
                   selectedUnits,
                   selectedGroups,
                   updatedList,
-                  true
+                  true,
                 );
                 // setSearchState({...searchState, searchInput: ''});
               }}
@@ -1131,7 +1169,7 @@ const Meetings = ({navigation}) => {
     [selectedVenues],
   );
 
-  console.log('federeation selected',selectedFed);
+  console.log('federeation selected', selectedFed);
   return (
     <View style={{flex: 1, backgroundColor: '#FAFAFA'}}>
       <Header
@@ -1155,7 +1193,6 @@ const Meetings = ({navigation}) => {
                 value={searchState.searchInput}
                 placeholderTextColor="#828282"
                 onSubmitEditing={() => {
-
                   let text = searchState.searchInput;
                   if (!text.replace(/\s/g, '').length) {
                     console.log(
@@ -1164,9 +1201,6 @@ const Meetings = ({navigation}) => {
                     toast('Please Enter Valid Text ');
                     return;
                   }
-
-
-
 
                   let newList = [
                     ...searchState.searchText,
@@ -1179,7 +1213,13 @@ const Meetings = ({navigation}) => {
                   setSearchState({...searchState, searchInput: e});
                   // onSearch(e);
                 }}
-                style={{flex: 1, backgroundColor: '#fff',fontFamily: 'Poppins-Regular', color: '#000', fontSize: 12}}
+                style={{
+                  flex: 1,
+                  backgroundColor: '#fff',
+                  fontFamily: 'Poppins-Regular',
+                  color: '#000',
+                  fontSize: 12,
+                }}
               />
               <AntDesign
                 onPress={() => {
@@ -1229,7 +1269,11 @@ const Meetings = ({navigation}) => {
 
       {/* Text Renderer    */}
 
-      {(searchState.searchText.length >= 1 || selectedGroups.length >= 1 || selectedUnits.length >= 1 || selectedFed.length >= 1 || selectedVenues.length >= 1) && (
+      {(searchState.searchText.length >= 1 ||
+        selectedGroups.length >= 1 ||
+        selectedUnits.length >= 1 ||
+        selectedFed.length >= 1 ||
+        selectedVenues.length >= 1) && (
         <View
           style={{
             borderWidth: 0.7,
@@ -1307,7 +1351,7 @@ const Meetings = ({navigation}) => {
           />
         )}
       </View>
-  
+
       {viewFile.visible && (
         <ViewFile
           onClose={() => setViewFile({visible: false, uri: null})}
@@ -1322,7 +1366,6 @@ const Meetings = ({navigation}) => {
           <PlusBtn onPress={_createMeetHandler} />
         </Animated.View>
       ) : null} */}
-
 
       {global.memberRole != 'Member' ? (
         <Animated.View style={{}}>
@@ -1369,7 +1412,7 @@ export default Meetings;
 
 const styles = StyleSheet.create({
   containerView: {
-    // marginHorizontal: 10,  
+    // marginHorizontal: 10,
     marginTop: 10,
     backgroundColor: '#FFF',
     borderRadius: BORDER_RADIUS,

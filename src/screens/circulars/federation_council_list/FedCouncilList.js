@@ -15,13 +15,88 @@ import {useState} from 'react';
 import {apiCallPost} from '../../../services/Services';
 import {useEffect} from 'react';
 import {FlatList} from 'react-native';
-import {useSelector} from 'react-redux';
+import {useDispatch, useSelector} from 'react-redux';
 import {useMemo} from 'react';
 import {useRef} from 'react';
 import FullScreenLoader from '../../../components/FullScreenLoader';
 import {current} from '@reduxjs/toolkit';
+import { fetchFederationBODData, fetchUnitDirectorArray, setDefaultState } from '../../../redux/features/federation/federation_BOD_data';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const UnitBodStaticTile = ({item, index, UPPER_TILE_ID, navigation, FED_ID, UNIT_ID}) => {
+
+
+const STATIC_TILE = ({item, index, designation, BOD_POSITION_ID, FEDERATION_ID, navigation, loggedInUserDetails}) => {
+  return (
+    <View style={styles.tileContainer} key={`${index}_key`} >
+    <Text style={styles.topRightText}>{designation}</Text>
+    <View
+      style={{
+        justifyContent: 'flex-start',
+        flexDirection: 'row',
+        //PROFILE_IMAGE
+      }}>
+      <Image
+        source={item?.PROFILE_IMAGE == null ||  item?.PROFILE_IMAGE == " " ? require('../../../assets/Avataar.jpg') : {uri: `${BASE_URL}static/profileImage/${item.PROFILE_IMAGE}`}  }
+        style={styles.imageStyle}
+        resizeMode="cover"
+      />
+      <View>
+        <Text style={{fontFamily: 'Poppins-Bold', fontSize: 14}}>
+          {item?.NAME}
+        </Text>
+        <Text style={{fontFamily: 'Poppins-Light', fontSize: 10}}>
+          {item?.MOBILE_NUMBER}
+        </Text>
+
+        <Text style={{fontFamily: 'Poppins-Regular', fontSize: 11}}>
+          {item?.FEDERATION_NAME}
+        </Text>
+
+        <Text style={{fontFamily: 'Poppins-Regular', fontSize: 12}}>
+{item?.UNIT_NAME}
+{/* { item.BOD_DESIGNATION == -1 ? "" :  item.BOD_DESIGNATION.UNIT_NAME  } */}
+        </Text>
+
+        <Text style={{fontFamily: 'Poppins-SemiBold', fontSize: 13}}>
+{item?.GROUP_NAME}
+{/* { item.BOD_DESIGNATION == -1 ? "" :  item.BOD_DESIGNATION.GROUP_NAME  } */}
+        </Text>
+      </View>
+    </View>
+   { loggedInUserDetails?.FEDERATION_ID == FEDERATION_ID &&  <TouchableOpacity
+      onPress={() =>
+        {
+          // if(loader) return
+
+
+
+
+          navigation.navigate('AddMemberInCouncil', {
+            BOD_POSITION_ID: BOD_POSITION_ID,
+            UNIT_ID: item.UNIT_ID == undefined ? -1 :  item.UNIT_ID,
+            FED_ID: FEDERATION_ID,
+            TYPE: 'FED_HIGHER_AUTH',
+            BOD_TYPE: designation,
+          })
+        }
+      }
+      style={styles.manageBtnStyle}>
+      <Text style={{fontFamily: 'Poppins-Regular'}}>Manage</Text>
+    </TouchableOpacity>}
+  </View>
+    )
+}
+
+
+
+
+
+
+
+
+
+
+const UnitBodStaticTile = ({item, index, UPPER_TILE_ID, navigation, FED_ID, UNIT_ID, loggedInUserDetails}) => {
   return (
     <View style={styles.tileContainer} key={`${index}_key`}>
       <Text style={styles.topRightText}>Unit {UPPER_TILE_ID} Director</Text>
@@ -31,7 +106,7 @@ const UnitBodStaticTile = ({item, index, UPPER_TILE_ID, navigation, FED_ID, UNIT
           flexDirection: 'row',
         }}>
         <Image
-          source={require('../../../assets/Avataar.jpg')}
+          source={item?.PROFILE_IMAGE == null ||  item?.PROFILE_IMAGE == " " || item?.PROFILE_IMAGE == "" ? require('../../../assets/Avataar.jpg') : {uri: `${BASE_URL}static/profileImage/${item.PROFILE_IMAGE}`} }
           style={styles.imageStyle}
           resizeMode="cover"
         />
@@ -60,7 +135,7 @@ const UnitBodStaticTile = ({item, index, UPPER_TILE_ID, navigation, FED_ID, UNIT
           </Text>
         </View>
       </View>
-      <TouchableOpacity
+      { loggedInUserDetails?.FEDERATION_ID == FED_ID &&  <TouchableOpacity
         onPress={() =>
           navigation.navigate('AddMemberInCouncil', { 
             BOD_POSITION_ID: 1,
@@ -72,7 +147,7 @@ const UnitBodStaticTile = ({item, index, UPPER_TILE_ID, navigation, FED_ID, UNIT
         }
         style={styles.manageBtnStyle}>
         <Text style={{fontFamily: 'Poppins-Regular'}}>Manage</Text>
-      </TouchableOpacity>
+      </TouchableOpacity>}
     </View>
   );
 };
@@ -141,7 +216,20 @@ const FedCouncilList = ({navigation, route}) => {
 
   const apiUnitGet = useRef([]);
 
-  let FED_ID = route.params.FED_ID;
+  const dispatch = useDispatch();
+  const status = useSelector(state => state.group.status);
+  const federationActualData = useSelector(state => state.federation);
+
+
+
+  console.log("\n\n\n\nYESSSSSSSSSSSSS unitDIrector1",federationActualData.unitDirector1);
+  console.log("\n\n\n\nYESSSSSSSSSSSSS unitDIrector2",federationActualData.unitDirector2);
+  console.log("\n\n\n\nYESSSSSSSSSSSSS unitDIrector3",federationActualData.unitDirector3);
+  console.log("\n\n\n\nYESSSSSSSSSSSSS unitDIrector4",federationActualData.unitDirector4);
+  console.log("\n\n\n\nYESSSSSSSSSSSSS unitDIrector5",federationActualData.unitDirector5);
+  console.log("\n\n\n\nYESSSSSSSSSSSSS unitDIrector14",federationActualData.unitDirector14);
+
+  let FED_ID = route.params.FEDERATION_ID;
   let item = route.params.item;
 
   const shouldFedCouncilListUpdate = useSelector(
@@ -182,305 +270,52 @@ const FedCouncilList = ({navigation, route}) => {
   //   NAME: '', MOBILE_NUMBER: '', FEDERATION_NAME: '', UNIT_NAME: '', GROUP_NAME: ''
   // });
   const [selectedBOD, setSelectedBOD] = useState([]);
+  const [loggedInUserDetails, setLoggedInUserDetails] = useState({});
+
 
   useEffect(() => {
-    getData();
+    // getBOD();
+    getUserDetails();
 
-    let myArray = [];
-    let IDArray = [];
-    redux.centralCommittee1
-      ? myArray.push({
-          BOD_DESIGNATION: 'CENTRAL_COMMITTEE1',
-          BOD_POSITION: 34,
-          ID: redux.centralCommittee1,
-        })
-      : null;
-    redux.centralCommittee2
-      ? myArray.push({
-          BOD_DESIGNATION: 'CENTRAL_COMMITTEE2',
-          BOD_POSITION: 35,
-          ID: redux.centralCommittee2,
-        })
-      : null;
-    redux.centralCommittee3
-      ? myArray.push({
-          BOD_DESIGNATION: 'CENTRAL_COMMITTEE3',
-          BOD_POSITION: 36,
-          ID: redux.centralCommittee3,
-        })
-      : null;
-    redux.specialCommittee1
-      ? myArray.push({
-          BOD_DESIGNATION: 'SPECIAL_COMMITTEE1',
-          BOD_POSITION: 34,
-          ID: redux.specialCommittee1,
-        })
-      : null;
-    redux.specialCommittee2
-      ? myArray.push({
-          BOD_DESIGNATION: 'SPECIAL_COMMITTEE2',
-          BOD_POSITION: 35,
-          ID: redux.specialCommittee2,
-        })
-      : null;
-    redux.specialCommittee3
-      ? myArray.push({
-          BOD_DESIGNATION: 'SPECIAL_COMMITTEE3',
-          BOD_POSITION: 36,
-          ID: redux.specialCommittee3,
-        })
-      : null;
-    redux.president
-      ? myArray.push({
-          BOD_DESIGNATION: 'PRESIDENT',
-          BOD_POSITION: 35,
-          ID: redux.president,
-        })
-      : null;
-    redux.ipp
-      ? myArray.push({BOD_DESIGNATION: 'IPP', BOD_POSITION: 36, ID: redux.ipp})
-      : null;
+    console.log('\n\n\n\nhello FedCouncil.js dependency use effect ');
+    console.log('status::::', status);
+    if (status == 'idle') {
+      console.log('\n\n\n\n\ncalling the fetchFederationBODData in FedCouncil effect hook');
+      dispatch(fetchUnitDirectorArray(FED_ID));
+      dispatch(fetchFederationBODData(route.params.param));
+      // getData();
+    }
 
-    redux.vicePresident1
-      ? myArray.push({
-          BOD_DESIGNATION: 'VP1',
-          BOD_POSITION: 3,
-          ID: redux.vicePresident1,
-        })
-      : null;
-    redux.vicePresident2
-      ? myArray.push({
-          BOD_DESIGNATION: 'VP2',
-          BOD_POSITION: 4,
-          ID: redux.vicePresident2,
-        })
-      : null;
-    redux.vicePresident3
-      ? myArray.push({
-          BOD_DESIGNATION: 'VP3',
-          BOD_POSITION: 5,
-          ID: redux.vicePresident3,
-        })
-      : null;
-    redux.secretory
-      ? myArray.push({
-          BOD_DESIGNATION: 'SECRETORY',
-          BOD_POSITION: 6,
-          ID: redux.secretory,
-        })
-      : null;
-    redux.co_secretory
-      ? myArray.push({
-          BOD_DESIGNATION: 'CO_SECRETORY',
-          BOD_POSITION: 7,
-          ID: redux.co_secretory,
-        })
-      : null;
-    redux.treasurer
-      ? myArray.push({
-          BOD_DESIGNATION: 'TREASURER',
-          BOD_POSITION: 8,
-          ID: redux.treasurer,
-        })
-      : null;
-    redux.co_ordinator
-      ? myArray.push({
-          BOD_DESIGNATION: 'CO_ORDINATOR',
-          BOD_POSITION: 11,
-          ID: redux.co_ordinator,
-        })
-      : null;
-    redux.pro1
-      ? myArray.push({BOD_DESIGNATION: 'PRO1', BOD_POSITION: 9, ID: redux.pro1})
-      : null;
-    redux.pro2
-      ? myArray.push({
-          BOD_DESIGNATION: 'PRO2',
-          BOD_POSITION: 10,
-          ID: redux.pro2,
-        })
-      : null;
-    redux.specialOfficer1
-      ? myArray.push({
-          BOD_DESIGNATION: 'SPECIAL_OFFICER1',
-          BOD_POSITION: 12,
-          ID: redux.specialOfficer1,
-        })
-      : null;
-    redux.specialOfficer2
-      ? myArray.push({
-          BOD_DESIGNATION: 'SPECIAL_OFFICER2',
-          BOD_POSITION: 13,
-          ID: redux.specialOfficer2,
-        })
-      : null;
-    redux.specialOfficer3
-      ? myArray.push({
-          BOD_DESIGNATION: 'SPECIAL_OFFICER3',
-          BOD_POSITION: 14,
-          ID: redux.specialOfficer3,
-        })
-      : null;
-    redux.specialOfficer4
-      ? myArray.push({
-          BOD_DESIGNATION: 'SPECIAL_OFFICER4',
-          BOD_POSITION: 15,
-          ID: redux.specialOfficer4,
-        })
-      : null;
+    // return () =>  dispatch(setDefaultState());
+  }, [status, dispatch]);
 
-    redux.federationOfficer1
-      ? myArray.push({
-          BOD_DESIGNATION: 'FEDERATION_OFFICER1',
-          BOD_POSITION: 16,
-          ID: redux.federationOfficer1,
-        })
-      : null;
-    redux.federationOfficer2
-      ? myArray.push({
-          BOD_DESIGNATION: 'FEDERATION_OFFICER2',
-          BOD_POSITION: 17,
-          ID: redux.federationOfficer2,
-        })
-      : null;
-    redux.federationOfficer3
-      ? myArray.push({
-          BOD_DESIGNATION: 'FEDERATION_OFFICER3',
-          BOD_POSITION: 18,
-          ID: redux.federationOfficer3,
-        })
-      : null;
-    redux.federationOfficer4
-      ? myArray.push({
-          BOD_DESIGNATION: 'FEDERATION_OFFICER4',
-          BOD_POSITION: 19,
-          ID: redux.federationOfficer4,
-        })
-      : null;
-    redux.federationOfficer5
-      ? myArray.push({
-          BOD_DESIGNATION: 'FEDERATION_OFFICER5',
-          BOD_POSITION: 20,
-          ID: redux.federationOfficer5,
-        })
-      : null;
-    redux.federationOfficer6
-      ? myArray.push({
-          BOD_DESIGNATION: 'FEDERATION_OFFICER6',
-          BOD_POSITION: 21,
-          ID: redux.federationOfficer6,
-        })
-      : null;
-    redux.federationOfficer7
-      ? myArray.push({
-          BOD_DESIGNATION: 'FEDERATION_OFFICER7',
-          BOD_POSITION: 22,
-          ID: redux.federationOfficer7,
-        })
-      : null;
-    redux.federationOfficer8
-      ? myArray.push({
-          BOD_DESIGNATION: 'FEDERATION_OFFICER8',
-          BOD_POSITION: 23,
-          ID: redux.federationOfficer8,
-        })
-      : null;
-    redux.federationOfficer9
-      ? myArray.push({
-          BOD_DESIGNATION: 'FEDERATION_OFFICER9',
-          BOD_POSITION: 24,
-          ID: redux.federationOfficer9,
-        })
-      : null;
-    redux.federationOfficer10
-      ? myArray.push({
-          BOD_DESIGNATION: 'FEDERATION_OFFICER10',
-          BOD_POSITION: 25,
-          ID: redux.federationOfficer10,
-        })
-      : null;
-    redux.federationOfficer11
-      ? myArray.push({
-          BOD_DESIGNATION: 'FEDERATION_OFFICER11',
-          BOD_POSITION: 26,
-          ID: redux.federationOfficer11,
-        })
-      : null;
-    redux.federationOfficer12
-      ? myArray.push({
-          BOD_DESIGNATION: 'FEDERATION_OFFICER12',
-          BOD_POSITION: 27,
-          ID: redux.federationOfficer12,
-        })
-      : null;
-    redux.federationOfficer13
-      ? myArray.push({
-          BOD_DESIGNATION: 'FEDERATION_OFFICER13',
-          BOD_POSITION: 28,
-          ID: redux.federationOfficer13,
-        })
-      : null;
-    redux.federationOfficer14
-      ? myArray.push({
-          BOD_DESIGNATION: 'FEDERATION_OFFICER14',
-          BOD_POSITION: 29,
-          ID: redux.federationOfficer14,
-        })
-      : null;
-    redux.federationOfficer15
-      ? myArray.push({
-          BOD_DESIGNATION: 'FEDERATION_OFFICER15',
-          BOD_POSITION: 30,
-          ID: redux.federationOfficer15,
-        })
-      : null;
-    myArray.forEach(item => {
-      IDArray.push(item.ID);
-    });
+  useEffect(() => {
+    console.log('single FedCounciList.js dependency use effect called');
 
-    let IDStr = IDArray.join();
+    return () => {
+      console.log('clean up function gets called');
+      console.log('clean up function gets called');
+      console.log('clean up of group BOD function gets called');
+      console.log('clean up federation BOD function gets called');
+      console.log('clean up function gets called');
+      console.log('clean up function gets called');
+      dispatch(setDefaultState());
+    };
+  }, []);
 
-    console.log('myResult::::::::', IDStr);
+  const getUserDetails = async () => {
+    const res = await AsyncStorage.getItem('GET_USER');
+    // console.log("\n\n\n\n\n\nresssss",res);
+    // console.log("resssss",res);
+    // console.log("resssss",res);
 
-    getSelectedBOD(IDStr, myArray);
-  }, [
-    shouldFedCouncilListUpdate,
-    redux.centralCommittee1,
-    redux.centralCommittee2,
-    redux.centralCommittee3,
-    redux.ipp,
-    redux.president,
-    redux.vicePresident1,
-    redux.vicePresident2,
-    redux.vicePresident3,
+    if(res){
+      let details = await JSON.parse(res);
+      setLoggedInUserDetails(details);
+    }
+    // ("GET_USER", value);
 
-    redux.secretory,
-    redux.co_secretory,
-    redux.treasurer,
-    redux.pro1,
-    redux.pro2,
-    redux.co_ordinator,
-    redux.specialOfficer1,
-    redux.specialOfficer2,
-    redux.specialOfficer3,
-    redux.specialOfficer4,
-
-    redux.federationOfficer1,
-    redux.federationOfficer2,
-    redux.federationOfficer3,
-    redux.federationOfficer4,
-    redux.federationOfficer5,
-    redux.federationOfficer6,
-    redux.federationOfficer7,
-    redux.federationOfficer8,
-    redux.federationOfficer9,
-    redux.federationOfficer10,
-    redux.federationOfficer11,
-    redux.federationOfficer12,
-    redux.federationOfficer13,
-    redux.federationOfficer14,
-    redux.federationOfficer15,
-  ]);
+  }
 
   const getSelectedBOD = async (id, myArray) => {
     let body = {filter: ` AND ID IN(${id})`};
@@ -541,8 +376,8 @@ const FedCouncilList = ({navigation, route}) => {
             setSpecialCommittee1(res.data[0]);
             break;
           case 'SPECIAL_COMMITTEE2':
-            console.log('SPECIAL_COMMITTEE2', res);
-            console.log('SPECIAL_COMMITTEE2 bodyyyyyyy', body);
+            // console.log('SPECIAL_COMMITTEE2', res);
+            // console.log('SPECIAL_COMMITTEE2 bodyyyyyyy', body);
             setSpecialCommittee2(res.data[0]);
             break;
           case 'SPECIAL_COMMITTEE3':
@@ -801,6 +636,7 @@ const FedCouncilList = ({navigation, route}) => {
                   }
                 }
               }
+
               if (apiUnitGet.current[13]['DIRECTOR']) {
                 for (let i = 0; i < dres.data.length; i++) {
                   if (dres.data[i].ID === apiUnitGet.current[13].DIRECTOR) {
@@ -810,10 +646,10 @@ const FedCouncilList = ({navigation, route}) => {
                 }
               }
 
-              console.log('desired data unit1', unit1);
-              console.log('desired data unit2', unit2);
-              console.log('desired data unit3', unit3);
-              console.log('desired data unit4', unit4);
+              // console.log('desired data unit1', unit1);
+              // console.log('desired data unit2', unit2);
+              // console.log('desired data unit3', unit3);
+              // console.log('desired data unit4', unit4);
 
               setUnitMaster({
                 unit1Director: unit1,
@@ -852,6 +688,10 @@ const FedCouncilList = ({navigation, route}) => {
   // console.log('loaderrrrrr',loader);
   // console.log('selectedBOD',selectedBOD);
 
+  // console.log('centralCommittee1', federationActualData.centralCommittee1);
+  // console.log('loggedInUserDetails={loggedInUserDetails}',loggedInUserDetails);
+  // console.log('loggedInUserDetails={FED_ID}',FED_ID);
+
   return (
     <View style={{flex: 1, backgroundColor: '#fff'}}>
       <Header2
@@ -869,192 +709,214 @@ const FedCouncilList = ({navigation, route}) => {
         <ScrollView contentContainerStyle={{padding: 10}}>
           {/* FEDERATION_OFFICER 1 */}
 
-          {staticFedOfficerList.map((item,index) => (
-            <View style={styles.tileContainer} key={`${index}_key`} >
-            <Text style={styles.topRightText}>{item.BOD_DESIGNATION}</Text>
-            <View
-              style={{
-                justifyContent: 'flex-start',
-                flexDirection: 'row',
-                //PROFILE_IMAGE
-              }}>
-              <Image
-                source={selectedBOD[getIdOfArray(item.BOD_DESIGNATION)]?.PROFILE_IMAGE == null ||  selectedBOD[getIdOfArray(item.BOD_DESIGNATION)]?.PROFILE_IMAGE == " " ? require('../../../assets/Avataar.jpg') : {uri: `${BASE_URL}static/profileImage/${selectedBOD[getIdOfArray(item.BOD_DESIGNATION)].PROFILE_IMAGE}`}  }
-                style={styles.imageStyle}
-                resizeMode="cover"
-              />
-              <View>
-                <Text style={{fontFamily: 'Poppins-Bold', fontSize: 14}}>
-                  { getIdOfArray(item.BOD_DESIGNATION) == -1 ? "" :  selectedBOD[getIdOfArray(item.BOD_DESIGNATION)].NAME  }
-                </Text>
-                <Text style={{fontFamily: 'Poppins-Light', fontSize: 10}}>
-                  { getIdOfArray(item.BOD_DESIGNATION) == -1 ? "" :  selectedBOD[getIdOfArray(item.BOD_DESIGNATION)].MOBILE_NUMBER }
-                </Text>
-   
-                <Text style={{fontFamily: 'Poppins-Regular', fontSize: 11}}>
-                    { getIdOfArray(item.BOD_DESIGNATION) == -1 ? "" :  selectedBOD[getIdOfArray(item.BOD_DESIGNATION)].FEDERATION_NAME  }
-                </Text>
-   
-                <Text style={{fontFamily: 'Poppins-Regular', fontSize: 12}}>
-   
-        { getIdOfArray(item.BOD_DESIGNATION) == -1 ? "" :  selectedBOD[getIdOfArray(item.BOD_DESIGNATION)].UNIT_NAME  }
-                </Text>
-   
-                <Text style={{fontFamily: 'Poppins-SemiBold', fontSize: 13}}>
-   
-        { getIdOfArray(item.BOD_DESIGNATION) == -1 ? "" :  selectedBOD[getIdOfArray(item.BOD_DESIGNATION)].GROUP_NAME  }
-                </Text>
-              </View>
-            </View>
-            <TouchableOpacity
-              onPress={() =>
-                {
-                  if(loader) return
+          {status == 'loading' ? (
+        <View style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
+          <ActivityIndicator size={'large'} color={SECONDARY_COLOR} />
+        </View>
+      ) : (  
+        <>
+        <STATIC_TILE navigation={navigation}  item={federationActualData.centralCommittee1} designation={'Central Committee 1'} BOD_POSITION_ID={31} FEDERATION_ID={FED_ID} loggedInUserDetails={loggedInUserDetails}/>
+        <Spacer/>
+        <STATIC_TILE  navigation={navigation}  item={federationActualData.centralCommittee2} designation={'Central Committee 2'} BOD_POSITION_ID={32} FEDERATION_ID={FED_ID} loggedInUserDetails={loggedInUserDetails}/>
+        <Spacer/>
+        <STATIC_TILE  navigation={navigation}  item={federationActualData.centralCommittee3} designation={'Central Committee 3'} BOD_POSITION_ID={33} FEDERATION_ID={FED_ID} loggedInUserDetails={loggedInUserDetails}/>
+        <Spacer/>
+        <STATIC_TILE  navigation={navigation} item={federationActualData.specialCommittee1} designation={'Special Committee 1'} BOD_POSITION_ID={34} FEDERATION_ID={FED_ID} loggedInUserDetails={loggedInUserDetails}/>
+        <Spacer/>
+        <STATIC_TILE  navigation={navigation}  item={federationActualData.specialCommittee2} designation={'Special Committee 2'} BOD_POSITION_ID={35} FEDERATION_ID={FED_ID} loggedInUserDetails={loggedInUserDetails}/>
+        <Spacer/>
+        <STATIC_TILE  navigation={navigation}  item={federationActualData.specialCommittee3} designation={'Special Committee 3'} BOD_POSITION_ID={36} FEDERATION_ID={FED_ID} loggedInUserDetails={loggedInUserDetails}/>
+        <Spacer/>
+        <STATIC_TILE  navigation={navigation}  item={federationActualData.president} designation={'President'} BOD_POSITION_ID={1} FEDERATION_ID={FED_ID} loggedInUserDetails={loggedInUserDetails}/>
+        <Spacer/>
+        <STATIC_TILE navigation={navigation}    item={federationActualData.ipp} designation={'IPP'} BOD_POSITION_ID={2} FEDERATION_ID={FED_ID} loggedInUserDetails={loggedInUserDetails}/>
+        <Spacer/>
+        <STATIC_TILE navigation={navigation}    item={federationActualData.vicePresident1} designation={'Vice President 1'} BOD_POSITION_ID={3} FEDERATION_ID={FED_ID} loggedInUserDetails={loggedInUserDetails}/>
+        <Spacer/>
+        <STATIC_TILE navigation={navigation}    item={federationActualData.vicePresident2} designation={'Vice President 2'} BOD_POSITION_ID={4} FEDERATION_ID={FED_ID} loggedInUserDetails={loggedInUserDetails}/>
+        <Spacer/>
+        <STATIC_TILE navigation={navigation}    item={federationActualData.vicePresident3} designation={'Vice President 3'} BOD_POSITION_ID={5} FEDERATION_ID={FED_ID} loggedInUserDetails={loggedInUserDetails}/>
+        <Spacer/>
+        <STATIC_TILE navigation={navigation}   item={federationActualData.secretary} designation={'Secretory'} BOD_POSITION_ID={6} FEDERATION_ID={FED_ID} loggedInUserDetails={loggedInUserDetails}/>
+        <Spacer/>
+        <STATIC_TILE navigation={navigation}    item={federationActualData.coSecretary} designation={'Co-Secretary'} BOD_POSITION_ID={7}FEDERATION_ID={FED_ID}   loggedInUserDetails={loggedInUserDetails}/>
+        <Spacer/>
+        <STATIC_TILE  navigation={navigation}   item={federationActualData.treasurer} designation={'Treasurer'} BOD_POSITION_ID={8}FEDERATION_ID={FED_ID}   loggedInUserDetails={loggedInUserDetails}/>
+        <Spacer/>
+        <STATIC_TILE navigation={navigation}    item={federationActualData.pro1} designation={'PRO1'} BOD_POSITION_ID={9} FEDERATION_ID={FED_ID}  loggedInUserDetails={loggedInUserDetails}/>
+        <Spacer/>
+        <STATIC_TILE navigation={navigation}    item={federationActualData.pro2} designation={'PRO2'} BOD_POSITION_ID={10} FEDERATION_ID={FED_ID}  loggedInUserDetails={loggedInUserDetails}/>
+        <Spacer/>
+        <STATIC_TILE navigation={navigation}   item={federationActualData.coOrdinator} designation={'Co-Ordinator'} BOD_POSITION_ID={11} FEDERATION_ID={FED_ID}  loggedInUserDetails={loggedInUserDetails}/>
+        <Spacer/>
+        <STATIC_TILE navigation={navigation}    item={federationActualData.specialOfficer1} designation={'Special Officer 1'} BOD_POSITION_ID={12} FEDERATION_ID={FED_ID}  loggedInUserDetails={loggedInUserDetails}/>
+        <Spacer/>
+        <STATIC_TILE navigation={navigation}    item={federationActualData.specialOfficer2} designation={'Special Officer 2'} BOD_POSITION_ID={13} FEDERATION_ID={FED_ID}  loggedInUserDetails={loggedInUserDetails}/>
+        <Spacer/>
+        <STATIC_TILE navigation={navigation} item={federationActualData.specialOfficer3} designation={'Special Officer 3'} BOD_POSITION_ID={14} FEDERATION_ID={FED_ID}  loggedInUserDetails={loggedInUserDetails}/>
+        <Spacer/>
+        <STATIC_TILE navigation={navigation} item={federationActualData.specialOfficer4} designation={'Special Officer 4'} BOD_POSITION_ID={15} FEDERATION_ID={FED_ID}  loggedInUserDetails={loggedInUserDetails}/>
+        <Spacer/>
+        <STATIC_TILE navigation={navigation} item={federationActualData.federationOfficer1} designation={'Federation Officer 1'} BOD_POSITION_ID={16} FEDERATION_ID={FED_ID}  loggedInUserDetails={loggedInUserDetails}/>
+        <Spacer/>
+        <STATIC_TILE navigation={navigation} item={federationActualData.federationOfficer2} designation={'Federation Officer 2'} BOD_POSITION_ID={17} FEDERATION_ID={FED_ID}  loggedInUserDetails={loggedInUserDetails}/>
+        <Spacer/>
+        <STATIC_TILE navigation={navigation} item={federationActualData.federationOfficer3} designation={'Federation Officer 3'} BOD_POSITION_ID={18} FEDERATION_ID={FED_ID}  loggedInUserDetails={loggedInUserDetails}/>
+        <Spacer/>
+        <STATIC_TILE navigation={navigation} item={federationActualData.federationOfficer4} designation={'Federation Officer 4'} BOD_POSITION_ID={19} FEDERATION_ID={FED_ID}  loggedInUserDetails={loggedInUserDetails}/>
+        <Spacer/>
+        <STATIC_TILE navigation={navigation} item={federationActualData.federationOfficer5} designation={'Federation Officer 5'} BOD_POSITION_ID={20} FEDERATION_ID={FED_ID}  loggedInUserDetails={loggedInUserDetails}/>
+        <Spacer/>
+        <STATIC_TILE navigation={navigation} item={federationActualData.federationOfficer6} designation={'Federation Officer 6'} BOD_POSITION_ID={21} FEDERATION_ID={FED_ID}  loggedInUserDetails={loggedInUserDetails}/>
+        <Spacer/>
+        <STATIC_TILE navigation={navigation} item={federationActualData.federationOfficer7} designation={'Federation Officer 7'} BOD_POSITION_ID={22} FEDERATION_ID={FED_ID}  loggedInUserDetails={loggedInUserDetails}/>
+        <Spacer/>
+        <STATIC_TILE navigation={navigation} item={federationActualData.federationOfficer8} designation={'Federation Officer 8'} BOD_POSITION_ID={23} FEDERATION_ID={FED_ID}  loggedInUserDetails={loggedInUserDetails}/>
+        <Spacer/>
+        <STATIC_TILE navigation={navigation} item={federationActualData.federationOfficer9} designation={'Federation Officer 9'} BOD_POSITION_ID={24} FEDERATION_ID={FED_ID}  loggedInUserDetails={loggedInUserDetails}/>
+        <Spacer/>
+        <STATIC_TILE navigation={navigation} item={federationActualData.federationOfficer10} designation={'Federation Officer 10'} BOD_POSITION_ID={25} FEDERATION_ID={FED_ID}  loggedInUserDetails={loggedInUserDetails}/>
+        <Spacer/>
+        <STATIC_TILE navigation={navigation} item={federationActualData.federationOfficer11} designation={'Federation Officer 11'} BOD_POSITION_ID={26} FEDERATION_ID={FED_ID}  loggedInUserDetails={loggedInUserDetails}/>
+        <Spacer/>
+        <STATIC_TILE navigation={navigation} item={federationActualData.federationOfficer12} designation={'Federation Officer 12'} BOD_POSITION_ID={27} FEDERATION_ID={FED_ID}  loggedInUserDetails={loggedInUserDetails}/>
+        <Spacer/>
+        <STATIC_TILE navigation={navigation} item={federationActualData.federationOfficer13} designation={'Federation Officer 13'} BOD_POSITION_ID={28} FEDERATION_ID={FED_ID}  loggedInUserDetails={loggedInUserDetails}/>
+        <Spacer/>
+        <STATIC_TILE navigation={navigation} item={federationActualData.federationOfficer14} designation={'Federation Officer 14'} BOD_POSITION_ID={29} FEDERATION_ID={FED_ID}  loggedInUserDetails={loggedInUserDetails}/>
+        <Spacer/>
+        <STATIC_TILE navigation={navigation} item={federationActualData.federationOfficer15} designation={'Federation Officer 15'} BOD_POSITION_ID={30} FEDERATION_ID={FED_ID}  loggedInUserDetails={loggedInUserDetails}/>
+        </>
+
+      )}
 
 
 
 
-                  navigation.navigate('AddMemberInCouncil', {
-                    BOD_POSITION_ID: item.BOD_POSITION_ID,
-                    UNIT_ID: selectedBOD[getIdOfArray(item.BOD_DESIGNATION)]?.UNIT_ID == undefined ? -1 :  selectedBOD[getIdOfArray(item.BOD_DESIGNATION)].UNIT_ID,
-                    FED_ID,
-                    TYPE: 'FED_HIGHER_AUTH',
-                    BOD_TYPE: item.BOD_DESIGNATION,
-                  })
-                }
-              }
-              style={styles.manageBtnStyle}>
-              <Text style={{fontFamily: 'Poppins-Regular'}}>Manage</Text>
-            </TouchableOpacity>
-          </View>
-            ))}
 
-          {unitMaster.unit1Director != null && (
+
+
             <UnitBodStaticTile
               UPPER_TILE_ID={1}
               FED_ID={FED_ID}
-              item={unitMaster.unit1Director}
+              item={federationActualData.unitDirector1}
               navigation={navigation}
               UNIT_ID={4}
+              loggedInUserDetails={loggedInUserDetails}
             />
-          )}
-          {unitMaster.unit2Director != null && (
             <UnitBodStaticTile
               UPPER_TILE_ID={2}
               FED_ID={FED_ID}
-              item={unitMaster.unit2Director}
+              item={federationActualData.unitDirector2}
               navigation={navigation}
               UNIT_ID={5}
+              loggedInUserDetails={loggedInUserDetails}
             />
-          )}
-          {unitMaster.unit3Director != null && (
             <UnitBodStaticTile
               UPPER_TILE_ID={3}
               FED_ID={FED_ID}
-              item={unitMaster.unit3Director}
+              item={federationActualData.unitDirector3}
               navigation={navigation}
               UNIT_ID={6}
+              loggedInUserDetails={loggedInUserDetails}
             />
-          )}
-          {unitMaster.unit4Director != null && (
             <UnitBodStaticTile
               UPPER_TILE_ID={4}
               FED_ID={FED_ID}
-              item={unitMaster.unit4Director}
+              item={federationActualData.unitDirector4}
               navigation={navigation}
               UNIT_ID={7}
+              loggedInUserDetails={loggedInUserDetails}
             />
-          )}
-          {unitMaster.unit5Director != null && (
             <UnitBodStaticTile
               UPPER_TILE_ID={5}
               FED_ID={FED_ID}
-              item={unitMaster.unit5Director}
+              item={federationActualData.unitDirector5}
               navigation={navigation}
               UNIT_ID={8}
+              loggedInUserDetails={loggedInUserDetails}
             />
-          )}
-          {unitMaster.unit6Director != null && (
             <UnitBodStaticTile
               UPPER_TILE_ID={6}
               FED_ID={FED_ID}
-              item={unitMaster.unit6Director}
+              item={federationActualData.unitDirector6}
               navigation={navigation}
               UNIT_ID={9}
+              loggedInUserDetails={loggedInUserDetails}
             />
-          )}
-          {unitMaster.unit7Director != null && (
             <UnitBodStaticTile
               UPPER_TILE_ID={7}
               FED_ID={FED_ID}
-              item={unitMaster.unit7Director}
+              item={federationActualData.unitDirector7}
               navigation={navigation}
               UNIT_ID={10}
+              loggedInUserDetails={loggedInUserDetails}
             />
-          )}
-          {unitMaster.unit8Director != null && (
             <UnitBodStaticTile
               UPPER_TILE_ID={8}
               FED_ID={FED_ID}
-              item={unitMaster.unit8Director}
+              item={federationActualData.unitDirector8}
               navigation={navigation}
               UNIT_ID={11}
+              loggedInUserDetails={loggedInUserDetails}
             />
-          )}
-          {unitMaster.unit9Director != null && (
             <UnitBodStaticTile
               UPPER_TILE_ID={9}
               FED_ID={FED_ID}
-              item={unitMaster.unit9Director}
+              item={federationActualData.unitDirector9}
               navigation={navigation}
               UNIT_ID={12}
+              loggedInUserDetails={loggedInUserDetails}
             />
-          )}
-          {unitMaster.unit10Director != null && (
             <UnitBodStaticTile
               UPPER_TILE_ID={10}
-              item={unitMaster.unit10Director}
+              item={federationActualData.unitDirector10}
               UNIT_ID={13}
               navigation={navigation}
               FED_ID={FED_ID}
+              loggedInUserDetails={loggedInUserDetails}
             />
-          )}
-          {unitMaster.unit11Director != null && (
+    
+
             <UnitBodStaticTile
               UPPER_TILE_ID={11}
-              item={unitMaster.unit11Director}
+              item={federationActualData.unitDirector11}
               UNIT_ID={14}
               navigation={navigation}
               FED_ID={FED_ID}
+              loggedInUserDetails={loggedInUserDetails}
             />
-          )}
-          {unitMaster.unit12Director != null && (
+  
+   
             <UnitBodStaticTile
               UPPER_TILE_ID={12}
-              item={unitMaster.unit12Director}
+              item={federationActualData.unitDirector12}
               UNIT_ID={15}
               navigation={navigation}
               FED_ID={FED_ID}
+              loggedInUserDetails={loggedInUserDetails}
             />
-          )}
-          {unitMaster.unit13Director != null && (
+      
+    
             <UnitBodStaticTile
               UPPER_TILE_ID={13}
-              item={unitMaster.unit13Director}
+              item={federationActualData.unitDirector13}
               UNIT_ID={16}
               navigation={navigation}
               FED_ID={FED_ID}
+              loggedInUserDetails={loggedInUserDetails}
             />
-          )}
-          {unitMaster.unit14Director != null && (
+      
+      
             <UnitBodStaticTile
               UPPER_TILE_ID={14}
-              item={unitMaster.unit14Director}
+              item={federationActualData.unitDirector14}
               UNIT_ID={17}
               navigation={navigation}
               FED_ID={FED_ID}
+              loggedInUserDetails={loggedInUserDetails}
             />
-          )}
+          
 
 
 

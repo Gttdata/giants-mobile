@@ -3,7 +3,11 @@ import React, {useCallback, useState} from 'react';
 import Header2 from '../../components/Header2';
 import {ScrollView} from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
-import {BORDER_RADIUS, PLACEHOLDER_TEXT_COLOR, PRIMARY_TEXT_COLOR} from '../../constants/Constants';
+import {
+  BORDER_RADIUS,
+  PLACEHOLDER_TEXT_COLOR,
+  PRIMARY_TEXT_COLOR,
+} from '../../constants/Constants';
 import {ActivityIndicator} from 'react-native';
 import {TouchableOpacity} from 'react-native';
 import moment from 'moment';
@@ -12,6 +16,7 @@ import {toast} from '../../global/GlobalFunctions';
 import {apiCallPost} from '../../services/Services';
 import ImagePicker from 'react-native-image-crop-picker';
 import {Modal} from 'react-native';
+import { Editor2 } from '../circulars';
 
 const Spacer = () => <View style={{height: 14}} />;
 
@@ -27,31 +32,33 @@ const CreateMeet = ({navigation, onClose, _getMeetings}) => {
 
   const [showUpdateBtn, setShowUpdateBtn] = useState(true);
 
+  const [subject,setSubject] = useState('');
+  const [subjectModal, setSubjectModal] = useState(false);
+
+  const [agenda,setAgenda] = useState('');
+  const [agendaModal, setAgendaModal] = useState(false);
+
   const [dateData, setDateData] = useState({
     date: false,
     fromTime: false,
     toTime: false,
   });
 
-
   const _addMeetHandler = async () => {
+    //     let sampleObj = {
+    //       FROM_TIME: meetData.fromTime.toLocaleString('en-IN', {hour12: false,    hour: '2-digit',
+    //       minute: '2-digit',
+    //       second: '2-digit',}),
+    //       TO_TIME: meetData.toTime.toLocaleString('en-IN', {hour12: false,    hour: '2-digit',
+    //       minute: '2-digit',
+    //       second: '2-digit',}),
+    //     }
 
-//     let sampleObj = {
-//       FROM_TIME: meetData.fromTime.toLocaleString('en-IN', {hour12: false,    hour: '2-digit',
-//       minute: '2-digit',
-//       second: '2-digit',}),
-//       TO_TIME: meetData.toTime.toLocaleString('en-IN', {hour12: false,    hour: '2-digit',
-//       minute: '2-digit',
-//       second: '2-digit',}),
-//     }
+    //     console.log("fromtime local",meetData.fromTime.toLocaleString());
+    //     console.log("fromtime local",meetData.toTime.toLocaleString());
 
-//     console.log("fromtime local",meetData.fromTime.toLocaleString());
-//     console.log("fromtime local",meetData.toTime.toLocaleString());
-
-// console.log("sample log", sampleObj);
-//     return
-
-
+    // console.log("sample log", sampleObj);
+    //     return
 
     try {
       setShowUpdateBtn(false);
@@ -67,7 +74,7 @@ const CreateMeet = ({navigation, onClose, _getMeetings}) => {
       } else if (meetData.subjet === '') {
         toast('Please Enter Subject');
         return;
-      } else if (meetData.agenda === '') {
+      } else if (agenda === '') {
         toast('Please Enter Agenda');
         return;
       }
@@ -76,9 +83,13 @@ const CreateMeet = ({navigation, onClose, _getMeetings}) => {
 
       // 👇️ 1/27/2022, 13:18:22
       console.log('below is the answer');
-      console.log(meetData.fromTime.toLocaleString('en-IN', {hour12: false,    hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',}),
+      console.log(
+        meetData.fromTime.toLocaleString('en-IN', {
+          hour12: false,
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        }),
       );
 
       // return;
@@ -90,15 +101,21 @@ const CreateMeet = ({navigation, onClose, _getMeetings}) => {
 
       let body = {
         DATE: moment(meetData.date).format('YYYY-MM-DD'),
-        FROM_TIME: meetData.fromTime.toLocaleString('en-IN', {hour12: false,    hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',}),
-        TO_TIME: meetData.toTime.toLocaleString('en-IN', {hour12: false,    hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',}),
+        FROM_TIME: meetData.fromTime.toLocaleString('en-IN', {
+          hour12: false,
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        }),
+        TO_TIME: meetData.toTime.toLocaleString('en-IN', {
+          hour12: false,
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        }),
         MEETING_NUMBER: '',
         MEETING_SUB: meetData.subjet,
-        AGENDA: meetData.agenda,
+        AGENDA: agenda,
         CLIENT_ID: 1,
         CREATOR_ID: global.userID,
         PDF1: ' ',
@@ -116,7 +133,7 @@ const CreateMeet = ({navigation, onClose, _getMeetings}) => {
 
       console.log('\n\n\n\nbody of create meet', body);
 
-      // return;
+      return;
       let res = await apiCallPost('api/groupMeeting/createMeeting', body);
 
       // console.log('', );
@@ -140,6 +157,22 @@ const CreateMeet = ({navigation, onClose, _getMeetings}) => {
     <Modal visible={true} onRequestClose={onClose}>
       <View style={{flex: 1, backgroundColor: '#FAFAFA'}}>
         <Header2 title="Add Meeting" onBack={onClose} />
+
+        {/* {subjectModal && (
+          <Editor2
+            description={subject}
+            setDescription={setSubject}
+            onClose={() => setSubjectModal(false)}
+          />
+        )} */}
+
+        {agendaModal && (
+          <Editor2
+            description={agenda}
+            setDescription={setAgenda}
+            onClose={() => setAgendaModal(false)}
+          />
+        )}
 
         <ScrollView contentContainerStyle={{padding: 10}}>
           <View style={{flexDirection: 'row'}}>
@@ -174,7 +207,7 @@ const CreateMeet = ({navigation, onClose, _getMeetings}) => {
                   placeholder="Enter Venue"
                   placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
                   value={meetData.venue}
-                  style={{flex: 1, backgroundColor: '#fff',  color: '#000'}}
+                  style={{flex: 1, backgroundColor: '#fff', color: '#000'}}
                 />
               </View>
             </View>
@@ -255,14 +288,41 @@ const CreateMeet = ({navigation, onClose, _getMeetings}) => {
                 borderRadius: BORDER_RADIUS,
                 paddingHorizontal: 10,
                 textAlignVertical: 'top',
-                color: '#000'
+                color: '#000',
               }}
             />
           </View>
 
+          {/* <View>
+            <Text style={styles.textLableStyle}>Meeting Subject</Text>
+
+            <View style={{flexDirection: 'row'}}>
+              <TouchableOpacity
+                onPress={() => {
+                  setSubjectModal(true);
+                }}
+                style={{
+                  backgroundColor: '#1890ff',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  padding: 10,
+                  borderRadius: BORDER_RADIUS,
+                }}>
+                <Text
+                  style={{
+                    color: '#fff',
+                    fontFamily: 'Poppins-Regular',
+                    fontSize: 12,
+                  }}>
+                    Subject
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View> */}
+
           <Spacer />
 
-          <View>
+          {/* <View>
             <Text style={styles.textLableStyle}>Meeting Agenda</Text>
             <TextInput
               value={meetData.agenda}
@@ -283,10 +343,39 @@ const CreateMeet = ({navigation, onClose, _getMeetings}) => {
                 borderRadius: BORDER_RADIUS,
                 textAlignVertical: 'top',
                 paddingHorizontal: 10,
-                color: '#000'
+                color: '#000',
               }}
             />
+          </View> */}
+
+
+          <View>
+            <Text style={styles.textLableStyle}>Meeting Agenda</Text>
+
+            <View style={{flexDirection: 'row'}}>
+              <TouchableOpacity
+                onPress={() => {
+                  setAgendaModal(true);
+                }}
+                style={{
+                  backgroundColor: '#1890ff',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  padding: 10,
+                  borderRadius: BORDER_RADIUS,
+                }}>
+                <Text
+                  style={{
+                    color: '#fff',
+                    fontFamily: 'Poppins-Regular',
+                    fontSize: 12,
+                  }}>
+                    Agenda
+                </Text>
+              </TouchableOpacity>
+            </View>
           </View>
+
         </ScrollView>
 
         <View style={styles.bottomViewStyle}>
@@ -342,9 +431,9 @@ const CreateMeet = ({navigation, onClose, _getMeetings}) => {
                 setDateData({...dateData, fromTime: false});
                 return;
               }
-              console.log("\n\n\n\nroot cause",selectedDate.toLocaleString());
-              console.log(moment(selectedDate).format('h:mm A'))
-              console.log(moment(selectedDate).format('hh:mm:ss'))
+              console.log('\n\n\n\nroot cause', selectedDate.toLocaleString());
+              console.log(moment(selectedDate).format('h:mm A'));
+              console.log(moment(selectedDate).format('hh:mm:ss'));
               setDateData({...dateData, fromTime: false});
               setMeetData({...meetData, fromTime: selectedDate});
             }}
@@ -400,7 +489,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     paddingHorizontal: 7,
   },
-  textLableStyle: {fontFamily: 'Poppins-Medium', fontSize: 14, color : PRIMARY_TEXT_COLOR},
+  textLableStyle: {
+    fontFamily: 'Poppins-Medium',
+    fontSize: 14,
+    color: PRIMARY_TEXT_COLOR,
+  },
   bottomViewStyle: {
     height: 60,
     width: '100%',

@@ -48,19 +48,17 @@ import EventFilter from './EventFilter';
 import PlusBtn from '../../components/PlusBtn';
 import DeviceInfo from 'react-native-device-info';
 import LikedMember from './LikedMember';
-
+import ReadText2 from '../../components/ReadText2';
+import ReadText from '../../components/ReadText';
+import ReadMoreComp from './ReadMoreComp';
+import {MathJaxSvg} from 'react-native-mathjax-html-to-svg';
+import MathJax from 'react-native-mathjax';
+import RenderItem from './RenderItem';
 
 // const PAGE_SIZE = 5;
 
-
-
-
-
-
 const Events = ({navigation}) => {
   const flatRef = useRef();
-
-
 
   //below states are for filter
   const [date, setDate] = useState({
@@ -109,9 +107,6 @@ const Events = ({navigation}) => {
 
   const [loaderAct, setLoaderAct] = useState(false);
 
-
-
-
   useEffect(() => {
     console.log('in effect event');
     const unsubscribe = navigation.addListener('blur', () => {
@@ -149,7 +144,6 @@ const Events = ({navigation}) => {
     // navigation.navigate('CreateEvent_Stack');
     setCreateMeetingModal(true);
   };
-
 
   const onRefresh = () => {
     // console.log("refreshing called");
@@ -620,6 +614,9 @@ const Events = ({navigation}) => {
     }
   };
 
+  const render = useCallback(({item, index}) => (
+    <RenderItem item={item} index={index} navigation={navigation} renderText={renderText}  downloadViewFile={downloadViewFile} setLikeModal={setLikeModal} _likeButtonPressed={_likeButtonPressed} setCommentModal={setCommentModal} setImageView={setImageView} />
+  ),[eventData])
 
   const _renderItem = useCallback(
     ({item, index}) => (
@@ -637,8 +634,7 @@ const Events = ({navigation}) => {
             marginBottom: 2,
           }}>
           <Text style={styles.eventTitleStyle}>{item.PROJECT_NAME}</Text>
-          {item.STATUS === 'P' &&
-          (global.userID == item.CREATOR_ID) ? (
+          {item.STATUS === 'P' && global.userID == item.CREATOR_ID ? (
             <Feather
               onPress={() => {
                 navigation.navigate('EditEvent_Stack', {
@@ -653,7 +649,6 @@ const Events = ({navigation}) => {
             />
           ) : null}
         </View>
-
         {/* Time, Venue Details */}
         <View style={{marginBottom: 2}}>
           <View style={{flexDirection: 'row', alignItems: 'center'}}>
@@ -665,7 +660,6 @@ const Events = ({navigation}) => {
             </Text>
           </View>
         </View>
-
         {/* Orginized by and unique no */}
         <View
           style={{
@@ -689,12 +683,10 @@ const Events = ({navigation}) => {
           </Text>
         </View>
 
-        <Text style={[styles.detailTextStyle, {marginBottom: 10}]}>
-          {item.DETAILS}
-        </Text>
-
-        {/* Image */}
-
+        {/* <ReadText2 text={item.DETAILS}  /> */}
+        <ReadText text={item.DETAILS}  />
+        {/* <ReadMoreComp data={item.DETAILS}  /> */}
+      
         {item.PHOTO1.trim() != '' ? (
           <TouchableOpacity
             onPress={() => {
@@ -778,7 +770,6 @@ const Events = ({navigation}) => {
         ) : (
           ''
         )}
-
         {/* HashTags */}
         <View
           style={{
@@ -790,7 +781,6 @@ const Events = ({navigation}) => {
           }}>
           {renderText(item.HASHTAGS)}
         </View>
-
         {/* Responses */}
         <View
           style={{
@@ -804,17 +794,18 @@ const Events = ({navigation}) => {
                 flexDirection: 'row',
               }}
               delayLongPress={160}
-              onLongPress={()=> {setLikeModal({visible: true, ID: item.ID})}}
+              onLongPress={() => {
+                setLikeModal({visible: true, ID: item.ID});
+              }}
               onPress={() => {
                 _likeButtonPressed(item);
               }}>
-                
-                {item.LIKE_STATUS === 1 ? (
-                  <AntDesign name="like1" size={18} color="#47A7FF" />
-                ) : (
-                  <AntDesign name="like2" size={18} color="#a9a9a9" />
-                )}
-              
+              {item.LIKE_STATUS === 1 ? (
+                <AntDesign name="like1" size={18} color="#47A7FF" />
+              ) : (
+                <AntDesign name="like2" size={18} color="#a9a9a9" />
+              )}
+
               <Text style={[styles.svgBtnTextStyle, {paddingLeft: 4}]}>
                 {item.LIKE_COUNT}
               </Text>
@@ -840,8 +831,7 @@ const Events = ({navigation}) => {
             </TouchableOpacity>
           </View>
 
-          {item.STATUS == 'P' &&
-          (global.userID == item.CREATOR_ID) ? (
+          {item.STATUS == 'P' && global.userID == item.CREATOR_ID ? (
             <TouchableOpacity
               onPress={() =>
                 navigation.navigate('UploadDetailsEvent_Stack', {
@@ -856,7 +846,12 @@ const Events = ({navigation}) => {
                 color="rgba(0,0,0,0.65)"
                 style={{paddingRight: 5}}
               />
-              <Text style={{fontFamily: 'Poppins-Regular', fontSize: 12, color: TIRNARY_TEXT_COLOR}}>
+              <Text
+                style={{
+                  fontFamily: 'Poppins-Regular',
+                  fontSize: 12,
+                  color: TIRNARY_TEXT_COLOR,
+                }}>
                 Upload Details
               </Text>
             </TouchableOpacity>
@@ -1292,7 +1287,12 @@ const Events = ({navigation}) => {
         <SubHeader title="Events" onPress={() => setCreateMeetingModal(true)} /> 
       ) : null} */}
 
-{likeModal.visible && <LikedMember ID={likeModal.ID} onClose={() => setLikeModal({visible: false, ID: -1})}/>}
+        {likeModal.visible && (
+          <LikedMember
+            ID={likeModal.ID}
+            onClose={() => setLikeModal({visible: false, ID: -1})}
+          />
+        )}
 
         <View style={{paddingHorizontal: 10, paddingTop: 10}}>
           <View style={styles.containerViewStyle}>
@@ -1332,7 +1332,13 @@ const Events = ({navigation}) => {
                     setSearchState({...searchState, searchInput: e});
                     // onSearch(e);
                   }}
-                  style={{flex: 1, backgroundColor: '#fff', fontFamily: 'Poppins-Regular', color: '#000', fontSize: 12}}
+                  style={{
+                    flex: 1,
+                    backgroundColor: '#fff',
+                    fontFamily: 'Poppins-Regular',
+                    color: '#000',
+                    fontSize: 12,
+                  }}
                 />
                 <AntDesign
                   onPress={() => {
@@ -1383,44 +1389,41 @@ const Events = ({navigation}) => {
 
       {/* Text Renderer   */}
       {(searchState.searchText.length >= 1 ||
-                  selectedGroups.length >= 1 ||
-                  selectedUnits.length >= 1 ||
-                  selectedFed.length >= 1 ||
-                  selectedVenues.length >= 1 ||
-                  selectedHashtags.length >= 1) && (
-                  <View
-                    style={{
-                      borderWidth: 0.7,
-                      borderColor: BOX_BORDER_COLOR,
-                      marginHorizontal: 10,
-                      borderRadius: BORDER_RADIUS,
-                      paddingTop: 4,
-                      marginTop: 7,
-                      overflow: 'hidden',
-                      backgroundColor: '#fff',
-                    }}>
-                    <ScrollView
-                      style={{maxHeight: deviceHeight * 0.15}}
-                      contentContainerStyle={{
-                        flexDirection: 'row',
-                        overflow: 'hidden',
-                        flexWrap: 'wrap',
-                        backgroundColor: '#fff',
-                        borderRadius: BORDER_RADIUS,
-                      }}>
-                      {/* {searchTextViewRenderer(searchState.searchText)} */}
-                      {searchTextViewRenderer(searchState.searchText)}
-                      {filterGroupTextViewRenderer(selectedGroups)}
-                      {filterUnitTextViewRenderer(selectedUnits)}
-                      {filterFedTextViewRenderer(selectedFed)}
-                      {filterVenueTextViewRenderer(selectedVenues)}
-                      {filterHashtagsTextViewRenderer(selectedHashtags)}
-                    </ScrollView>
-                  </View>
-                )}
-
-
-
+        selectedGroups.length >= 1 ||
+        selectedUnits.length >= 1 ||
+        selectedFed.length >= 1 ||
+        selectedVenues.length >= 1 ||
+        selectedHashtags.length >= 1) && (
+        <View
+          style={{
+            borderWidth: 0.7,
+            borderColor: BOX_BORDER_COLOR,
+            marginHorizontal: 10,
+            borderRadius: BORDER_RADIUS,
+            paddingTop: 4,
+            marginTop: 7,
+            overflow: 'hidden',
+            backgroundColor: '#fff',
+          }}>
+          <ScrollView
+            style={{maxHeight: deviceHeight * 0.15}}
+            contentContainerStyle={{
+              flexDirection: 'row',
+              overflow: 'hidden',
+              flexWrap: 'wrap',
+              backgroundColor: '#fff',
+              borderRadius: BORDER_RADIUS,
+            }}>
+            {/* {searchTextViewRenderer(searchState.searchText)} */}
+            {searchTextViewRenderer(searchState.searchText)}
+            {filterGroupTextViewRenderer(selectedGroups)}
+            {filterUnitTextViewRenderer(selectedUnits)}
+            {filterFedTextViewRenderer(selectedFed)}
+            {filterVenueTextViewRenderer(selectedVenues)}
+            {filterHashtagsTextViewRenderer(selectedHashtags)}
+          </ScrollView>
+        </View>
+      )}
 
       {commentModal.visible && (
         <EventComment
@@ -1469,7 +1472,8 @@ const Events = ({navigation}) => {
             refreshControl={
               <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
             }
-            renderItem={_renderItem}
+            // renderItem={_renderItem}
+             renderItem={render}
           />
         )}
       </View>
@@ -1509,7 +1513,7 @@ const Events = ({navigation}) => {
         </Animated.View>
       ) : null} */}
       {global.memberRole != 'Member' ? (
-          <PlusBtn onPress={_createEventHandler} />
+        <PlusBtn onPress={_createEventHandler} />
       ) : null}
 
       {createEventModal && (

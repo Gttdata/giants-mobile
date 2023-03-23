@@ -7,7 +7,9 @@ import federationCouncilEssentials from './features/federationCouncilEssentials'
 import loginStateSlice from './features/loginStateSlice'
 import shouldRefreshSlice from './features/shouldRefreshSlice'
 import userDataSlice from './features/userDataSlice'
-
+import unitReducer from './features/unit/unit_BOD_data';
+import groupReducer from './features/group/group_BOD_data';
+import federationReducer from './features/federation/federation_BOD_data';
 // import { userDataSlice } from './features/userDataSlice'
 
 const serializableMiddleware = createSerializableStateInvariantMiddleware({
@@ -21,6 +23,9 @@ export const store = configureStore({
     user: userDataSlice,
     should: shouldRefreshSlice,
     community: communitySlice,
+    unit: unitReducer,
+    group: groupReducer,
+    federation: federationReducer,
     // fedCouncil: federationCouncilEssentials,
     // middleware: curryGetDefaultMiddleware => curryGetDefaultMiddleware({
     //   serializableCheck: false

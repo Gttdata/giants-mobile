@@ -82,18 +82,33 @@ const AntDesignDATA = [
 ];
 
 const Drawer = ({navigation, onClose, setModalVisible}) => {
-  const animValue = useRef(new Animated.Value(-300)).current;
+  const animValue = useRef(new Animated.Value(-400)).current;
   const [loader, setLoader] = useState(false);
   const dispatch = useDispatch();
 
   const state1 = useSelector(state => state.user.drawerDetails);
+  const reduxProfilePhoto = useSelector(state => state.user.profilePhoto);
   let par = JSON.parse(state1);
+  console.log('profilePhoto',reduxProfilePhoto);
   console.log('redux drawerdetails0000', par[0]);
   console.log('redux drawerdetails0000', typeof par);
 
+  const [roleName, setRoleName] = useState('');
+
   useEffect(() => {
+    // getRoleName();
     slideIn();
   }, []);
+
+  const getRoleName = async () => {
+    let res = await AsyncStorage.getItem('COOKIE');
+    if(res){
+      let a = JSON.parse(res);
+      setRoleName(a.ROLE_NAME);
+    }
+  }
+
+  console.log('roleName',roleName);
 
   const storeData = async (value) => {
     try {
@@ -147,7 +162,7 @@ const Drawer = ({navigation, onClose, setModalVisible}) => {
 
   const slideOut = () => {
     Animated.timing(animValue, {
-      toValue: -300,
+      toValue: -400,
       duration: 200,
       useNativeDriver: true,
     }).start(({finished}) => {
@@ -194,12 +209,12 @@ const Drawer = ({navigation, onClose, setModalVisible}) => {
               source={
                 par[0].PROFILE_IMAGE
                   ? {
-                      uri: `${BASE_URL}static/profileImage/${par[0].PROFILE_IMAGE}`,
+                      uri: `${BASE_URL}static/profileImage/${reduxProfilePhoto}`,
                     }
                   : require('../assets/user_avatar.jpg')
               }
               style={{height: 100, width: 100, borderRadius: 50,  marginTop: 5,}}
-              resizeMode="contain"
+              // resizeMode="contain" 
             />
             <Text
               style={{

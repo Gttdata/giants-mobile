@@ -1,5 +1,7 @@
 import { BASE_URL, APIKEY, APPLICATION_KEY } from "../constants/Constants";
+import { Image } from 'react-native-compressor';
 import DeviceInfo from 'react-native-device-info';
+
 
 
 // const APIKEY = 'pkrLPJOEb8jm1s8BugCa7B5DVaslvTUM';
@@ -20,7 +22,7 @@ export const apiCallPost = async (apiName, body) => {
 
     const url = BASE_URL + apiName;
     console.log("url",url);
-    console.log("headers",headers);
+    // console.log("headers",headers);
     console.log("body",body);
 
     const response = await fetch(url , {
@@ -47,8 +49,8 @@ export const apiCallPut = async (apiName, body) => {
     }
 
     const url = BASE_URL + apiName;
-    console.log("url",url);
-    console.log("body",body);
+    // console.log("url",url);
+    // console.log("body",body);
 
     const response = await fetch(url , {
         method: 'PUT',
@@ -93,8 +95,8 @@ export async function apiUploadImage(file, fileName, routeName) {
     // let url = 'http://192.168.29.104:4480/' + 'upload/' + routeName + ''
     // let url = BASE_URL + 'upload/' + routeName + '';
     let url = '192.168.29.102:4480/' + 'upload/' + routeName + ''
-    console.log("\n\nurl of upload images",url);
-    console.log("formDataffffffffffffff",formData);
+    // console.log("\n\nurl of upload images",url);
+    // console.log("formDataffffffffffffff",formData);
       let response = await fetch(url, {
         method: 'POST',
         headers: headers,
@@ -189,13 +191,36 @@ export const apiUploadImagination = async (apiName, file) => {
   console.log("name",name);
   console.log("uri",file.path);
 
+  //do here the compression
+  const result = await Image.compress(file.path, {
+    maxWidth: 900,
+    maxHeight: 1200,
+    quality: 0.8,
+  });
 
+  console.log('\n\n\n\nCompressed image',result);
+  console.log('Compressed image',result);
+  console.log('Compressed image',result);
+  console.log('file path',file.path);
+  console.log('Compressed image',result);
+  console.log('Compressed image',result);
+  console.log('Compressed image',result);
 
   // try {
     const imageData = new FormData();
 
-  imageData.append("Image",{
+  imageData.append("originalImage",{
     uri: file.path,
+    name: name ,
+    // name : fileName, originalImage
+    type: file.mime,
+
+
+
+  });
+
+  imageData.append("Image",{
+    uri: result,
     name: name ,
     // name : fileName, originalImage
     type: file.mime,

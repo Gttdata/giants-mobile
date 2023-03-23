@@ -5,29 +5,41 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  TouchableOpacity,
   View,
+  Linking,
+  RefreshControl
 } from 'react-native';
+import email from 'react-native-email'
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import Header2 from '../../../components/Header2';
 import Feather from 'react-native-vector-icons/Feather';
 import AntDesign from 'react-native-vector-icons/AntDesign';
-import Ionicons from 'react-native-vector-icons/Ionicons';
+import Ionicons from 'react-native-vector-icons/Ionicons'; 
 import {apiCallPost} from '../../../services/Services';
 import {
   BASE_URL,
   BORDER_RADIUS,
   deviceHeight,
   deviceWidth,
+  PLACEHOLDER_TEXT_COLOR,
   PRIMARY_COLOR,
+  PRIMARY_TEXT_COLOR,
   SECONDARY_COLOR,
+  SECONDARY_TEXT_COLOR,
 } from '../../../constants/Constants';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
+import FontAwesome from 'react-native-vector-icons/FontAwesome5';
 import Entypo from 'react-native-vector-icons/Entypo';
 import PlusBtn from '../../../components/PlusBtn';
-import {RefreshControl} from 'react-native';
 import FullScreenLoader from '../../../components/FullScreenLoader';
 import {useSelector} from 'react-redux';
 import Fontisto from 'react-native-vector-icons/Fontisto';
+import call from 'react-native-phone-call';
+import CreateMember from './CreateMember';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {useFocusEffect} from '@react-navigation/native';
+import PaymentDetails from './PaymentDetails';
 
 const PAGE_SIZE = 10;
 
@@ -42,15 +54,47 @@ const Members = ({navigation, route}) => {
   const lastPageIndexRef = useRef(4);
   const isLoadingRef = useRef(false);
 
+  const [createMemberModal, setCreateMemberModal] = useState(false);
+
+  const [loggedInUserDetails, setLoggedInUserDetails] = useState({});
+
   const [footerLoader, setFooterLoader] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+
+  const [paymentDetailsModal, setPaymentDetailsModal] = useState({
+    visible: false,
+    ID: null,
+    NAME: '',
+  });
 
   const count = useSelector(state => state.community);
   console.log('\n\ncount in members', count);
 
-  useEffect(() => {
-    getMembers();
-  }, []);
+  // useEffect(() => {
+  //   getUserDetails();
+  //   getMembers();
+  // }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      console.log('\n\n\n\nin focus');
+      getUserDetails();
+      getMembers();
+    }, []),
+  );
+
+  const getUserDetails = async () => {
+    const res = await AsyncStorage.getItem('COOKIE');
+    // console.log("\n\n\n\n\n\nresssss",res);
+    // console.log("resssss",res);
+    // console.log("resssss",res);
+
+    if (res) {
+      let details = await JSON.parse(res);
+      setLoggedInUserDetails(details);
+    }
+    // ("GET_USER", value);
+  };
 
   const getMembers = async searchText => {
     try {
@@ -61,8 +105,19 @@ const Members = ({navigation, route}) => {
       pageIndexRef.current = 1;
       let filter = " AND STATUS=1 AND ACTIVE_STATUS='A'";
 
-      if (route.params?.item?.ID) {
+      if (route.params?.item?.ID && route.params?.fromWhichScreen == 'group') {
         filter = ` AND GROUP_ID=${route.params?.item.ID}`;
+      }
+
+      if (route.params?.item?.ID && route.params?.fromWhichScreen == 'unit') {
+        filter = ` AND UNIT_ID=${route.params?.item.ID}`;
+      }
+
+      if (
+        route.params?.item?.ID &&
+        route.params?.fromWhichScreen == 'federation'
+      ) {
+        filter = ` AND FEDERATION_ID=${route.params?.item.ID}`;
       }
 
       if (searchText) {
@@ -73,7 +128,7 @@ const Members = ({navigation, route}) => {
         pageIndex: 1,
         pageSize: PAGE_SIZE,
         sortKey: 'NAME',
-        sortValue: 'desc',
+        sortValue: 'asc',
       });
       console.log('ressss ', res);
       console.log('ressss code', res.count);
@@ -95,8 +150,19 @@ const Members = ({navigation, route}) => {
     isLoadingRef.current = true;
     let filter = " AND STATUS=1 AND ACTIVE_STATUS='A'";
 
-    if (route.params?.item?.ID) {
+    if (route.params?.item?.ID && route.params?.fromWhichScreen == 'group') {
       filter = ` AND GROUP_ID=${route.params?.item.ID}`;
+    }
+
+    if (route.params?.item?.ID && route.params?.fromWhichScreen == 'unit') {
+      filter = ` AND UNIT_ID=${route.params?.item.ID}`;
+    }
+
+    if (
+      route.params?.item?.ID &&
+      route.params?.fromWhichScreen == 'federation'
+    ) {
+      filter = ` AND FEDERATION_ID=${route.params?.item.ID}`;
     }
 
     if (searchText != '') {
@@ -107,7 +173,7 @@ const Members = ({navigation, route}) => {
       pageIndex: pageIndex,
       pageSize: 10,
       sortKey: 'NAME',
-      sortValue: 'desc',
+      sortValue: 'asc',
     });
 
     setMember([...member, ...res.data]);
@@ -125,25 +191,27 @@ const Members = ({navigation, route}) => {
           justifyContent: 'center',
           alignItems: 'center',
         }}>
-        { searchText.length >= 1 ? null : <ActivityIndicator color={SECONDARY_COLOR} size="large" />}
+        {searchText.length >= 1 ? null : (
+          <ActivityIndicator color={SECONDARY_COLOR} size="large" />
+        )}
       </View>
     ) : (
       <View style={{width: '100%', alignItems: 'flex-end', padding: 20}}>
-        {searchText.length >= 1 ? (
-          null
-        ) :  <FontAwesome5
-        name="arrow-up"
-        size={26}
-        color={PRIMARY_COLOR}
-        style={styles.goToUpBtnStyle}
-        onPress={() =>
-          flatRef.current.scrollToOffset({
-            x: 0,
-            y: 0,
-            animated: false,
-          })
-        }
-      /> }
+        {searchText.length >= 1 ? null : (
+          <FontAwesome5
+            name="arrow-up"
+            size={26}
+            color={PRIMARY_COLOR}
+            style={styles.goToUpBtnStyle}
+            onPress={() =>
+              flatRef.current.scrollToOffset({
+                x: 0,
+                y: 0,
+                animated: false,
+              })
+            }
+          />
+        )}
       </View>
     );
   };
@@ -192,8 +260,13 @@ const Members = ({navigation, route}) => {
     // setMember(res.data);
   };
 
-  console.log('pageIndexRef.current',pageIndexRef.current);
-  console.log('lastPageIndexRef.current',lastPageIndexRef.current);
+  console.log('pageIndexRef.current', pageIndexRef.current);
+  console.log('lastPageIndexRef.current', lastPageIndexRef.current);
+  console.log('loggedInUserDetails', loggedInUserDetails);
+  console.log(
+    'loggedInUserDetails.FEDERATION_ID > 0',
+    loggedInUserDetails.FEDERATION_ID > 0,
+  );
 
   const onEndReached = () => {
     if (pageIndexRef.current >= lastPageIndexRef.current) return;
@@ -203,45 +276,167 @@ const Members = ({navigation, route}) => {
     }
   };
 
+  const sendEmail = async () => {
+    // console.log('email', item);
+    let to = 'sahil@uvtechsoft.com';
+    let subject = 'Subject';
+    let body = 'Body';
+    let cc = 'sahil@uvtechsoft.com';
+    let bcc = 'sahil@uvtechsoft.com';
+    let url = `mailto:${to}`; 
+
+    // Create email link query
+    const query = qs.stringify({
+        subject: subject,
+        body: body,
+        cc: cc,
+        bcc: bcc
+    });
+
+    if (query.length) {
+        // url += `?${query}`;
+        url = `mailto: <sahil@uvtechsoft.com>
+        ?subject=<'We need your feedback'>&
+        body=<'UserName, we need 2 minutes of your time to fill this quick survey [link]'>&`
+        
+    }
+
+    // check if we can use this link
+    const canOpen = await Linking.canOpenURL(url);
+
+    if (!canOpen) {
+        throw new Error('Provided URL can not be handled');
+    }
+
+    return Linking.openURL(url);
+  }
+
   const renderItem = useCallback(
     ({item, index}) => (
       <View
         style={{
-          // borderWidth: 0.7,
-          // borderColor: '#A9A9A9',
           borderRadius: BORDER_RADIUS,
           padding: 10,
           backgroundColor: '#fff',
-          elevation: 7
+          elevation: 7,
         }}>
         {/* Image View */}
         <View
-          style={
-            {
-              flexDirection: 'row',
-              borderBottomColor: '#A9A9A9',
-              justifyContent: 'space-between',
-              borderBottomWidth: 1,
-              paddingBottom: 10,
-              marginBottom: 10,
-            }
-          }>
+          style={{
+            flexDirection: 'row',
+            borderBottomColor: '#A9A9A9',
+            justifyContent: 'space-between',
+            borderBottomWidth: 1,
+            paddingBottom: 10,
+            marginBottom: 10,
+          }}>
           <View
             style={{
               flexDirection: 'row',
               justifyContent: 'space-between',
               paddingBottom: 10,
               marginBottom: 10,
+              flex: 1,
             }}>
-            <Image
-              source={ item.PROFILE_IMAGE == null || item.PROFILE_IMAGE == " " ? require('../../../assets/Avataar.jpg') : {uri: `${BASE_URL}static/profileImage/${item.PROFILE_IMAGE}`}}
-              style={{height: 70, width: 70, borderRadius: 35}}
-            />
+            <View style={{flex: 1}}>
+              <Image
+                source={
+                  item.PROFILE_IMAGE == null || item.PROFILE_IMAGE == ' '
+                    ? require('../../../assets/Avataar.jpg')
+                    : {
+                        uri: `${BASE_URL}static/profileImage/${item.PROFILE_IMAGE}`,
+                      }
+                }
+                style={{height: 70, width: 70, borderRadius: 35}}
+              />
+            </View>
 
-            <View style={{marginLeft: 14}}>
-              <Text style={{fontFamily: 'Poppins-Bold', fontSize: 12}}>
-                {item.NAME}
-              </Text>
+            <View
+              style={{
+                marginLeft: 14,
+                flex: 3.5,
+                overflow: 'hidden',
+                flexWrap: 'wrap',
+                paddingHorizontal: 4,
+              }}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  overflow: 'hidden',
+                  flexWrap: 'wrap',
+                  justifyContent: 'space-between',
+                }}>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    flex: 5,
+                    overflow: 'hidden',
+                    flexWrap: 'wrap',
+                  }}>
+                  <Text style={{fontFamily: 'Poppins-Bold', fontSize: 12, color: PRIMARY_TEXT_COLOR}}>
+                    {item.NAME}
+                  </Text>
+
+                  <Text
+                    style={{
+                      fontFamily: 'Poppins-Bold',
+                      fontSize: 12,
+                      marginLeft: 10,
+                      color: SECONDARY_COLOR,
+                    }}>
+                    {item.MUID_NUMBER}
+                  </Text>
+                </View>
+
+                {/* put here signs */}
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    flex: 1.4,
+                    justifyContent: 'flex-end',
+                  }}>
+                  { global.userID == item.ID || (loggedInUserDetails.FEDERATION_ID > 0 &&
+                    loggedInUserDetails.FEDERATION_ID == item.FEDERATION_ID) ||
+                  loggedInUserDetails.UNIT_ID == item.UNIT_ID ||
+                  loggedInUserDetails.GROUP_ID == item.GROUP_ID ||
+                  loggedInUserDetails.ROLE_ID == 59 ||
+                  loggedInUserDetails.ROLE_ID == 60 ||
+                  loggedInUserDetails.ROLE_ID == 61 ? (
+                    <Feather
+                      onPress={() => {
+                        navigation.navigate('CommunityEditMember', {item});
+                        //     *ngIf="((federationID > 0) && (federationID == data.FEDERATION_ID)) || (unitID == data.UNIT_ID) || (groupID == data.GROUP_ID) || (roleID == 59) || (roleID == 60) || (roleID == 61)"
+                      }}
+                      style={{marginRight: 10, color: '#1890ff'}}
+                      name="edit"
+                      size={20}
+                      // color="#fff"
+                    />
+                  ) : null}
+
+                  {(loggedInUserDetails.FEDERATION_ID > 0 &&
+                    loggedInUserDetails.FEDERATION_ID == item.FEDERATION_ID) ||
+                  loggedInUserDetails.UNIT_ID == item.UNIT_ID ||
+                  loggedInUserDetails.GROUP_ID == item.GROUP_ID ||
+                  loggedInUserDetails.ROLE_ID == 59 ||
+                  loggedInUserDetails.ROLE_ID == 60 ||
+                  loggedInUserDetails.ROLE_ID == 61 ? (
+                    <FontAwesome5
+                      onPress={() => {
+                        setPaymentDetailsModal({
+                          visible: true,
+                          ID: item.ID,
+                          NAME: item.NAME,
+                        });
+                      }}
+                      style={{color: SECONDARY_COLOR}}
+                      name="rupee-sign"
+                      size={20}
+                      // color="#fff"  ngIf="((federationID > 0) && (federationID == data.FEDERATION_ID)) || (unitID == data.UNIT_ID) || (groupID == data.GROUP_ID) || (roleID == 59) || (roleID == 60) || (roleID == 61)"
+                    />
+                  ) : null}
+                </View>
+              </View>
 
               <View style={{flexDirection: 'row'}}>
                 <Fontisto
@@ -255,6 +450,7 @@ const Members = ({navigation, route}) => {
                     fontFamily: 'Poppins-SemiBold',
                     fontSize: 10,
                     paddingLeft: 4,
+                    color: SECONDARY_TEXT_COLOR
                   }}>
                   {item.UNIT_NAME} / {item.GROUP_NAME}
                 </Text>
@@ -268,6 +464,7 @@ const Members = ({navigation, route}) => {
                       fontFamily: 'Poppins-Regular',
                       fontSize: 10,
                       paddingLeft: 4,
+                      color: SECONDARY_TEXT_COLOR
                     }}>
                     {item.ADDRESS1} {item.ADDRESS2}
                   </Text>
@@ -275,37 +472,65 @@ const Members = ({navigation, route}) => {
               )}
 
               {item.MOBILE_NUMBER && (
-                <View style={{flexDirection: 'row'}}>
+                <TouchableOpacity
+                  onPress={() => {
+                    // Check for perfect 10 digit length
+                    if (item?.MOBILE_NUMBER.length != 10) {
+                      alert('Please insert correct contact number');
+                      return;
+                    }
+
+                    const args = {
+                      number: item?.MOBILE_NUMBER,
+                      prompt: true,
+                    };
+                    // Make a call
+                    call(args).catch(console.error);
+                  }}
+                  style={{flexDirection: 'row'}}>
                   <Entypo name="mobile" size={14} color="#FF7A7A" />
                   <Text
                     style={{
                       fontFamily: 'Poppins-Regular',
                       fontSize: 10,
                       paddingLeft: 4,
+                      color: SECONDARY_TEXT_COLOR
                     }}>
                     {item.MOBILE_NUMBER}
                   </Text>
-                </View>
+                </TouchableOpacity>
               )}
+
+
+
+              <View
+                style={{
+                  flexDirection: 'row',
+                  overflow: 'hidden',
+                  flexWrap: 'wrap',
+                }}>
+                <Fontisto name="email" size={14} color="#FF7A7A" />
+
+                {item.EMAIL_ID &&
+                  item.EMAIL_ID.split(',').map((item, index) => (
+                    <Text
+                    key={`index${index}`}
+                      onPress={async () => {
+                        handleEmail(item);
+                      }
+                    }
+                      style={{
+                        fontFamily: 'Poppins-Regular',
+                        fontSize: 10,
+                        marginRight: 4,
+                        paddingLeft: 4,
+                        color: SECONDARY_TEXT_COLOR
+                      }}>
+                      {item}
+                    </Text>
+                  ))}
+              </View>
             </View>
-          </View>
-
-          <View style={{alignItems: 'flex-end'}}>
-            {/* <Feather
-              onPress={() => {
-                // navigation.navigate('CommunityEditMember',{item});
-
-
-                // navigation.navigate('EditEvent_Stack', {
-                //   item,
-                //   from: 'editEvent',
-                // });
-              }}
-              // style={{alignSelf: 'center'}}
-              name="edit"
-              size={24}
-              color="#fff"
-            /> */}
           </View>
         </View>
 
@@ -353,6 +578,19 @@ const Members = ({navigation, route}) => {
     setRefreshing(false);
   };
 
+  const  handleEmail = (to) => {
+    // const to = 'sahil@uvtechsoft.com' // string or array of email addresses
+    if(to == undefined || to == null || to == "") return;
+    email(to, {
+        // Optional additional arguments
+        cc: null, // string or array of email addresses
+        bcc: null, // string or array of email addresses
+        subject: null,
+        body: null,
+        checkCanOpen: false // Call Linking.canOpenURL prior to Linking.openURL
+    }).catch(console.error)
+}
+
   return (
     <View style={{flex: 1, backgroundColor: '#FAFAFA'}}>
       <Header2
@@ -362,7 +600,25 @@ const Members = ({navigation, route}) => {
         }}
       />
 
-      <View style={{flex: 1, }}>
+      {createMemberModal && (
+        <CreateMember
+          onClose={() => {
+            setCreateMemberModal(false);
+          }}
+        />
+      )}
+
+      {paymentDetailsModal.visible && (
+        <PaymentDetails
+          ID={paymentDetailsModal.ID}
+          NAME={paymentDetailsModal.NAME}
+          onClose={() => {
+            setPaymentDetailsModal({visible: false, ID: null});
+          }}
+        />
+      )}
+
+      <View style={{flex: 1}}>
         <View
           style={{
             flexDirection: 'row',
@@ -373,15 +629,16 @@ const Members = ({navigation, route}) => {
             paddingHorizontal: 10,
             backgroundColor: '#fff',
             marginHorizontal: 10,
-            marginTop: 10
+            marginTop: 10,
           }}>
           <TextInput
             placeholder="Seach Member"
             value={searchText}
+            placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
             onChangeText={e => {
               onSearch(e);
             }}
-            style={{flex: 1, backgroundColor: '#fff'}}
+            style={{flex: 1, backgroundColor: '#fff', color: PRIMARY_TEXT_COLOR}}
           />
           {searchText.length >= 1 ? (
             <Entypo
@@ -400,7 +657,6 @@ const Members = ({navigation, route}) => {
 
         {/* New Tile  */}
 
-
         {/* <Text>Hello Members</Text> */}
 
         {loader ? (
@@ -416,7 +672,11 @@ const Members = ({navigation, route}) => {
           <FlatList
             data={member}
             ref={flatRef}
-            contentContainerStyle={{paddingBottom: 70, paddingHorizontal: 10, paddingTop: 10}}
+            contentContainerStyle={{
+              paddingBottom: 70,
+              paddingHorizontal: 10,
+              paddingTop: 10,
+            }}
             // estimatedItemSize={153.1}
             getItemLayout={(data, index) => ({
               length: 153.1,
@@ -437,8 +697,13 @@ const Members = ({navigation, route}) => {
         {/* {footerLoader ? (
           <ActivityIndicator size={'large'} color="blue" />
         ) : null} */}
-        {/* <PlusBtn onPress={() => navigation.push('CommunityCreateMember')} /> */}
       </View>
+      <PlusBtn
+        onPress={() => {
+          setCreateMemberModal(true);
+          // navigation.push('CommunityCreateMember')
+        }}
+      />
     </View>
   );
 };
@@ -457,9 +722,11 @@ const styles = StyleSheet.create({
     fontFamily: 'Poppins-SemiBold',
     fontSize: 9,
     textAlign: 'center',
+    color: PRIMARY_TEXT_COLOR
   },
   countsDetailsTextStyle: {
     fontFamily: 'Poppins-Regular',
     fontSize: 9,
+    color: SECONDARY_TEXT_COLOR
   },
 });

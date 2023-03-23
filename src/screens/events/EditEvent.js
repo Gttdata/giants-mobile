@@ -33,6 +33,7 @@ import FullScreenLoader from '../../components/FullScreenLoader';
 import {Switch} from 'react-native-elements';
 import {useRoute} from '@react-navigation/native';
 import {useRef} from 'react';
+import { Editor2 } from '../circulars';
 
 const Spacer = () => <View style={{height: 14}} />;
 
@@ -69,10 +70,15 @@ const EditEvent = ({navigation}) => {
   const [dateData, setDateData] = useState({
     date: false,
     fromTime: false,
+    defaultFromTime: true,
     toTime: false,
+    defaultToTime: true,
   });
 
   const [loader, setLoader] = useState(false);
+
+  const [details,setDetails] = useState('');
+  const [detailsModal, setDetailsModal] = useState(false);
 
   const [newEventModal, setNewEventModal] = useState(false);
   const [text, onChangeText] = React.useState('');
@@ -97,6 +103,7 @@ const EditEvent = ({navigation}) => {
     //   setEventData({...eventData, eventTypeData: available,selectedEventsValue: route.params.item.PROJECT_ID});
     // }
   }, []);
+
   const _getHashtags = async ID => {
     let res = await apiCallPost('api/hashtag/get', {
       filter: ' AND STATUS=1 AND PROJECT_ID=' + ID,
@@ -118,6 +125,8 @@ const EditEvent = ({navigation}) => {
     // setHashtagsData(res.data);
     // console.log("get hashtag ",res)
   };
+
+  console.log('route',route.params.item);
   const _retunGetEvents = async () => {
     console.log('KDFKDKJF');
     let result = await apiCallPost('api/project/get', {
@@ -135,16 +144,30 @@ const EditEvent = ({navigation}) => {
         venue: route.params.item.VENUE,
         details: route.params.item.DETAILS,
         date: new Date(route.params.item.DATE),
+        toTime: new Date(
+          moment('11-01-2000' + ' ' + route.params.item.TO_TIME).format(
+            'YYYY-MM-DD HH:mm:ss',
+          ),
+        ),
+        fromTime: new Date(
+          moment('11-01-2000' + ' ' + route.params.item.FROM_TIME).format(
+            'YYYY-MM-DD HH:mm:ss',
+          ),
+        ),
       });
 
       let a = '';
-      let newStr = route.params.item.HASHTAGS.replace(/,/g, ' #');
+      console.log('something found',route.params.item.HASHTAGS);
+      let newStr = '';
+      if(route.params.item.HASHTAGS){
+        newStr = route.params.item.HASHTAGS.replace(/,/g, ' #');
+      }
 
-      setHashText('#' + newStr);
+      setHashText( newStr == '' ? newStr :  '#' + newStr);
+      setDetails(route.params.item.DETAILS);
     }
   };
 
-  console.log('\n\n\n\n');
   const _getEvents = async () => {
     console.log('KDFKDKJF');
     let result = await apiCallPost('api/project/get', {
@@ -157,6 +180,7 @@ const EditEvent = ({navigation}) => {
       // setHashtagsData(result.data);
     }
   };
+
   const _eventHandler = async () => {
     try {
       if (!eventData.venue.replace(/\s/g, '').length) {
@@ -173,7 +197,7 @@ const EditEvent = ({navigation}) => {
       } else if (eventData.selectedEventsValue == null) {
         toast('Please Select Event Type');
         return;
-      } else if (eventData.details == '') {
+      } else if (details == '') {
         toast('Please Enter Details');
         return;
       }
@@ -234,12 +258,26 @@ const EditEvent = ({navigation}) => {
       let body = {
         ARCHIVE_FLAG: route.params.item.ARCHIVE_FLAG,
         CLIENT_ID: 1,
+        // FROM_TIME: eventData.fromTime.toLocaleString('en-IN', {
+        //   hour12: false,
+        //   hour: '2-digit',
+        //   minute: '2-digit',
+        //   second: '2-digit',
+        // }),
+        FROM_TIME: moment(eventData.fromTime).format('HH:mm:ss'),
+        TO_TIME: moment(eventData.toTime).format('HH:mm:ss'),
+        // TO_TIME: eventData.toTime.toLocaleString('en-IN', {
+        //   hour12: false,
+        //   hour: '2-digit',
+        //   minute: '2-digit',
+        //   second: '2-digit',
+        // }),
         COMMENT_COUNT: route.params.item.COMMENT_COUNT,
         COUNT: route.params.item.COUNT,
         CREATED_MODIFIED_DATE: route.params.item.CREATED_MODIFIED_DATE,
         CREATOR_ID: global.userID,
         DATE: moment(eventData.date).format('YYYY-MM-DD'),
-        DETAILS: eventData.details,
+        DETAILS: details,
         EVENT_NO: route.params.item.EVENT_NO,
         FEDERATION_ID: route.params.item.EVENT_NO,
         FEDERATION_NAME: route.params.item.FEDERATION_NAME,
@@ -273,7 +311,7 @@ const EditEvent = ({navigation}) => {
         VENUE: eventData.venue,
       };
 
-      console.log('\n\nbody', body);
+      console.log('\n\nbodyfffff', body);
       // return;
       let result = await apiCallPut('api/groupProjectActivity/update', body);
       console.log('result of edit create', result);
@@ -334,6 +372,7 @@ const EditEvent = ({navigation}) => {
   async function getRelatedHashTags(text) {
     console.log('search Text', text);
     console.log('search Text length', text.length);
+
     let newText = text.replace(/#/g, '');
     // alert(text);
     // if(newText.length <= 1){
@@ -365,6 +404,13 @@ const EditEvent = ({navigation}) => {
   return (
     <View style={{flex: 1, backgroundColor: '#FAFAFA'}}>
       <Header2 onBack={() => navigation.goBack()} title={'Edit Event'} />
+      {detailsModal && (
+          <Editor2
+            description={details}
+            setDescription={setDetails}
+            onClose={() => setDetailsModal(false)}
+          />
+        )}
       {loader ? <FullScreenLoader /> : null}
       <ScrollView contentContainerStyle={{padding: 10}}>
         <View style={{flexDirection: 'row'}}>
@@ -409,6 +455,61 @@ const EditEvent = ({navigation}) => {
         </View>
 
         <Spacer />
+
+        <View style={{flexDirection: 'row'}}>
+            <View style={{flex: 1, marginRight: 10}}>
+              <Text style={styles.textLableStyle}>From Time</Text>
+              <TouchableOpacity
+                onPress={() => setDateData({...dateData, fromTime: true})}
+                style={styles.fromToStyle}>
+                <TextInput
+                  editable={false}
+                  placeholder="Select From Time"
+                  placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
+                  value={
+                    dateData.defaultFromTime === true
+                      ? moment( '2022-10-22' + ' ' + route.params.item.FROM_TIME,
+                        ).format('h:mm A')
+                      : moment(eventData.fromTime).format('h:mm A')
+                  }
+                  style={{
+                    flex: 1,
+                    backgroundColor: '#fff',
+                    color: eventData.fromTime == '' ? null : 'black',
+                  }}
+                />
+                <Feather name="clock" size={24} color="#FF7A7A" />
+              </TouchableOpacity>
+            </View>
+
+            <View style={{flex: 1}}>
+              <Text style={styles.textLableStyle}>To Time</Text>
+              <TouchableOpacity
+                onPress={() => setDateData({...dateData, toTime: true})}
+                style={styles.fromToStyle}> 
+                <TextInput
+                  editable={false}
+                  placeholder="Select To Time"
+                  placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
+                  value={
+                    dateData.defaultToTime === true
+                      ? moment(
+                          '11-01-2000' + ' ' + route.params.item.TO_TIME,
+                        ).format('h:mm A')
+                      : moment(eventData.toTime).format('h:mm A')
+                  }
+                  style={{
+                    flex: 1,
+                    backgroundColor: '#fff',
+                    color: eventData.toTime == '' ? null : 'black',
+                  }}
+                />
+                <Feather name="clock" size={24} color="#FF7A7A" />
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          <Spacer/>
 
         <Text style={styles.textLableStyle}>Event Type</Text>
         <View style={[styles.container, {flexDirection: 'row'}]}>
@@ -457,7 +558,7 @@ const EditEvent = ({navigation}) => {
 
         <Spacer />
 
-        <Text style={styles.textLableStyle}>Details</Text>
+        {/* <Text style={styles.textLableStyle}>Details</Text>
         <View style={styles.container}>
           <TextInput
             value={eventData.details}
@@ -477,7 +578,35 @@ const EditEvent = ({navigation}) => {
               color: '#000'
             }}
           />
-        </View>
+        </View> */}
+
+
+        <View>
+            <Text style={styles.textLableStyle}>Meeting Details</Text>
+
+            <View style={{flexDirection: 'row'}}>
+              <TouchableOpacity
+                onPress={() => {
+                  setDetailsModal(true);
+                }}
+                style={{
+                  backgroundColor: '#1890ff',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  padding: 10,
+                  borderRadius: BORDER_RADIUS,
+                }}>
+                <Text
+                  style={{
+                    color: '#fff',
+                    fontFamily: 'Poppins-Regular',
+                    fontSize: 12,
+                  }}>
+                    Details
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
 
         <Spacer />
 
@@ -834,6 +963,46 @@ const EditEvent = ({navigation}) => {
           }}
         />
       )}
+
+{dateData.fromTime && (
+          <DateTimePicker
+            testID="dateTimePickerd2d3"
+            value={eventData.fromTime === '' ? new Date() : eventData.fromTime}
+            mode={'time'}
+            // is24Hour={true} dateData.defaultFromTime
+            onChange={(event, selectedDate) => {
+              if (event.type === 'dismissed') {
+                setDateData({...dateData, fromTime: false});
+                return;
+              }
+              console.log("\n\n\n\nroot cause",selectedDate.toLocaleString('en-IN', {hour12: false,    hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',}));
+              console.log(moment(selectedDate).format('h:mm A'))
+              console.log(moment(selectedDate).format('HH:mm:ss'))
+              setDateData({...dateData, fromTime: false, defaultFromTime: false});
+              setEventData({...eventData, fromTime: selectedDate});
+            }}
+          />
+        )}
+
+      {dateData.toTime && (
+        <DateTimePicker
+          testID="dateTimePickerd2d3"
+          value={eventData.toTime === '' ? new Date() : eventData.toTime}
+          // value={new Date()}
+          mode={'time'}
+          // is24Hour={true}
+          onChange={(event, selectedDate) => {
+            if (event.type === 'dismissed') {
+              setDateData({...dateData, toTime: false});
+              return;
+            }
+            setDateData({...dateData, toTime: false, defaultToTime: false});
+            setEventData({...eventData, toTime: selectedDate});
+          }}
+        />
+      )}
     </View>
   );
 };
@@ -849,6 +1018,19 @@ const styles = StyleSheet.create({
     borderRadius: BORDER_RADIUS,
     overflow: 'hidden',
     width: '40%',
+    height: 48,
+    backgroundColor: '#fff',
+    paddingHorizontal: 7,
+  },
+  fromToStyle: {
+    flexDirection: 'row',
+    backgroundColor: 'yellow',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#D9D9D9',
+    borderRadius: BORDER_RADIUS,
+    overflow: 'hidden',
+    width: '100%',
     height: 48,
     backgroundColor: '#fff',
     paddingHorizontal: 7,

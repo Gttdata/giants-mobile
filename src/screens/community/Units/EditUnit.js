@@ -5,7 +5,7 @@ import {Dropdown, MultiSelect} from 'react-native-element-dropdown';
 import {BORDER_RADIUS} from '../../../constants/Constants';
 import {Spacer} from '../../../components/Spacer';
 import {Switch} from 'react-native-elements';
-import {apiCallPost} from '../../../services/Services';
+import {apiCallPost, apiCallPut} from '../../../services/Services';
 import moment from 'moment';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { toast } from '../../../global/GlobalFunctions';
@@ -20,6 +20,8 @@ const [showUpdateBtn, setShowUpdateBtn] = useState(true);
 
   const [formData, setFormData] = useState({
     selectedFed: '',
+    selectedFedName: '',
+    selectedFedShortName: '',
     unitName: '',
     shortName: '',
     date: new Date(),
@@ -30,7 +32,18 @@ const [showUpdateBtn, setShowUpdateBtn] = useState(true);
 
 
   useEffect(() => {
+
+    setFormData({
+      selectedFed: item.FEDERATION_ID,
+      selectedFedName: item.FEDERATION_NAME,
+      selectedFedShortName: item.FEDERATION_SHORT_NAME,
+      unitName: item.NAME,
+      shortName: item.SHORT_NAME,
+      date: new Date(item.BO_DATE),
+    })
+    setStatus(item.STATUS == 1 ? true : false);
     getFed()
+
 },[]);
 
 const editUnitHandler = async () => {
@@ -38,15 +51,28 @@ const editUnitHandler = async () => {
 
     let body = {
         BO_DATE: moment(formData.date).format('YYYY-MM-DD'),
+        CIRCULAR_COUNT: item.CIRCULAR_COUNT,//
         CLIENT_ID: 1,
+        DIRECTOR: item.DIRECTOR,//
+        EVENT_COUNT: item.EVENT_COUNT,//
         FEDERATION_ID: formData.selectedFed,
+        FEDERATION_NAME: formData.selectedFedName,//
+        FEDERATION_SHORT_NAME: formData.selectedFedShortName,//
+        GROUP_COUNT: item.GROUP_COUNT,//
+        ID: item.ID,//
+        MEETING_COUNT: item.MEETING_COUNT,//
+        MEMBER_COUNT: item.MEMBER_COUNT,//
         NAME: formData.unitName,
+        OFFICER1: item.OFFICER1,//
+        OFFICER2: item.OFFICER1,//
+        POST_COUNT: item.POST_COUNT,//
+        PROJECT_COUNT: item.PROJECT_COUNT,//
         SHORT_NAME: formData.shortName,
-        STATUS: status,
+        STATUS: status == true ? 1 : 0 ,
     }
     console.log("my body",body);
 
-    let res = await apiCallPost('api/unit/create',body);
+    let res = await apiCallPut('api/unit/update',body);
     console.log('unit create res', res);
     if(res.code === 200){
         toast("Unit Created Successfully");
@@ -91,7 +117,8 @@ const editUnitHandler = async () => {
                 value={formData.selectedFed}
               onChange={item => {
                 console.log('hello', item.ID);
-                setFormData({...formData, selectedFed: item.ID})
+                console.log('dropdown',item);
+                setFormData({...formData, selectedFed: item.ID, selectedFedName: item.NAME, selectedFedShortName: item.FEDERATION_SHORT_NAME});
               }}
             />
           </View>

@@ -14,6 +14,8 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import moment from 'moment';
 import { toast } from '../../../global/GlobalFunctions';
 import AddProjectType from '../AddProjectType';
+import { Editor2 } from '../../circulars';
+import BeneficieryEditor from './BeneficieryEditor';
 
 const Spacer = () => <View style={{height: 14}} />;
 
@@ -53,6 +55,11 @@ const CreateProject = ({_getProjects, onClose}) => {
   const [enteredAward, setEnteredAward] = useState([]);
   const [projectDescription, setProjectDescription] = useState('');
   const [beneficieryDetails, setBeneficieryDetails] = useState('');
+
+  
+  const [editorModal, setEditorModal] = useState(false);
+  const [editorBenModal, setEditorBenModal] = useState(false);
+  const [description, setDescription] = useState('');
 
 
   const [projectData, setProjectData] = useState({
@@ -95,7 +102,7 @@ const CreateProject = ({_getProjects, onClose}) => {
     }
 
 
-    setShowUpdateBtn(false);
+    // setShowUpdateBtn(false);
 
 
 
@@ -106,7 +113,8 @@ const CreateProject = ({_getProjects, onClose}) => {
         CREATOR_ID:  global.userID,
         CURRENT_STATUS:  selectedCurrentStatus,
         DATE_OF_PROJECT:  moment(date.value).format('YYYY-MM-DD'),
-        DESCRIPTION:  projectDescription,
+        // DESCRIPTION:  projectDescription,
+        DESCRIPTION:  description,
         PHOTO1:  projectData.photo1 ,
         PHOTO2:  projectData.photo2,
         PHOTO3:  projectData.photo3,
@@ -116,6 +124,7 @@ const CreateProject = ({_getProjects, onClose}) => {
     }
 
     console.log('create body', body);
+    // return;
 
     let res = await apiCallPost('api/groupProjects/create',body);
 
@@ -256,6 +265,22 @@ onClose();
       <View style={{flex: 1, backgroundColor: '#FAFAFA'}}>
         <Header2 onBack={onClose} title={'Add Project'} />
 
+        {editorModal && (
+          <Editor2
+            description={description}
+            setDescription={setDescription}
+            onClose={() => setEditorModal(false)}
+          />
+        )}
+
+        {editorBenModal && (
+          <BeneficieryEditor
+            description={beneficieryDetails}
+            setDescription={setBeneficieryDetails}
+            onClose={() => setEditorBenModal(false)}
+          />
+        )}
+
         {loader ? (
           <View
             style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
@@ -377,7 +402,7 @@ onClose();
 
           <Spacer />
 
-          <Text style={styles.textLableStyle}>Project Description</Text>
+          {/* <Text style={styles.textLableStyle}>Project Description</Text>
           <TextInput
             placeholder="Enter Project Description"
             placeholderTextColor={'#828282'}
@@ -390,7 +415,26 @@ onClose();
             }}
           />
 
-<Spacer/>
+<Spacer/> */}
+
+<Text style={styles.textLableStyle}>Project Description</Text>
+
+              <View style={{flexDirection: 'row'}}>
+                <TouchableOpacity
+                onPress={() => {setEditorModal(true)}}
+                  style={{
+                    backgroundColor: '#1890ff',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: 10, borderRadius: BORDER_RADIUS
+                  }}>
+                  <Text style={{color: '#fff', fontFamily: 'Poppins-Regular', fontSize: 12}}>
+                  Project Description
+                  </Text>
+                </TouchableOpacity>
+              </View>
+
+              {/* <Spacer/>
 
 
           <Text style={styles.textLableStyle}>Beneficiery details</Text>
@@ -404,9 +448,28 @@ onClose();
             onChangeText={e => {
               setBeneficieryDetails(e);
             }}
-          />
+          /> */}
 
           <Spacer/>
+
+          <Text style={styles.textLableStyle}>Beneficiery details</Text>
+
+              <View style={{flexDirection: 'row'}}>
+                <TouchableOpacity
+                onPress={() => {setEditorBenModal(true)}}
+                  style={{
+                    backgroundColor: '#1890ff',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: 10, borderRadius: BORDER_RADIUS
+                  }}>
+                  <Text style={{color: '#fff', fontFamily: 'Poppins-Regular', fontSize: 12}}>
+                  Beneficiery details
+                  </Text>
+                </TouchableOpacity>
+              </View>
+
+              <Spacer/>
 
 
           <Text style={styles.textLableStyle}>Current Status</Text>

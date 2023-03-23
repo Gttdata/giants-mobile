@@ -129,7 +129,9 @@ try {
 
         <TouchableOpacity
         onPress={() => {
-          navigation.navigate('Community_Groups');
+          navigation.navigate('Community_Groups'
+          ,{fromWhichScreen: 'community'}
+          );
         }}
            style={styles.rowViewStyle}>
           <Feather

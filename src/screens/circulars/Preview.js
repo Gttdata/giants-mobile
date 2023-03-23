@@ -5,7 +5,6 @@ import {apiCallPost} from '../../services/Services';
 import {BASE_URL} from '../../constants/Constants';
 const myName = 'SAHIL SHAIKH';
 import {useWindowDimensions} from 'react-native';
-import RenderHtml from 'react-native-render-html';
 import moment from 'moment';
 
 const Preview = ({leftID, description, DATE, uploadStatusPre, SUBJECT, S1, S2, S3, onClose}) => {
@@ -20,6 +19,7 @@ const Preview = ({leftID, description, DATE, uploadStatusPre, SUBJECT, S1, S2, S
     NAME: '',
     UNIT_NAME: '',
     SIGNATURE: '',
+    MEMBER_ROLE: '',
   })
 
 
@@ -27,6 +27,7 @@ const Preview = ({leftID, description, DATE, uploadStatusPre, SUBJECT, S1, S2, S
     NAME: '',
     UNIT_NAME: '',
     SIGNATURE: '',
+    MEMBER_ROLE: '',
   })
 
 
@@ -34,6 +35,7 @@ const Preview = ({leftID, description, DATE, uploadStatusPre, SUBJECT, S1, S2, S
     NAME: '',
     UNIT_NAME: '',
     SIGNATURE: '',
+    MEMBER_ROLE: '',
   })
 
 
@@ -222,7 +224,7 @@ const Preview = ({leftID, description, DATE, uploadStatusPre, SUBJECT, S1, S2, S
         <table style="width:100%">
             <td style="width: 32%;">
                 <div style="text-align: center;">
-                    <div *ngIf="SIGNATURE3 != null || SIGNATURE3 != undefined || SIGNATURE3==' '">
+                    ${signeeInfo3.NAME != "" ?  `<div *ngIf="SIGNATURE3 != null || SIGNATURE3 != undefined || SIGNATURE3==' '">
                         आपला स्नेहांकित,
                         <br>
                         <img src="${BASE_URL}static/memberSignature/${signeeInfo3.SIGNATURE}" alt="img"
@@ -231,13 +233,13 @@ const Preview = ({leftID, description, DATE, uploadStatusPre, SUBJECT, S1, S2, S
                         ${signeeInfo3.NAME}
                         <br>
                         <!-- {{MEMBER_ROLE3}}, -->
-                        (${signeeInfo3.UNIT_NAME})
-                    </div>
+                        (${signeeInfo3.MEMBER_ROLE})
+                    </div>` : ``}
                 </div>
             </td>
             <td style="width: 32%;">
                 <div style="text-align: center;">
-                    <div *ngIf="SIGNATURE2 != null || SIGNATURE2 != undefined || SIGNATURE2==' '">
+                    ${signeeInfo2.NAME != "" ? `<div *ngIf="SIGNATURE2 != null || SIGNATURE2 != undefined || SIGNATURE2==' '">
                         आपला स्नेहांकित,
                         <br>
                         <img src="${BASE_URL}static/memberSignature/${signeeInfo2.SIGNATURE}" alt="img"
@@ -246,8 +248,8 @@ const Preview = ({leftID, description, DATE, uploadStatusPre, SUBJECT, S1, S2, S
                         ${signeeInfo2.NAME}
                         <br>
                         <!-- {{MEMBER_ROLE2}}, -->
-                        (${signeeInfo2.UNIT_NAME})
-                    </div>
+                        (${signeeInfo2.MEMBER_ROLE})
+                    </div>` : ``}
                 </div>
             </td>
             <td style="width: 32%;">
@@ -261,7 +263,7 @@ const Preview = ({leftID, description, DATE, uploadStatusPre, SUBJECT, S1, S2, S
                         ${signeeInfo1.NAME}
                         <br>
                         <!-- {{${signeeInfo1.UNIT_NAME}}},  -->
-                        (Unit 1)
+                        (${signeeInfo1.MEMBER_ROLE})
                     </div>
                 </div>
             </td>
@@ -281,7 +283,7 @@ const Preview = ({leftID, description, DATE, uploadStatusPre, SUBJECT, S1, S2, S
           }}>
           go back
         </Text> */}
-        {/* <RenderHtml contentWidth={width} source={{html: myHTML}} /> */}
+
 
         <WebView ref={webRef} 
       source={{html: myHTML}}

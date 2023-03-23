@@ -3,6 +3,7 @@ import { actions } from 'react-native-pell-rich-editor';
 
 const initialState = {
     userData : {},
+    profilePhoto : '',
     token : null,
     drawerDetails: [],
     dpMembers : [],
@@ -245,10 +246,13 @@ export const userDataSlice = createSlice({
         },
         setDrawerDetails: (state, actions) => {
             state.drawerDetails = actions.payload;
+        },
+        setProfilePhoto: (state, actions) => {
+            state.profilePhoto = actions.payload;
         }
     }
 })
 //
-export const { login, logout, setUserData, setToken, cleanToken, updateFEDUSER, setDPM, setCompleteBOD, updateFedCouncilList, setCentralCommittee1, setCentralCommittee2, setCentralCommittee3, setDrawerDetails} = userDataSlice.actions;
+export const { login, logout, setUserData, setToken, cleanToken, updateFEDUSER, setDPM, setCompleteBOD, updateFedCouncilList, setCentralCommittee1, setCentralCommittee2, setCentralCommittee3, setDrawerDetails, setProfilePhoto} = userDataSlice.actions;
 
 export default userDataSlice.reducer;

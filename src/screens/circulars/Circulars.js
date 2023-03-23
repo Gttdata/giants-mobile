@@ -13,6 +13,8 @@ import React, {useCallback, useEffect, useRef, useState} from 'react';
 import Header from '../../components/Header';
 import SubHeader from '../../components/SubHeader';
 import {
+  APIKEY,
+  APPLICATION_KEY,
   BASE_URL,
   BORDER_RADIUS,
   BOX_BORDER_COLOR,
@@ -36,14 +38,15 @@ import {useFocusEffect} from '@react-navigation/native';
 import CreateCircular from './CreateCircular';
 import ViewCircular from './ViewCircular';
 import RNHTMLtoPDF from 'react-native-html-to-pdf';
-import RNFS from 'react-native-fs';
+import RNFS, { DocumentDirectoryPath, downloadFile } from 'react-native-fs';
 import FileViewer from 'react-native-file-viewer';
 import PlusBtn from '../../components/PlusBtn';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import CircularFilter from './CircularFilter';
 import {ScrollView} from 'react-native';
 import moment from 'moment';
-import { toast } from '../../global/GlobalFunctions';
+import {toast} from '../../global/GlobalFunctions';
+import RenderItem from './RenderItem';
 
 // const PAGE_SIZE = 5;
 
@@ -52,7 +55,6 @@ const Circulars = ({navigation}) => {
   const pageIndexRef = useRef(1);
   const lastPageIndexRef = useRef(4);
   const isLoadingRef = useRef(false);
-
 
   //below states are for filter
   const [date, setDate] = useState({
@@ -69,7 +71,7 @@ const Circulars = ({navigation}) => {
   const [searchState, setSearchState] = useState({
     searchInput: '',
     searchText: [],
-  }); 
+  });
 
   const [filterModal, setFilterModal] = useState(false);
   //above states are for filter
@@ -91,6 +93,9 @@ const Circulars = ({navigation}) => {
   const [refreshing, setRefreshing] = useState(false);
 
   const [loaderAct, setLoaderAct] = useState(false);
+
+  const [showRejectRemark2, setShowRejectRemark2] = useState(false);
+  const [showRejectRemark3, setShowRejectRemark3] = useState(false);
 
   useEffect(() => {
     const unsubscribe = navigation.addListener('blur', () => {
@@ -255,7 +260,7 @@ const Circulars = ({navigation}) => {
       let body = {
         // filter: '',
         filter:
-          '' +
+          ` AND ((SIGNING_AUTHORITY3=${global.userID} AND SUBMITTED_TO_SIGNING_AUTHORITY3=1 AND SIGNING_AUTHORITY3_STATUS NOT IN ('A','R')) OR (SIGNING_AUTHORITY2=${global.userID} AND SUBMITTED_TO_SIGNING_AUTHORITY2=1 AND SIGNING_AUTHORITY2_STATUS NOT IN ('A','R')) OR CREATER_ID=${global.userID} OR STATUS='P')` +
           (searchTextArray?.length == 0 ? '' : searchFilter) +
           (selectedGrp?.length >= 1 ? selectedGroupsFilter : '') +
           (selectedUnt?.length >= 1 ? selectedUnitsFilter : '') +
@@ -264,7 +269,7 @@ const Circulars = ({navigation}) => {
           (date.toDate != null ? dateFilter : ''),
         pageIndex: 1,
         pageSize: PAGE_SIZE,
-        sortKey: 'CREATED_MODIFIED_DATE',
+        sortKey: 'DATE',
         sortValue: 'desc',
       };
 
@@ -308,12 +313,13 @@ const Circulars = ({navigation}) => {
             temp = temp + ` CREATOR_NAME like '%${searchState.searchText[i]}%'`;
             break;
           }
-          temp = temp + ` CREATOR_NAME like '%${searchState.searchText[i]}%' OR`;
+          temp =
+            temp + ` CREATOR_NAME like '%${searchState.searchText[i]}%' OR`;
         }
       }
-      console.log('searchState',searchState);
+      console.log('searchState', searchState);
       searchFilter = searchFilter + temp;
-  
+
       let selectedGroupsFilter = ' AND ';
       let temp2 = '';
       console.log('selected groups length', selectedGroups.length);
@@ -325,13 +331,13 @@ const Circulars = ({navigation}) => {
             temp2 = temp2 + ` GROUP_NAME like '%${selectedGroups[i]}%'`;
             break;
           }
-  
+
           temp2 = temp2 + ` GROUP_NAME like '%${selectedGroups[i]}%' OR`;
         }
-  
+
         selectedGroupsFilter = selectedGroupsFilter + '(' + temp2 + ')';
       }
-  
+
       let selectedUnitsFilter = ' AND ';
       let temp3 = '';
       if (selectedUnits?.length >= 1) {
@@ -341,13 +347,13 @@ const Circulars = ({navigation}) => {
             temp3 = temp3 + ` UNIT_NAME like '%${selectedUnits[i]}%'`;
             break;
           }
-  
+
           temp3 = temp3 + ` UNIT_NAME like '%${selectedUnits[i]}%' OR`;
         }
-  
+
         selectedUnitsFilter = selectedUnitsFilter + '(' + temp3 + ')';
       }
-  
+
       let selectedFedFilter = ' AND ';
       let temp4 = '';
       if (selectedFed?.length >= 1) {
@@ -357,13 +363,13 @@ const Circulars = ({navigation}) => {
             temp4 = temp4 + ` FEDERATION_NAME like '%${selectedFed[i]}%'`;
             break;
           }
-  
+
           temp4 = temp4 + ` FEDERATION_NAME like '%${selectedFed[i]}%' OR`;
         }
-  
+
         selectedFedFilter = selectedFedFilter + '(' + temp4 + ')';
       }
-  
+
       let selectedCircularsFilter = ' AND ';
       let temp6 = '';
       if (selectedCirculars?.length >= 1) {
@@ -373,13 +379,13 @@ const Circulars = ({navigation}) => {
             temp6 = temp6 + ` HASHTAGS like '%${selectedCirculars[i]}%'`;
             break;
           }
-  
+
           temp6 = temp6 + ` HASHTAGS like '%${selectedCirculars[i]}%' OR`;
         }
-  
+
         selectedCircularsFilter = selectedCircularsFilter + '(' + temp6 + ')';
       }
-  
+
       let dateFilter = '';
       if (date.fromDate != null && date.toDate != null) {
         dateFilter = ` AND ( (DATE BETWEEN '${moment(date.fromDate).format(
@@ -388,11 +394,11 @@ const Circulars = ({navigation}) => {
           'YYYY-MM-DD',
         )} 23:59:59') )`;
       }
-  
+
       let res = await apiCallPost('api/circular/get', {
         // filter: '',
         filter:
-          '' +
+          ` AND ((SIGNING_AUTHORITY3=${global.userID} AND SUBMITTED_TO_SIGNING_AUTHORITY3=1 AND SIGNING_AUTHORITY3_STATUS NOT IN ('A','R')) OR (SIGNING_AUTHORITY2=${global.userID} AND SUBMITTED_TO_SIGNING_AUTHORITY2=1 AND SIGNING_AUTHORITY2_STATUS NOT IN ('A','R')) OR CREATER_ID=${global.userID} OR STATUS='P')` +
           (searchState.searchText.length == 0 ? '' : searchFilter) +
           (selectedGroups.length >= 1 ? selectedGroupsFilter : '') +
           (selectedUnits.length >= 1 ? selectedUnitsFilter : '') +
@@ -401,18 +407,16 @@ const Circulars = ({navigation}) => {
           (date.toDate != null ? dateFilter : ''),
         pageIndex: pageIndex,
         pageSize: PAGE_SIZE,
-        sortKey: 'CREATED_MODIFIED_DATE',
+        sortKey: 'DATE',
         sortValue: 'desc',
       });
-             
+
       setCircularData([...circularData, ...res.data]);
       isLoadingRef.current = false;
       setFooterLoader(false);
     } catch (error) {
-      console.error('load more ',error);
+      console.error('load more ', error);
     }
-
-
   };
 
   const ItemSeparatorComponent = () => (
@@ -473,6 +477,67 @@ const Circulars = ({navigation}) => {
     }
   };
 
+  function getUrlExtension(url) {
+    return url.split(/[#?]/)[0].split('.').pop().trim();
+  }
+  const downloadViewFile = async fileName => {
+    try {
+      setLoaderAct(true);
+      // first download file
+      // const url =
+      //   'http://giantsdemo.uvtechsoft.com:8928/static/groupActivity/' +
+      //   fileName;
+
+      const url = `${BASE_URL}static/circularPdf/${fileName}`;
+let ind = fileName.lastIndexOf('.');
+      let justName = fileName.slice(0,ind);
+      console.log('jsutName',justName);
+
+      const extension = getUrlExtension(url);
+      // const {config, fs} = RNFetchBlob;
+      // let RootDir = fs.dirs.DownloadDir;
+      // let localFile2 = RootDir + 'temporaryfile.' + extension;
+      // Feel free to change main path according to your requirements.
+      // const localFile = `${RNFS.DocumentDirectoryPath}/temporaryfile.${extension}`;
+      const localFile = `${RNFS.DocumentDirectoryPath}/${justName}.${extension}`;
+      const options = {
+        fromUrl: url,
+        toFile: localFile,
+        headers: {
+          APIKEY: APIKEY,
+          APPLICATION_KEY: APPLICATION_KEY,
+          deviceid: global.deviceId,
+          supportKey: global.support_key,
+          Token: global.token,
+        },
+      };
+      console.log('\n\nurl of file:', url);
+      console.log('options object:', options);
+      console.log('options object:', options.headers);
+      console.log('localfile', localFile);
+      // console.log('localfile2', localFile2);
+      RNFS.downloadFile(options)
+        .promise.then(() => {
+          setLoaderAct(false);
+          FileViewer.open(localFile);
+        })
+        .then(() => {
+          // () => FileViewer.open(localFile)
+          console.log('file downloaded and showed successfully');
+        })
+        // .then(() => {
+        //   console.log("file downloaded and showed successfully");
+        // })
+        .catch(error => {
+          setLoaderAct(false);
+          console.error('file download error', error);
+        });
+    } catch (error) {
+      setLoaderAct(false);
+      console.log('directory error', error);
+    }
+  };
+
   const downloadCircular = async () => {
     if (await isPermitted()) {
       // const localFile = `${RNFS.DocumentDirectoryPath}/temporaryfile.${extension}`;
@@ -510,6 +575,54 @@ const Circulars = ({navigation}) => {
     }
   };
 
+  const viewFile2 = async (link) => {
+    console.log('viewFile 2',link);
+
+    const path = `${DocumentDirectoryPath}/C964047.pdf`;
+
+    const headers = {
+      'Accept': 'application/pdf',
+      'Content-Type': 'application/pdf',
+      // 'Authorization': `Bearer [token]`
+    }
+
+    const options = {
+      fromUrl: `${BASE_URL}/static/circularPdf/C964047.pdf`,
+      toFile: path,
+      headers: headers
+    }
+
+    const response = await downloadFile(options);
+
+    response.promise.then(async res => {
+      if(res && res.statusCode == 200 && res.bytesWritten > 0 ){
+        console.log('logging res',res);
+        FileViewer.open(path).then(() => { 
+          //Can do anything you want after opening the file successfully
+          console.log('Success');
+        })
+        .catch(_err => {
+          //Handle failure here
+          console.error(_err);
+        });
+      }
+    });
+    
+
+
+  }
+
+  const viewFile1 = async (link) => {
+    console.log('viewFile 1',link);
+
+
+  }
+
+  const render = ({item, index}) => {
+    return (
+      <RenderItem item={item} index={index} navigation={navigation} downloadViewFile={downloadViewFile}  viewFile1={viewFile1} viewFile2={viewFile2}  setCircularViewModal={setCircularViewModal} />
+    )
+  }
   const renderItem = ({item, index}) => {
     return (
       <View
@@ -545,9 +658,12 @@ const Circulars = ({navigation}) => {
                 justifyContent: 'space-between',
               }}>
               <Text style={styles.nameStyle}>{item.CREATOR_NAME}</Text>
-              {item.SIGNING_AUTHORITY1 == global.userID ||
-              item.SIGNING_AUTHORITY2 == global.userID ||
-              item.SIGNING_AUTHORITY3 == global.userID ? (
+              {(item.SIGNING_AUTHORITY1 == global.userID &&
+                item.STATUS != 'P') ||
+              (item.SIGNING_AUTHORITY2 == global.userID &&
+                item.STATUS != 'P') ||
+              (item.SIGNING_AUTHORITY3 == global.userID &&
+                item.STATUS != 'P') ? (
                 <Feather
                   onPress={() => {
                     navigation.navigate('EditCircular_Stack', {
@@ -572,7 +688,10 @@ const Circulars = ({navigation}) => {
                 color="#FF7A7A"
                 style={{marginRight: 5}}
               />
-              <Text style={styles.dateStyle}> { moment(item.DATE).format('DD MMM YYYY') } </Text>
+              <Text style={styles.dateStyle}>
+                {' '}
+                {moment(item.DATE).format('DD MMM YYYY')}{' '}
+              </Text>
             </View>
           </View>
         </View>
@@ -585,6 +704,111 @@ const Circulars = ({navigation}) => {
 
         {/* Subject */}
         <Text style={styles.subject}>{item.SUBJECT}</Text>
+
+        {item.SIGNING_AUTHORITY2 != null &&
+          !(item.SIGNING_AUTHORITY2 == global.userID) &&
+          item.SUBMITTED_TO_SIGNING_AUTHORITY2 == 1 &&
+          item.SIGNING_AUTHORITY2_STATUS == 'NA' &&
+          item.STATUS == 'D' && (
+            <Text style={[styles.subject, {color: '#008000'}]}>
+              Submited To Signing Authority 2
+            </Text>
+          )}
+
+        {item.SIGNING_AUTHORITY2 != null &&
+          item.SIGNING_AUTHORITY2 == global.userID &&
+          item.SUBMITTED_TO_SIGNING_AUTHORITY2 == 1 &&
+          item.SIGNING_AUTHORITY2_STATUS == 'NA' &&
+          item.STATUS == 'D' && (
+            <Text style={[styles.subject, {color: '#3443eb'}]}>
+              Submitted To You
+            </Text>
+          )}
+
+        {item.SIGNING_AUTHORITY3 != null &&
+          item.SIGNING_AUTHORITY3 == global.userID &&
+          item.SUBMITTED_TO_SIGNING_AUTHORITY3 == 1 &&
+          item.SIGNING_AUTHORITY3_STATUS == 'NA' &&
+          item.STATUS == 'D' && (
+            <Text style={[styles.subject, {color: '#3443eb'}]}>
+              Submitted To You
+            </Text>
+          )}
+
+        {item.SIGNING_AUTHORITY2 != null &&
+          item.SUBMITTED_TO_SIGNING_AUTHORITY2 == 1 &&
+          item.SIGNING_AUTHORITY2_STATUS == 'A' &&
+          item.STATUS == 'D' && (
+            <Text style={[styles.subject, {color: '#008000'}]}>
+              Approved By Signing Authority 2
+            </Text>
+          )}
+
+        {item.SIGNING_AUTHORITY3 != null &&
+          item.SUBMITTED_TO_SIGNING_AUTHORITY3 == 1 &&
+          item.SIGNING_AUTHORITY3_STATUS == 'A' &&
+          item.STATUS == 'D' && (
+            <Text style={[styles.subject, {color: '#008000'}]}>
+              Approved By Signing Authority 3
+            </Text>
+          )}
+
+        {item.SIGNING_AUTHORITY3_REMARK != '' && item.STATUS == 'D' && (
+          <View style={{flexDirection: 'row'}}>
+            <AntDesign
+              name="right"
+              size={20}
+              color="#000"
+              onPress={() => {
+                setShowRejectRemark3(true);
+              }}
+            />
+            <Text> Rejected By Signing Authority 3 </Text>
+          </View>
+        )}
+
+        {(showRejectRemark3) && (
+          <View style={{flexDirection: 'row'}}>
+            <AntDesign
+              name="down"
+              size={20}
+              color="#000"
+              onPress={() => {
+                setShowRejectRemark2(false);
+              }}
+            />
+            <Text>{item.SIGNING_AUTHORITY3_REMARK}</Text>
+          </View>
+        )}
+
+        {item.SIGNING_AUTHORITY2_REMARK != '' && item.STATUS == 'D' && (
+          <View style={{flexDirection: 'row'}}>
+            <AntDesign
+              name="right"
+              size={20}
+              color="#000"
+              onPress={() => {
+                setShowRejectRemark2(true);
+              }}
+            />
+            <Text> Rejected By Signing Authority 2 </Text>
+          </View>
+        )}
+
+        {(showRejectRemark2) && (
+          <View style={{flexDirection: 'row'}}>
+            
+            <AntDesign
+              name="down"
+              size={20}
+              color="#000"
+              onPress={() => {
+                setShowRejectRemark2(false);
+              }}
+            />
+            <Text>{item.SIGNING_AUTHORITY2_REMARK}</Text>
+          </View>
+        )}
 
         <View style={{flexDirection: 'row', justifyContent: 'flex-end'}}>
           <Entypo
@@ -934,10 +1158,6 @@ const Circulars = ({navigation}) => {
     [selectedCirculars],
   );
 
-
-
-
-
   return (
     <View style={{flex: 1, backgroundColor: '#FAFAFA'}}>
       <View
@@ -972,8 +1192,6 @@ const Circulars = ({navigation}) => {
                   value={searchState.searchInput}
                   placeholderTextColor="#828282"
                   onSubmitEditing={() => {
-
-
                     let text = searchState.searchInput;
                     if (!text.replace(/\s/g, '').length) {
                       console.log(
@@ -982,10 +1200,6 @@ const Circulars = ({navigation}) => {
                       toast('Please Enter Valid Text ');
                       return;
                     }
-
-
-
-
 
                     let newList = [
                       ...searchState.searchText,
@@ -1005,7 +1219,13 @@ const Circulars = ({navigation}) => {
                     setSearchState({...searchState, searchInput: e});
                     // onSearch(e);
                   }}
-                  style={{flex: 1, backgroundColor: '#fff', fontFamily: 'Poppins-Regular', color: '#000', fontSize: 12}}
+                  style={{
+                    flex: 1,
+                    backgroundColor: '#fff',
+                    fontFamily: 'Poppins-Regular',
+                    color: '#000',
+                    fontSize: 12,
+                  }}
                 />
                 <AntDesign
                   onPress={() => {
@@ -1057,41 +1277,41 @@ const Circulars = ({navigation}) => {
       {/* Text Renderer   */}
 
       {(searchState.searchText.length >= 1 ||
-                  selectedGroups.length >= 1 ||
-                  selectedUnits.length >= 1 ||
-                  selectedFed.length >= 1 ||
-                  selectedVenues.length >= 1 ||
-                  selectedCirculars.length >= 1) && (
-                  <View
-                    style={{
-                      borderWidth: 0.7,
-                      borderColor: BOX_BORDER_COLOR,
-                      marginHorizontal: 10,
-                      borderRadius: BORDER_RADIUS,
-                      paddingTop: 4,
-                      marginTop: 7,
-                      overflow: 'hidden',
-                      backgroundColor: '#fff',
-                    }}>
-                    <ScrollView
-                      style={{maxHeight: deviceHeight * 0.15}}
-                      contentContainerStyle={{
-                        flexDirection: 'row',
-                        overflow: 'hidden',
-                        flexWrap: 'wrap',
-                        backgroundColor: '#fff',
-                        borderRadius: BORDER_RADIUS,
-                      }}>
-                      {/* {searchTextViewRenderer(searchState.searchText)} */}
-                      {searchTextViewRenderer(searchState.searchText)}
-                      {filterGroupTextViewRenderer(selectedGroups)}
-                      {filterUnitTextViewRenderer(selectedUnits)}
-                      {filterFedTextViewRenderer(selectedFed)}
-                      {filterVenueTextViewRenderer(selectedVenues)}
-                      {filterCircularsTextViewRenderer(selectedCirculars)}
-                    </ScrollView>
-                  </View>
-                )}
+        selectedGroups.length >= 1 ||
+        selectedUnits.length >= 1 ||
+        selectedFed.length >= 1 ||
+        selectedVenues.length >= 1 ||
+        selectedCirculars.length >= 1) && (
+        <View
+          style={{
+            borderWidth: 0.7,
+            borderColor: BOX_BORDER_COLOR,
+            marginHorizontal: 10,
+            borderRadius: BORDER_RADIUS,
+            paddingTop: 4,
+            marginTop: 7,
+            overflow: 'hidden',
+            backgroundColor: '#fff',
+          }}>
+          <ScrollView
+            style={{maxHeight: deviceHeight * 0.15}}
+            contentContainerStyle={{
+              flexDirection: 'row',
+              overflow: 'hidden',
+              flexWrap: 'wrap',
+              backgroundColor: '#fff',
+              borderRadius: BORDER_RADIUS,
+            }}>
+            {/* {searchTextViewRenderer(searchState.searchText)} */}
+            {searchTextViewRenderer(searchState.searchText)}
+            {filterGroupTextViewRenderer(selectedGroups)}
+            {filterUnitTextViewRenderer(selectedUnits)}
+            {filterFedTextViewRenderer(selectedFed)}
+            {filterVenueTextViewRenderer(selectedVenues)}
+            {filterCircularsTextViewRenderer(selectedCirculars)}
+          </ScrollView>
+        </View>
+      )}
 
       <View style={{padding: 10, height: deviceHeight, width: deviceWidth}}>
         {/* {loader && <FullScreenLoader />} */}
@@ -1110,13 +1330,14 @@ const Circulars = ({navigation}) => {
             ref={flatRef}
             keyExtractor={(_, index) => `keys_${index}`}
             ListFooterComponent={ListFooterComponent}
-            contentContainerStyle={{paddingBottom: 246,}}
+            contentContainerStyle={{paddingBottom: 246}}
             onEndReached={onEndReached}
             onEndReachedThreshold={0.05}
             refreshControl={
               <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
             }
-            renderItem={renderItem}
+            // renderItem={renderItem}
+            renderItem={render}
           />
         )}
       </View>
@@ -1126,8 +1347,7 @@ const Circulars = ({navigation}) => {
       global.roleName == 'Unit Director' ? (
         <PlusBtn onPress={_createCircularHandler} />
       ) : null} */}
-      {
-      global.memberRole != 'Member' ? (
+      {global.memberRole != 'Member' ? (
         <PlusBtn onPress={_createCircularHandler} />
       ) : null}
 

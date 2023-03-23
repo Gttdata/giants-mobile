@@ -1,28 +1,45 @@
-import {Image, StyleSheet, Text, TextInput, View} from 'react-native';
-import React, {useEffect, useState} from 'react';
+import {
+  Image,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  Alert,
+  ScrollView,
+  ActivityIndicator,
+} from 'react-native';
+import React, {useEffect, useState, useCallback, useRef} from 'react';
 import Header2 from '../../../components/Header2';
-import {ScrollView} from 'react-native';
 import {TouchableOpacity} from 'react-native';
 import {
   BASE_URL,
   BORDER_RADIUS,
   deviceHeight,
   deviceWidth,
+  PLACEHOLDER_TEXT_COLOR,
+  PRIMARY_TEXT_COLOR,
+  SECONDARY_COLOR,
+  SECONDARY_TEXT_COLOR,
 } from '../../../constants/Constants';
 import {Dropdown, MultiSelect} from 'react-native-element-dropdown';
 import moment from 'moment';
 import {
   apiCallPost,
   apiCallPut,
+  apiUploadImagination,
   apiUploadPdf,
 } from '../../../services/Services';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import FullScreenLoader from '../../../components/FullScreenLoader';
 import DocumentPicker from 'react-native-document-picker';
 import Entypo from 'react-native-vector-icons/Entypo';
-import {useCallback} from 'react';
+import AntDesign from 'react-native-vector-icons/AntDesign';
+
 // import { EditMember } from '.';
 import toast from '../../../global/GlobalFunctions.js';
+import ImagePicker from 'react-native-image-crop-picker';
+import {Switch} from 'react-native-elements';
+import {ToastAndroid} from 'react-native';
 const MaritalData = [
   {NAME: 'Single', ID: 'S'},
   {NAME: 'Married', ID: 'M'},
@@ -42,13 +59,33 @@ const SpacerWhite = () => <View style={{height: 10}} />;
 const EditMember = ({navigation, route}) => {
   console.log('reoute', route);
 
+  const maxTry = useRef(0);
+
   const [loader, setLoader] = useState(false);
 
   const [part1, setPart1] = useState({
     photo: '',
-    photoUri: route.params.item.PROFILE_IMAGE,
+    photoUri:
+      (route.params.item.PROFILE_IMAGE && route.params.item.PROFILE_IMAGE) ==
+      ' '
+        ? ''
+        : route.params.item.PROFILE_IMAGE == null
+        ? ''
+        : route.params.item.PROFILE_IMAGE,
     sign: '',
-    signUri: route.params.item.SIGNATURE,
+    signUri:
+      route.params.item.SIGNATURE && route.params.item.SIGNATURE == ' '
+        ? ''
+        : route.params.item.SIGNATURE == null
+        ? ''
+        : route.params.item.SIGNATURE,
+    bio: '',
+    bioUri:
+      route.params.item.BIODATA_URL && route.params.item.BIODATA_URL == ' '
+        ? ''
+        : route.params.item.BIODATA_URL == null
+        ? ''
+        : route.params.item.BIODATA_URL,
   });
 
   const [showUpdateBtn, setShowUpdateBtn] = useState(true);
@@ -67,6 +104,7 @@ const EditMember = ({navigation, route}) => {
     marStatus: route.params.item.MARITAL_STATUS,
     commMail: route.params.item.EMAIL_ID,
     busMail: route.params.item.BUSINESS_EMAIL,
+    isNCF: false,
   });
 
   const [part3, setPart3] = useState({
@@ -94,7 +132,24 @@ const EditMember = ({navigation, route}) => {
 
   const [unit, setUnit] = useState([]);
 
+  const [commuMobNo, setCommuMobNo] = useState('');
+  const [commuMobNoArray, setCommuMobNoArray] = useState([]);
+
+  const [commuEmail, setCommuEmail] = useState('');
+  const [commuEmailArray, setCommuEmailArray] = useState([]);
+
+  const [bussEmail, setBussEmail] = useState('');
+  const [bussEmailArray, setBussEmailArray] = useState([]);
+
+  const [editLoader, setEditLoader] = useState(false);
+
   useEffect(() => {
+    // let ar = route.params.item.COMMUNICATION_MOBILE_NUMBER.split(',')
+    // if(ar){
+    //   console.log('\n\n\n\nar',ar);;
+    //   setCommuMobNoArray(ar);
+    // }
+    
     getFed();
     getUnit(route.params.item.FEDERATION_ID);
     getGroup(route.params.item.UNIT_ID);
@@ -103,9 +158,79 @@ const EditMember = ({navigation, route}) => {
 
   const [selectedDrpValues, setSelectedDrpValues] = useState({
     fed: route.params.item.FEDERATION_ID,
+    fedName: route.params.item.FEDERATION_NAME,
+    fedShortName: route.params.item.FEDERATION_SHORT_NAME,
     unit: route.params.item.UNIT_ID,
+    unitName: route.params.item.UNIT_NAME,
+    unitShortName: route.params.item.UNIT_SHORT_NAME,
     group: route.params.item.GROUP_ID,
+    groupName: route.params.item.GROUP_NAME,
+    groupShortName: route.params.item.GROUP_SHORT_NAME,
   });
+
+  useEffect(() => {
+    console.log("\n\n\n\nemail",route.params.item.EMAIL_ID);
+    // let list = route.params.item.EMAIL_ID.split(',');
+    // setCommuEmailArray(list);
+
+
+    if (
+      route.params.item.COMMUNICATION_MOBILE_NUMBER &&
+      route.params.item.COMMUNICATION_MOBILE_NUMBER.length >= 1 &&
+      route.params.item.COMMUNICATION_MOBILE_NUMBER.includes(',')
+    ) {
+      let list = route.params.item.COMMUNICATION_MOBILE_NUMBER.split(',');
+      setCommuMobNoArray(list);
+    } else if (
+      route.params.item.COMMUNICATION_MOBILE_NUMBER &&
+      route.params.item.COMMUNICATION_MOBILE_NUMBER.length == 1
+    ) {
+      setCommuMobNoArray([route.params.item.COMMUNICATION_MOBILE_NUMBER]);
+    }
+
+
+
+
+
+
+
+
+
+
+    if (
+      route.params.item.EMAIL_ID &&
+      route.params.item.EMAIL_ID.length >= 1 &&
+      route.params.item.EMAIL_ID.includes(',')
+    ) {
+      let list = route.params.item.EMAIL_ID.split(',');
+      setCommuEmailArray(list);
+    } else if (
+      route.params.item.EMAIL_ID &&
+      route.params.item.EMAIL_ID.length == 1
+    ) {
+      setCommuEmailArray([route.params.item.EMAIL_ID]);
+    }
+
+
+
+
+ 
+
+    if (
+      route.params.item.BUSSINESS_EMAIL &&
+      route.params.item.BUSSINESS_EMAIL.length >= 1 &&
+      route.params.item.BUSSINESS_EMAIL.includes(',')
+    ) {
+      let list = route.params.item.BUSSINESS_EMAIL.split(',');
+      setBussEmailArray(list);
+    } else if (
+      route.params.item.BUSSINESS_EMAIL &&
+      route.params.item.BUSSINESS_EMAIL != undefined &&
+      route.params.item.BUSSINESS_EMAIL.length == 1
+    ) {
+      setBussEmailArray([route.params.item.BUSSINESS_EMAIL]);
+    }
+  }, []);
 
   const getFed = async () => {
     let res = await apiCallPost('api/federation/get', {});
@@ -133,57 +258,123 @@ const EditMember = ({navigation, route}) => {
     setGroup(res.data);
   };
 
-  const uploadImage = async photoNumber => {
+  const _photoSelector = async (photoNumber, image) => {
     try {
-      let res = await DocumentPicker.pickSingle({
-        type: [DocumentPicker.types.images],
-      });
-      console.log('single pick', res);
-
       setLoader(true);
-      let photoRes = await apiUploadPdf('upload/profileImage', res);
+      // const result = await IMG.compress(image.path, {
+      //   compressionMethod: 'auto',
+      // });
+
+      // console.log('\n\n\n\nHIIIIIIIIIIII result', result);
+      // console.log('HIIIIIIIIIIII result', result);
+      // console.log('HIIIIIIIIIIII result', result);
+      // console.log('HIIIIIIIIIIII result', result);
+      let photoRes = await apiUploadImagination('upload/profileImage', image);
       if (photoRes.code === 200) {
+        maxTry.current = 0;
         console.log('photoRes', photoRes);
         if (photoNumber === 1) {
           setPart1({
             ...part1,
             photo: photoRes.name,
-            photoUri: res.uri,
+            photoUri: image.path,
           });
         }
+
         return;
-      }
-    } catch (err) {
-      if (DocumentPicker.isCancel(err)) {
-        console.log('Canceled from single doc picker');
       } else {
-        alert('Not Successfully Selected Please Select It Again');
-        throw err;
+        maxTry.current = 0;
       }
+      // }
+    } catch (err) {
+      console.error('error in _photoSelector ', err);
+      maxTry.current = maxTry.current + 1;
+
+      if (maxTry.current <= 5) {
+        _photoSelector(photoNumber, image);
+      }
+
+      if (maxTry.current >= 6) {
+        toast('Not Able to Select Image Successfully Try Again');
+      }
+      // alert('Not Successfully Selected Please Select It Again');
+      // alert('Unknown Error: ' + JSON.stringify(err));
+      // throw err;
     } finally {
       setLoader(false);
     }
   };
 
-  const uploadSign = async () => {
+  const _photoSelectorSignature = async (photoNumber, image) => {
+    try {
+      setLoader(true);
+      // const result = await IMG.compress(image.path, {
+      //   compressionMethod: 'auto',
+      // });
+
+      // console.log('\n\n\n\nHIIIIIIIIIIII result', result);
+      // console.log('HIIIIIIIIIIII result', result);
+      // console.log('HIIIIIIIIIIII result', result);
+      // console.log('HIIIIIIIIIIII result', result);
+      let photoRes = await apiUploadImagination(
+        'upload/memberSignature',
+        image,
+      );
+      if (photoRes.code === 200) {
+        maxTry.current = 0;
+        console.log('photoRes', photoRes);
+        if (photoNumber === 1) {
+          setPart1({
+            ...part1,
+            sign: photoRes.name,
+            signUri: image.path,
+          });
+        }
+
+        return;
+      } else {
+        maxTry.current = 0;
+      }
+      // }
+    } catch (err) {
+      console.error('error in _photoSelector ', err);
+      maxTry.current = maxTry.current + 1;
+
+      if (maxTry.current <= 5) {
+        _photoSelector(photoNumber, image);
+      }
+
+      if (maxTry.current >= 6) {
+        toast('Not Able to Select Image Successfully Try Again');
+      }
+      // alert('Not Successfully Selected Please Select It Again');
+      // alert('Unknown Error: ' + JSON.stringify(err));
+      // throw err;
+    } finally {
+      setLoader(false);
+    }
+  };
+
+  const bioDataHandler = async () => {
+    console.log('bioDataHandler');
+
     try {
       let res = await DocumentPicker.pickSingle({
-        type: [DocumentPicker.types.images],
+        type: [DocumentPicker.types.pdf],
       });
       console.log('single pick', res);
 
       setLoader(true);
-      let photoRes = await apiUploadPdf('upload/memberSignature', res);
+      let photoRes = await apiUploadPdf('upload/biodataUrl', res);
       if (photoRes.code === 200) {
         console.log('photoRes', photoRes);
         setPart1({
           ...part1,
-          sign: photoRes.name,
-          signUri: res.uri,
+          bio: photoRes.name,
+          bioUri: res.uri,
         });
         return;
       }
-      // }
     } catch (err) {
       if (DocumentPicker.isCancel(err)) {
         console.log('Canceled from single doc picker');
@@ -196,46 +387,169 @@ const EditMember = ({navigation, route}) => {
     }
   };
 
+  const newPhotoSelector = async number => {
+    Alert.alert('Image', 'Do you want take photo or pick from gallery', [
+      {
+        text: 'Cancel',
+        onPress: () => {},
+        style: 'cancel',
+      },
+      {
+        text: 'Gallery',
+        onPress: () => {
+          ImagePicker.openPicker({
+            // width: 300,
+            // height: 400,
+            mediaType: 'photo',
+            // compressImageMaxHeight: 1280,
+            // compressImageMaxWidth: 960,
+            // compressImageQuality: 0.9
+            // cropping: true
+          }).then(async image => {
+            console.log('gallery', image);
+            await _photoSelector(number, image);
+          });
+        },
+      },
+      {
+        text: 'Camera',
+        onPress: () => {
+          ImagePicker.openCamera({
+            // width: 300,
+            // height: 400,
+            mediaType: 'photo',
+            // compressImageMaxHeight: 1280,
+            // compressImageMaxWidth: 960,
+            // compressImageQuality: 0.9
+            // cropping: true,
+          }).then(async image => {
+            console.log('\n\n\n\nimage from camera', image);
+            await _photoSelector(number, image);
+          });
+        },
+      },
+    ]);
+  };
+
   const editMemberHandler = async () => {
-    let body = {
-      ID: route.params.item.ID,
-      ACTIVE_STATUS: 'A',
-      ADDRESS1: part3.addline1,
-      ADDRESS2: part3.addline2,
-      ANNIVERSARY_DATE: moment(part2.anniDate).format('YYYY-MM-DD'),
-      BUSINESS_EMAIL: part2.busMail,
-      CITY: part3.city,
-      CLIENT_ID: 1,
-      DOB: moment(part2.dob).format('YYYY-MM-DD'),
-      EMAIL_ID: part2.commMail,
-      EXPIRY_DATE: '2023-12-20',
-      FEDERATION_ID: selectedDrpValues.fed,
-      GENDER: part2.gender,
-      GROUP_ID: selectedDrpValues.group,
-      INCHARGE_OF: ' ',
-      IS_FEDERATION_OFFICER: false,
-      MARITAL_STATUS: part2.marStatus,
-      MEMBERSHIP_DATE: moment(part2.mdf).format('YYYY-MM-DD'), //
-      MOBILE_NUMBER: part2.mobile,
-      NAME: part2.name,
-      PASSWORD: part2.password,
-      PINCODE: part3.pincode,
-      PROFILE_IMAGE:
-        part1.photo == '' ? route.params.item.PROFILE_IMAGE : part1.photo, //
-      SIGNATURE: part1.sign == '' ? route.params.item.SIGNATURE : part1.sign, //
-      STATUS: true,
-      UNIT_ID: selectedDrpValues.unit,
-    };
-    console.log('edit member body', body);
-    // return;
-    let res = await apiCallPut('api/member/update', body);
+    try {
+      if (part2.name == '') {
+        toast('Please Enter Name');
+        return;
+      } else if (part2.mobile == '') {
+        toast('Please Enter Mobile Number');
+        return;
+      } else if (part2.gender == '') {
+        toast('Please Enter Gender');
+        return;
+      } else if (selectedDrpValues.fed == '') {
+        toast('Please Select Federation');
+        return;
+      } else if (selectedDrpValues.unit == '') {
+        toast('Please Select Unit');
+        return;
+      } else if (selectedDrpValues.group == '') {
+        toast('Please Select Group');
+        return;
+      }
 
-    console.log('\n\nedit member', res);
+      setEditLoader(true);
+      let body = {
+        ACTIVE_STATUS: route.params.item.ACTIVE_STATUS,
+        ID: route.params.item.ID,
+        ADDRESS1: part3.addline1,
+        ADDRESS2: part3.addline2,
+        ANNIVERSARY_DATE: moment(part2.anniDate).format('YYYY-MM-DD'),
+        // BUSINESS_EMAIL: part2.busMail,
+        BIODATA_URL: part1.sign != '' ? part1.sign : part1.bioUri,
 
-    if(res.code === 200){
-      toast("Membar Editted Successfully");
-    }else {
-      toast("Something Went Wrong");
+        BUSSINESS_EMAIL: bussEmailArray.join(),
+        CIRCULAR_COUNT: route.params.item.CIRCULAR_COUNT,
+        CITY: part3.city,
+
+        CLIENT_ID: 1,
+        CLOUD_ID: route.params.item.CLOUD_ID,
+        COMMENT_COUNT: route.params.item.COMMENT_COUNT,
+        COMMUNICATION_MOBILE_NUMBER: commuMobNoArray.join(),
+        DOB: moment(part2.dob).format('YYYY-MM-DD'),
+        DUE_AMOUNT: route.params.item.DUE_AMOUNT,
+
+        // EMAIL_ID: part2.commMail,
+        EMAIL_ID: commuEmailArray.join(),
+        // EXPIRY_DATE: route.params.item.EXPIRY_DATE,
+        FEDERATION_ID: selectedDrpValues.fed,
+        FEDERATION_NAME: selectedDrpValues.fedName,
+        FEDERATION_SHORT_NAME: selectedDrpValues.fedShortName,
+        FEE: route.params.item.FEE,
+        GENDER: part2.gender,
+        GROUP_ID: selectedDrpValues.group,
+        GROUP_NAME: route.params.item.GROUP_NAME,
+        GROUP_SHORT_NAME: route.params.item.GROUP_SHORT_NAME,
+        ID: route.params.item.ID,
+        INCHARGE_OF: route.params.item.INCHARGE_OF,
+        IS_NCF: part2.isNCF,
+        IS_PASSWORD_SET: route.params.item.IS_PASSWORD_SET,
+        LIKED_COUNT: route.params.item.LIKED_COUNT,
+        MARITAL_STATUS: part2.marStatus,
+        MEETING_ATTEMPTED: route.params.item.MEETING_ATTEMPTED,
+        MEETING_INVITED: route.params.item.MEETING_INVITED,
+        MEMBERSHIP_DATE: moment(part2.mdf).format('YYYY-MM-DD'), //
+        MEMBERSHIP_PAID_UPTO: route.params.item.MEMBERSHIP_PAID_UPTO,
+        MEMBER_ROLE: route.params.item.MEMBER_ROLE,
+        MEMBER_STATUS: route.params.item.MEMBER_STATUS,
+        MOBILE_NUMBER: part2.mobile,
+        MUID_NUMBER: route.params.item.MUID_NUMBER,
+        NAME: part2.name,
+        PASSWORD: part2.password,
+        PAYMENT_COLLETED: route.params.item.PAYMENT_COLLETED,
+        PINCODE: part3.pincode,
+        POST_COUNT: route.params.item.POST_COUNT,
+        PROFILE_IMAGE:
+          part1.photo == '' ? route.params.item.PROFILE_IMAGE : part1.photo,
+        IS_FEDERATION_OFFICER: false,
+        ROLE_ID: route.params.item.ROLE_ID,
+        SIGNATURE: part1.sign == '' ? route.params.item.SIGNATURE : part1.sign,
+        STATUS: route.params.item.STATUS,
+        UNIT_ID: selectedDrpValues.unit,
+        UNIT_NAME: selectedDrpValues.unitName,
+        UNIT_SHORT_NAME: selectedDrpValues.unitShortName,
+        WEB_MEMBER_STATUS: route.params.item.WEB_MEMBER_STATUS,
+        W_CLOUD_ID: route.params.item.W_CLOUD_ID,
+        YEAR: route.params.item.YEAR,
+      };
+      console.log('edit member body', body);
+      // return;
+      let res = await apiCallPut('api/member/update', body);
+
+      console.log('\n\nedit member', res);
+
+      if (res.code === 200) {
+        console.log('a');
+        // toast('HEEEEEEEEEEE');
+        console.log('d');
+        ToastAndroid.showWithGravityAndOffset(
+          res.message,
+          ToastAndroid.LONG,
+          ToastAndroid.BOTTOM,
+          25,
+          50,
+        );
+        navigation.goBack();
+        // toast(res.message);
+        console.log('b');
+      } else {
+        // toast(res.message);
+        ToastAndroid.showWithGravityAndOffset(
+          res.message,
+          ToastAndroid.LONG,
+          ToastAndroid.BOTTOM,
+          25,
+          50,
+        );
+      }
+    } catch (error) {
+    } finally {
+      setEditLoader(false);
     }
   };
 
@@ -257,14 +571,65 @@ const EditMember = ({navigation, route}) => {
         contentContainerStyle={{padding: 10}}>
         {/* Part 1 */}
         <View style={styles.partViewStyle}>
-          <View style={{backgroundColor: '#FAFAFA'}}>
+          <View
+            style={{
+              backgroundColor: '#FAFAFA',
+              width: '100%',
+              height: part1.photoUri == '' ? null : deviceHeight * 0.45,
+            }}>
             <Text style={styles.nameStyle}>Photo</Text>
             <TouchableOpacity
               onPress={() => {
-                uploadImage(1);
+                Alert.alert(
+                  'Image',
+                  'Do you want take photo or pick from gallery',
+                  [
+                    {
+                      text: 'Cancel',
+                      onPress: () => {},
+                      style: 'cancel',
+                    },
+                    {
+                      text: 'Gallery',
+                      onPress: () => {
+                        ImagePicker.openPicker({
+                          // width: 300,
+                          // height: 400,
+                          mediaType: 'photo',
+                          // compressImageMaxHeight: 1280,
+                          // compressImageMaxWidth: 960,
+                          // compressImageQuality: 0.9
+                          // cropping: true
+                        }).then(async image => {
+                          console.log('gallery', image);
+                          // uploadImage(1,image);
+                          await _photoSelector(1, image);
+                        });
+                      },
+                    },
+                    {
+                      text: 'Camera',
+                      onPress: () => {
+                        ImagePicker.openCamera({
+                          // width: 300,
+                          // height: 400,
+                          mediaType: 'photo',
+                          // compressImageMaxHeight: 1280,
+                          // compressImageMaxWidth: 960,
+                          // compressImageQuality: 0.9
+                          // cropping: true,
+                        }).then(async image => {
+                          console.log('\n\n\n\nimage from camera', image);
+                          // uploadImage(1);
+                          await _photoSelector(1, image);
+                        });
+                      },
+                    },
+                  ],
+                );
               }}
               style={styles.chooseFileView}>
-              <Text style={{fontFamily: 'Poppins-Regular'}}>Choose File</Text>
+              <Text style={{fontFamily: 'Poppins-Regular', color: PRIMARY_TEXT_COLOR}}>Choose File</Text>
             </TouchableOpacity>
 
             {part1.photoUri != '' && (
@@ -286,21 +651,76 @@ const EditMember = ({navigation, route}) => {
                       ? `${BASE_URL}static/profileImage/${part1.photoUri}`
                       : part1.photoUri,
                 }}
-                style={styles.selectedIMGStyle}
+                // style={styles.selectedIMGStyle}
+                style={{width: '100%', height: '100%', marginTop: -42}}
                 resizeMode="contain"
               />
             )}
           </View>
+
           <Spacer />
 
-          <View style={{backgroundColor: '#FAFAFA'}}>
+          <View
+            style={{
+              backgroundColor: '#FAFAFA',
+              width: '100%',
+              height: part1.signUri == '' ? null : deviceHeight * 0.4,
+              overflow: 'hidden',
+            }}>
             <Text style={styles.nameStyle}>Signature</Text>
             <TouchableOpacity
               onPress={() => {
-                uploadSign();
+                Alert.alert(
+                  'Image',
+                  'Do you want take photo or pick from gallery',
+                  [
+                    {
+                      text: 'Cancel',
+                      onPress: () => {},
+                      style: 'cancel',
+                    },
+                    {
+                      text: 'Gallery',
+                      onPress: () => {
+                        ImagePicker.openPicker({
+                          // width: 300,
+                          // height: 400,
+                          mediaType: 'photo',
+                          // compressImageMaxHeight: 1280,
+                          // compressImageMaxWidth: 960,
+                          // compressImageQuality: 0.9
+                          // cropping: true
+                        }).then(async image => {
+                          console.log('gallery', image);
+                          // uploadImage(1,image);
+                          await _photoSelectorSignature(1, image);
+                        });
+                      },
+                    },
+                    {
+                      text: 'Camera',
+                      onPress: () => {
+                        ImagePicker.openCamera({
+                          // width: 300,
+                          // height: 400,
+                          mediaType: 'photo',
+                          // compressImageMaxHeight: 1280,
+                          // compressImageMaxWidth: 960,
+                          // compressImageQuality: 0.9
+                          // cropping: true,
+                        }).then(async image => {
+                          console.log('\n\n\n\nimage from camera', image);
+                          // uploadImage(1);
+                          await _photoSelectorSignature(1, image);
+                        });
+                      },
+                    },
+                  ],
+                );
+                // uploadSign();
               }}
               style={styles.chooseFileView}>
-              <Text style={{fontFamily: 'Poppins-Regular'}}>Choose File</Text>
+              <Text style={{fontFamily: 'Poppins-Regular', color: PRIMARY_TEXT_COLOR}}>Choose File</Text>
             </TouchableOpacity>
 
             {part1.signUri != '' && (
@@ -322,11 +742,53 @@ const EditMember = ({navigation, route}) => {
                       ? `${BASE_URL}static/memberSignature/${part1.signUri}`
                       : part1.signUri,
                 }}
-                style={styles.selectedIMGStyle}
+                // style={styles.selectedIMGStyle}
+                style={{width: '100%', height: '100%', marginTop: -42}}
                 resizeMode="contain"
               />
             )}
           </View>
+
+          <Spacer />
+
+          <View style={{flexDirection: 'row'}}>
+            <Text style={{fontFamily: 'Poppins-Regular', color: PRIMARY_TEXT_COLOR}}>Bio Data (pdf)</Text>
+            {part1.bio != '' ||
+              (part1.bioUri != '' && (
+                <AntDesign
+                  name="delete"
+                  color="red"
+                  size={20}
+                  style={{marginLeft: 26}}
+                  onPress={() => {
+                    setPart1({...part1, bio: '', bioUri: ''});
+                  }}
+                />
+              ))}
+          </View>
+          <View style={{flexDirection: 'row'}}>
+            <TouchableOpacity
+              onPress={bioDataHandler}
+              style={{
+                padding: 10,
+                backgroundColor: SECONDARY_COLOR,
+                borderRadius: BORDER_RADIUS,
+              }}>
+              <Text style={{fontFamily: 'Poppins-Regular', color: '#fff',}}>
+                Choose File
+              </Text>
+            </TouchableOpacity>
+          </View>
+          {part1.bioUri != '' && (
+            <Text
+              style={{
+                fontFamily: 'Poppins-Regular',
+                color: SECONDARY_TEXT_COLOR,
+                marginTop: 8,
+              }}>
+              {part1.bio != '' ? part1.bio : part1.bioUri}
+            </Text>
+          )}
         </View>
 
         <SpacerWhite />
@@ -336,6 +798,7 @@ const EditMember = ({navigation, route}) => {
           <TextInput
             placeholder="Enter Name"
             value={part2.name}
+            placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
             style={styles.textInputStyle}
             onChangeText={e => {
               setPart2({...part2, name: e});
@@ -347,7 +810,10 @@ const EditMember = ({navigation, route}) => {
           <Text style={styles.nameStyle}>Mobile Number</Text>
           <TextInput
             placeholder="Enter Mobile Number"
+            keyboardType="numeric"
+            placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
             value={part2.mobile}
+            maxLength={10}
             style={styles.textInputStyle}
             onChangeText={e => {
               setPart2({...part2, mobile: e});
@@ -356,10 +822,73 @@ const EditMember = ({navigation, route}) => {
 
           <Spacer />
 
+          <Text style={styles.nameStyle}>Communication Mobile Numbers</Text>
+          <TextInput
+            placeholder="Enter Communication Mobile Number"
+            keyboardType="numeric"
+            placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
+            value={commuMobNo}
+            style={styles.textInputStyle}
+            maxLength={10}
+            onBlur={() => {
+              if (commuMobNo.length == 10) {
+                let isAlreadyAvailable = false;
+                commuMobNoArray.forEach((item, index) => {
+                  if (commuMobNo == item) {
+                    isAlreadyAvailable = true;
+                  }
+                });
+
+                if (isAlreadyAvailable == false) {
+                  let updatedList = [...commuMobNoArray, commuMobNo];
+                  setCommuMobNoArray(updatedList);
+                  setCommuMobNo('');
+                }
+              }
+            }}
+            onChangeText={e => {
+              setCommuMobNo(e);
+            }}
+          />
+
+          {commuMobNoArray.length >= 1 && (
+            <View style={styles.mapViewContainer}>
+              {commuMobNoArray.map((item, index) => (
+                <View style={styles.mapView}>
+                  <Text
+                    style={{
+                      fontFamily: 'Poppins-Medium',
+                      fontSize: 12,
+                      color: SECONDARY_TEXT_COLOR,
+                    }}>
+                    {item}
+                  </Text>
+                  <AntDesign
+                    name="close"
+                    size={18}
+                    color="#000"
+                    style={{marginLeft: 8}}
+                    onPress={() => {
+                      let updatedList = commuMobNoArray.filter(
+                        (element, index) => {
+                          return element != item;
+                        },
+                      );
+                      setCommuMobNoArray(updatedList);
+                    }}
+                  />
+                </View>
+              ))}
+            </View>
+          )}
+
+          <Spacer />
+
           <Text style={styles.nameStyle}>Password</Text>
           <TextInput
             placeholder="Enter Password"
             value={part2.password}
+            placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
             style={styles.textInputStyle}
             onChangeText={e => {
               setPart2({...part2, password: e});
@@ -395,6 +924,7 @@ const EditMember = ({navigation, route}) => {
             style={[styles.dropdown, {flex: 1}]}
             placeholderStyle={styles.placeholderStyle}
             selectedTextStyle={styles.selectedTextStyle}
+            placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
             inputSearchStyle={styles.inputSearchStyle}
             iconStyle={styles.iconStyle}
             data={GenderData}
@@ -473,24 +1003,120 @@ const EditMember = ({navigation, route}) => {
           <Text style={styles.nameStyle}>Communication Email</Text>
           <TextInput
             placeholder="Enter Communication Email"
-            value={part2.commMail}
+            value={commuEmail}
+            placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
             style={styles.textInputStyle}
+            onBlur={() => {
+              if (commuEmail.length >= 5) {
+                let isAlreadyAvailable = false;
+                commuEmailArray.forEach((item, index) => {
+                  if (commuEmail == item) {
+                    isAlreadyAvailable = true;
+                  }
+                });
+
+                if (isAlreadyAvailable == false) {
+                  let updatedList = [...commuEmailArray, commuEmail];
+                  setCommuEmailArray(updatedList);
+                  setCommuEmail('');
+                }
+              }
+            }}
             onChangeText={e => {
-              setPart2({...part2, commMail: e});
+              setCommuEmail(e);
             }}
           />
+
+          {commuEmailArray.length >= 1 && (
+            <View style={styles.mapViewContainer}>
+              {commuEmailArray.map((item, index) => (
+                <View style={styles.mapView}>
+                  <Text
+                    style={{
+                      fontFamily: 'Poppins-Medium',
+                      fontSize: 12,
+                      color: SECONDARY_TEXT_COLOR,
+                    }}>
+                    {item}
+                  </Text>
+                  <AntDesign
+                    name="close"
+                    size={18}
+                    color="#000"
+                    style={{marginLeft: 8}}
+                    onPress={() => {
+                      let updatedList = commuEmailArray.filter(
+                        (element, index) => {
+                          return element != item;
+                        },
+                      );
+                      setCommuEmailArray(updatedList);
+                    }}
+                  />
+                </View>
+              ))}
+            </View>
+          )}
 
           <Spacer />
 
           <Text style={styles.nameStyle}>Business Email</Text>
           <TextInput
             placeholder="Enter Business Email"
-            value={part2.busMail}
+            value={bussEmail}
+            placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
             style={styles.textInputStyle}
+            onBlur={() => {
+              if (bussEmail.length >= 5) {
+                let isAlreadyAvailable = false;
+                bussEmailArray.forEach((item, index) => {
+                  if (bussEmail == item) {
+                    isAlreadyAvailable = true;
+                  }
+                });
+
+                if (isAlreadyAvailable == false) {
+                  let updatedList = [...bussEmailArray, bussEmail];
+                  setBussEmailArray(updatedList);
+                  setBussEmail('');
+                }
+              }
+            }}
             onChangeText={e => {
-              setPart2({...part2, busMail: e});
+              setBussEmail(e);
             }}
           />
+
+          {bussEmailArray.length >= 1 && (
+            <View style={styles.mapViewContainer}>
+              {bussEmailArray.map((item, index) => (
+                <View style={styles.mapView}>
+                  <Text
+                    style={{
+                      fontFamily: 'Poppins-Medium',
+                      fontSize: 12,
+                      color: SECONDARY_TEXT_COLOR,
+                    }}>
+                    {item}
+                  </Text>
+                  <AntDesign
+                    name="close"
+                    size={18}
+                    color="#000"
+                    style={{marginLeft: 8}}
+                    onPress={() => {
+                      let updatedList = bussEmailArray.filter(
+                        (element, index) => {
+                          return element != item;
+                        },
+                      );
+                      setBussEmailArray(updatedList);
+                    }}
+                  />
+                </View>
+              ))}
+            </View>
+          )}
 
           <Spacer />
 
@@ -513,7 +1139,20 @@ const EditMember = ({navigation, route}) => {
               {moment(part2.mdf).format('YYYY/MMM/DD')}
             </Text>
           </TouchableOpacity>
+
+          <Spacer />
+
+          {/* Switch */}
+          <View style={{alignSelf: 'flex-start'}}>
+            <Text style={styles.textLableStyle}>Is NCF</Text>
+            <Switch
+              value={part2.isNCF}
+              onValueChange={value => setPart2({...part2, isNCF: value})}
+            />
+          </View>
         </View>
+
+        {/* <SpacerWhite /> */}
 
         <SpacerWhite />
 
@@ -522,6 +1161,7 @@ const EditMember = ({navigation, route}) => {
           <TextInput
             placeholder="Enter Address Line 1"
             value={part3.addline1}
+            placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
             style={styles.textInputStyle}
             onChangeText={e => {
               setPart3({...part3, addline1: e});
@@ -534,6 +1174,7 @@ const EditMember = ({navigation, route}) => {
           <TextInput
             placeholder="Enter Address Line 2"
             value={part3.addline2}
+            placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
             style={styles.textInputStyle}
             onChangeText={e => {
               setPart3({...part3, addline2: e});
@@ -548,6 +1189,7 @@ const EditMember = ({navigation, route}) => {
               <TextInput
                 placeholder="Enter City"
                 value={part3.city}
+                placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
                 style={styles.textInputStyle}
                 onChangeText={e => {
                   setPart3({...part3, city: e});
@@ -560,6 +1202,8 @@ const EditMember = ({navigation, route}) => {
               <TextInput
                 placeholder="Enter Pincode"
                 value={part3.pincode}
+                keyboardType='numeric'
+                placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
                 style={[styles.textInputStyle]}
                 onChangeText={e => {
                   setPart3({...part3, pincode: e});
@@ -590,7 +1234,15 @@ const EditMember = ({navigation, route}) => {
             onChange={item => {
               // setValue(item.value);
               console.log('hello', item);
-              setSelectedDrpValues({...selectedDrpValues, fed: item.ID});
+              console.log('hello', item.ID);
+              console.log('hello', item.NAME);
+              console.log('hello', item.SHORT_NAME);
+              setSelectedDrpValues({
+                ...selectedDrpValues,
+                fed: item.ID,
+                fedName: item.NAME,
+                fedShortName: item.FEDERATION_SHORT_NAME,
+              });
               getUnit(item.ID);
               // setEventData({...eventData, selectedEventsValue: item.ID});
               // _getHashtags(item.ID);
@@ -616,8 +1268,17 @@ const EditMember = ({navigation, route}) => {
             value={selectedDrpValues.unit}
             onChange={item => {
               // setValue(item.value);
+              console.log('\n\n\n\nhello unit', item);
               console.log('hello unit', item.ID);
-              setSelectedDrpValues({...selectedDrpValues, unit: item.ID});
+              console.log('hello unit', item.NAME);
+              console.log('hello unit', item.SHORT_NAME);
+              console.log('\n\n\n\n');
+              setSelectedDrpValues({
+                ...selectedDrpValues,
+                unit: item.ID,
+                unitName: item.NAME,
+                unitShortName: item.UNIT_SHORT_NAME,
+              });
               getGroup(item.ID);
             }}
           />
@@ -638,8 +1299,17 @@ const EditMember = ({navigation, route}) => {
             searchPlaceholder="Search..."
             value={selectedDrpValues.group}
             onChange={item => {
-              console.log('hello group', item.ID);
-              setSelectedDrpValues({...selectedDrpValues, group: item.ID});
+              console.log('\n\n\n\nhello unit', item);
+              console.log('hello unit', item.ID);
+              console.log('hello unit', item.NAME);
+              console.log('hello unit', item.SHORT_NAME);
+              console.log('\n\n\n\n');
+              setSelectedDrpValues({
+                ...selectedDrpValues,
+                group: item.ID,
+                groupName: item.NAME,
+                groupShortName: item.SHORT_NAME,
+              });
             }}
           />
         </View>
@@ -651,17 +1321,17 @@ const EditMember = ({navigation, route}) => {
           <Text style={{color: '#FF4B4B', letterSpacing: 0.5}}>Cancel</Text>
         </TouchableOpacity>
         <TouchableOpacity
-          onPress={showUpdateBtn ? () => editMemberHandler() : null}
+          onPress={editLoader ? () => {} : () => editMemberHandler()}
           style={styles.updateButtonStyle}>
-          {showUpdateBtn ? (
-            <Text style={{color: '#FFF', letterSpacing: 0.5}}>
-              Edit & Close
-            </Text>
-          ) : (
+          {editLoader ? (
             <View>
               {/* <Text>Hi dkfdk</Text> */}
               <ActivityIndicator size="small" color="#FFF" />
             </View>
+          ) : (
+            <Text style={{color: '#FFF', letterSpacing: 0.5}}>
+              Edit & Close
+            </Text>
           )}
         </TouchableOpacity>
       </View>
@@ -726,6 +1396,7 @@ const styles = StyleSheet.create({
   nameStyle: {
     fontFamily: 'Poppins-Medium',
     fontSize: 14,
+    color: PRIMARY_TEXT_COLOR
   },
   chooseFileView: {
     height: 48,
@@ -780,6 +1451,23 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginLeft: 3.5,
   },
+  mapView: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 8,
+    borderWidth: 0.7,
+    borderColor: '#000',
+    borderRadius: 4,
+    marginRight: 8,
+    marginBottom: 8,
+  },
+  mapViewContainer: {
+    flexDirection: 'row',
+    width: '100%',
+    flexWrap: 'wrap',
+    overflow: 'hidden',
+    marginTop: 8,
+  },
   partViewStyle: {
     backgroundColor: '#FAFAFA',
     padding: 20,
@@ -794,6 +1482,7 @@ const styles = StyleSheet.create({
     borderColor: '#D9D9D9',
     borderRadius: BORDER_RADIUS,
     paddingHorizontal: 10,
+    color: PRIMARY_TEXT_COLOR
   },
   dropdown: {
     height: 48,
@@ -810,6 +1499,7 @@ const styles = StyleSheet.create({
   },
   selectedTextStyle: {
     fontSize: 14,
+    color: PRIMARY_TEXT_COLOR
   },
   iconStyle: {
     width: 20,
@@ -818,11 +1508,13 @@ const styles = StyleSheet.create({
   inputSearchStyle: {
     height: 40,
     fontSize: 16,
+    color: PRIMARY_TEXT_COLOR
   },
   icon: {
     marginRight: 5,
   },
   selectedStyle: {
     borderRadius: 12,
+    color: PRIMARY_TEXT_COLOR
   },
 });

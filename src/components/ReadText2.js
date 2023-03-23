@@ -2,9 +2,10 @@ import {StyleSheet, Text, View} from 'react-native';
 import React from 'react';
 import {useState} from 'react';
 import {useEffect} from 'react';
+import {MathJaxSvg} from 'react-native-mathjax-html-to-svg';
+import MathJax from 'react-native-mathjax';
 
-const ReadText2 = ({text, }) => {
-
+const ReadText2 = ({text}) => {
   const [readtext, setReadtext] = useState(true);
 
   const readMore = () => {
@@ -16,31 +17,69 @@ const ReadText2 = ({text, }) => {
   };
 
   return (
-    <View
-      style={{}}>
-      {readtext && (
-        <Text style={styles.mainTextStyle}>{ text != null ? text.slice(0, 200) : ''}</Text>
-      )}
-      {readtext == false && <Text style={styles.mainTextStyle}>{text}</Text>}
+    <View style={{}}>
+      {/* {readtext &&  text && (
+        <MathJax
+        style={{
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          flexShrink: 1,
+          padding: 0,
+          margin: 0,
+        }}
+        color={'black'}
+        fontSize={16}
+        fontCache={true}
+        html={
+          `<div` + text.substring(0,200) + '</div>'
+        }>
+      </MathJax>
+      )} */}
 
-      {/* <Text>{readtext ? "Read more" : "Read less"}</Text> */}
+{ readtext &&  text && <MathJaxSvg 
+  fontSize={16}
+  color="#000000"
+  fontCache={true}
+>
+  {`<div>  ${text.substring(0,200)} </div>`}
+</MathJaxSvg>}
+
+      {/* {readtext == false && text && (
+        <MathJax
+        style={{
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          flexShrink: 1,
+          padding: 0,
+          margin: 0,
+        }}
+        color={'black'}
+        fontSize={16}
+        fontCache={true}
+        html={
+          `<div>` + text + '</div>'
+        }>
+      </MathJax>
+      )} */}
+
+{ readtext == false && text  && <MathJaxSvg 
+  fontSize={16}
+  color="#000000"
+  fontCache={true}
+>
+  {`<div>  ${text} </div>`}
+</MathJaxSvg>}
+
+
 
       {readtext && text != null ? (
         text.length >= 200 && (
-          <Text
-            style={[
-              styles.readMoreLessStyle,
-              {},
-            ]}
-            onPress={readMore}>
+          <Text style={[styles.readMoreLessStyle, {}]} onPress={readMore}>
             Read more
           </Text>
         )
       ) : (
-        <Text style={[
-          styles.readMoreLessStyle,
-          {},
-        ]} onPress={readLess}>
+        <Text style={[styles.readMoreLessStyle, {}]} onPress={readLess}>
           Read less
         </Text>
       )}

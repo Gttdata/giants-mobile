@@ -50,6 +50,7 @@ import ChangePassword from '../change_password/ChangePassword';
 import RNFetchBlob from 'rn-fetch-blob';
 import Share from 'react-native-share';
 import ShareLoader from '../../components/ShareLoader';
+import RenderItem from './RenderItem';
 
 const {width, height} = Dimensions.get('screen');
 // const PAGE_SIZE = 5;
@@ -105,7 +106,7 @@ const Posts = ({navigation}) => {
 
   const [pageIndex, setPageIndex] = useState(1);
   const [loader, setLoader] = useState(false);
-  const [shareLoader, setShareLoader] = useState(false)
+  const [shareLoader, setShareLoader] = useState(false);
   const [footerLoader, setFooterLoader] = useState(false);
 
   const [prevent, setPrevent] = useState(true);
@@ -129,7 +130,7 @@ const Posts = ({navigation}) => {
       setSelectedUnits([]);
       setSelectedFed([]);
       setSelectedPostCreatedBy([]);
-      console.log('blur gets called');
+      // console.log('blur gets called');
     });
 
     return () => {
@@ -139,32 +140,44 @@ const Posts = ({navigation}) => {
 
   useFocusEffect(
     useCallback(() => {
-      console.log('\n\n\n\nin focus');
+      // console.log('\n\n\n\nin focus');
       setPrevent(true);
-      console.log('pageIndex', pageIndex);
+      // console.log('pageIndex', pageIndex);
       getPosts();
 
       // Add Event Listener for hardwareBackPress
-      BackHandler.addEventListener(
-        'hardwareBackPress',
-        // onBackPress
-        back_Button_Press,
-      );
+      {
+        global.memberRole == 'Member' &&
+          BackHandler.addEventListener(
+            'hardwareBackPress',
+            // onBackPress
+            back_Button_Press,
+          );
+      }
 
       return () => {
         // Once the Screen gets blur Remove Event Listener
-        BackHandler.removeEventListener(
-          'hardwareBackPress',
-          // onBackPress
-          back_Button_Press,
-        );
+        {
+          global.memberRole == 'Member' &&
+            BackHandler.removeEventListener(
+              'hardwareBackPress',
+              // onBackPress
+              back_Button_Press,
+            );
+        }
       };
     }, []),
   );
 
-  console.log('post data', posts);
+  // console.log('post data', posts);
 
-  const multiPostShare = async (i1 = "", i2 = "", i3= "", DESCRIPTION= "", HASHTAGS = "") => {
+  const multiPostShare = async (
+    i1 = '',
+    i2 = '',
+    i3 = '',
+    DESCRIPTION = '',
+    HASHTAGS = '',
+  ) => {
     let imagePath1 = null;
     let imagePath2 = null;
     let imagePath3 = null;
@@ -173,51 +186,47 @@ const Posts = ({navigation}) => {
     let imageUrl2 = null;
     let imageUrl3 = null;
 
-    console.log('multipost share called');
+    console.log('\n\n\n\nDESCRIPTION',DESCRIPTION);
 
-    console.log('i1',i1);
-    console.log('i2',i2);
-    console.log('i3',i3);
-    let hashtags = "";
-    hashtags= HASHTAGS != "" ? renderHashTags(HASHTAGS) : '';
+    let hashtags = '';
+    hashtags = HASHTAGS != '' ? renderHashTags(HASHTAGS) : '';
 
-    if(hashtags == undefined){
-      hashtags = "";
+    if (hashtags == undefined) {
+      hashtags = '';
     }
 
     try {
-let imgs = [];
+      let imgs = [];
 
-        setShareLoader(true);
+      setShareLoader(true);
 
-        if(i1 != ""){
-          await  RNFetchBlob.config({
-            fileCache: true,
+      if (i1 != '') {
+        await RNFetchBlob.config({
+          fileCache: true,
+        })
+          .fetch('GET', i1)
+          // the image is now dowloaded to device's storage
+          .then(resp => {
+            // the image path you can use it directly with Image component
+            imagePath1 = resp.path();
+            return resp.readFile('base64');
           })
-            .fetch('GET', i1)
-            // the image is now dowloaded to device's storage
-            .then(resp => {
-              // the image path you can use it directly with Image component
-              imagePath1 = resp.path();
-              return resp.readFile('base64');
-            })
-            .then(base64Data => {
-           
-              imageUrl1 = 'data:image/png;base64,' + base64Data;
-              imgs.push(imageUrl1);
-              // console.log('in then ',imageUrl1);
-              if(i2 == "" && i3 == "" ){
-                setShareLoader(false);
-              }
-            })
-            .catch(err => {
-              console.error('imagePath1 error', err);
-            });
-        }
-       
-        // let arg2 = imagesPATH[1];
-      if (i2 != '' ) {
-        await  RNFetchBlob.config({
+          .then(base64Data => {
+            imageUrl1 = 'data:image/png;base64,' + base64Data;
+            imgs.push(imageUrl1);
+            // console.log('in then ',imageUrl1);
+            if (i2 == '' && i3 == '') {
+              setShareLoader(false);
+            }
+          })
+          .catch(err => {
+            console.error('imagePath1 error', err);
+          });
+      }
+
+      // let arg2 = imagesPATH[1];
+      if (i2 != '') {
+        await RNFetchBlob.config({
           fileCache: true,
         })
           .fetch('GET', i2)
@@ -230,7 +239,7 @@ let imgs = [];
           .then(base64Data => {
             imageUrl2 = 'data:image/png;base64,' + base64Data;
             imgs.push(imageUrl2);
-            if(i3 == "" ){
+            if (i3 == '') {
               setShareLoader(false);
             }
           })
@@ -238,10 +247,10 @@ let imgs = [];
             console.error('imagePath1 error', err);
           });
       }
-  
+
       // let arg3 = imagesPATH[2];
-      if (i3 != ''  ) {
-        await  RNFetchBlob.config({
+      if (i3 != '') {
+        await RNFetchBlob.config({
           fileCache: true,
         })
           .fetch('GET', i3)
@@ -260,48 +269,42 @@ let imgs = [];
             console.error('imagePath1 error', err);
           });
       }
-  
+
       // let imgs = [imageUrl1, imageUrl2, imageUrl3];
 
-      if(imgs.length == 0) return
+      if (imgs.length == 0) return;
 
       let shareImage = {
         title: 'Title of the Post', //string
         message:
           '' +
-          DESCRIPTION + 
-          "\n" +
-          "Know more at" +
+          // DESCRIPTION + 
           '\n' +
-          'https://giantsdemo.uvtechsoft.com' + '\n' + //string
-         hashtags ,
+          'Know more at' +
+          '\n' +
+          'https://giantsdemo.uvtechsoft.com' +
+          '\n' + //string
+          hashtags,
         // url: imageUrl,
         // urls: [imagesPATH[0],imagesPATH[1], imagesPATH[2]]
-        urls: imgs, 
+        urls: imgs,
         // eg.'http://img.gemejo.com/product/8c/099/cf53b3a6008136ef0882197d5f5.jpg',
       };
 
-console.log('\n\nimgs',imgs);
-console.log('imgs',imgs.length);
-console.log('imgs',imgs.length);
-  
       Share.open(shareImage)
         .then(res => {
           console.log(res);
         })
         .catch(err => {
-          err && console.error("FFFFFFFFFF",err);
+          err && console.error('FFFFFFFFFF', err);
         });
-  
+
       imagePath1 != null ? fs.unlink(imagePath1) : null;
       imagePath2 != null ? fs.unlink(imagePath2) : null;
       imagePath3 != null ? fs.unlink(imagePath3) : null;
-      
     } catch (error) {
-      console.error("multi error",error);
+      console.error('multi error', error);
     }
-
-
   };
 
   const postShare = imagesPATH => {
@@ -388,15 +391,11 @@ console.log('imgs',imgs.length);
         {uri: item.IMAGE_URL3},
       ];
       for (let i = 0; i < images.length; i++) {
-        if (images[i].uri?.trim() == '') {
+        if ( images[i] && images[i].uri?.trim() == '') {
         } else {
-          if (images[i].uri?.trim().includes('http')) {
-            refinedImages.push({uri: images[i]});
-          } else {
-            refinedImages.push({
-              uri: BASE_URL + 'static/postImages/' + images[i].uri,
-            });
-          }
+          refinedImages.push({
+            uri: BASE_URL + 'static/postImages/' + images[i].uri,
+          });
         }
       }
 
@@ -452,7 +451,7 @@ console.log('imgs',imgs.length);
       let selectedGroupsFilter = ' AND ';
       let temp2 = '';
       if (selectedGrp?.length >= 1) {
-        console.log('in selected group condition', selectedGrp);
+        // console.log('in selected group condition', selectedGrp);
         for (let i = 0; i < selectedGrp.length; i++) {
           if (i == selectedGrp.length - 1) {
             temp2 = temp2 + ` HOME_GROUP_NAME like '%${selectedGrp[i]}%'`;
@@ -564,6 +563,7 @@ console.log('imgs',imgs.length);
       // console.log('res posttttttttttttttttttttt', res);
       if (res.code === 200) {
         let postArray = doIt(res.data);
+        // console.log('after doIt res posttttttttttttttttttttt', postArray);
         setPosts(postArray);
         isLoadingRef.current = false;
         let lastPageNumber = Math.ceil(res.count / PAGE_SIZE);
@@ -775,9 +775,9 @@ console.log('imgs',imgs.length);
           : {...item},
       );
 
-      for (let i = 0; i < posts.length; i++) {
-        // console.log('Cmt%d CNT:::', posts[i].COMMENT_COUNT);
-      }
+      // for (let i = 0; i < posts.length; i++) {
+      // console.log('Cmt%d CNT:::', posts[i].COMMENT_COUNT);
+      // }
       setPosts(updatedList);
     }
   }, []);
@@ -789,6 +789,25 @@ console.log('imgs',imgs.length);
       loadMorePosts(pageIndexRef.current);
     }
   };
+
+  const _render = useCallback(
+    ({item, index}) => {
+      return (
+        <RenderItem
+          item={item}
+          index={index}
+          likeLoader={likeLoader}
+          setImageData={setImageData}
+          setImageView={setImageView}
+          setLikeModal={setLikeModal}
+          _likeButtonPressed={_likeButtonPressed}
+          setCommentModal={setCommentModal}
+          multiPostShare={multiPostShare}
+        />
+      );
+    },
+    [posts],
+  );
 
   const _renderItem = useCallback(
     ({item, index}) => {
@@ -806,10 +825,10 @@ console.log('imgs',imgs.length);
             <View style={{flexDirection: 'row'}}>
               <Image
                 source={
-                  item.CREATER_MEMBER_PROFILE == null || item.CREATER_MEMBER_PROFILE.trim() == ""
-                    ? 
-                    require('../../assets/user_avatar.jpg') :
-                    {
+                  item.CREATER_MEMBER_PROFILE == null ||
+                  item.CREATER_MEMBER_PROFILE.trim() == ''
+                    ? require('../../assets/user_avatar.jpg')
+                    : {
                         // uri: "http://giantsdemo.uvtechsoft.com:8928/static/postImages/P748140.jpg",
                         uri: `${BASE_URL}static/profileImage/${item.CREATER_MEMBER_PROFILE}`,
                       }
@@ -947,31 +966,40 @@ console.log('imgs',imgs.length);
                 </View>
               ) : (
                 <TouchableOpacity
-                delayLongPress={160}
-                onLongPress={() => {
-                  setLikeModal({visible: true, ID: item.ID})
-                }}
+                  delayLongPress={160}
+                  onLongPress={() => {
+                    setLikeModal({visible: true, ID: item.ID});
+                  }}
                   style={{
                     flexDirection: 'row',
                     // backgroundColor: 'yellow',
                     flex: 1,
                     justifyContent: 'center',
                     // alignItems: 'center'
-                  }}
-                  >
+                  }}>
                   {item.LIKE_STATUS === 1 ? (
-                    <AntDesign name="like1" size={18} color="#47A7FF" onPress={() => {
-                      _likeButtonPressed(item);
-                    }} />
+                    <AntDesign
+                      name="like1"
+                      size={18}
+                      color="#47A7FF"
+                      onPress={() => {
+                        _likeButtonPressed(item);
+                      }}
+                    />
                   ) : (
-                    <AntDesign name="like2" size={18} color="#a9a9a9" onPress={() => {
-                      _likeButtonPressed(item);
-                    }} />
+                    <AntDesign
+                      name="like2"
+                      size={18}
+                      color="#a9a9a9"
+                      onPress={() => {
+                        _likeButtonPressed(item);
+                      }}
+                    />
                   )}
                   <Text
-                  onPress={() => setLikeModal({visible: true, ID: item.ID})}
-                  style={[styles.svgBtnTextStyle]}>
-                    {item.LIKE_COUNT}   
+                    onPress={() => setLikeModal({visible: true, ID: item.ID})}
+                    style={[styles.svgBtnTextStyle]}>
+                    {item.LIKE_COUNT}
                   </Text>
                 </TouchableOpacity>
               )}
@@ -989,9 +1017,9 @@ console.log('imgs',imgs.length);
                   justifyContent: 'center',
                   alignItems: 'center',
                   borderRightWidth: 0.7,
-                  borderRightColor: "#a9a9a9",
-                  borderLeftColor: "#a9a9a9",
-                  borderLeftWidth: 0.7
+                  borderRightColor: '#a9a9a9',
+                  borderLeftColor: '#a9a9a9',
+                  borderLeftWidth: 0.7,
                 }}>
                 {/* <CommentSVG width={18} height={18} /> */}
                 <MaterialCommunityIcons
@@ -1003,29 +1031,37 @@ console.log('imgs',imgs.length);
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => {
-
-                  let img1 = "";
-                  let img2 = "";
-                  let img3 = "";
-                  if(item.IMAGE_URL1!= " ") img1 = `${BASE_URL}static/postImages/` + item.IMAGE_URL1
-                  if(item.IMAGE_URL2!= " ") img2 = `${BASE_URL}static/postImages/` + item.IMAGE_URL2
-                  if(item.IMAGE_URL3 != " ") img3 = `${BASE_URL}static/postImages/` + item.IMAGE_URL3
+                  let img1 = '';
+                  let img2 = '';
+                  let img3 = '';
+                  if (item.IMAGE_URL1 != ' ')
+                    img1 = `${BASE_URL}static/postImages/` + item.IMAGE_URL1;
+                  if (item.IMAGE_URL2 != ' ')
+                    img2 = `${BASE_URL}static/postImages/` + item.IMAGE_URL2;
+                  if (item.IMAGE_URL3 != ' ')
+                    img3 = `${BASE_URL}static/postImages/` + item.IMAGE_URL3;
                   // navigation.navigate('Posts_Comments');
                   let arr = [
                     `${BASE_URL}static/postImages/` + item.IMAGE_URL1,
                     `${BASE_URL}static/postImages/` + item.IMAGE_URL2,
                     `${BASE_URL}static/postImages/` + item.IMAGE_URL3,
-                  ]
-                  multiPostShare(img1, img2, img3, item.DESCRIPTION, item.HASHTAGS );
+                  ];
+                  multiPostShare(
+                    img1,
+                    img2,
+                    img3,
+                    item.DESCRIPTION,
+                    item.HASHTAGS,
+                  );
 
                   // postShare(`${BASE_URL}static/postImages/` + item.IMAGE_URL1);
                 }}
                 style={{
                   flexDirection: 'row',
-                  flex:1,
+                  flex: 1,
                   // backgroundColor: 'green',
                   justifyContent: 'center',
-                  alignItems: 'center'
+                  alignItems: 'center',
                 }}>
                 <Ionicons
                   // onPress={() => postShare(`${BASE_URL}static/postImages/` +
@@ -1464,8 +1500,13 @@ console.log('imgs',imgs.length);
         />
       ) : null} */}
 
-      {shareLoader && <ShareLoader/>}
-      {likeModal.visible && <LikedMember ID={likeModal.ID} onClose={() => setLikeModal({visible: false, ID: -1})}/>}
+      {shareLoader && <ShareLoader />}
+      {likeModal.visible && (
+        <LikedMember
+          ID={likeModal.ID}
+          onClose={() => setLikeModal({visible: false, ID: -1})}
+        />
+      )}
 
       <View style={{paddingHorizontal: 10, paddingTop: 10}}>
         <View style={styles.containerViewStyle}>
@@ -1503,14 +1544,19 @@ console.log('imgs',imgs.length);
                   setSearchState({...searchState, searchInput: e});
                   // onSearch(e);
                 }}
-                style={{flex: 1, backgroundColor: '#fff', fontFamily: 'Poppins-Regular', color: '#000', fontSize: 12}}
+                style={{
+                  flex: 1,
+                  backgroundColor: '#fff',
+                  fontFamily: 'Poppins-Regular',
+                  color: '#000',
+                  fontSize: 12,
+                }}
               />
               <AntDesign
                 onPress={() => {
                   setSearchVisible(false);
                 }}
                 name="search1"
-                
                 size={20}
                 style={{paddingLef: 7}}
                 color="#828282"
@@ -1519,7 +1565,12 @@ console.log('imgs',imgs.length);
           ) : (
             <>
               <View style={{flexDirection: 'row'}}>
-                <Entypo name="menu" color={'#2E2E2E'} size={28} onPress={() => setDrawer(true)} />
+                <Entypo
+                  name="menu"
+                  color={'#2E2E2E'}
+                  size={28}
+                  onPress={() => setDrawer(true)}
+                />
                 <Text
                   style={{
                     fontFamily: 'Poppins-Medium',
@@ -1618,7 +1669,8 @@ console.log('imgs',imgs.length);
             refreshControl={
               <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
             }
-            renderItem={_renderItem}
+            // renderItem={_renderItem}
+            renderItem={_render}
           />
         )}
         {/* </View> */}

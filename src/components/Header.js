@@ -58,6 +58,13 @@ const Header = ({setPrevent, mainPage, getOut}) => {
         alert('some thing went wrong');
       }
       if (res?.code == 200) {
+        await AsyncStorage.removeItem('COOKIE',(e) => { console.log('COOKIE removeItem Callback',e) })
+        await AsyncStorage.removeItem('GET_USER',(e) => { console.log('GET_USER removeItem Callback',e) })
+        await AsyncStorage.removeItem('MEMBER_ROLE',(e) => { console.log(' MEMBER_ROLE removeItem Callback',e) })
+        await AsyncStorage.removeItem('drawerDetails',(e) => { console.log(' drawerDetails removeItem Callback',e) })
+        await AsyncStorage.removeItem('userID',(e) => { console.log(' userID removeItem Callback',e) })
+        await AsyncStorage.removeItem('token',(e) => { console.log(' drawerDetails removeItem Callback',e) })
+        await AsyncStorage.removeItem('userPassword',(e) => { console.log(' userPassword removeItem Callback',e) })
         storeData('NO');
         dispatch(cleanToken())
       } else {
@@ -67,6 +74,14 @@ const Header = ({setPrevent, mainPage, getOut}) => {
       console.error('error while logging you out', error);
     } finally {
       setLoader(false);
+    }
+  };
+
+  const storeData1 = async (key, value) => {
+    try {
+      await AsyncStorage.setItem(key, value);
+    } catch (e) {
+      // saving error
     }
   };
 

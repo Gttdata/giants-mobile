@@ -26,7 +26,6 @@ import Entypo from 'react-native-vector-icons/Entypo';
 import {FlatList} from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import moment from 'moment';
-// import { ScrollView } from 'react-native-virtualized-view';
 
 const CircularFilter = ({
   fedList,

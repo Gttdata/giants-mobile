@@ -16,6 +16,12 @@ import AddMemberInCouncil from './src/screens/circulars/federation_council_list/
 import Project from './src/screens/projects/project/Project';
 import UserUpdate from './src/components/UserUpdate';
 import ChangePassword from './src/screens/change_password/ChangePassword';
+import UnitBOD from './src/screens/community/Units/unit_bod/UnitBOD';
+import AddMemberInUnitBOD from './src/screens/community/Units/unit_bod/AddMemberInUnitBOD';
+import GroupBOD from './src/screens/community/groups/group_bod/GroupBOD';
+import AddMemberInGroupBOD from './src/screens/community/groups/group_bod/AddMemberInGroupBOD';
+import messaging from '@react-native-firebase/messaging';
+import { NotificationServices } from './src/utils/PushNotifications';
 // setToken
 const Stack = createNativeStackNavigator();
 
@@ -35,6 +41,18 @@ const App = () => {
   LogBox.ignoreAllLogs();
 
   useEffect(() => {
+    const unsubscribe = messaging().onMessage(async remoteMessage => {
+      // Alert.alert('A new FCM message arrived!', JSON.stringify(remoteMessage));
+      console.log('\n\nforground notifications',remoteMessage);
+      console.log('forground notifications',remoteMessage);
+      console.log('forground notifications',remoteMessage);
+      console.log('forground notifications',remoteMessage);
+
+    });
+    NotificationServices();
+
+
+
     setTimeout(() => {
 
       (async() => {
@@ -109,6 +127,8 @@ const App = () => {
 
    
     // setLoader(false);
+    return unsubscribe;
+
   }, []);
 
   const getSupportKeyCall = async () => {
@@ -193,7 +213,7 @@ const App = () => {
           }}
         />
       ) : (
-        // User is signed in
+        // User is signed in 
         <>
         <Stack.Screen name="MainTabs" component={MainTabs} />
         <Stack.Screen name="FedCouncilList" component={FedCouncilList} />
@@ -201,6 +221,10 @@ const App = () => {
         <Stack.Screen name="Project" component={Project} />
         <Stack.Screen name="UserUpdate" component={UserUpdate} />
         <Stack.Screen name="ChangePassword" component={ChangePassword} options={{presentation: 'modal'}} />
+        <Stack.Screen name="UnitBOD" component={UnitBOD} />
+        <Stack.Screen name="AddMemberInUnitBOD" component={AddMemberInUnitBOD} />
+        <Stack.Screen name="GroupBOD" component={GroupBOD} />
+        <Stack.Screen name="AddMemberInGroupBOD" component={AddMemberInGroupBOD} />
         </>
       )}
     </Stack.Navigator>

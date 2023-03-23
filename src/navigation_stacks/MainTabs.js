@@ -32,8 +32,8 @@ const MainTabs = () => {
   return (
     // <NavigationContainer>
       <Tab.Navigator
-      // initialRouteName={ global.memberRole != 'Member' ? 'Dashboard' : 'Posts'}
-      initialRouteName='Posts'
+      initialRouteName={ global.memberRole != 'Member' ? 'Dashboard' : 'Posts'}
+      // initialRouteName='Posts'
         screenOptions={{
           headerShown: false,
           // tabBarfontSize:2,
@@ -54,7 +54,7 @@ const MainTabs = () => {
 
 
 
-{/* { global.memberRole != 'Member' &&  <Tab.Screen
+{ global.memberRole != 'Member' &&  <Tab.Screen
           name="Dashboard"
           component={Dashboard}
           // component={HelloJS}
@@ -90,7 +90,7 @@ const MainTabs = () => {
             })
 
           }
-        />} */}
+        />}
 
         {/* Posts Tab */}
         <Tab.Screen

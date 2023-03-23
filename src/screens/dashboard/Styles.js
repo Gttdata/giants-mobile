@@ -2,6 +2,14 @@ import {StyleSheet} from 'react-native';
 import { BORDER_RADIUS, BOX_BORDER_COLOR, PLACEHOLDER_TEXT_COLOR, PRIMARY_TEXT_COLOR, SECONDARY_TEXT_COLOR } from '../../constants/Constants';
 
 export const styles = StyleSheet.create({
+  subContainer:{
+    // height: 300,
+    width: '100%',
+    backgroundColor: '#fff',
+    elevation: 6,
+    // flex: 1,
+    borderRadius: 8,
+  },
   headerStyle: {
     height: 52,
     width: '100%',
@@ -10,6 +18,21 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 10,
+    // position: 'absolute',
+    // top: 0,
+    // right: 0, 
+    // left: 0,
+    zIndex: 10,
+    shadowColor: '#000',
+    elevation: 8,
+  },
+  horizontalScrollItemContainer: {
+    flexDirection: 'row',
+    backgroundColor: '#fff',
+    padding: 20,
+    elevation: 7,
+    borderRadius: BORDER_RADIUS,
+    marginRight: 20,
   },
   cardUpperPartContainer: {
     borderBottomWidth: 10,
@@ -42,7 +65,7 @@ export const styles = StyleSheet.create({
     color: PRIMARY_TEXT_COLOR
   },
   dropdown: {
-    height: 38,
+    height: 36,
     width: '30%',
     // backgroundColor: 'transparent',
     borderRadius: BORDER_RADIUS,
@@ -58,7 +81,8 @@ export const styles = StyleSheet.create({
   placeholderStyle: {
     fontSize: 12,
     color: PLACEHOLDER_TEXT_COLOR,
-    fontFamily: 'Poppins-Regular'
+    fontFamily: 'Poppins-Regular',
+    marginTop: 2,
   },
   selectedTextStyle: {
     fontSize: 12,

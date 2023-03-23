@@ -31,6 +31,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import FullScreenLoader from '../../components/FullScreenLoader';
 import {Switch} from 'react-native-elements';
 import {useRef} from 'react';
+import { Editor2 } from '../circulars';
 
 const Spacer = () => <View style={{height: 14}} />;
 
@@ -39,6 +40,8 @@ const CreateEvent = ({navigation, onClose, getEV}) => {
   const [hashText, setHashText] = useState('');
 
   const [hashData, setHashData] = useState([]);
+
+  
 
   const [eventData, setEventData] = useState({
     date: new Date(),
@@ -61,6 +64,11 @@ const CreateEvent = ({navigation, onClose, getEV}) => {
     fromTime: false,
     toTime: false,
   });
+
+  const [details,setDetails] = useState('');
+  const [detailsModal, setDetailsModal] = useState(false);
+
+
 
   const [newH, setNewH] = useState('');
 
@@ -128,14 +136,21 @@ const CreateEvent = ({navigation, onClose, getEV}) => {
       if (eventData.venue == '') {
         toast('Please Enter Venue');
         return;
-      } else if (eventData.selectedEventsValue == null) {
+      } else if(eventData.fromTime == ''){
+        toast('Please Select From Time');
+        return;
+      }else if(eventData.toTime == ''){
+        toast("Please Select To Time");
+        return;
+      }
+      else if (eventData.selectedEventsValue == null) {
         toast('Please Select Event Type');
         return;
-      } else if (eventData.details == '') {
+      } else if (details == '') {
         toast('Please Enter Details');
         return;
       }
-      setLoader(true);
+      // setLoader(true);
 
       let hStr = '';
 
@@ -189,7 +204,21 @@ const CreateEvent = ({navigation, onClose, getEV}) => {
         CLIENT_ID: 1,
         CREATOR_ID: global.userID,
         DATE: moment(eventData.date).format('YYYY-MM-DD'),
-        DETAILS: eventData.details,
+        DETAILS: details,
+        // FROM_TIME: moment(eventData.fromTime).format('HH:MM:00') ,
+        FROM_TIME: eventData.fromTime.toLocaleString('en-IN', {
+          hour12: false,
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        }),
+        // TO_TIME: moment(eventData.toTime).format('HH:MM:00'),
+        TO_TIME: eventData.toTime.toLocaleString('en-IN', {
+          hour12: false,
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        }),
         GROUP_ID: state.userData.GROUP_ID,
         // HASHTAGS: result7 == ',' ? "" : result7 ,
         HASHTAGS: myStr,
@@ -206,6 +235,7 @@ const CreateEvent = ({navigation, onClose, getEV}) => {
       };
 
       console.log('\n\nbody', body);
+      return;
 
       let result = await apiCallPost(
         'api/groupProjectActivity/createActivity',
@@ -304,6 +334,14 @@ const CreateEvent = ({navigation, onClose, getEV}) => {
           }}
           title={'Add Event'}
         />
+
+{detailsModal && (
+          <Editor2
+            description={details}
+            setDescription={setDetails}
+            onClose={() => setDetailsModal(false)}
+          />
+        )}
         {loader ? <FullScreenLoader /> : null}
         <ScrollView contentContainerStyle={{padding: 10}}>
           <View style={{flexDirection: 'row'}}>
@@ -348,6 +386,58 @@ const CreateEvent = ({navigation, onClose, getEV}) => {
           </View>
 
           <Spacer />
+
+          <View style={{flexDirection: 'row'}}>
+            <View style={{flex: 1, marginRight: 10}}>
+              <Text style={styles.textLableStyle}>From Time</Text>
+              <TouchableOpacity
+                onPress={() => setDateData({...dateData, fromTime: true})}
+                style={styles.fromToStyle}>
+                <TextInput
+                  editable={false}
+                  placeholder="Select From Time"
+                  placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
+                  value={
+                    eventData.fromTime == ''
+                      ? null
+                      : moment(eventData.fromTime).format('h:mm A')
+                  }
+                  style={{
+                    flex: 1,
+                    backgroundColor: '#fff',
+                    color: eventData.fromTime == '' ? null : 'black',
+                  }}
+                />
+                <Feather name="clock" size={24} color="#FF7A7A" />
+              </TouchableOpacity>
+            </View>
+
+            <View style={{flex: 1}}>
+              <Text style={styles.textLableStyle}>To Time</Text>
+              <TouchableOpacity
+                onPress={() => setDateData({...dateData, toTime: true})}
+                style={styles.fromToStyle}> 
+                <TextInput
+                  editable={false}
+                  placeholder="Select To Time"
+                  placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
+                  value={
+                    eventData.toTime == ''
+                      ? null
+                      : moment(eventData.toTime).format('h:mm A')
+                  }
+                  style={{
+                    flex: 1,
+                    backgroundColor: '#fff',
+                    color: eventData.toTime == '' ? null : 'black',
+                  }}
+                />
+                <Feather name="clock" size={24} color="#FF7A7A" />
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          <Spacer/>
 
           <Text style={styles.textLableStyle}>Event Type</Text>
           <View style={[styles.container, {flexDirection: 'row'}]}>
@@ -396,7 +486,7 @@ const CreateEvent = ({navigation, onClose, getEV}) => {
 
           <Spacer />
 
-          <Text style={styles.textLableStyle}>Details</Text>
+          {/* <Text style={styles.textLableStyle}>Details</Text>
           <View style={styles.container}>
             <TextInput
               value={eventData.details}
@@ -416,6 +506,33 @@ const CreateEvent = ({navigation, onClose, getEV}) => {
                 color: '#000',
               }}
             />
+          </View> */}
+
+          <View>
+            <Text style={styles.textLableStyle}>Meeting Details</Text>
+
+            <View style={{flexDirection: 'row'}}>
+              <TouchableOpacity
+                onPress={() => {
+                  setDetailsModal(true);
+                }}
+                style={{
+                  backgroundColor: '#1890ff',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  padding: 10,
+                  borderRadius: BORDER_RADIUS,
+                }}>
+                <Text
+                  style={{
+                    color: '#fff',
+                    fontFamily: 'Poppins-Regular',
+                    fontSize: 12,
+                  }}>
+                    Details
+                </Text>
+              </TouchableOpacity>
+            </View>
           </View>
 
           <Spacer />
@@ -782,6 +899,43 @@ const CreateEvent = ({navigation, onClose, getEV}) => {
             }}
           />
         )}
+
+{dateData.fromTime && (
+          <DateTimePicker
+            testID="dateTimePickerd2d3"
+            value={eventData.fromTime === '' ? new Date() : eventData.fromTime}
+            mode={'time'}
+            // is24Hour={true}
+            onChange={(event, selectedDate) => {
+              if (event.type === 'dismissed') {
+                setDateData({...dateData, fromTime: false});
+                return;
+              }
+              console.log('\n\n\n\nroot cause', selectedDate.toLocaleString());
+              console.log(moment(selectedDate).format('h:mm A'));
+              console.log(moment(selectedDate).format('hh:mm:ss'));
+              setDateData({...dateData, fromTime: false});
+              setEventData({...eventData, fromTime: selectedDate});
+            }}
+          />
+        )}
+
+        {dateData.toTime && (
+          <DateTimePicker
+            testID="dateTimePickerd2d3"
+            value={eventData.fromTime === '' ? new Date() : eventData.fromTime}
+            mode={'time'}
+            // is24Hour={true}
+            onChange={(event, selectedDate) => {
+              if (event.type === 'dismissed') {
+                setDateData({...dateData, toTime: false});
+                return;
+              }
+              setDateData({...dateData, toTime: false});
+              setEventData({...eventData, toTime: selectedDate});
+            }}
+          />
+        )}
       </View>
     </Modal>
   );
@@ -798,6 +952,19 @@ const styles = StyleSheet.create({
     borderRadius: BORDER_RADIUS,
     overflow: 'hidden',
     width: '40%',
+    height: 48,
+    backgroundColor: '#fff',
+    paddingHorizontal: 7,
+  },
+  fromToStyle: {
+    flexDirection: 'row',
+    backgroundColor: 'yellow',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#D9D9D9',
+    borderRadius: BORDER_RADIUS,
+    overflow: 'hidden',
+    width: '100%',
     height: 48,
     backgroundColor: '#fff',
     paddingHorizontal: 7,

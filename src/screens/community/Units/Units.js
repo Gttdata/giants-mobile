@@ -28,6 +28,10 @@ import EditUnit from './EditUnit';
 import PlusBtn from '../../../components/PlusBtn';
 import CreateUnit from './CreateUnit';
 import { toast } from '../../../global/GlobalFunctions';
+import { useDispatch, useSelector } from 'react-redux';
+import { setLoadMoreUnitArray, setUnitArray } from '../../../redux/features/unit/unit_BOD_data';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useFocusEffect } from '@react-navigation/native';
 
 const Spacer = () => <View style={{height: 10}} />;
 
@@ -35,7 +39,11 @@ const ICON_SIZE = 20;
 const PAGE_SIZE = 10;
 
 const Units = ({navigation, route}) => {
-  const [data, setData] = useState([]);
+
+  const dispatch = useDispatch();
+  const data = useSelector(state => state.unit.unitArray);
+
+  // const [data, setData] = useState([]);
   const [loader, setLoader] = useState(false);
   const [searchText, setSearchText] = useState('');
 
@@ -53,9 +61,39 @@ const Units = ({navigation, route}) => {
     item: {},
   });
 
-  useEffect(() => {
+  const [loggedInUserDetails, setLoggedInUserDetails] = useState({});
+
+  // useEffect(() => {
+  //   getUserDetails();
+  //   getUnits();
+  // }, []);
+
+
+  useFocusEffect(
+    useCallback(() => {
+      console.log('\n\n\n\nin focus');
+    getUserDetails();
     getUnits();
-  }, []);
+    }, []),
+  );
+
+
+  const getUserDetails = async () => {
+    const res = await AsyncStorage.getItem('GET_USER');
+    console.log("\n\n\n\nresssss",res);
+    console.log("resssss",res);
+    console.log("resssss",res);
+    console.log("resssss",res);
+    if(res){
+      let details = await JSON.parse(res);
+      setLoggedInUserDetails(details);
+    }
+    // ("GET_USER", value);
+
+  }
+
+  console.log("UNIT_IDDDD",loggedInUserDetails.UNIT_ID);
+  console.log("FEDERATION_ID",loggedInUserDetails.FEDERATION_ID);
 
   const getUnits = async text => {
     try {
@@ -74,7 +112,12 @@ const Units = ({navigation, route}) => {
         filter = ` AND ( FEDERATION_NAME like '%${text}%' OR NAME like '%${text}%' OR STATUS like '%${text}%' )`;
       }
 
-      let res = await apiCallPost('api/unit/get', {
+      if(route.params?.item?.ID && route.params?.fromWhichScreen == 'federation'){
+        console.log('fed con satisfied');
+        filter = ` AND FEDERATION_ID=${route.params?.item.ID}`;
+      }
+
+      let res = await apiCallPost('api/unit/getTilesUnitCount', {
         filter: filter,
         pageIndex: 1,
         pageSize: PAGE_SIZE,
@@ -82,9 +125,10 @@ const Units = ({navigation, route}) => {
         sortValue: 'desc',
       });
 
-      console.log('unit get res', res);
+      // console.log('unit get res', res);
       if (res.code == 200) {
-        setData(res.data);
+        dispatch(setUnitArray(res.data));
+        // setData(res.data);
       }
       isLoadingRef.current = false;
       let lastPageNumber = Math.ceil(res.count / PAGE_SIZE);
@@ -108,7 +152,7 @@ const Units = ({navigation, route}) => {
     if (searchText != '') {
       filter = ` AND (FEDERATION_NAME like '%${searchText}%' OR NAME like '%${searchText}%')`;
     }
-    let res = await apiCallPost('api/unit/get', {
+    let res = await apiCallPost('api/unit/getTilesUnitCount', {
       filter: filter,
       pageIndex: pageIndex,
       pageSize: PAGE_SIZE,
@@ -116,7 +160,8 @@ const Units = ({navigation, route}) => {
       sortValue: 'desc',
     });
 
-    setData([...data, ...res.data]);
+    dispatch(setLoadMoreUnitArray(res.data));
+    // setData([...data, ...res.data]);
     isLoadingRef.current = false;
     setFooterLoader(false);
   };
@@ -190,7 +235,8 @@ const Units = ({navigation, route}) => {
           }}>
           <Text style={styles.groupNameStyle}>{item.NAME}</Text>
 
-          {/* <Feather
+        {  ((loggedInUserDetails.FEDERATION_ID > 0 && loggedInUserDetails.FEDERATION_ID == item.FEDERATION_ID)  || loggedInUserDetails.UNIT_ID == item.UNIT_ID) &&  
+          <Feather
             onPress={() => {
               setEditUnitModal({visible: true, item: item});
               // navigation.push('Community_Edit_Units', {item, from: 'editUnit'});
@@ -198,7 +244,7 @@ const Units = ({navigation, route}) => {
             name="edit"
             size={24}
             color="#707070"
-          /> */}
+          />}
         </View>
 
         <View
@@ -231,7 +277,37 @@ const Units = ({navigation, route}) => {
             justifyContent: 'space-around',
             flexDirection: 'row',
           }}>
-          <View
+          <TouchableOpacity
+          onPress={() => {
+
+            console.log('on Press item',item);
+            let param = {};
+            let tempAr = [];
+            if(item.DIRECTOR){
+              tempAr.push(item.DIRECTOR);
+              param['DIRECTOR'] = item.DIRECTOR;
+            }
+
+            if(item.OFFICER1){
+              tempAr.push(item.OFFICER1);
+              param['OFFICER1'] = item.OFFICER1;
+            }
+
+            if(item.OFFICER2){
+              tempAr.push(item.OFFICER2);
+              param['OFFICER2'] = item.OFFICER2;
+            }
+
+            if(item.VP){
+              tempAr.push(item.VP);
+              param['VP'] = item.VP;
+            }
+            param['unitBODID'] = tempAr;
+            param['UNIT_ID'] = item.ID;
+            // param['']
+
+            navigation.navigate('UnitBOD',{param, BOD_ID: tempAr, UNIT_ID: item.ID });
+          }}
             style={{
               borderWidth: 0.7,
               borderColor: '#000',
@@ -247,9 +323,15 @@ const Units = ({navigation, route}) => {
               style={{marginRight: 0, paddingVertical: 5}}
             />
             <Text style={styles.mainTextStyle}>BOD</Text>
-          </View>
+          </TouchableOpacity>
 
-          <View
+          <TouchableOpacity
+           onPress={() => {
+            // console.log("in grou itm",item);
+            // setEditUnitModal({visible: true, item: item});
+            navigation.navigate('CommunityMember', {item, fromWhichScreen: 'unit'})
+            // toast("Edit Unit Is Almost Done Available Tomorrow"); 
+          }}
             style={{
               borderWidth: 0.7,
               borderColor: '#000',
@@ -267,14 +349,14 @@ const Units = ({navigation, route}) => {
             <Text style={styles.mainTextStyle}>Member</Text>
 
             <Text style={styles.mainTextCountStyle}>{item.MEMBER_COUNT}</Text>
-          </View>
+          </TouchableOpacity>
 
           <TouchableOpacity
             onPress={() => {
               // console.log("in grou itm",item);
               // setEditUnitModal({visible: true, item: item});
-              navigation.navigate('Community_Groups', {item})
-              // toast("Edit Unit Is Almost Done Available Tomorrow");
+              navigation.navigate('Community_Groups', {item, fromWhichScreen: 'unit'})
+              // toast("Edit Unit Is Almost Done Available Tomorrow"); 
             }}
             style={{
               borderWidth: 0.7,
@@ -412,17 +494,17 @@ const Units = ({navigation, route}) => {
             renderItem={renderItem}
           />
         )}
-
-        {/* <PlusBtn
+ 
+        <PlusBtn
           onPress={() => {
             setCreateUnitModal(true);
           }}
-        /> */}
+        />
       </View>
 
       {editUnitModal.visible && (
         <EditUnit
-          item={createUnitModal.item}
+          item={editUnitModal.item}
           getUnits={getUnits}
           onClose={() => setEditUnitModal({visible: false, item: {}})}
         />

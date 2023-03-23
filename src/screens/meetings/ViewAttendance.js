@@ -166,22 +166,9 @@ const ViewAttendance = ({MEETING_ID, GROUP_ID, onClose}) => {
             onClose();
           }}
           style={styles.cancelButtonStyle}>
-          <Text style={{color: '#FF4B4B', letterSpacing: 0.5}}>Cancel</Text>
+          <Text style={styles.backBtnStyle}>Back</Text>
         </TouchableOpacity>
-        <TouchableOpacity
-          onPress={showUpdateBtn ? () => _markAttendance() : null}
-          style={styles.updateButtonStyle}>
-          {showUpdateBtn ? (
-            <Text style={{color: '#FFF', letterSpacing: 0.5}}>
-              Mark Attendance
-            </Text>
-          ) : (
-            <View>
-              {/* <Text>Hi dkfdk</Text> */}
-              <ActivityIndicator size="small" color="#FFF" />
-            </View>
-          )}
-        </TouchableOpacity>
+
       </View>
     </Modal>
   );
@@ -273,4 +260,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Poppins-Regular',
     paddingRight: 10
   },
+  backBtnStyle: {
+    color: '#FF4B4B', letterSpacing: 0.5, fontFamily: 'Poppins-SemiBold'
+  }
 });

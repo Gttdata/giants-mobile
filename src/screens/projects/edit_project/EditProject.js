@@ -24,6 +24,9 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import moment from 'moment';
 import {toast} from '../../../global/GlobalFunctions';
 import AddProjectType from '../AddProjectType';
+import { MathJaxSvg } from 'react-native-mathjax-html-to-svg';
+import BeneficieryEditor from '../create_project/BeneficieryEditor';
+import { Editor2 } from '../../circulars';
 
 const Spacer = () => <View style={{height: 14}} />;
 
@@ -61,12 +64,14 @@ const EditProject = ({item, _getProjects, onClose}) => {
   const [enteredAward, setEnteredAward] = useState([]);
   const [projectDescription, setProjectDescription] = useState('');
   const [beneficieryDetails, setBeneficieryDetails] = useState('');
+
+
+
+  const [editorModal, setEditorModal] = useState(false);
+  const [editorBenModal, setEditorBenModal] = useState(false);
+  const [description, setDescription] = useState('');
+
   console.log('totalExpensestotalExpenses',totalExpenses);
-console.log('totalExpensestotalExpenses',totalExpenses);
-console.log('totalExpensestotalExpenses',totalExpenses);
-console.log('totalExpensestotalExpenses',totalExpenses);
-console.log('totalExpensestotalExpenses',totalExpenses);
-console.log('totalExpensestotalExpenses',totalExpenses);
 console.log('totalExpensestotalExpenses',totalExpenses);
 
   const [projectData, setProjectData] = useState({
@@ -86,13 +91,14 @@ console.log('totalExpensestotalExpenses',totalExpenses);
     photo3: ' ',
     photo3Uri: '',
   });
-
+ 
   useEffect(() => {
-    setEnteredAward(item.AWARDS_RECEIVED.split(',')) ; 
+
+    item.AWARDS_RECEIVED ? setEnteredAward(item.AWARDS_RECEIVED.split(',')) : null; 
     setDate({...date, value: item.DATE_OF_PROJECT});
     setProjectName(item.PROJECT_NAME);
     setSelectedProject(item.PROJECT_TYPE_ID);
-    setTotalExpenses("" + item.TOTAL_EXPENSES);
+    item.TOTAL_EXPENSES ? setTotalExpenses("" + item.TOTAL_EXPENSES) : null;
     setProjectDescription(item.DESCRIPTION);
     setBeneficieryDetails(item.BENIFICIERY_DETAILS);
     setSelectedCurrentStatus(item.CURRENT_STATUS);
@@ -266,6 +272,23 @@ console.log('totalExpensestotalExpenses',totalExpenses);
       <View style={{flex: 1, backgroundColor: '#FAFAFA'}}>
         <Header2 onBack={onClose} title={'Edit Project'} />
 
+
+        {editorModal && (
+          <Editor2
+            description={projectDescription}
+            setDescription={setProjectDescription}
+            onClose={() => setEditorModal(false)}
+          />
+        )}
+
+        {editorBenModal && (
+          <BeneficieryEditor
+            description={beneficieryDetails}
+            setDescription={setBeneficieryDetails}
+            onClose={() => setEditorBenModal(false)}
+          />
+        )}
+
         {loader ? <View style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}><ActivityIndicator size={'large'} color={PRIMARY_COLOR} /></View>
     :
     <ScrollView style={{flex: 1, padding: 10}}>
@@ -411,7 +434,7 @@ console.log('totalExpensestotalExpenses',totalExpenses);
 
     <Spacer />
 
-    <Text style={styles.textLableStyle}>Project Description</Text>
+    {/* <Text style={styles.textLableStyle}>Project Description</Text>
     <TextInput
       placeholder="Enter Project Description"
       placeholderTextColor={'#828282'}
@@ -425,11 +448,28 @@ console.log('totalExpensestotalExpenses',totalExpenses);
       onChangeText={e => {
         setProjectDescription(e);
       }}
-    />
+    /> */}
+
+<Text style={styles.textLableStyle}>Project Description</Text>
+
+<View style={{flexDirection: 'row'}}>
+  <TouchableOpacity
+  onPress={() => {setEditorModal(true)}}
+    style={{
+      backgroundColor: '#1890ff',
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: 10, borderRadius: BORDER_RADIUS
+    }}>
+    <Text style={{color: '#fff', fontFamily: 'Poppins-Regular', fontSize: 12}}>
+    Project Description
+    </Text>
+  </TouchableOpacity>
+</View>
 
     <Spacer />
 
-    <Text style={styles.textLableStyle}>Beneficiery details</Text>
+    {/* <Text style={styles.textLableStyle}>Beneficiery details</Text>
     <TextInput
       placeholder="Enter Beneficiery details"
       placeholderTextColor={'#828282'}
@@ -443,7 +483,24 @@ console.log('totalExpensestotalExpenses',totalExpenses);
       onChangeText={e => {
         setBeneficieryDetails(e);
       }}
-    />
+    /> */}
+
+<Text style={styles.textLableStyle}>Beneficiery details</Text>
+
+<View style={{flexDirection: 'row'}}>
+  <TouchableOpacity
+  onPress={() => {setEditorBenModal(true)}}
+    style={{
+      backgroundColor: '#1890ff',
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: 10, borderRadius: BORDER_RADIUS
+    }}>
+    <Text style={{color: '#fff', fontFamily: 'Poppins-Regular', fontSize: 12}}>
+    Beneficiery details
+    </Text>
+  </TouchableOpacity>
+</View>
 
     <Spacer />
 

@@ -9,6 +9,7 @@ import {
   TextInput,
   Alert,
   FlatList,
+  KeyboardAvoidingView,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import Header2 from '../../components/Header2';
@@ -38,6 +39,9 @@ import DocumentPicker from 'react-native-document-picker';
 import {Modal} from 'react-native';
 import {Switch} from 'react-native-elements';
 import {useRef} from 'react';
+import {Image as IMG} from 'react-native-compressor';
+import {RichEditor, actions, RichToolbar} from 'react-native-pell-rich-editor';
+import { Editor2 } from '../circulars';
 // import { err } from 'react-native-svg/lib/typescript/xml';
 
 const APIKEY = 'uEasCQeYxENglqc9uiHQ5xRvjB73PtSi';
@@ -59,19 +63,18 @@ const data = [
 
 const CreatePosts = ({navigation, getPosts, onClose}) => {
   const hashRef = useRef(null);
+  const maxTry = useRef(0);
 
-  const [allMember, setAllMember] = useState([]);
+  const richText = React.useRef();
+  const saveInfo = React.useRef(null);
+
   const [personSuggestList, setPersonSuggestList] = useState([]);
   const [intelliSense, setIntelliSense] = useState(false);
-
-  const [hashSuggestion, setHashSuggestion] = useState(false);
 
   const [hashtagsData, setHashtagsData] = useState([]);
   const [unitsData, setUnitsData] = useState([]);
   const [groupsData, setGroupsData] = useState([]);
-  const [imagesHolder, setImagesHolder] = useState([]);
-  const [imageesMaster, setImagesMaster] = useState([]);
-  const [discription, setDiscription] = useState('');
+  const [description, setDescription] = useState('');
 
   const [showUpdateBtn, setShowUpdateBtn] = useState(true);
 
@@ -97,15 +100,10 @@ const CreatePosts = ({navigation, getPosts, onClose}) => {
     image3Uri: '',
   });
 
-  const [show, setShow] = useState(false);
-  const [hashtagsTextInput, setHashtagsTextInput] = useState('');
   const [enteredHTI, setEnteredHTI] = useState([]);
 
-  const [m1, setm1] = useState('');
-  const [m2, setm2] = useState('');
-  const [m3, setm3] = useState('');
+  const [editorModal, setEditorModal] = useState(false);
 
-  const [newH, setNewH] = useState('');
   useEffect(() => {
     getHashtags();
     getUnits();
@@ -117,7 +115,7 @@ const CreatePosts = ({navigation, getPosts, onClose}) => {
     try {
       setLoader(true);
 
-      if (discription == '') {
+      if (saveInfo.current == '') {
         toast('Pleasse Write Something');
         return;
       }
@@ -214,7 +212,8 @@ const CreatePosts = ({navigation, getPosts, onClose}) => {
       let body = {
         MEMBER_ID: global.userID,
         POST_TYPE: selectedGroups.length > 1 ? 'G' : 'U',
-        DESCRIPTION: discription,
+        DESCRIPTION: description,
+        // DESCRIPTION: saveInfo.current,
         IMAGE_URL1: imagesUrl.image1 ? imagesUrl.image1 : ' ',
         IMAGE_URL2: imagesUrl.image2 ? imagesUrl.image2 : ' ',
         IMAGE_URL3: imagesUrl.image3 ? imagesUrl.image3 : ' ',
@@ -295,129 +294,149 @@ const CreatePosts = ({navigation, getPosts, onClose}) => {
 
   // console.log("selected groups", selectedGroups);
 
-//   const _photoSelector = async (photoNumber, image) => {
-//     try {
-//       // let res = await DocumentPicker.pickSingle({
-//       //   type: [DocumentPicker.types.images],
-//       // });
+  //   const _photoSelector = async (photoNumber, image) => {
+  //     try {
+  //       // let res = await DocumentPicker.pickSingle({
+  //       //   type: [DocumentPicker.types.images],
+  //       // });
 
-//       // console.log('single pick', res);
+  //       // console.log('single pick', res);
 
-//       setLoader(true);
-//       let photoRes = await apiUploadImagination(
-//         'upload/uploadPostImage',
-//         image,
-//       );
-//       console.log('photoRes', photoRes);
-//       if (photoRes?.code === 200) {
-//         console.log('photoRes', photoRes);
-//         console.log('\n\nphoto uploaded successfully');
-//         if (photoNumber === 1) {
-//           setImagesUrl({
-//             ...imagesUrl,
-//             image1: photoRes.name,
-//             image1Uri: image.path,
-//           });
-//         } else if (photoNumber === 2) {
-//           setImagesUrl({
-//             ...imagesUrl,
-//             image2: photoRes.name,
-//             image2Uri: image.path,
-//           });
-//         } else if (photoNumber === 3) {
-//           setImagesUrl({
-//             ...imagesUrl,
-//             image3: photoRes.name,
-//             image3Uri: image.path,
-//           });
-//         }
-//         return;
-//       }
-//     } catch (err) {
-//       // if (DocumentPicker.isCancel(err)) {
-//       //   console.log('Canceled from single doc picker');
-//       // } else {
-// console.log("error in _photoselector");
-//       // _photoSelector(photoNumber, image);
-//       // alert('Not Successfully Selected Please Select It Again');
-//       // throw err;
-//       // }
-//     } finally {
-//       setLoader(false);
-//     }
-//   };
+  //       setLoader(true);
+  //       let photoRes = await apiUploadImagination(
+  //         'upload/uploadPostImage',
+  //         image,
+  //       );
+  //       console.log('photoRes', photoRes);
+  //       if (photoRes?.code === 200) {
+  //         console.log('photoRes', photoRes);
+  //         console.log('\n\nphoto uploaded successfully');
+  //         if (photoNumber === 1) {
+  //           setImagesUrl({
+  //             ...imagesUrl,
+  //             image1: photoRes.name,
+  //             image1Uri: image.path,
+  //           });
+  //         } else if (photoNumber === 2) {
+  //           setImagesUrl({
+  //             ...imagesUrl,
+  //             image2: photoRes.name,
+  //             image2Uri: image.path,
+  //           });
+  //         } else if (photoNumber === 3) {
+  //           setImagesUrl({
+  //             ...imagesUrl,
+  //             image3: photoRes.name,
+  //             image3Uri: image.path,
+  //           });
+  //         }
+  //         return;
+  //       }
+  //     } catch (err) {
+  //       // if (DocumentPicker.isCancel(err)) {
+  //       //   console.log('Canceled from single doc picker');
+  //       // } else {
+  // console.log("error in _photoselector");
+  //       // _photoSelector(photoNumber, image);
+  //       // alert('Not Successfully Selected Please Select It Again');
+  //       // throw err;
+  //       // }
+  //     } finally {
+  //       setLoader(false);
+  //     }
+  //   };
 
-const _photoSelector = async (photoNumber, image) => {
-  try {
-    // let permissionStatus = androidCameraPermission();
+  const _photoSelector = async (photoNumber, image) => {
+    try {
+      // let permissionStatus = androidCameraPermission();
 
-    // if (permissionStatus) {
+      // if (permissionStatus) {
 
-    // let res = await DocumentPicker.pickSingle({
-    //   type: [DocumentPicker.types.images],
-    // });
+      // let res = await DocumentPicker.pickSingle({
+      //   type: [DocumentPicker.types.images],
+      // });
 
-    // console.log('single pick', res);
+      // console.log('single pick', res);
 
-    setLoader(true);
-    let photoRes = await apiUploadImagination('upload/uploadPostImage', image);
-    if (photoRes.code === 200) {
-      console.log('photoRes', photoRes);
-      if (photoNumber === 1) {
-        setImagesUrl({
-          ...imagesUrl,
-          image1: photoRes.name,
-          image1Uri: image.path,
-        });
-      } else if (photoNumber === 2) {
-        setImagesUrl({
-          ...imagesUrl,
-          image2: photoRes.name,
-          image2Uri: image.path,
-        });
-      } else if (photoNumber === 3) {
-        setImagesUrl({
-          ...imagesUrl,
-          image3: photoRes.name,
-          image3Uri: image.path,
-        });
-      } 
-      
-      // else if (photoNumber === 4) {
-      //   setUploadData({
-      //     ...uploadData,
-      //     photo4: photoRes.name,
-      //     photo4Uri: image.path,
-      //   });
-      // } else if (photoNumber === 5) {
-      //   setUploadData({
-      //     ...uploadData,
-      //     photo5: photoRes.name,
-      //     photo5Uri: image.path,
-      //   });
+      setLoader(true);
+      const result = await IMG.compress(image.path, {
+        compressionMethod: 'auto',
+      });
+
+      console.log('\n\n\n\nHIIIIIIIIIIII result', result);
+      console.log('HIIIIIIIIIIII result', result);
+      console.log('HIIIIIIIIIIII result', result);
+      console.log('HIIIIIIIIIIII result', result);
+      let photoRes = await apiUploadImagination(
+        'upload/uploadPostImage',
+        image,
+      );
+      if (photoRes.code === 200) {
+        maxTry.current = 0;
+        console.log('photoRes', photoRes);
+        if (photoNumber === 1) {
+          setImagesUrl({
+            ...imagesUrl,
+            image1: photoRes.name,
+            image1Uri: image.path,
+          });
+        } else if (photoNumber === 2) {
+          setImagesUrl({
+            ...imagesUrl,
+            image2: photoRes.name,
+            image2Uri: image.path,
+          });
+        } else if (photoNumber === 3) {
+          setImagesUrl({
+            ...imagesUrl,
+            image3: photoRes.name,
+            image3Uri: image.path,
+          });
+        }
+
+        // else if (photoNumber === 4) {
+        //   setUploadData({
+        //     ...uploadData,
+        //     photo4: photoRes.name,
+        //     photo4Uri: image.path,
+        //   });
+        // } else if (photoNumber === 5) {
+        //   setUploadData({
+        //     ...uploadData,
+        //     photo5: photoRes.name,
+        //     photo5Uri: image.path,
+        //   });
+        // }
+
+        return;
+      }
       // }
+    } catch (err) {
+      // console.error("error while selecting pdf",error);
+      if (DocumentPicker.isCancel(err)) {
+        //If user canceled the document selection
+        console.log('Canceled from single doc picker');
+        // alert('Canceled from single doc picker');
+      } else {
+        //For Unknown Error
+        console.error('error in _photoSelector ', err);
+        maxTry.current = maxTry.current + 1;
 
-      return;
+        if (maxTry.current <= 5) {
+          _photoSelector(photoNumber, image);
+        }
+
+        if (maxTry.current >= 6) {
+          toast('Not Able to Select Image Successfully Try Again');
+        }
+        // alert('Not Successfully Selected Please Select It Again');
+        // alert('Unknown Error: ' + JSON.stringify(err));
+        // throw err;
+      }
+    } finally {
+      setLoader(false);
     }
-    // }
-  } catch (err) {
-    // console.error("error while selecting pdf",error);
-    if (DocumentPicker.isCancel(err)) {
-      //If user canceled the document selection
-      console.log('Canceled from single doc picker');
-      // alert('Canceled from single doc picker');
-    } else {
-      //For Unknown Error
-      console.error('error in _photoSelector ',err);
-      _photoSelector(photoNumber, image);
-      // alert('Not Successfully Selected Please Select It Again');
-      // alert('Unknown Error: ' + JSON.stringify(err));
-      // throw err;
-    }
-  } finally {
-    setLoader(false);
-  }
-};
+  };
 
   const newPhotoSelector = async number => {
     Alert.alert('Image', 'Do you want take photo or pick from gallery', [
@@ -433,9 +452,9 @@ const _photoSelector = async (photoNumber, image) => {
             // width: 300,
             // height: 400,
             mediaType: 'photo',
-            compressImageMaxHeight: 1280,
-            compressImageMaxWidth: 960,
-            compressImageQuality: 0.9
+            // compressImageMaxHeight: 1280,
+            // compressImageMaxWidth: 960,
+            // compressImageQuality: 0.9
             // cropping: true
           }).then(async image => {
             console.log('gallery', image);
@@ -450,9 +469,9 @@ const _photoSelector = async (photoNumber, image) => {
             // width: 300,
             // height: 400,
             mediaType: 'photo',
-            compressImageMaxHeight: 1280,
-            compressImageMaxWidth: 960,
-            compressImageQuality: 0.9
+            // compressImageMaxHeight: 1280,
+            // compressImageMaxWidth: 960,
+            // compressImageQuality: 0.9
             // cropping: true,
           }).then(async image => {
             console.log('\n\n\n\nimage from camera', image);
@@ -461,75 +480,6 @@ const _photoSelector = async (photoNumber, image) => {
         },
       },
     ]);
-  };
-
-  const _addImages = async () => {
-    let permissionStatus = await androidCameraPermission();
-
-    if (permissionStatus) {
-      ImagePicker.openPicker({
-        width: 300,
-        height: 400,
-        maxFiles: 3,
-        multiple: true,
-        mediaType: 'photo',
-        compressImageQuality: 0.7,
-        // cropping: true,
-      })
-        .then(image => {
-          // console.log(image);
-          setImagesMaster(image);
-          let refinedImages = [];
-
-          for (let i = 0; i < image.length; i++) {
-            if (i < 3) {
-              refinedImages.push({uri: image[i].path});
-            } else {
-              break;
-            }
-          }
-          setImagesHolder(refinedImages);
-
-          return image;
-        })
-        .then(image => {
-          console.log('helllllllllllllllllllllllllllllllllllllllllo');
-          console.log(image);
-          // alert("hi");
-          // return(
-
-          Alert.alert(
-            'Upload Images',
-            'Do you want to upload selected images',
-            [
-              {
-                text: 'Cancel',
-                onPress: () => console.log('Cancel Pressed'),
-                style: 'cancel',
-              },
-              {
-                text: 'OK',
-                onPress: async () => {
-                  // console.log('Cancel Pressed');
-
-                  let res = await apiUploadImage1(image[0]);
-                  setm1(res.name);
-                  console.log(res);
-                  if (res.code == 200 && image[1]) {
-                    let res2 = await apiUploadImage1(image[1]);
-                    setm2(res2.name);
-
-                    if (res2.code == 200 && image[2]) {
-                      let res3 = await apiUploadImage1(image[2]);
-                      setm3(res3.name);
-                    }
-                  }
-                },
-              },
-            ],
-          );
-        });
-    }
   };
 
   const Spacer = () => {
@@ -595,6 +545,14 @@ const _photoSelector = async (photoNumber, image) => {
         <Header2 onBack={onClose} title={'Add Post'} />
         {/* <SubHeader title="Add Post"    /> */}
 
+        {editorModal && (
+          <Editor2
+            description={description}
+            setDescription={setDescription}
+            onClose={() => setEditorModal(false)}
+          />
+        )}
+
         {loader ? (
           <View
             style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
@@ -607,7 +565,6 @@ const _photoSelector = async (photoNumber, image) => {
                 <TouchableOpacity
                   onPress={() => {
                     newPhotoSelector(1);
-
 
                     // _photoSelector(1)
                   }}
@@ -640,7 +597,6 @@ const _photoSelector = async (photoNumber, image) => {
                   onPress={() => {
                     newPhotoSelector(2);
 
-
                     // _photoSelector(2)
                   }}
                   style={styles.chooseImageTouchableBtnStyle}>
@@ -672,7 +628,6 @@ const _photoSelector = async (photoNumber, image) => {
                   onPress={() => {
                     newPhotoSelector(3);
 
-
                     // _photoSelector(2)
                   }}
                   style={styles.chooseImageTouchableBtnStyle}>
@@ -703,7 +658,7 @@ const _photoSelector = async (photoNumber, image) => {
               </View>
               <Spacer />
 
-              <Text style={styles.textLableStyle}>Write Something</Text>
+              {/* <Text style={styles.textLableStyle}>Write Something</Text>
               <View style={styles.container}>
                 <TextInput
                   value={discription}
@@ -775,17 +730,36 @@ const _photoSelector = async (photoNumber, image) => {
                   />
                 </ScrollView>
                 </View>
-              )}
+              )} */}
 
               <Spacer />
 
-              <Text style={styles.textLableStyle} >HashTags</Text>
+              <Text style={styles.textLableStyle}>Write Something</Text>
+
+              <View style={{flexDirection: 'row'}}>
+                <TouchableOpacity
+                onPress={() => {setEditorModal(true)}}
+                  style={{
+                    backgroundColor: '#1890ff',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: 10, borderRadius: BORDER_RADIUS
+                  }}>
+                  <Text style={{color: '#fff', fontFamily: 'Poppins-Regular'}}>
+                    Write Something
+                  </Text>
+                </TouchableOpacity>
+              </View>
+
+              <Spacer />
+
+              <Text style={styles.textLableStyle}>HashTags</Text>
               <TextInput
                 ref={hashRef}
                 // onBlur={() => setHashSuggestion(false)}
                 // onFocus={() => setHashSuggestion(true)}
                 placeholder="Type HashTags"
-                placeholderTextColor='#828282'
+                placeholderTextColor="#828282"
                 multiline={true}
                 numberOfLines={3}
                 value={hashText}
@@ -825,7 +799,13 @@ const _photoSelector = async (photoNumber, image) => {
                     {hashData.map((item, index) => {
                       return (
                         <Text
-                          style={{paddingBottom: 14, paddingHorizontal: 15, fontFamily: 'Poppins-Regular', color: '#828282', fontSize: 12}}
+                          style={{
+                            paddingBottom: 14,
+                            paddingHorizontal: 15,
+                            fontFamily: 'Poppins-Regular',
+                            color: '#828282',
+                            fontSize: 12,
+                          }}
                           onPress={() => {
                             let temp = item.NAME;
                             let hT = hashText;
@@ -847,165 +827,12 @@ const _photoSelector = async (photoNumber, image) => {
               </View>
 
               <Spacer />
-              {/* <Spacer />
-              <Spacer />
-
-              <Text style={styles.textLableStyle}>Hashtags</Text>
-
-              <TextInput
-                value={newH}
-                placeholder='Enter Hashtags'
-                numberOfLines={1}
-                multiline={true}
-                onChangeText={e => setNewH(e)}
-                style={{
-                  minHeight: 48,
-                  width: '100%',
-                  backgroundColor: '#fff',
-                  // borderColor: '#a9a9a9',
-                  borderColor: '#D9D9D9',
-                  borderRadius: BORDER_RADIUS,
-                  borderWidth: 0.7,
-                  paddingHorizontal:10,
-                }}
-              /> */}
-              {/* <Text style={{fontFamily: 'Poppins-Regular', fontSize: 9}}>
-                Enter names preceding # followed by space like (#Sangli)
-              </Text> */}
-
-              {/* <MultiSelect
-              style={[
-                styles.dropdown,
-                {borderWidth: 1, borderColor: '#D9D9D9'},
-              ]}
-              placeholderStyle={styles.placeholderStyle}
-              selectedTextStyle={styles.selectedTextStyle}
-              inputSearchStyle={styles.inputSearchStyle}
-              iconStyle={styles.iconStyle}
-              search
-              data={hashtagsData}
-              activeColor="#FF7A7A"
-              labelField="NAME"
-              valueField="ID"
-              placeholder="Select Hashtags"
-              searchPlaceholder="Search..."
-              value={selectedHashtags}
-              onChange={item => {
-                setSelectedHashtags(item);
-              }}
-              renderLeftIcon={
-                () => null
-                // <AntDesign
-                //   style={styles.icon}
-                //   color="black"
-                //   name="Safety"
-                //   size={20}
-                // />
-              }
-              selectedStyle={styles.selectedStyle}
-            /> */}
-
-              {/* <View
-              style={{
-                flexDirection: 'row',
-                flexWrap: 'wrap',
-                overflow: 'hidden',
-                marginTop: 8,
-              }}>
-              {enteredHTI.map((item, index) => (
-                <TouchableOpacity
-                  onPress={() => {
-                    let filteredList = enteredHTI.filter(elem => {
-                      // return elem != item ? elem
-                      if (elem != item) {
-                        return true;
-                      } else return false;
-                    });
-
-                    setEnteredHTI(filteredList);
-                  }}
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    borderWidth: 0.5,
-                    borderRadius: BORDER_RADIUS + 2,
-                    marginRight: 6,
-                    marginBottom: 12,
-                    paddingHorizontal: 7,
-                  }}>
-                  <Text
-                    key={`_key=${index}`}
-                    style={{
-                      fontFamily: 'Poppins-Regular',
-                      paddingVertical: 4,
-                      paddingHorizontal: 7,
-                    }}>
-                    {item}
-                  </Text>
-                  <TouchableOpacity
-                    style={{
-                      borderWidth: 1,
-                      // padding: 2,
-                      borderRadius: 9,
-                      borderColor: '#000',
-                    }}>
-                    <Entypo name="cross" size={10} />
-                  </TouchableOpacity>
-                </TouchableOpacity>
-              ))}
-            </View> */}
-
-              {/* <TouchableOpacity
-              onPress={() => setShow(!show)}
-              style={{
-                flexDirection: 'row',
-                alignSelf: 'flex-end',
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}>
-              <Text>Add Hashtags</Text>
-              <AntDesign
-                name={show ? 'up' : 'down'}
-                size={14}
-                style={{marginLeft: 7}}
-              />
-            </TouchableOpacity> */}
-              {/* {show ? (
-              <View style={{}}>
-                <TextInput
-                  style={{
-                    borderWidth: 1,
-                    borderColor: '#D9D9D9',
-                    borderRadius: BORDER_RADIUS,
-                    height: 48,
-                  }}
-                  placeholder="Enter Hashtags"
-                  value={hashtagsTextInput}
-                  onChangeText={e => setHashtagsTextInput(e)}
-                />
-                <Text
-                  onPress={() => {
-                    // let temp = enteredHTI.map();
-                    let temp = [...enteredHTI];
-                    temp.push(hashtagsTextInput);
-
-                    setEnteredHTI(temp);
-                    setHashtagsTextInput('');
-                  }}
-                  style={styles.addBtnStyle}>
-                  Add
-                </Text>
-              </View>
-            ) : null} */}
-
-              <Spacer />
-
-              <Text style={styles.textLableStyle}>Units</Text>
 
               {/* Switch */}
               <View style={{alignSelf: 'flex-start'}}>
-                <Text style={styles.textLableStyle}>{unitStatus ? 'All' : 'None'}</Text>
+                <Text style={styles.textLableStyle}>
+                  {unitStatus ? 'All' : 'None'}
+                </Text>
                 <Switch
                   value={unitStatus}
                   onValueChange={value => setUnitStatus(value)}
@@ -1056,7 +883,9 @@ const _photoSelector = async (photoNumber, image) => {
 
                 {/* Switch */}
                 <View style={{alignSelf: 'flex-start'}}>
-                  <Text style={styles.textLableStyle}>{groupStatus ? 'All' : 'None'}</Text>
+                  <Text style={styles.textLableStyle}>
+                    {groupStatus ? 'All' : 'None'}
+                  </Text>
                   <Switch
                     value={groupStatus}
                     onValueChange={value => setGroupStatus(value)}
@@ -1144,7 +973,11 @@ const styles = StyleSheet.create({
   text: {
     paddingBottom: 4,
   },
-  textLableStyle: {fontFamily: 'Poppins-Medium', fontSize: 15, color:'#2E2E2E'},
+  textLableStyle: {
+    fontFamily: 'Poppins-Medium',
+    fontSize: 15,
+    color: '#2E2E2E',
+  },
   bottomViewStyle: {
     height: 60,
     width: '100%',
@@ -1182,7 +1015,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFF',
     // borderBottomColor: 'gray',
     // borderBottomWidth: 0.5,
-    color: '#2E2E2E'
+    color: '#2E2E2E',
   },
   addBtnStyle: {
     fontFamily: 'Poppins-Regular',
@@ -1197,11 +1030,11 @@ const styles = StyleSheet.create({
   },
   placeholderStyle: {
     fontSize: 14,
-    color:'#828282'
+    color: '#828282',
   },
   selectedTextStyle: {
     fontSize: 14,
-    color:'#000'
+    color: '#000',
   },
   itemTextStyle: {
     fontFamily: 'Poppins-Regular',
@@ -1214,8 +1047,8 @@ const styles = StyleSheet.create({
   },
   inputSearchStyle: {
     height: 40,
-    fontSize: 14,  
-    color: '#2E2E2E'
+    fontSize: 14,
+    color: '#2E2E2E',
   },
   icon: {
     marginRight: 5,
@@ -1224,7 +1057,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     // borderWidth: 1,
     // borderColor: '#000'
-    color: '#2E2E2E'
+    color: '#2E2E2E',
   },
   crossTouchableBtnStyle: {
     height: 48,

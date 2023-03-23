@@ -1,5 +1,5 @@
 import {ActivityIndicator, Alert, Image, StyleSheet, Text, View} from 'react-native';
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import Header2 from '../../components/Header2';
 import {useNavigation, useRoute} from '@react-navigation/native';
 import {ScrollView} from 'react-native';
@@ -32,6 +32,7 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import Entypo from 'react-native-vector-icons/Entypo';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import ImagePicker from 'react-native-image-crop-picker';
+import { Editor2 } from '../circulars';
 
 const Spacer = () => <View style={{height: 14}} />;
 
@@ -39,6 +40,7 @@ const EditMeet = ({navigation}) => {
   let route = useRoute();
   // console.log('reoute', route);
   // console.log('reoute params', route.params);
+  const maxTry = useRef(0);
 
   const [meetData, setMeetData] = useState({
     date: new Date(),
@@ -68,6 +70,12 @@ const EditMeet = ({navigation}) => {
   });
 
   const [showUpdateBtn, setShowUpdateBtn] = useState(true);
+
+  const [agenda,setAgenda] = useState('');
+  const [agendaModal, setAgendaModal] = useState(false);
+
+  const [minute,setMinute] = useState('');
+  const [minuteModal, setMinuteModal] = useState(false);
 
   const [loader, setLoader] = useState(false);
 
@@ -106,6 +114,9 @@ const EditMeet = ({navigation}) => {
           ),
         ),
     });
+
+    setAgenda(route.params.item.AGENDA);
+    setMinute(route.params.item.MINUTES ==  "-" ? "" : route.params.item.MINUTES);
   }, []);
 
   const _updateMeetHandler = async () => {
@@ -123,7 +134,7 @@ const EditMeet = ({navigation}) => {
       } else if (meetData.subjet === '') {
         toast('Please Enter Subject');
         return;
-      } else if (meetData.agenda === '') {
+      } else if (agenda === '') {
         toast('Please Enter Agenda');
         return;
       }
@@ -134,7 +145,7 @@ const EditMeet = ({navigation}) => {
       // }
 
       if (route.params.from === 'uploadMinutes') {
-        if (meetData.minutes === '') {
+        if (minute === '') {
           toast('Please Enter Minutes');
           return;
         }
@@ -153,9 +164,9 @@ const EditMeet = ({navigation}) => {
         TO_TIME:moment(meetData.toTime).format('HH:mm:ss'),
         MEETING_NUMBER: route.params.item.MEETING_NUMBER,
         MEETING_SUB: meetData.subjet,
-        AGENDA: meetData.agenda,
+        AGENDA: agenda,
         CLIENT_ID: 1,
-        MINUTES: meetData.minutes,
+        MINUTES: minute,
         PHOTO1: meetData.photo1,
         PHOTO2: meetData.photo2,
         PHOTO3: meetData.photo3,
@@ -250,6 +261,7 @@ const EditMeet = ({navigation}) => {
       setLoader(true);
       let photoRes = await apiUploadImagination('upload/groupMeeting', image);
       if (photoRes.code === 200) {
+        maxTry.current = 0;
         console.log('photoRes', photoRes);
         if (photoNumber === 1) {
           setMeetData({
@@ -294,7 +306,17 @@ const EditMeet = ({navigation}) => {
       //   // alert('Canceled from single doc picker');
       // } else {
         //For Unknown Error
-        _photoSelector(photoNumber, image)
+        console.error('error in _photoSelector ',err);
+        maxTry.current = maxTry.current + 1;
+
+
+        if(maxTry.current <= 5){
+        _photoSelector(photoNumber, image);
+        }
+
+      if(maxTry.current >= 6){
+        toast('Not Able to Select Image Successfully Try Again');
+      }
         // alert('Not Successfully Selected Please Select It Again');//////++++++++
         // alert('Unknown Error: ' + JSON.stringify(err));
         // throw err;
@@ -323,9 +345,9 @@ const EditMeet = ({navigation}) => {
               width: 300,
               height: 400,
               mediaType: 'photo',
-              compressImageMaxHeight: 1280,
-              compressImageMaxWidth: 720,
-              compressImageQuality: 0.9
+              // compressImageMaxHeight: 1280,
+              // compressImageMaxWidth: 720,
+              // compressImageQuality: 0.9
               // cropping: true   
             }).then(async image => {
               console.log('gallery', image);
@@ -341,9 +363,9 @@ const EditMeet = ({navigation}) => {
               width: 300,
               height: 400,
               mediaType: 'photo',
-              compressImageMaxHeight: 1280,
-              compressImageMaxWidth: 720,
-              compressImageQuality: 0.9
+              // compressImageMaxHeight: 1280,
+              // compressImageMaxWidth: 720,
+              // compressImageQuality: 0.9
               // cropping: true,  
             }).then(async image => {
               console.log('\n\n\n\nimage from camera', image);
@@ -356,9 +378,24 @@ const EditMeet = ({navigation}) => {
 
   }
 
-  return (
+  return (  
     <View style={{flex: 1, backgroundColor: '#FAFAFA'}}>
       <Header2 title="Edit Meeting" onBack={() => navigation.goBack()} />
+      <Text>Upload minutes</Text>
+      {agendaModal && (
+          <Editor2
+            description={agenda}
+            setDescription={setAgenda}
+            onClose={() => setAgendaModal(false)}
+          />
+        )}
+      {minuteModal && (
+          <Editor2
+            description={minute}
+            setDescription={setMinute}
+            onClose={() => setMinuteModal(false)}
+          />
+        )}
       {loader && <FullScreenLoader />}
       <ScrollView contentContainerStyle={{padding: 10}}>
         <View style={{flexDirection: 'row'}}>
@@ -480,7 +517,7 @@ const EditMeet = ({navigation}) => {
 
         <Spacer />
 
-        <View>
+        {/* <View>
           <Text style={styles.textLableStyle}>Meeting Agenda</Text>
           <TextInput
             value={meetData.agenda}
@@ -494,13 +531,40 @@ const EditMeet = ({navigation}) => {
             maxLength={2000}
             style={[styles.mediumHeightTextinput, {height: 96}]}
           />
-        </View>
+        </View> */}
+
+        <View>
+            <Text style={styles.textLableStyle}>Meeting Agenda</Text>
+
+            <View style={{flexDirection: 'row'}}>
+              <TouchableOpacity
+                onPress={() => {
+                  setAgendaModal(true);
+                }}
+                style={{
+                  backgroundColor: '#1890ff',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  padding: 10,
+                  borderRadius: BORDER_RADIUS,
+                }}>
+                <Text
+                  style={{
+                    color: '#fff',
+                    fontFamily: 'Poppins-Regular',
+                    fontSize: 12,
+                  }}>
+                    Agenda
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
 
 
 
         <Spacer />
 
-        <View>
+        {/* <View>
           <Text style={styles.textLableStyle}>Minutes</Text>
           <TextInput
             onChangeText={e => {
@@ -514,7 +578,35 @@ const EditMeet = ({navigation}) => {
             value={meetData.minutes}
             style={[styles.mediumHeightTextinput,{height:96}]}
           />
-        </View>
+        </View> */}
+
+        <View>
+            <Text style={styles.textLableStyle}>Meeting Minutes</Text>
+
+            <View style={{flexDirection: 'row'}}>
+              <TouchableOpacity
+                onPress={() => {
+                  
+                  setMinuteModal(true);
+                }}
+                style={{
+                  backgroundColor: '#1890ff',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  padding: 10,
+                  borderRadius: BORDER_RADIUS,
+                }}>
+                <Text
+                  style={{
+                    color: '#fff',
+                    fontFamily: 'Poppins-Regular',
+                    fontSize: 12,
+                  }}>
+                    Minutes
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
 
         <Spacer />
 
@@ -873,7 +965,7 @@ const EditMeet = ({navigation}) => {
       {dateData.toTime && (
         <DateTimePicker
           testID="dateTimePickerd2d3"
-          value={meetData.fromTime === '' ? new Date() : meetData.fromTime}
+          value={meetData.toTime === '' ? new Date() : meetData.toTime}
           // value={new Date()}
           mode={'time'}
           // is24Hour={true}

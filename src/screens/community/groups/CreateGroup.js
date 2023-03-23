@@ -13,6 +13,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import { toast } from '../../../global/GlobalFunctions';
 import { useDispatch } from 'react-redux';
 import { goReload, keepQuit } from '../../../redux/features/shouldRefreshSlice';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const SpacerWhite = () => <View style={{height: 10}} />;
 const GROUP_TYPE_DATA = [
@@ -59,8 +60,8 @@ const CreateGroup = ({navigation, route}) => {
 
 
 
-  console.log("venue",venue);
-  console.log("description",description);
+  // console.log("venue",venue);
+  // console.log("description",description);
   const [part1, setPart1] = useState({
     groupName: '',
     shortName: '',
@@ -77,23 +78,106 @@ const CreateGroup = ({navigation, route}) => {
     status: '',
   });
 
+  const getUnits = async () => {
+    let resCookie = await AsyncStorage.getItem('COOKIE');
+    let cookie = await JSON.parse(resCookie);
+    console.warn('\n\n\n\ncookie',cookie);
+    console.log('cookie',cookie);
+    console.log('cookie FEDERATION_ID',cookie.FEDERATION_ID);
+    console.log('cookie UNIT_ID',cookie.UNIT_ID);
+    console.log('cookie GROUP_ID',cookie.GROUP_ID);
+
+    let federationFilter = "";
+    if (cookie.FEDERATION_ID != 0) {
+      federationFilter = " AND FEDERATION_ID=" + cookie.FEDERATION_ID;
+    }
+
+    var unitFilter = "";
+    if (cookie.UNIT_ID != 0) {
+      unitFilter = " AND ID=" + cookie.UNIT_ID;
+    }
+
+    var groupFilter = "";
+    if (cookie.GROUP_ID != 0) {
+      groupFilter = " AND ID=(SELECT UNIT_ID FROM group_master WHERE ID=" + cookie.GROUP_ID + ")";
+    }
+
+
+    let body = {
+      filter: " AND STATUS=1" + federationFilter + unitFilter + groupFilter,
+      sortKey: "NAME",
+      sortValue: "asc",
+    };
+
+    // console.log('\n\n\n\nunit body',body);
+    // console.log('unit body',body);
+    // console.log('unit body',body);
+    // console.log('unit body',body);
+    let res = await apiCallPost('api/unit/get',body);
+
+    // console.log('getUnit res',res);
+    // console.log('getUnit res',res);
+    // console.log('getUnit res',res);
+    // console.log('getUnit res',res);
+
+    if(res.code == 200){
+      setUnit(res.data);
+    }
+    
+  }
+
   const getGroup = async () => {
 
     try {
-      setSponseredListLoader(true);
-      let res = await apiCallPost('api/group/get', {
-        filter: ' AND STATUS=1',
+
+      let resCookie = await AsyncStorage.getItem('COOKIE');
+      let cookie = await JSON.parse(resCookie);
+      console.warn('\n\n\n\ncookie',cookie);
+      console.log('cookie',cookie);
+      console.log('cookie FEDERATION_ID',cookie.FEDERATION_ID);
+      console.log('cookie UNIT_ID',cookie.UNIT_ID);
+      console.log('cookie GROUP_ID',cookie.GROUP_ID);
+  
+      let federationFilter = "";
+      if (cookie.FEDERATION_ID != 0) {
+        federationFilter = " AND FEDERATION_ID=" + cookie.FEDERATION_ID;
+      }
+  
+      var unitFilter = "";
+      if (cookie.UNIT_ID != 0) {
+        unitFilter = " AND ID=" + cookie.UNIT_ID;
+      }
+  
+      var groupFilter = "";
+      if (cookie.GROUP_ID != 0) {
+        groupFilter = " AND ID=(SELECT UNIT_ID FROM group_master WHERE ID=" + cookie.GROUP_ID + ")";
+      }
+
+      let body = {
+        filter: " AND STATUS=1" + federationFilter + unitFilter + groupFilter,
         pageIndex: 0,
         pageSize: 0,
         sortKey: 'NAME',
         sortValue: 'asc',
-      });
+      }
+
+      console.log("getSPonn body",body);
+      console.log("getSPonn body",body);
+      console.log("getSPonn body",body);
+      console.log("getSPonn body",body);
+      setSponseredListLoader(true);
+      let res = await apiCallPost('api/group/get', body);
+
+      console.log('getSPonsered res',res);
+      console.log('getSPonsered res',res);
+      console.log('getSPonsered res',res);
+      console.log('getSPonsered res',res);
   
       if (res.code === 200) {
         setSponseredGroup([{NAME: 'None', ID: "0" }, ...res.data])
       }
     } catch (error) {
-      
+      console.error('getSponseredGroup error',error);
     } finally{
       setSponseredListLoader(false);
     }
@@ -104,39 +188,46 @@ const CreateGroup = ({navigation, route}) => {
 
     try {
       console.log('\n\nget member fired');
-
-      let member = new Promise(async function (resolve, reject) {
-        let res = await apiCallPost('api/member/get', {
-          filter: ' AND ID=' + global.userID,
-        });
-        if (res.code === 200) {
-          setUserInfo(res.data[0]);
-          resolve(res.data[0].FEDERATION_ID);
-        }
-  
-        resolve('Promise resolved');
+      let res = await apiCallPost('api/member/get', {
+        filter: ' AND ID=' + global.userID,
       });
+      if (res.code === 200) {
+        setUserInfo(res.data[0]);
+        // resolve(res.data[0].FEDERATION_ID);
+      }
+
+      // let member = new Promise(async function (resolve, reject) {
+      //   let res = await apiCallPost('api/member/get', {
+      //     filter: ' AND ID=' + global.userID,
+      //   });
+      //   if (res.code === 200) {
+      //     setUserInfo(res.data[0]);
+      //     resolve(res.data[0].FEDERATION_ID);
+      //   }
   
-      member.then(async function (result) {
-        setUnitListLoader(true);
+      //   resolve('Promise resolved');
+      // });
+  
+      // member.then(async function (result) {
+      //   setUnitListLoader(true);
   
 
-        let res = await apiCallPost('api/unit/get', {
-          filter: ' AND STATUS=1 AND FEDERATION_ID=' + result,
-          pageIndex: 0,
-          pageSize: 0,
-          sortKey: 'NAME',
-          sortValue: 'asc',
-        });
+        // let res = await apiCallPost('api/unit/get', {
+        //   filter: ' AND STATUS=1 AND FEDERATION_ID=' + result,
+        //   pageIndex: 0,
+        //   pageSize: 0,
+        //   sortKey: 'NAME',
+        //   sortValue: 'asc',
+        // });
   
-        if (res.code === 200) {
-          setUnit(res.data);
-        }
-      }).catch(() => {
-        console.log("unit get error");
-      }).finally(() => {
-        setUnitListLoader(false);
-      })
+        // if (res.code === 200) {
+        //   setUnit(res.data);
+        // }
+      // }).catch(() => {
+      //   console.log("unit get error");
+      // }).finally(() => {
+      //   setUnitListLoader(false);
+      // })
     } catch (error) {
       console.error('get member error', error);
     } finally{
@@ -147,9 +238,12 @@ const CreateGroup = ({navigation, route}) => {
 
   // console.log("lsit laodfer",unitListLoader);
   useEffect(() => {
+    
     setDescription(`This is to certify that orientation meeting was conducted at ${part2?.venue} ${global.venue},, on 22 Dec 2022 under my chairmanship. During this meeting President, DA and Treasurer of asdfs group were also present. In all 25 members from asdfs group were present in this meeting to discuss on formation of new group. We were instrumentation to explain aims and objectives of Giants and BOD was finalized, and minute's book was maintained. The aims and objectives of Giants Wlfare Foundation, Constitution to be formed for smooth function of the group, annual and entrance fees to be paid th Giants International every year were clearly explained to them. Guidance on projects and programs was also done during the orientations meeting.`)
     getGroup();
-    getMember();
+    // getMember();
+
+    getUnits();
 
     // console.log("routee",route.params);
   }, []);
@@ -161,7 +255,7 @@ setDescription(`This is to certify that orientation meeting was conducted at ${g
   const createGroupHandler = async () => {
 
 
-    let GROUP = part1.groupName;
+    let GROUP = " " + part1.groupName;
 
     if(!GROUP.replace(/\s/g,'').length){
       console.log(
@@ -171,7 +265,7 @@ setDescription(`This is to certify that orientation meeting was conducted at ${g
       return;
     }
 
-    let SHORT = part1.shortName;
+    let SHORT = " " + part1.shortName;
     if(!SHORT.replace(/\s/g,'').length){
       console.log(
         'string only contains whitespace (ie. spaces, tabs or line breaks)',
@@ -180,7 +274,7 @@ setDescription(`This is to certify that orientation meeting was conducted at ${g
       return;
     }
 
-    let VENUE = venue;
+    let VENUE = " " + venue;
 
     if(!VENUE.replace(/\s/g,'').length){
       console.log(
@@ -238,13 +332,15 @@ setDescription(`This is to certify that orientation meeting was conducted at ${g
 
     console.log('create group body', body);
 
+    
+
     try {
         let res = await apiCallPost('api/group/create', body);
         console.log("aksd;lf;kladlsdk",res);
         if(res.code === 200){
             toast("Group Created Successfully");
             // navigation.goBack();
-            dispatch(goReload());
+            // dispatch(goReload());
             navigation.goBack();
         }
     } catch (error) {
@@ -337,6 +433,7 @@ setDescription(`This is to certify that orientation meeting was conducted at ${g
           <Text style={styles.nameStyle}>Group Name</Text>
           <TextInput
             placeholder="Enter Group Name"
+            maxLength={250}
             value={part1.groupName}
             style={{
               backgroundColor: '#fff',
@@ -357,6 +454,7 @@ setDescription(`This is to certify that orientation meeting was conducted at ${g
               <Text style={styles.nameStyle}>Short Name</Text>
               <TextInput
                 placeholder="Enter Short Name"
+                maxLength={10}
                 value={part1.shortName}
                 style={styles.textInputStyle}
                 onChangeText={e => {
@@ -458,7 +556,8 @@ setDescription(`This is to certify that orientation meeting was conducted at ${g
             <View style={{flex: 1, marginLeft: 5}}>
               <Text style={styles.nameStyle}>Status</Text>
               <Dropdown
-                style={[styles.dropdown]}
+                style={[styles.dropdown,{opacity: 0.4}]}
+                disable={true}
                 placeholderStyle={[styles.placeholderStyle, {}]}
                 selectedTextStyle={styles.selectedTextStyle}
                 inputSearchStyle={styles.inputSearchStyle}
@@ -505,6 +604,7 @@ setDescription(`This is to certify that orientation meeting was conducted at ${g
           <Text style={styles.nameStyle}>Venue</Text>
           <TextInput
             placeholder="Enter Venue"
+            maxLength={250}
             // value={part2.venue}
             value={venue}
             style={{

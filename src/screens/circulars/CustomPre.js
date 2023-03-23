@@ -5,7 +5,6 @@ import {apiCallPost} from '../../services/Services';
 import {BASE_URL} from '../../constants/Constants';
 const myName = 'SAHIL SHAIKH';
 import {useWindowDimensions} from 'react-native';
-import RenderHtml from 'react-native-render-html';
 
 const CustomPre = ({leftID, description, uploadStatusPre, SUBJECT, S1, S2, S3, onClose}) => {
   // const [descrip, setDescrip] = useState('');

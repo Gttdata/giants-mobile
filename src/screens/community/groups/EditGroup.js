@@ -14,6 +14,7 @@ import { toast } from '../../../global/GlobalFunctions';
 import { useDispatch } from 'react-redux';
 import { goReload, keepQuit } from '../../../redux/features/shouldRefreshSlice';
 import { ActivityIndicator } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const SpacerWhite = () => <View style={{height: 10}} />;
 const GROUP_TYPE_DATA = [
@@ -30,6 +31,9 @@ const EditGroup = ({navigation, route}) => {
   const [sponseredGroup, setSponseredGroup] = useState([]);
   const dispatch = useDispatch();
 
+  console.log('\n\nroute',route.params.item);
+  console.log('\n\nroute',route.params.item);
+  console.log('\n\nroute',route.params.item);
 
   //   const [group, setGroup] = useState([]);
 
@@ -46,39 +50,77 @@ const EditGroup = ({navigation, route}) => {
   const [showUpdateBtn, setShowUpdateBtn] = useState(true);
   const [date, setDate] = useState(false);
   const [orientationDate, setOrientationDate] = useState(false);
+  const [sponseredListLoader, setSponseredListLoader] = useState(false);
+  const [oriLetterUrl, setOriLetterUrl] = useState('');
 
   const [part1, setPart1] = useState({
     groupName: '',
     shortName: '',
     date: new Date(),
+    orientationLetter: ''
   });
 
+  console.log('part1',part1);
+  console.log('part1',part1);
+  console.log('part1',part1);
+  console.log('part1',part1);
   const [part2, setPart2] = useState({
     venue: '',
     orienDate: new Date(),
   });
   const [selectedDrpValues, setSelectedDrpValues] = useState({
     spg: '',
+    spgName: '',
     unit: '',
+    unitName: '',
+    unitShortName: '',
     // group: '',
     groupType: '',
     groupAreaType: '',
   });
 
-  const getGroup = async () => {
-    let res = await apiCallPost('api/group/get', {
-      filter: ' AND STATUS=1',
-      pageIndex: 0,
-      pageSize: 0,
-      sortKey: 'NAME',
-      sortValue: 'asc',
+  // const getGroup = async () => {
+  //   let res = await apiCallPost('api/group/get', {
+  //     filter: ' AND STATUS=1',
+  //     pageIndex: 0,
+  //     pageSize: 0,
+  //     sortKey: 'NAME',
+  //     sortValue: 'asc',
+  //   });
+
+  //   if (res.code === 200) {
+  //     setSponseredGroup(res.data);
+  //   }
+  // };
+
+  const fillFields = async () => {
+    setPart1({groupName: route.params.item.NAME, shortName: route.params.item.SHORT_NAME, date: new Date(route.params.item.BO_DATE)})
+    setPart2({venue: route.params.item.VENUE, orienDate: new Date(route.params.item.ORIENTATION_DATE)})
+    setDescription(route.params.item.ORIENTATION_DRAFT);
+
+    setSelectedDrpValues({
+      spg: route.params.item.SPONSERED_GROUP,
+      unit: route.params.item.UNIT_ID,
+      // group: '',
+      groupType: route.params.item.GROUP_TYPE,
+      groupAreaType: route.params.item.TYPE,
+    })
+
+    setOriLetterUrl(route.params.item.ORIENTATION_LETTER_URL);
+    
+
+    let res = await apiCallPost('api/member/get', {
+      filter: ' AND ID=' + global.userID,
     });
-
+    console.log('get member res', res);
     if (res.code === 200) {
-      setSponseredGroup(res.data);
+      setUserInfo(res.data[0]);
+      // resolve(res.data[0].FEDERATION_ID);
     }
-  };
+  }
 
+  console.log('reroror',route.params.item.ORIENTATION_LETTER_URL);
+  console.log('ori',oriLetterUrl);
 
   const setDefault = async () => {
     setPart1({groupName: route.params.item.NAME, shortName: route.params.item.SHORT_NAME, date: new Date(route.params.item.BO_DATE)})
@@ -119,7 +161,10 @@ const EditGroup = ({navigation, route}) => {
       //set here all the default states
       setSelectedDrpValues({
         spg: route.params.item.SPONSERED_GROUP,
+        spgName: route.params.item.SPONSERED_GROUP_NAME,
         unit: route.params.item.UNIT_ID,
+        unitName: route.params.item.UNIT_NAME,
+        unitShortName: route.params.item.UNIT_SHORT_NAME,
         // group: '',
         groupType: route.params.item.GROUP_TYPE,
         groupAreaType: route.params.item.TYPE,
@@ -128,8 +173,118 @@ const EditGroup = ({navigation, route}) => {
 
     })
   }
+
+  const getUnits = async () => {
+    let resCookie = await AsyncStorage.getItem('COOKIE');
+    let cookie = await JSON.parse(resCookie);
+    console.warn('\n\n\n\ncookie',cookie);
+    console.log('cookie',cookie);
+    console.log('cookie FEDERATION_ID',cookie.FEDERATION_ID);
+    console.log('cookie UNIT_ID',cookie.UNIT_ID);
+    console.log('cookie GROUP_ID',cookie.GROUP_ID);
+
+    let federationFilter = "";
+    if (cookie.FEDERATION_ID != 0) {
+      federationFilter = " AND FEDERATION_ID=" + cookie.FEDERATION_ID;
+    }
+
+    var unitFilter = "";
+    if (cookie.UNIT_ID != 0) {
+      unitFilter = " AND ID=" + cookie.UNIT_ID;
+    }
+
+    var groupFilter = "";
+    if (cookie.GROUP_ID != 0) {
+      groupFilter = " AND ID=(SELECT UNIT_ID FROM group_master WHERE ID=" + cookie.GROUP_ID + ")";
+    }
+
+
+    let body = {
+      filter: " AND STATUS=1" + federationFilter + unitFilter + groupFilter,
+      sortKey: "NAME",
+      sortValue: "asc",
+    };
+
+    // console.log('\n\n\n\nunit body',body);
+    // console.log('unit body',body);
+    // console.log('unit body',body);
+    // console.log('unit body',body);
+    let res = await apiCallPost('api/unit/get',body);
+
+    // console.log('getUnit res',res);
+    // console.log('getUnit res',res);
+    // console.log('getUnit res',res);
+    // console.log('getUnit res',res);
+
+    if(res.code == 200){
+      setUnit(res.data);
+    }
+    
+  }
+
+  const getGroup = async () => {
+
+    try {
+
+      let resCookie = await AsyncStorage.getItem('COOKIE');
+      let cookie = await JSON.parse(resCookie);
+      console.warn('\n\n\n\ncookie',cookie);
+      console.log('cookie',cookie);
+      console.log('cookie FEDERATION_ID',cookie.FEDERATION_ID);
+      console.log('cookie UNIT_ID',cookie.UNIT_ID);
+      console.log('cookie GROUP_ID',cookie.GROUP_ID);
+  
+      let federationFilter = "";
+      if (cookie.FEDERATION_ID != 0) {
+        federationFilter = " AND FEDERATION_ID=" + cookie.FEDERATION_ID;
+      }
+  
+      var unitFilter = "";
+      if (cookie.UNIT_ID != 0) {
+        unitFilter = " AND ID=" + cookie.UNIT_ID;
+      }
+  
+      var groupFilter = "";
+      if (cookie.GROUP_ID != 0) {
+        groupFilter = " AND ID=(SELECT UNIT_ID FROM group_master WHERE ID=" + cookie.GROUP_ID + ")";
+      }
+
+      let body = {
+        filter: " AND STATUS=1" + federationFilter + unitFilter + groupFilter,
+        pageIndex: 0,
+        pageSize: 0,
+        sortKey: 'NAME',
+        sortValue: 'asc',
+      }
+
+      console.log("getSPonn body",body);
+      console.log("getSPonn body",body);
+      console.log("getSPonn body",body);
+      console.log("getSPonn body",body);
+      setSponseredListLoader(true);
+      let res = await apiCallPost('api/group/get', body);
+
+      console.log('getSPonsered res',res);
+      console.log('getSPonsered res',res);
+      console.log('getSPonsered res',res);
+      console.log('getSPonsered res',res);
+  
+      if (res.code === 200) {
+        setSponseredGroup([{NAME: 'None', ID: "0" }, ...res.data])
+      }
+    } catch (error) {
+      console.error('getSponseredGroup error',error);
+    } finally{
+      setSponseredListLoader(false);
+    }
+
+  };
   useEffect(() => {
-    setDefault();
+    setOriLetterUrl(route.params.item.ORIENTATION_LETTER_URL);
+    fillFields();
+    getUnits();
+    getGroup();
+    // setDefault();
 
     console.log("routee",route.params);
   }, []);
@@ -162,27 +317,69 @@ const EditGroup = ({navigation, route}) => {
     setShowUpdateBtn(true);
 
     let body = {
-      ID: route.params.item.ID,
+      BOD_REMARK: route.params.BOD_REMARK,
       BO_DATE: moment(part1.date).format('YYYY-MM-DD'),
+      CIRCULAR_COUNT: route.params.CIRCULAR_COUNT,
       CLIENT_ID: 1,
+      DIRECTOR1: route.params.DIRECTOR1, 
+      DIRECTOR2: route.params.DIRECTOR2,
+      DIRECTOR3: route.params.DIRECTOR3,
+      DIRECTOR4: route.params.DIRECTOR4,
+      DIRECTOR5:  route.params.DIRECTOR5,
+      EVENT_COUNT: route.params.EVENT_COUNT,
+      FEDERATION_ID: route.params.FEDERATION_ID,
+      FEDERATION_NAME: route.params.FEDERATION_NAME,
+      FEDERATION_SHORT_NAME: route.params.FEDERATION_SHORT_NAME,
       GROUP_STATUS: 'C',
       GROUP_TYPE: selectedDrpValues.groupType,
+
+      ID: route.params.item.ID,
+      MEETING_COUNT: route.params.MEETING_COUNT,
+      MEMBER_COUNT: route.params.MEMBER_COUNT,
+      MEMBER_REMARK: route.params.MEMBER_REMARK,
+
       NAME: part1.groupName,
       ORIENTATION_DATE: moment(part2.orienDate).format('YYYY-MM-DD'),
       ORIENTATION_DRAFT: description,
+      ORIENTATION_LETTER_URL: route.params.ORIENTATION_LETTER_URL,
+      PAYMENT_REMARK: route.params.PAYMENT_REMARK,
+
+
+      POST_COUNT: route.params.item.POST_COUNT,
+      PRESIDENT: route.params.item.PRESIDENT,
+      PROJECTS_COUNT: route.params.item.PROJECTS_COUNT,
+      REMARKS: route.params.item.REMARKS,
+      SECRETORY: route.params.item.SECRETORY,
+
+
+
       SHORT_NAME: part1.shortName,
       SPONSERED_GROUP: selectedDrpValues.spg,
+      SPONSERED_GROUP_NAME: selectedDrpValues.spgName,
       STATUS: status,
+      TREASURER: route.params.item.TREASURER,
+
       TYPE: selectedDrpValues.groupAreaType,
       UNIT_ID: selectedDrpValues.unit,
+      UNIT_NAME: selectedDrpValues.unitName,
+      UNIT_SHORT_NAME: selectedDrpValues.unitShortName,
       VENUE: part2.venue,
-      _20_21_MEMBER_COUNT: 0,
-      _21_22_MEMBER_COUNT: 0,
+      VPE: route.params.item.VPE,
+      VPI: route.params.item.VPI,
+
+      _20_21_MEMBER_COUNT: route.params.item._20_21_MEMBER_COUNT,
+      _21_22_MEMBER_COUNT: route.params.item._21_22_MEMBER_COUNT,
     };
 
     console.log('edit group body', body);
+    console.log('edit group body', body);
+    console.log('edit group body', body);
+    console.log('edit group body', body);
+    console.log('edit group body', body);
     try {
         let res = await apiCallPut('api/group/update', body);
+        console.log("aksd;lf;kladlsdk",res);
+        console.log("aksd;lf;kladlsdk",res);
         console.log("aksd;lf;kladlsdk",res);
         if(res.code === 200){
             toast("Group Edited Successfully");
@@ -224,8 +421,12 @@ const EditGroup = ({navigation, route}) => {
             value={selectedDrpValues.unit}
             onChange={item => {
               // setValue(item.value);
+              // console.log("dkdkkdkd",item);
               console.log('hello unit', item.ID);
-              setSelectedDrpValues({...selectedDrpValues, unit: item.ID});
+              console.log('hello unit', item.NAME);
+              console.log('hello unit', item.SHORT_NAME);
+
+              setSelectedDrpValues({...selectedDrpValues, unit: item.ID, unitName: item.NAME, unitShortName: item.SHORT_NAME});
               //   getGroup(item.ID);
             }}
           />
@@ -251,7 +452,9 @@ const EditGroup = ({navigation, route}) => {
             onChange={item => {
               // setValue(item.value);
               console.log('hello spg', item.ID);
-              setSelectedDrpValues({...selectedDrpValues, spg: item.ID});
+              console.log('hello NAME', item.NAME);
+
+              setSelectedDrpValues({...selectedDrpValues, spg: item.ID, spgName: item.NAME});
               //   getGroup(item.ID);
             }}
           />
@@ -403,6 +606,13 @@ const EditGroup = ({navigation, route}) => {
                 }}
               />
             </View>
+          </View>
+
+          <Spacer />
+
+          <View>
+            <Text>Orientation Letter</Text>
+            <Text style={{fontFamily: "Poppins-Regular", color: 'blue', marginTop: 5}}>{oriLetterUrl}</Text>
           </View>
         </View>
 

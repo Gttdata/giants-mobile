@@ -41,6 +41,7 @@ import {useRoute} from '@react-navigation/native';
 import DocumentPicker from 'react-native-document-picker';
 import ImagePicker from 'react-native-image-crop-picker';
 import {useRef} from 'react';
+import { Editor2 } from '../circulars';
 
 const Spacer = () => <View style={{height: 14}} />;
 
@@ -50,6 +51,7 @@ const UploadDetailsEvent = ({navigation}) => {
   console.log('reoute params', route.params);
 
   const hashRef = useRef(null);
+  const maxTry = useRef(0);
   const [hashText, setHashText] = useState('');
 
   const [hashData, setHashData] = useState([]);
@@ -63,8 +65,6 @@ const UploadDetailsEvent = ({navigation}) => {
     agenda: '',
     selectedEventsValue: null,
     eventTypeData: [],
-    // hashtagsData: [],
-    // selectedHashtags: [],
     details: '',
   });
   const [hashtagsData, setHashtagsData] = useState([]);
@@ -98,6 +98,9 @@ const UploadDetailsEvent = ({navigation}) => {
     fromTime: false,
     toTime: false,
   });
+
+  const [details,setDetails] = useState('');
+  const [detailsModal, setDetailsModal] = useState(false);
 
   const [loader, setLoader] = useState(false);
 
@@ -163,6 +166,7 @@ const UploadDetailsEvent = ({navigation}) => {
     let newStr = route.params.item.HASHTAGS.replace(/,/g, ' #');
 
     setHashText('#' + newStr);
+    setDetails(route.params.item.DETAILS);
   };
   const _getEvents = async () => {
     let result = await apiCallPost('api/project/get', {
@@ -203,7 +207,7 @@ const UploadDetailsEvent = ({navigation}) => {
 
     return beginString + replace + endString;
   }
-  ///////////////////////
+  /////////////////////// 
   const _eventHandler = async () => {
     try {
       if (!eventData.venue.replace(/\s/g, '').length) {
@@ -220,7 +224,7 @@ const UploadDetailsEvent = ({navigation}) => {
       } else if (eventData.selectedEventsValue == null) {
         toast('Please Select Event Type');
         return;
-      } else if (eventData.details == '') {
+      } else if (details == '') {
         toast('Please Enter Details');
         return;
       }
@@ -299,7 +303,7 @@ const UploadDetailsEvent = ({navigation}) => {
           ? uploadData.description5
           : route.params.item.DESCRIPTION5,
 
-        DETAILS: eventData.details,
+        DETAILS: details,
         EVENT_NO: route.params.item.EVENT_NO,
         FEDERATION_ID: route.params.item.EVENT_NO,
         FEDERATION_NAME: route.params.item.FEDERATION_NAME,
@@ -367,6 +371,7 @@ const UploadDetailsEvent = ({navigation}) => {
       setLoader(true);
       let photoRes = await apiUploadImagination('upload/groupActivity', image);
       if (photoRes.code === 200) {
+        maxTry.current = 0;
         console.log('photoRes', photoRes);
         if (photoNumber === 1) {
           setUploadData({
@@ -411,7 +416,17 @@ const UploadDetailsEvent = ({navigation}) => {
         // alert('Canceled from single doc picker');
       } else {
         //For Unknown Error
+        console.error('error in _photoSelector ',err);
+        maxTry.current = maxTry.current + 1;
+
+
+        if(maxTry.current <= 5){
         _photoSelector(photoNumber, image);
+        }
+
+      if(maxTry.current >= 6){
+        toast('Not Able to Select Image Successfully Try Again');
+      }
         // alert('Not Successfully Selected Please Select It Again');
         // alert('Unknown Error: ' + JSON.stringify(err));
         // throw err;
@@ -493,9 +508,9 @@ const UploadDetailsEvent = ({navigation}) => {
             width: 300,
             height: 400,
             mediaType: 'photo',
-            compressImageMaxHeight: 1280,
-            compressImageMaxWidth: 960,
-            compressImageQuality: 0.9
+            // compressImageMaxHeight: 1280,
+            // compressImageMaxWidth: 960,
+            // compressImageQuality: 0.9
             // cropping: true
           }).then(async image => {
             console.log('gallery', image);
@@ -510,9 +525,9 @@ const UploadDetailsEvent = ({navigation}) => {
             width: 300,
             height: 400,
             mediaType: 'photo',
-            compressImageMaxHeight: 1280,
-            compressImageMaxWidth: 960,
-            compressImageQuality: 0.9
+            // compressImageMaxHeight: 1280,
+            // compressImageMaxWidth: 960,
+            // compressImageQuality: 0.9
             // cropping: true,
           }).then(async image => {
             console.log('\n\n\n\nimage from camera', image);
@@ -526,7 +541,16 @@ const UploadDetailsEvent = ({navigation}) => {
   return (
     <View style={{flex: 1, backgroundColor: '#FAFAFA'}}>
       <Header2 onBack={() => navigation.goBack()} title={'Upload Details'} />
+
+      {detailsModal && (
+          <Editor2
+            description={details}
+            setDescription={setDetails}
+            onClose={() => setDetailsModal(false)}
+          />
+        )}
       {loader ? <FullScreenLoader /> : null}
+      
       <ScrollView contentContainerStyle={{padding: 10}}>
         <View style={{flexDirection: 'row'}}>
           <View style={{flex: 1, marginRight: 10}}>
@@ -615,7 +639,7 @@ const UploadDetailsEvent = ({navigation}) => {
 
         <Spacer />
 
-        <Text style={styles.textLableStyle}>Details</Text>
+        {/* <Text style={styles.textLableStyle}>Details</Text>
         <View style={styles.container}>
           <TextInput
             value={eventData.details}
@@ -636,7 +660,34 @@ const UploadDetailsEvent = ({navigation}) => {
               fontFamily: 'Poppins-Regular',
             }}
           />
-        </View>
+        </View> */}
+
+        <View>
+            <Text style={styles.textLableStyle}>Event Details</Text>
+
+            <View style={{flexDirection: 'row'}}>
+              <TouchableOpacity
+                onPress={() => {
+                  setDetailsModal(true);
+                }}
+                style={{
+                  backgroundColor: '#1890ff',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  padding: 10,
+                  borderRadius: BORDER_RADIUS,
+                }}>
+                <Text
+                  style={{
+                    color: '#fff',
+                    fontFamily: 'Poppins-Regular',
+                    fontSize: 12,
+                  }}>
+                    Details
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
 
         <Spacer />
 
@@ -1190,7 +1241,7 @@ const UploadDetailsEvent = ({navigation}) => {
           style={styles.updateButtonStyle}>
           {showUpdateBtn ? (
             <Text style={{color: '#FFF', letterSpacing: 0.5}}>
-              Post & Close
+              Save & Close
             </Text>
           ) : (
             <View>

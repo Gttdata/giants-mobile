@@ -29,12 +29,14 @@ import {Dropdown} from 'react-native-element-dropdown';
 import {Spacer} from '../../components/Spacer';
 import Feather from 'react-native-vector-icons/Feather';
 import AntDesign from 'react-native-vector-icons/AntDesign';
+import Entypo from 'react-native-vector-icons/Entypo';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import moment from 'moment';
 import {
   apiCallPost,
   apiCallPut,
   apiUploadImagination,
+  apiUploadPdf,
 } from '../../services/Services';
 import Editor from './Editor';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
@@ -45,16 +47,22 @@ import {Image} from 'react-native';
 import {Modal} from 'react-native';
 import {toast} from '../../global/GlobalFunctions';
 import ImagePicker from 'react-native-image-crop-picker';
+import AddCircularType from './AddCircularType';
+import DocumentPicker from 'react-native-document-picker';
+import FullScreenLoader from '../../components/FullScreenLoader';
 // import { KeyboardAvoidingView } from 'react-native';
 // import HTMLView from "react-native-htmlview";
 
 const CreateCircular = ({navigation, _getCirculars, onClose}) => {
+  const maxTry = useRef(0);
   const [formData, setFormData] = useState({
     dateVisible: false,
     date: new Date(),
     circularTypeData: [],
     selectedCircularValue: '',
     subject: '',
+    pdf1: '',
+    pdf2: '',
   });
   const [date, setDate] = useState(new Date());
 
@@ -66,7 +74,7 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
   const [topLeftLetterHeadID, setTopLeftLetterHeadID] = useState(null);
 
   const [loader, setLoader] = useState(false);
-
+  const [addCircularTypeModal, setAddCircularTypeModal] = useState(false);
   const [signDropData, setSignDropData] = useState([]);
   const [signingAuthority, setSigningAuthority] = useState({
     auth1: true,
@@ -96,6 +104,10 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
     getUser();
     _getCircularType();
     _getSignDropData();
+    setSelectedDropdownValue({
+      ...selectedDropdownValue,
+      signAuth1: global.userID,
+    });
   }, []);
 
   const getUser = async () => {
@@ -106,6 +118,7 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
     console.log('user get', res);
     console.log('user signature', res.data[0].SIGNATURE);
     if (res.code === 200) {
+      leftIDRef.current = res.data[0].ID;
       setUser(res.data[0]);
     }
   };
@@ -122,10 +135,14 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
         sortValue: 'asc',
       });
       console.log('sign drop data', res.count);
+      console.log('sign drop data', res.count);
+
       if (res.code === 200) {
+        console.log('sign drop data', res.count);
         setSignDropData(res.data);
       }
     } catch (error) {
+      console.error('_getSignDropData method error', error);
     } finally {
       setCircularListLoader(false);
     }
@@ -153,7 +170,7 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
     }
   };
 
-  const _createCircularHandler = async () => {
+  const saveAsDraft = async () => {
     if (formData.selectedCircularValue == '') {
       toast('Please Select Circular Type');
       return;
@@ -166,13 +183,14 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
     } else if (selectedDropdownValue.signAuth1 == null) {
       toast('Please Signing Authority 1');
       return;
-    } else if (selectedDropdownValue.signAuth2 == null) {
-      toast('Please Signing Authority 2');
-      return;
-    } else if (selectedDropdownValue.signAuth3 == null) {
-      toast('Please Signing Authority 3');
-      return;
     }
+    // else if (selectedDropdownValue.signAuth2 == null) {
+    //   toast('Please Signing Authority 2');
+    //   return;
+    // } else if (selectedDropdownValue.signAuth3 == null) {
+    //   toast('Please Signing Authority 3');
+    //   return;
+    // }
 
     let a = moment(formData.date).format('YYYY-MM-DD');
     console.log('daatate', a);
@@ -216,24 +234,32 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
         REMARK: '',
         SIGNING_AUTHORITY1: selectedDropdownValue.signAuth1,
         SIGNING_AUTHORITY2: selectedDropdownValue.signAuth2,
+        SIGNING_AUTHORITY2_REMARK: '', //new
+        SIGNING_AUTHORITY2_STATUS: 'NA', //new
         SIGNING_AUTHORITY3: selectedDropdownValue.signAuth3,
-        STATUS: 'A',
+        SIGNING_AUTHORITY3_REMARK: '', //new
+        SIGNING_AUTHORITY3_STATUS: 'NA', //new
+        STATUS: 'A', //'D' for Draft
         SUBJECT: formData.subject,
+        SUBMITTED_TO_SIGNING_AUTHORITY2: false, //new   make is true when submitted to sigining authority2 clicked
+        SUBMITTED_TO_SIGNING_AUTHORITY3: false, //new
         UPLOAD_STATUS: uploadStatus,
       };
 
       console.log('form data', body);
+      // return;
 
       let res = await apiCallPost('api/circular/createCircular', body);
-      console.log('create circular res', res);
+      console.log('Saved As Draft circular res', res);
       if (res.code === 200) {
         _getCirculars();
-        toast('Circulars Created Successfully');
+        toast('Circulars Saved As Draft Successfully');
         onClose();
       } else {
         toast('Something Went Wrong');
       }
     } catch (error) {
+      console.error('saveAsDraft method error', error);
     } finally {
       setShowUpdateBtn(true);
     }
@@ -317,11 +343,269 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
     newPhotoSelector();
   };
 
+  const submitToSigningAuthority2 = async () => {
+    console.log('submitToSigningAuthority2');
+
+    if (formData.selectedCircularValue == '') {
+      toast('Please Select Circular Type');
+      return;
+    } else if (formData.subject == '') {
+      toast('Please Enter Subject');
+      return;
+    } else if (description == '') {
+      toast('Please Enter Discription');
+      return;
+    } else if (selectedDropdownValue.signAuth1 == null) {
+      toast('Please Signing Authority 1');
+      return;
+    } else if (selectedDropdownValue.signAuth2 == null) {
+      toast('Please Signing Authority 2');
+      return;
+    }
+    // else if (selectedDropdownValue.signAuth3 == null) {
+    //   toast('Please Signing Authority 3');
+    //   return;
+    // }
+
+    let a = moment(formData.date).format('YYYY-MM-DD');
+    console.log('daatate', a);
+    let uploadStatus = '';
+    if (global.userID == selectedDropdownValue.signAuth1) {
+      uploadStatus = 'S1';
+    } else if (global.userID == selectedDropdownValue.signAuth2) {
+      uploadStatus = 'S2';
+    } else if (global.userID == selectedDropdownValue.signAuth3) {
+      uploadStatus = 'S3';
+    }
+
+    let letterHead = '';
+    let letterHeadID = 1;
+    if (signingAuthority.auth1 == true) {
+      letterHead = 'SIGNING_AUTHORITY1';
+      letterHeadID = selectedDropdownValue.signAuth1;
+    } else if (signingAuthority.auth2 == true) {
+      letterHead = 'SIGNING_AUTHORITY2';
+      letterHeadID = selectedDropdownValue.signAuth2;
+    } else if (signingAuthority.auth3 == true) {
+      letterHead = 'SIGNING_AUTHORITY3';
+      letterHeadID = selectedDropdownValue.signAuth3;
+    }
+
+    // if(signingAuthority.auth1 == true && )
+    setShowUpdateBtn(false);
+    try {
+      let body = {
+        APPROVAL_DATETIME: moment(formData.date).format('YYYY-MM-DD'),
+        APPROVER_ID: global.userID,
+        ATTACHMENT: '',
+        ATTACHED_PDF1: formData.pdf1,
+        ATTACHED_PDF2: formData.pdf2,
+        CIRCULAR_TYPE_ID: formData.selectedCircularValue,
+        CLIENT_ID: 1,
+        CREATER_ID: global.userID,
+        DATE: moment(formData.date).format('YYYY-MM-DD'),
+        DESCRIPTION: description,
+        LETTER_HEAD: letterHead,
+        LETTER_HEAD_ID: letterHeadID,
+        PDF1: '',
+        REMARK: '',
+        SIGNING_AUTHORITY1: selectedDropdownValue.signAuth1,
+        SIGNING_AUTHORITY2: selectedDropdownValue.signAuth2,
+        SIGNING_AUTHORITY2_REMARK: '', //new
+        SIGNING_AUTHORITY2_STATUS: 'NA', //new 
+        SIGNING_AUTHORITY3: selectedDropdownValue.signAuth3,
+        SIGNING_AUTHORITY3_REMARK: '', //new
+        SIGNING_AUTHORITY3_STATUS: 'NA', //new
+        STATUS: 'D', //'D' for Draft
+        SUBJECT: formData.subject,
+        SUBMITTED_TO_SIGNING_AUTHORITY2: true, //new   make is true when submitted to sigining authority2 clicked
+        SUBMITTED_TO_SIGNING_AUTHORITY3: false, //new
+        UPLOAD_STATUS: uploadStatus,
+      };
+
+      console.log('submitToSigningAuthority2 form data', body);
+      // return;
+
+      let res = await apiCallPost('api/circular/createCircular', body);
+      console.log('submitToSigningAuthority2 circular res', res);
+      if (res.code === 200) {
+        _getCirculars();
+        toast(' Submitted To SigningAuthority 2 Successfully');
+        onClose();
+      } else {
+        toast('Something Went Wrong');
+      }
+    } catch (error) {
+      console.error('submitToSigningAuthority2 method error', error);
+    } finally {
+      setShowUpdateBtn(true);
+    }
+  };
+
+  const publishHandler = async () => {
+    console.log('Publish Handler');
+
+    if (formData.selectedCircularValue == '') {
+      toast('Please Select Circular Type');
+      return;
+    } else if (formData.subject == '') {
+      toast('Please Enter Subject');
+      return;
+    } else if (description == '') {
+      toast('Please Enter Discription');
+      return;
+    } else if (selectedDropdownValue.signAuth1 == null) {
+      toast('Please Signing Authority 1');
+      return;
+    }
+    // else if (selectedDropdownValue.signAuth2 == null) {
+    //   toast('Please Signing Authority 2');
+    //   return;
+    // } else if (selectedDropdownValue.signAuth3 == null) {
+    //   toast('Please Signing Authority 3');
+    //   return;
+    // }
+
+    let a = moment(formData.date).format('YYYY-MM-DD');
+    console.log('daatate', a);
+    let uploadStatus = '';
+    if (global.userID == selectedDropdownValue.signAuth1) {
+      uploadStatus = 'S1';
+    } else if (global.userID == selectedDropdownValue.signAuth2) {
+      uploadStatus = 'S2';
+    } else if (global.userID == selectedDropdownValue.signAuth3) {
+      uploadStatus = 'S3';
+    }
+
+    let letterHead = '';
+    let letterHeadID = 1;
+    if (signingAuthority.auth1 == true) {
+      letterHead = 'SIGNING_AUTHORITY1';
+      letterHeadID = selectedDropdownValue.signAuth1;
+    } else if (signingAuthority.auth2 == true) {
+      letterHead = 'SIGNING_AUTHORITY2';
+      letterHeadID = selectedDropdownValue.signAuth2;
+    } else if (signingAuthority.auth3 == true) {
+      letterHead = 'SIGNING_AUTHORITY3';
+      letterHeadID = selectedDropdownValue.signAuth3;
+    }
+
+    // if(signingAuthority.auth1 == true && )
+    setShowUpdateBtn(false);
+    try {
+      let body = {
+        APPROVAL_DATETIME: moment(formData.date).format('YYYY-MM-DD'),
+        APPROVER_ID: global.userID,
+        ATTACHED_PDF1: formData.pdf1,
+        ATTACHED_PDF2: formData.pdf2,
+        ATTACHMENT: '',
+        CIRCULAR_TYPE_ID: formData.selectedCircularValue,
+        CLIENT_ID: 1,
+        CREATER_ID: global.userID,
+        DATE: moment(formData.date).format('YYYY-MM-DD'),
+        DESCRIPTION: description,
+        LETTER_HEAD: letterHead,
+        LETTER_HEAD_ID: letterHeadID,
+        PDF1: '',
+        REMARK: '',
+        SIGNING_AUTHORITY1: selectedDropdownValue.signAuth1,
+        SIGNING_AUTHORITY2: selectedDropdownValue.signAuth2,
+        SIGNING_AUTHORITY2_REMARK: '', //new
+        SIGNING_AUTHORITY2_STATUS: 'NA', //new
+        SIGNING_AUTHORITY3: selectedDropdownValue.signAuth3,
+        SIGNING_AUTHORITY3_REMARK: '', //new
+        SIGNING_AUTHORITY3_STATUS: 'NA', //new
+        STATUS: 'P', //'D' for Draft  'P' for Publish
+        SUBJECT: formData.subject,
+        SUBMITTED_TO_SIGNING_AUTHORITY2: false, //new   make is true when submitted to sigining authority2 clicked
+        SUBMITTED_TO_SIGNING_AUTHORITY3: false, //new
+        UPLOAD_STATUS: uploadStatus,
+      };
+
+      console.log('form data', body);
+      // return;
+
+      let res = await apiCallPost('api/circular/createCircular', body);
+      console.log('create circular res', res);
+      if (res.code === 200) {
+        _getCirculars();
+        toast('Circulars Published Successfully');
+        onClose();
+      } else {
+        toast('Something Went Wrong');
+      }
+    } catch (error) {
+      console.error('publish method error', error);
+    } finally {
+      setShowUpdateBtn(true);
+    }
+  };
+
+  const _pdfSelector = async pdfNumber => {
+    try {
+      // let permissionStatus = androidCameraPermission();
+
+      // if (permissionStatus) {
+      let res = await DocumentPicker.pickSingle({
+        type: [DocumentPicker.types.pdf],
+      });
+
+      console.log('single pick', res);
+      setLoader(true);
+      let pdfRes = await apiUploadPdf('upload/circularPdf', res);
+      if (pdfRes.code === 200) {
+        console.log('pdfRes', pdfRes);
+        pdfNumber === 1
+          ? setFormData({...formData, pdf1: pdfRes.name})
+          : setFormData({...formData, pdf2: pdfRes.name});
+        return;
+      }
+      // }
+    } catch (err) {
+      // console.error("error while selecting pdf",error);
+      if (DocumentPicker.isCancel(err)) {
+        //If user canceled the document selection
+        console.log('Canceled from single doc picker');
+        // alert('Canceled from single doc picker');
+      } else {
+        //For Unknown Error
+        // _pdfSelector(pdfNumber)
+        // alert('Not Successfully Selected Please Select It Again');
+        // alert('Unknown Error: ' + JSON.stringify(err));
+        // throw err;
+
+        console.error('error in _photoSelector ', err);
+        maxTry.current = maxTry.current + 1;
+
+        if (maxTry.current <= 5) {
+          _pdfSelector(pdfNumber);
+        }
+
+        if (maxTry.current >= 6) {
+          toast('Not Able to Select Image Successfully Try Again');
+        }
+      }
+    } finally {
+      setLoader(false);
+    }
+  };
+
   return (
     <Modal visible={true} onRequestClose={onClose}>
       <View style={{flex: 1, backgroundColor: '#FAFAFA'}}>
         <Header2 onBack={onClose} title={'Add Circular'} />
+        
+        {loader && <FullScreenLoader/>} 
 
+        {addCircularTypeModal && (
+          <AddCircularType
+            circularCount={formData.circularTypeData.length}
+            _getCircularType={_getCircularType}
+            onClose={() => {
+              setAddCircularTypeModal(false);
+            }}
+          />
+        )}
         {showPreview && (
           <Preview
             SUBJECT={formData.subject}
@@ -375,7 +659,27 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
           <Spacer />
 
           <View>
-            <Text style={styles.textLableStyle}>Circular Type</Text>
+            <View style={{flexDirection: 'row'}}>
+              <Text style={styles.textLableStyle}>Circular Type</Text>
+              <MaterialIcons
+                onPress={() => {
+                  setAddCircularTypeModal(true);
+                }}
+                name="add"
+                size={16}
+                color="#1890ff"
+                style={{
+                  borderWidth: 0.7,
+                  borderRadius: 18,
+                  borderColor: '#1890ff',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  padding: 5,
+                  marginLeft: 8,
+                  marginBottom: 2,
+                }}
+              />
+            </View>
             <View
               style={[
                 styles.dropdown,
@@ -466,7 +770,7 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
               marginTop: 10,
               padding: 10,
               textAlign: 'right',
-              color: SECONDARY_TEXT_COLOR
+              color: SECONDARY_TEXT_COLOR,
             }}>
             See Preview
           </Text>
@@ -545,6 +849,8 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
                   borderWidth: 1,
                   borderColor: '#D9D9D9',
                   flexDirection: 'row',
+                  justifyContent: 'center',
+                  alignItems: 'center',
                 },
               ]}>
               <Dropdown
@@ -587,6 +893,21 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
                   }
                 }}
               />
+
+              {selectedDropdownValue.signAuth1 !== null && (
+                <Entypo
+                  name="cross"
+                  size={14}
+                  onPress={() => {
+                    console.log('cross button touched');
+                    setSelectedDropdownValue({
+                      ...selectedDropdownValue,
+                      signAuth1: null,
+                    });
+                  }}
+                />
+              )}
+
               {circularListLoader && (
                 <ActivityIndicator size="small" color={SECONDARY_COLOR} />
               )}
@@ -607,8 +928,7 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
                   }}
                   style={{
                     backgroundColor: PRIMARY_COLOR,
-                    paddingHorizontal: 10,
-                    paddingVertical: 5,
+                    padding: 10,
                     borderRadius: BORDER_RADIUS,
                   }}>
                   <Text style={{color: '#fff', fontFamily: 'Poppins-Regular'}}>
@@ -652,225 +972,344 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
 
           <Spacer />
 
-          <View>
-            <Text style={styles.textLableStyle}>Signing Authority 2</Text>
-            <View
-              style={[
-                styles.dropdown,
-                {
-                  flex: 1,
-                  borderWidth: 1,
-                  borderColor: '#D9D9D9',
-                  flexDirection: 'row',
-                },
-              ]}>
-              <Dropdown
-                style={{flex: 1}}
-                autoScroll={false}
-                disable={signListLoader}
-                placeholderStyle={styles.placeholderStyle}
-                selectedTextStyle={styles.selectedTextStyle}
-                inputSearchStyle={styles.inputSearchStyle}
-                itemTextStyle={styles.itemTextStyle}
-                iconStyle={styles.iconStyle}
-                data={signDropData}
-                search
-                maxHeight={300}
-                labelField="NAME"
-                valueField="ID"
-                placeholder="Select Signing Authority 2"
-                searchPlaceholder="Search..."
-                value={selectedDropdownValue.signAuth2}
-                onChange={item => {
-                  // setValue(item.value);
-                  console.log('hello', item.ID);
-                  setSelectedDropdownValue({
-                    ...selectedDropdownValue,
-                    signAuth2: item.ID,
-                  });
+          {selectedDropdownValue.signAuth1 != null && (
+            <View>
+              <Text style={styles.textLableStyle}>Signing Authority 2</Text>
+              <View
+                style={[
+                  styles.dropdown,
+                  {
+                    flex: 1,
+                    borderWidth: 1,
+                    borderColor: '#D9D9D9',
+                    flexDirection: 'row',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                  },
+                ]}>
+                <Dropdown
+                  style={{flex: 1}}
+                  autoScroll={false}
+                  disable={signListLoader}
+                  placeholderStyle={styles.placeholderStyle}
+                  selectedTextStyle={styles.selectedTextStyle}
+                  inputSearchStyle={styles.inputSearchStyle}
+                  itemTextStyle={styles.itemTextStyle}
+                  iconStyle={styles.iconStyle}
+                  data={signDropData}
+                  search
+                  maxHeight={300}
+                  labelField="NAME"
+                  valueField="ID"
+                  placeholder="Select Signing Authority 2"
+                  searchPlaceholder="Search..."
+                  value={selectedDropdownValue.signAuth2}
+                  onChange={item => {
+                    // setValue(item.value);
+                    console.log('hello', item.ID);
+                    setSelectedDropdownValue({
+                      ...selectedDropdownValue,
+                      signAuth2: item.ID,
+                    });
 
-                  signingAuthority.auth2 == true
-                    ? setTopLeftLetterHeadID(item.ID)
-                    : null;
+                    signingAuthority.auth2 == true
+                      ? setTopLeftLetterHeadID(item.ID)
+                      : null;
 
-                  if (signingAuthority.auth2 == true) {
-                    leftIDRef.current = item.ID;
-                  }
-                }}
-              />
-              {circularListLoader && (
-                <ActivityIndicator size="small" color={SECONDARY_COLOR} />
-              )}
-            </View>
-
-            {selectedDropdownValue.signAuth2 === global.userID && (
-              <TouchableOpacity
-                style={{
-                  flexDirection: 'row',
-                  marginBottom: 20,
-                  marginTop: 20,
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                }}>
-                <TouchableOpacity
-                  onPress={() => {
-                    uploadSignature();
+                    if (signingAuthority.auth2 == true) {
+                      leftIDRef.current = item.ID;
+                    }
                   }}
-                  style={{
-                    backgroundColor: PRIMARY_COLOR,
-                    paddingHorizontal: 10,
-                    paddingVertical: 5,
-                    borderRadius: BORDER_RADIUS,
-                  }}>
-                  <Text style={{color: '#fff', fontFamily: 'Poppins-Regular'}}>
-                    Choose File
-                  </Text>
-                </TouchableOpacity>
+                />
 
-                {user.SIGNATURE && (
-                  <AntDesign
+                {selectedDropdownValue.signAuth2 !== null && (
+                  <Entypo
+                    name="cross"
+                    size={14}
                     onPress={() => {
-                      setUser({...user, SIGNATURE: ''});
+                      console.log('cross button touched');
+                      setSelectedDropdownValue({
+                        ...selectedDropdownValue,
+                        signAuth2: null,
+                      });
                     }}
-                    name="delete"
-                    size={18}
-                    color={PRIMARY_COLOR}
-                    style={{paddingHorizontal: 10, textAlignVertical: 'bottom'}}
                   />
                 )}
-              </TouchableOpacity>
-            )}
 
-            {user.SIGNATURE &&
-            selectedDropdownValue.signAuth2 === global.userID &&
-            selectedDropdownValue.signAuth1 !=
-              selectedDropdownValue.signAuth2 &&
-            selectedDropdownValue.signAuth2 !=
-              selectedDropdownValue.signAuth3 ? (
-              <Image
-                source={{
-                  uri: `${BASE_URL}static/memberSignature/${user.SIGNATURE}`,
-                }}
-                style={{
-                  height: deviceHeight * 0.3,
-                  width: deviceWidth * 0.94,
-                  // backgroundColor: 'green',
-                }}
-                resizeMode="contain"
-              />
-            ) : null}
-          </View>
+                {circularListLoader && (
+                  <ActivityIndicator size="small" color={SECONDARY_COLOR} />
+                )}
+              </View>
+
+              {selectedDropdownValue.signAuth2 === global.userID && (
+                <TouchableOpacity
+                  style={{
+                    flexDirection: 'row',
+                    marginBottom: 20,
+                    marginTop: 20,
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                  }}>
+                  <TouchableOpacity
+                    onPress={() => {
+                      uploadSignature();
+                    }}
+                    style={{
+                      backgroundColor: PRIMARY_COLOR,
+                      paddingHorizontal: 10,
+                      paddingVertical: 5,
+                      borderRadius: BORDER_RADIUS,
+                    }}>
+                    <Text
+                      style={{color: '#fff', fontFamily: 'Poppins-Regular'}}>
+                      Choose File
+                    </Text>
+                  </TouchableOpacity>
+
+                  {user.SIGNATURE && (
+                    <AntDesign
+                      onPress={() => {
+                        setUser({...user, SIGNATURE: ''});
+                      }}
+                      name="delete"
+                      size={18}
+                      color={PRIMARY_COLOR}
+                      style={{
+                        paddingHorizontal: 10,
+                        textAlignVertical: 'bottom',
+                      }}
+                    />
+                  )}
+                </TouchableOpacity>
+              )}
+
+              {user.SIGNATURE &&
+              selectedDropdownValue.signAuth2 === global.userID &&
+              selectedDropdownValue.signAuth1 !=
+                selectedDropdownValue.signAuth2 &&
+              selectedDropdownValue.signAuth2 !=
+                selectedDropdownValue.signAuth3 ? (
+                <Image
+                  source={{
+                    uri: `${BASE_URL}static/memberSignature/${user.SIGNATURE}`,
+                  }}
+                  style={{
+                    height: deviceHeight * 0.3,
+                    width: deviceWidth * 0.94,
+                    // backgroundColor: 'green',
+                  }}
+                  resizeMode="contain"
+                />
+              ) : null}
+            </View>
+          )}
+
+          <Spacer />
+
+          {selectedDropdownValue.signAuth2 != null && (
+            <View>
+              <Text style={styles.textLableStyle}>Signing Authority 3</Text>
+              <View
+                style={[
+                  styles.dropdown,
+                  {
+                    flex: 1,
+                    borderWidth: 1,
+                    borderColor: '#D9D9D9',
+                    flexDirection: 'row',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                  },
+                ]}>
+                <Dropdown
+                  style={{flex: 1}}
+                  autoScroll={false}
+                  disable={signListLoader}
+                  placeholderStyle={styles.placeholderStyle}
+                  selectedTextStyle={styles.selectedTextStyle}
+                  inputSearchStyle={styles.inputSearchStyle}
+                  iconStyle={styles.iconStyle}
+                  // itemContainerStyle={styles.itemContainerStyle}
+                  itemTextStyle={styles.itemTextStyle}
+                  data={signDropData}
+                  search
+                  maxHeight={300}
+                  labelField="NAME"
+                  valueField="ID"
+                  placeholder="Select Signing Authority 3"
+                  searchPlaceholder="Search..."
+                  value={selectedDropdownValue.signAuth3}
+                  onChange={item => {
+                    // setValue(item.value);
+                    console.log('hello', item.ID);
+                    setSelectedDropdownValue({
+                      ...selectedDropdownValue,
+                      signAuth3: item.ID,
+                    });
+
+                    signingAuthority.auth3 == true
+                      ? setTopLeftLetterHeadID(item.ID)
+                      : null;
+
+                    if (signingAuthority.auth3 == true) {
+                      leftIDRef.current = item.ID;
+                    }
+                  }}
+                />
+
+                {selectedDropdownValue.signAuth3 !== null && (
+                  <Entypo
+                    name="cross"
+                    size={14}
+                    onPress={() => {
+                      console.log('cross button touched');
+                      setSelectedDropdownValue({
+                        ...selectedDropdownValue,
+                        signAuth3: null,
+                      });
+                    }}
+                  />
+                )}
+                {circularListLoader && (
+                  <ActivityIndicator size="small" color={SECONDARY_COLOR} />
+                )}
+              </View>
+
+              {selectedDropdownValue.signAuth3 === global.userID && (
+                <TouchableOpacity
+                  style={{
+                    flexDirection: 'row',
+                    marginBottom: 20,
+                    marginTop: 20,
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                  }}>
+                  <TouchableOpacity
+                    onPress={() => {
+                      uploadSignature();
+                    }}
+                    style={{
+                      backgroundColor: PRIMARY_COLOR,
+                      paddingHorizontal: 10,
+                      paddingVertical: 5,
+                      borderRadius: BORDER_RADIUS,
+                    }}>
+                    <Text
+                      style={{color: '#fff', fontFamily: 'Poppins-Regular'}}>
+                      Choose File
+                    </Text>
+                  </TouchableOpacity>
+
+                  {user.SIGNATURE && (
+                    <AntDesign
+                      onPress={() => {
+                        setUser({...user, SIGNATURE: ''});
+                      }}
+                      name="delete"
+                      size={18}
+                      color={PRIMARY_COLOR}
+                      style={{
+                        paddingHorizontal: 10,
+                        textAlignVertical: 'bottom',
+                      }}
+                    />
+                  )}
+                </TouchableOpacity>
+              )}
+
+              {user.SIGNATURE &&
+              selectedDropdownValue.signAuth3 === global.userID &&
+              selectedDropdownValue.signAuth3 !=
+                selectedDropdownValue.signAuth2 &&
+              selectedDropdownValue.signAuth3 !=
+                selectedDropdownValue.signAuth1 ? (
+                <Image
+                  source={{
+                    uri: `${BASE_URL}static/memberSignature/${user.SIGNATURE}`,
+                  }}
+                  style={{
+                    height: deviceHeight * 0.3,
+                    width: deviceWidth * 0.94,
+                    // backgroundColor: 'green',
+                  }}
+                  resizeMode="contain"
+                />
+              ) : null}
+            </View>
+          )}
 
           <Spacer />
 
           <View>
-            <Text style={styles.textLableStyle}>Signing Authority 3</Text>
-            <View
-              style={[
-                styles.dropdown,
-                {
-                  flex: 1,
-                  borderWidth: 1,
-                  borderColor: '#D9D9D9',
-                  flexDirection: 'row',
-                },
-              ]}>
-              <Dropdown
-                style={{flex: 1}}
-                autoScroll={false}
-                disable={signListLoader}
-                placeholderStyle={styles.placeholderStyle}
-                selectedTextStyle={styles.selectedTextStyle}
-                inputSearchStyle={styles.inputSearchStyle}
-                iconStyle={styles.iconStyle}
-                // itemContainerStyle={styles.itemContainerStyle}
-                itemTextStyle={styles.itemTextStyle}
-                data={signDropData}
-                search
-                maxHeight={300}
-                labelField="NAME"
-                valueField="ID"
-                placeholder="Select Signing Authority 3"
-                searchPlaceholder="Search..."
-                value={selectedDropdownValue.signAuth3}
-                onChange={item => {
-                  // setValue(item.value);
-                  console.log('hello', item.ID);
-                  setSelectedDropdownValue({
-                    ...selectedDropdownValue,
-                    signAuth3: item.ID,
-                  });
+            <Text style={styles.textLableStyle}>PDF 1</Text>
 
-                  signingAuthority.auth3 == true
-                    ? setTopLeftLetterHeadID(item.ID)
-                    : null;
-
-                  if (signingAuthority.auth3 == true) {
-                    leftIDRef.current = item.ID;
-                  }
+            <View style={{flexDirection: 'row'}}>
+              <TouchableOpacity
+                onPress={() => {
+                  _pdfSelector(1);
                 }}
-              />
-              {circularListLoader && (
-                <ActivityIndicator size="small" color={SECONDARY_COLOR} />
-              )}
+                style={{
+                  padding: 10,
+                  backgroundColor: PRIMARY_COLOR,
+                  borderRadius: BORDER_RADIUS,
+                }}>
+                <Text style={{fontFamily: 'Poppins-Regular', color: '#FFF'}}>
+                  Choose File
+                </Text>
+              </TouchableOpacity>
             </View>
 
-            {selectedDropdownValue.signAuth3 === global.userID && (
-              <TouchableOpacity
-                style={{
-                  flexDirection: 'row',
-                  marginBottom: 20,
-                  marginTop: 20,
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                }}>
-                <TouchableOpacity
+            {formData.pdf1 != '' && (
+              <View
+                style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+                <Text>PDF 1 Selected</Text>
+                <AntDesign
                   onPress={() => {
-                    uploadSignature();
+                    setFormData({...formData, pdf1: ''});
                   }}
-                  style={{
-                    backgroundColor: PRIMARY_COLOR,
-                    paddingHorizontal: 10,
-                    paddingVertical: 5,
-                    borderRadius: BORDER_RADIUS,
-                  }}>
-                  <Text style={{color: '#fff', fontFamily: 'Poppins-Regular'}}>
-                    Choose File
-                  </Text>
-                </TouchableOpacity>
-
-                {user.SIGNATURE && (
-                  <AntDesign
-                    onPress={() => {
-                      setUser({...user, SIGNATURE: ''});
-                    }}
-                    name="delete"
-                    size={18}
-                    color={PRIMARY_COLOR}
-                    style={{paddingHorizontal: 10, textAlignVertical: 'bottom'}}
-                  />
-                )}
-              </TouchableOpacity>
+                  name="delete"
+                  color={'red'}
+                  size={20}
+                />
+              </View>
             )}
+          </View>
+          
+          <Spacer />
 
-            {user.SIGNATURE &&
-            selectedDropdownValue.signAuth3 === global.userID &&
-            selectedDropdownValue.signAuth3 !=
-              selectedDropdownValue.signAuth2 &&
-            selectedDropdownValue.signAuth3 !=
-              selectedDropdownValue.signAuth1 ? (
-              <Image
-                source={{
-                  uri: `${BASE_URL}static/memberSignature/${user.SIGNATURE}`,
+          <View>
+            <Text style={styles.textLableStyle}>PDF 2</Text>
+
+            <View style={{flexDirection: 'row'}}>
+              <TouchableOpacity
+                onPress={() => {
+                  _pdfSelector(2);
                 }}
                 style={{
-                  height: deviceHeight * 0.3,
-                  width: deviceWidth * 0.94,
-                  // backgroundColor: 'green',
-                }}
-                resizeMode="contain"
-              />
-            ) : null}
+                  padding: 10,
+                  backgroundColor: PRIMARY_COLOR,
+                  borderRadius: BORDER_RADIUS,
+                }}>
+                <Text style={{fontFamily: 'Poppins-Regular', color: '#FFF'}}>
+                  Choose File
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            {formData.pdf2 != '' && (
+              <View
+                style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+                <Text>PDF 2 Selected</Text>
+                <AntDesign
+                  onPress={() => {
+                    setFormData({...formData, pdf2: ''});
+                  }}
+                  name="delete"
+                  color={'red'}
+                  size={20}
+                />
+              </View>
+            )}
           </View>
         </ScrollView>
 
@@ -885,11 +1324,11 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
             <Text style={{color: '#FF4B4B', letterSpacing: 0.5}}>Cancel</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            onPress={showUpdateBtn ? () => _createCircularHandler() : null}
+            onPress={showUpdateBtn ? () => saveAsDraft() : null}
             style={styles.updateButtonStyle}>
             {showUpdateBtn ? (
               <Text style={{color: '#FFF', letterSpacing: 0.5}}>
-                Save & Close
+                Save As Draft
               </Text>
             ) : (
               <View>
@@ -899,6 +1338,37 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
             )}
           </TouchableOpacity>
         </View>
+
+        <TouchableOpacity
+          onPress={() => {
+            if (selectedDropdownValue.signAuth2 != null) {
+              submitToSigningAuthority2();
+            } else if (selectedDropdownValue.signAuth2 == null) {
+              publishHandler();
+            }
+          }}
+          style={styles.submitToSigningAuthority2}>
+          {selectedDropdownValue.signAuth2 == null && (
+            <Text
+              style={{
+                fontFamily: 'Poppins-Regular',
+                fontSize: 14,
+                color: PRIMARY_COLOR,
+              }}>
+              Publish
+            </Text>
+          )}
+          {selectedDropdownValue.signAuth2 != null && (
+            <Text
+              style={{
+                fontFamily: 'Poppins-Regular',
+                fontSize: 14,
+                color: PRIMARY_COLOR,
+              }}>
+              Submit to Signing Authority 2"
+            </Text>
+          )}
+        </TouchableOpacity>
 
         {editorModal && (
           <Editor
@@ -943,6 +1413,16 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: PRIMARY_TEXT_COLOR,
   },
+  submitToSigningAuthority2: {
+    height: 48,
+    borderWidth: 1,
+    borderColor: PRIMARY_COLOR,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginHorizontal: 20,
+    borderRadius: 24,
+    marginBottom: 7,
+  },
   dateViewStyle: {
     flexDirection: 'row',
     width: '100%',
@@ -960,13 +1440,14 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingHorizontal: 22,
+    paddingHorizontal: 20,
   },
   cancelButtonStyle: {
     flex: 1,
-    height: 48,
+    // height: 48,
     borderWidth: 1,
     borderColor: '#FF4B4B',
+    // borderColor: 'blue',
     borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
@@ -996,7 +1477,7 @@ const styles = StyleSheet.create({
     borderRadius: BORDER_RADIUS,
     textAlignVertical: 'top',
     paddingHorizontal: 10,
-    color: '#000'
+    color: '#000',
   },
   dropdown: {
     height: 48,

@@ -21,6 +21,7 @@ import {
   updateFedCouncilList,
   updateFEDUSER,
 } from '../../../redux/features/userDataSlice';
+import { fetchFederationArray, fetchFederationBODData, fetchUnitDirectorArray } from '../../../redux/features/federation/federation_BOD_data';
 
 const dropdownData2 = [
   {NAME: 'NA', ID: 'N'},
@@ -83,13 +84,6 @@ const AddMemberInCouncil = ({navigation, route}) => {
     let res = await apiCallPost('api/member/get',body);
     console.log('getDropdownMemberDataForAddMember',body);
     console.log('getDropdownMemberDataForAddMember',body);
-    console.log('getDropdownMemberDataForAddMember',body);
-    console.log('getDropdownMemberDataForAddMember',body);
-    console.log('getDropdownMemberDataForAddMember',body);
-    console.log('getDropdownMemberDataForAddMember',body);
-    console.log('getDropdownMemberDataForAddMember res',res.count);
-    console.log('getDropdownMemberDataForAddMember res',res.count);
-    console.log('getDropdownMemberDataForAddMember res',res.count);
     console.log('getDropdownMemberDataForAddMember res',res.count);
     console.log('getDropdownMemberDataForAddMember res',res.count);
     if (res.code === 200){
@@ -108,7 +102,7 @@ const AddMemberInCouncil = ({navigation, route}) => {
         filter: ` AND BOD_POSITION_ID=${BOD_POSITION_ID} AND FEDERATION_ID=${FED_ID}`,
       };
       let res = await apiCallPost('api/federationBOD/get', body);
-      // console.log('FEDDDDDDDDDres',res);
+      console.log('FEDDDDDDDDDres',res);
       if (res.code == 200) {
         setBOD(res.data);
       }
@@ -119,7 +113,7 @@ const AddMemberInCouncil = ({navigation, route}) => {
     }
   };
 
-  console.log('bodddddddddddddddd', bod);
+  console.log('bodddddddddddddddd', bod);  
   const getUnitBOD = async () => {
     try {
       let body = {
@@ -170,163 +164,173 @@ const AddMemberInCouncil = ({navigation, route}) => {
       // console.log('ACTIVE STATUS res', res);
       if (res.code == 200) {
         if (witchDropdown == 'right' && dropdownItem_ID == 'A') {
-          switch (BOD_TYPE) {
-            case 'CENTRAL_COMMITTEE1':
-              dispatch(
-                updateFEDUSER({
-                  BOD_TYPE: 'CENTRAL_COMMITTEE1',
-                  ID: item.MEMBER_ID,
-                }),
-              );
-              break;
-            case 'CENTRAL_COMMITTEE2':
-              dispatch(
-                updateFEDUSER({
-                  BOD_TYPE: 'CENTRAL_COMMITTEE2',
-                  ID: item.MEMBER_ID,
-                }),
-              );
-              break;
-            case 'CENTRAL_COMMITTEE3':
-              dispatch(
-                updateFEDUSER({
-                  BOD_TYPE: 'CENTRAL_COMMITTEE3',
-                  ID: item.MEMBER_ID,
-                }),
-              );
-              break;
-            case 'PRESIDENT':
-              dispatch(
-                updateFEDUSER({BOD_TYPE: 'PRESIDENT', ID: item.MEMBER_ID}),
-              );
-              break;
-            case 'IPP':
-              dispatch(updateFEDUSER({BOD_TYPE: 'IPP', ID: item.MEMBER_ID}));
-              break;
-            case 'SPECIAL_COMMITTEE1':
-              dispatch(
-                updateFEDUSER({
-                  BOD_TYPE: 'SPECIAL_COMMITTEE1',
-                  ID: item.MEMBER_ID,
-                }),
-              );
-              break;
-            case 'SPECIAL_COMMITTEE2':
-              dispatch(
-                updateFEDUSER({
-                  BOD_TYPE: 'SPECIAL_COMMITTEE2',
-                  ID: item.MEMBER_ID,
-                }),
-              );
-              break;
-            case 'SPECIAL_COMMITTEE3':
-              dispatch(
-                updateFEDUSER({
-                  BOD_TYPE: 'SPECIAL_COMMITTEE3',
-                  ID: item.MEMBER_ID,
-                }),
-              );
-              break;
-            case 'VP1':
-              dispatch(updateFEDUSER({BOD_TYPE: 'VP1', ID: item.MEMBER_ID}));
-              break;
-            case 'VP2':
-              dispatch(updateFEDUSER({BOD_TYPE: 'VP1', ID: item.MEMBER_ID}));
-              break;
-            case 'VP3':
-              dispatch(updateFEDUSER({BOD_TYPE: 'VP1', ID: item.MEMBER_ID}));
-              break;
-            case 'PRO1':
-              dispatch(updateFEDUSER({BOD_TYPE: 'PRO1', ID: item.MEMBER_ID}));
-              break;
-            case 'PRO2':
-              dispatch(updateFEDUSER({BOD_TYPE: 'PRO1', ID: item.MEMBER_ID}));
-              break;
-            case 'SECRETORY':
-              dispatch(updateFEDUSER({BOD_TYPE: 'SECRETORY', ID: item.MEMBER_ID}));
-              break;
-            case 'CO_SECRETORY':
-              dispatch(updateFEDUSER({BOD_TYPE: 'CO_SECRETORY', ID: item.MEMBER_ID}));
-              break;
-            case 'TREASURER':
-              dispatch(updateFEDUSER({BOD_TYPE: 'TREASURER', ID: item.MEMBER_ID}));
-              break;
-            case 'CO_ORDINATOR':
-              dispatch(updateFEDUSER({BOD_TYPE: 'CO_ORDINATOR', ID: item.MEMBER_ID}));
-              break;
-            case 'SPECIAL_OFFICER1':
-                dispatch(
-                  updateFEDUSER({
-                    BOD_TYPE: 'SPECIAL_OFFICER1',
-                    ID: item.MEMBER_ID,
-                  }),
-                );
-                break;
-              case 'SPECIAL_OFFICER2':
-                dispatch(
-                  updateFEDUSER({
-                    BOD_TYPE: 'SPECIAL_OFFICER2',
-                    ID: item.MEMBER_ID,
-                  }),
-                );
-                break;
-              case 'SPECIAL_OFFICER3':
-                dispatch(
-                  updateFEDUSER({
-                    BOD_TYPE: 'SPECIAL_OFFICER3',
-                    ID: item.MEMBER_ID,
-                  }),
-                );
-                break;
-              case 'SPECIAL_OFFICER4':
-                dispatch(
-                  updateFEDUSER({
-                    BOD_TYPE: 'SPECIAL_OFFICER4',
-                    ID: item.MEMBER_ID,
-                  }),
-                );
-                break;
-              case 'FEDERATION_OFFICER1':
-                dispatch(updateFEDUSER({BOD_TYPE: 'FEDERATION_OFFICER1',ID: item.MEMBER_ID,}),);
-                break;
-              case 'FEDERATION_OFFICER2':dispatch(updateFEDUSER({BOD_TYPE: 'FEDERATION_OFFICER2',ID: item.MEMBER_ID,}),);
-                break;
-              case 'FEDERATION_OFFICER3':
-                dispatch(updateFEDUSER({BOD_TYPE: 'FEDERATION_OFFICER3',ID: item.MEMBER_ID,}),);
-                break;
-              case 'FEDERATION_OFFICER4':dispatch(updateFEDUSER({BOD_TYPE: 'FEDERATION_OFFICER4',ID: item.MEMBER_ID,}),);
-                break;
-              case 'FEDERATION_OFFICER5':
-                dispatch(updateFEDUSER({BOD_TYPE: 'FEDERATION_OFFICER5',ID: item.MEMBER_ID,}),);
-                break;
-              case 'FEDERATION_OFFICER6':dispatch(updateFEDUSER({BOD_TYPE: 'FEDERATION_OFFICER6',ID: item.MEMBER_ID,}),);
-                break;
-              case 'FEDERATION_OFFICER7':
-                dispatch(updateFEDUSER({BOD_TYPE: 'FEDERATION_OFFICER7',ID: item.MEMBER_ID,}),);
-                break;
-              case 'FEDERATION_OFFICER8':dispatch(updateFEDUSER({BOD_TYPE: 'FEDERATION_OFFICER8',ID: item.MEMBER_ID,}),);
-                break;
-              case 'FEDERATION_OFFICER9':
-                dispatch(updateFEDUSER({BOD_TYPE: 'FEDERATION_OFFICER9',ID: item.MEMBER_ID,}),);
-                break;
-              case 'FEDERATION_OFFICER10':dispatch(updateFEDUSER({BOD_TYPE: 'FEDERATION_OFFICER10',ID: item.MEMBER_ID,}),);
-                break;
-              case 'FEDERATION_OFFICER11':
-                dispatch(updateFEDUSER({BOD_TYPE: 'FEDERATION_OFFICER11',ID: item.MEMBER_ID,}),);
-                break;
-              case 'FEDERATION_OFFICER12':dispatch(updateFEDUSER({BOD_TYPE: 'FEDERATION_OFFICER12',ID: item.MEMBER_ID,}),);
-                break;
-              case 'FEDERATION_OFFICER13':
-                dispatch(updateFEDUSER({BOD_TYPE: 'FEDERATION_OFFICER13',ID: item.MEMBER_ID,}),);
-                break;
-              case 'FEDERATION_OFFICER14':dispatch(updateFEDUSER({BOD_TYPE: 'FEDERATION_OFFICER14',ID: item.MEMBER_ID,}),);
-                break;
-              case 'FEDERATION_OFFICER15':
-                dispatch(updateFEDUSER({BOD_TYPE: 'FEDERATION_OFFICER15',ID: item.MEMBER_ID,}),);
-                break;
-            default:
-              break;
-          }
+          toast('Updated Successfully');
+          getFedBod();
+          if(witchDropdown == 'left') return
+          let federationRes = await apiCallPost('api/federation/get',{
+          filter: ` AND ID=${FED_ID}`
+        });
+
+        if(federationRes.code != 200) return
+        console.log('first check');
+        let param = {};
+        let tempAr = [];
+        console.log('check 1.0', federationRes.data[0]['CENTRAL_COMMITTEE1']);
+        if(federationRes.data[0]['CENTRAL_COMMITTEE1']) {
+          console.log('check 1.1',federationRes.data[0]['CENTRAL_COMMITTEE1']);
+          tempAr.push(federationRes.data[0]['CENTRAL_COMMITTEE1']);
+          param['CENTRAL_COMMITTEE1'] = federationRes.data[0]['CENTRAL_COMMITTEE1'];
+          console.log('check 1.2',tempAr);
+        }
+        if(federationRes.data[0]['CENTRAL_COMMITTEE2']) {
+          tempAr.push(federationRes.data[0]['CENTRAL_COMMITTEE2']);
+          param['CENTRAL_COMMITTEE2'] = federationRes.data[0]['CENTRAL_COMMITTEE2'];
+        }
+        if(federationRes.data[0]['CENTRAL_COMMITTEE3']) {
+          tempAr.push(federationRes.data[0]['CENTRAL_COMMITTEE3']);
+          param['CENTRAL_COMMITTEE3'] = federationRes.data[0]['CENTRAL_COMMITTEE3'];
+        }
+        if(federationRes.data[0]['SPECIAL_COMMITTEE1']) {
+          tempAr.push(federationRes.data[0]['SPECIAL_COMMITTEE1']);
+          param['SPECIAL_COMMITTEE1'] = federationRes.data[0]['SPECIAL_COMMITTEE1'];
+        }
+        if(federationRes.data[0]['SPECIAL_COMMITTEE2']) {
+          tempAr.push(federationRes.data[0]['SPECIAL_COMMITTEE2']);
+          param['SPECIAL_COMMITTEE2'] = federationRes.data[0]['SPECIAL_COMMITTEE2'];
+        }
+        if(federationRes.data[0]['SPECIAL_COMMITTEE3']) {
+          tempAr.push(federationRes.data[0]['SPECIAL_COMMITTEE3']);
+          param['SPECIAL_COMMITTEE3'] = federationRes.data[0]['SPECIAL_COMMITTEE3'];
+        }
+        if(federationRes.data[0]['PRESIDENT']) {
+          tempAr.push(federationRes.data[0]['PRESIDENT']);
+          param['PRESIDENT'] = federationRes.data[0]['PRESIDENT'];
+        }
+        if(federationRes.data[0]['IPP']) {
+          tempAr.push(federationRes.data[0]['IPP']);
+          param['IPP'] = federationRes.data[0]['IPP'];
+        }
+        if(federationRes.data[0]['VP1']) {
+          tempAr.push(federationRes.data[0]['VP1']);
+          param['VP1'] = federationRes.data[0]['VP1'];
+        }
+        if(federationRes.data[0]['VP2']) {
+          tempAr.push(federationRes.data[0]['VP2']);
+          param['VP2'] = federationRes.data[0]['VP2'];
+        }
+        if(federationRes.data[0]['VP3']) {
+          tempAr.push(federationRes.data[0]['VP3']);
+          param['VP3'] = federationRes.data[0]['VP3'];
+        }
+        if(federationRes.data[0]['SECRETORY']) {
+          tempAr.push(federationRes.data[0]['SECRETORY']);
+          param['SECRETORY'] = federationRes.data[0]['SECRETORY'];
+        }
+        if(federationRes.data[0]['CO_SECRETORY']) {
+          tempAr.push(federationRes.data[0]['CO_SECRETORY']);
+          param['CO_SECRETORY'] = federationRes.data[0]['CO_SECRETORY'];
+        }
+        if(federationRes.data[0]['TREASURER']) {
+          tempAr.push(federationRes.data[0]['TREASURER']);
+          param['TREASURER'] = federationRes.data[0]['TREASURER'];
+        }
+        if(federationRes.data[0]['PRO1']) {
+          tempAr.push(federationRes.data[0]['PRO1']);
+          param['PRO1'] = federationRes.data[0]['PRO1'];
+        }
+        if(federationRes.data[0]['PRO2']) {
+          tempAr.push(federationRes.data[0]['PRO2']);
+          param['PRO2'] = federationRes.data[0]['PRO2'];
+        }
+        if(federationRes.data[0]['CO_ORDINATOR']) {
+          tempAr.push(federationRes.data[0]['CO_ORDINATOR']);
+          param['CO_ORDINATOR'] = federationRes.data[0]['CO_ORDINATOR'];
+        }
+        if(federationRes.data[0]['SPECIAL_OFFICER1']) {
+          tempAr.push(federationRes.data[0]['SPECIAL_OFFICER1']);
+          param['SPECIAL_OFFICER1'] = federationRes.data[0]['SPECIAL_OFFICER1'];
+        }
+        if(federationRes.data[0]['SPECIAL_OFFICER2']) {
+          tempAr.push(federationRes.data[0]['SPECIAL_OFFICER2']);
+          param['SPECIAL_OFFICER2'] = federationRes.data[0]['SPECIAL_OFFICER2'];
+        }
+        if(federationRes.data[0]['SPECIAL_OFFICER3']) {
+          tempAr.push(federationRes.data[0]['SPECIAL_OFFICER3']);
+          param['SPECIAL_OFFICER3'] = federationRes.data[0]['SPECIAL_OFFICER3'];
+        }
+        if(federationRes.data[0]['SPECIAL_OFFICER4']) {
+          tempAr.push(federationRes.data[0]['SPECIAL_OFFICER4']);
+          param['SPECIAL_OFFICER4'] = federationRes.data[0]['SPECIAL_OFFICER4'];
+        }
+        if(federationRes.data[0]['FEDERATION_OFFICER1']) {
+          tempAr.push(federationRes.data[0]['FEDERATION_OFFICER1']);
+          param['FEDERATION_OFFICER1'] = federationRes.data[0]['FEDERATION_OFFICER1'];
+        }
+        if(federationRes.data[0]['FEDERATION_OFFICER2']) {
+          tempAr.push(federationRes.data[0]['FEDERATION_OFFICER2']);
+          param['FEDERATION_OFFICER2'] = federationRes.data[0]['FEDERATION_OFFICER2'];
+        }
+        if(federationRes.data[0]['FEDERATION_OFFICER3']) {
+          tempAr.push(federationRes.data[0]['FEDERATION_OFFICER3']);
+          param['FEDERATION_OFFICER3'] = federationRes.data[0]['FEDERATION_OFFICER3'];
+        }
+        if(federationRes.data[0]['FEDERATION_OFFICER4']) {
+          tempAr.push(federationRes.data[0]['FEDERATION_OFFICER4']);
+          param['FEDERATION_OFFICER4'] = federationRes.data[0]['FEDERATION_OFFICER4'];
+        }
+        if(federationRes.data[0]['FEDERATION_OFFICER5']) {
+          tempAr.push(federationRes.data[0]['FEDERATION_OFFICER5']);
+          param['FEDERATION_OFFICER5'] = federationRes.data[0]['FEDERATION_OFFICER5'];
+        }
+        if(federationRes.data[0]['FEDERATION_OFFICER6']) {
+          tempAr.push(federationRes.data[0]['FEDERATION_OFFICER6']);
+          param['FEDERATION_OFFICER6'] = federationRes.data[0]['FEDERATION_OFFICER6'];
+        }
+        if(federationRes.data[0]['FEDERATION_OFFICER7']) {
+          tempAr.push(federationRes.data[0]['FEDERATION_OFFICER7']);
+          param['FEDERATION_OFFICER7'] = federationRes.data[0]['FEDERATION_OFFICER7'];
+        }
+        if(federationRes.data[0]['FEDERATION_OFFICER8']) {
+          tempAr.push(federationRes.data[0]['FEDERATION_OFFICER8']);
+          param['FEDERATION_OFFICER8'] = federationRes.data[0]['FEDERATION_OFFICER8'];
+        }
+        if(federationRes.data[0]['FEDERATION_OFFICER9']) {
+          tempAr.push(federationRes.data[0]['FEDERATION_OFFICER9']);
+          param['FEDERATION_OFFICER9'] = federationRes.data[0]['FEDERATION_OFFICER9'];
+        }
+        if(federationRes.data[0]['FEDERATION_OFFICER10']) {
+          tempAr.push(federationRes.data[0]['FEDERATION_OFFICER10']);
+          param['FEDERATION_OFFICER10'] = federationRes.data[0]['FEDERATION_OFFICER10'];
+        }
+        if(federationRes.data[0]['FEDERATION_OFFICER11']) {
+          tempAr.push(federationRes.data[0]['FEDERATION_OFFICER11']);
+          param['FEDERATION_OFFICER11'] = federationRes.data[0]['FEDERATION_OFFICER11'];
+        }
+        if(federationRes.data[0]['FEDERATION_OFFICER12']) {
+          tempAr.push(federationRes.data[0]['FEDERATION_OFFICER12']);
+          param['FEDERATION_OFFICER12'] = federationRes.data[0]['FEDERATION_OFFICER12'];
+        }
+        if(federationRes.data[0]['FEDERATION_OFFICER13']) {
+          tempAr.push(federationRes.data[0]['FEDERATION_OFFICER13']);
+          param['FEDERATION_OFFICER13'] = federationRes.data[0]['FEDERATION_OFFICER13'];
+        }
+        if(federationRes.data[0]['FEDERATION_OFFICER14']) {
+          tempAr.push(federationRes.data[0]['FEDERATION_OFFICER14']);
+          param['FEDERATION_OFFICER14'] = federationRes.data[0]['FEDERATION_OFFICER14'];
+        }
+        if(federationRes.data[0]['FEDERATION_OFFICER15']) {
+          tempAr.push(federationRes.data[0]['FEDERATION_OFFICER15']);
+          param['FEDERATION_OFFICER15'] = federationRes.data[0]['FEDERATION_OFFICER15'];
+        }
+
+        param['federationBODID'] = tempAr;
+        param['FEDERATION_ID'] = item.ID;
+
+
+        dispatch(fetchFederationBODData(param));
+        dispatch(fetchFederationArray());
+
+
         }
 
         toast('Updated Successfully');
@@ -374,7 +378,8 @@ const AddMemberInCouncil = ({navigation, route}) => {
       // console.log('ACTIVE STATUS res', res);
       if (res.code == 200) {
         if (witchDropdown == 'right' && dropdownItem_ID == 'A') {
-          dispatch(updateFedCouncilList(!shouldFedCouncilListUpdate))
+          dispatch(fetchUnitDirectorArray(FED_ID));
+          // dispatch(updateFedCouncilList(!shouldFedCouncilListUpdate))
         }
 
         toast('Updated Successfully');
