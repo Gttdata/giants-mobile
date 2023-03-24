@@ -31,6 +31,7 @@ import {setCompleteBOD} from '../../../redux/features/userDataSlice';
 import EditFederation from './EditFederation';
 import { setFederationArray } from '../../../redux/features/federation/federation_BOD_data';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useFocusEffect } from '@react-navigation/native';
 
 const ICON_SIZE = 20;
 const Federation = ({navigation}) => {
@@ -47,10 +48,18 @@ const Federation = ({navigation}) => {
   const [fedEditModal, setFedEditModal] = useState({visible: false, item: null});
   const [loggedInUserDetails, setLoggedInUserDetails] = useState({});
 
-  useEffect(() => {
-    getUserDetails();
-    getFed();
-  }, []);
+  // useEffect(() => {
+  //   getUserDetails();
+  //   getFed();
+  // }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      console.log('\n\n\n\nin focus');
+      getUserDetails();
+      getFed();
+    }, []),
+  );
 
   const getFed = async searchText => {
     try {
@@ -79,7 +88,7 @@ const Federation = ({navigation}) => {
   const onSearch = async text => {
     setSearchText(text);
     getFed(text);
-    // let res = await apiCallPost('api/member/get',{
+    // let res = await apiCallPost('api/member/get',{ 
     //   filter: ` AND (NAME like '%${text}%' OR MOBILE_NUMBER like '%${text}%' OR GENDER like '%${text}%' OR MARITAL_STATUS like '%${text}%' OR MEMBERSHIP_DATE like '%${text}%' OR FEDERATION_NAME like '%${text}%' OR UNIT_NAME like '%${text}%' OR GROUP_NAME like '%${text}%')`
     // });
     // console.log('search result',res);
@@ -602,9 +611,6 @@ const styles = StyleSheet.create({
   containerViewStyle: {
     padding: 10,
     backgroundColor: '#fff',
-    // borderColor: PRIMARY_COLOR,
-    // borderColor: '#A9A9A9',
-    // borderWidth: 0.7,
     borderRadius: BORDER_RADIUS,
     elevation: 7,
   },

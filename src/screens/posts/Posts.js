@@ -51,6 +51,7 @@ import RNFetchBlob from 'rn-fetch-blob';
 import Share from 'react-native-share';
 import ShareLoader from '../../components/ShareLoader';
 import RenderItem from './RenderItem';
+import { FlashList } from "@shopify/flash-list";
 
 const {width, height} = Dimensions.get('screen');
 // const PAGE_SIZE = 5;
@@ -809,277 +810,6 @@ const Posts = ({navigation}) => {
     [posts],
   );
 
-  const _renderItem = useCallback(
-    ({item, index}) => {
-      return (
-        <View style={{width: '100%'}}>
-          <View
-            style={{
-              marginHorizontal: 10,
-              marginTop: 10,
-              backgroundColor: '#FFF',
-              borderRadius: BORDER_RADIUS,
-              padding: 10,
-            }}>
-            {/* User Info */}
-            <View style={{flexDirection: 'row'}}>
-              <Image
-                source={
-                  item.CREATER_MEMBER_PROFILE == null ||
-                  item.CREATER_MEMBER_PROFILE.trim() == ''
-                    ? require('../../assets/user_avatar.jpg')
-                    : {
-                        // uri: "http://giantsdemo.uvtechsoft.com:8928/static/postImages/P748140.jpg",
-                        uri: `${BASE_URL}static/profileImage/${item.CREATER_MEMBER_PROFILE}`,
-                      }
-                }
-                style={styles.userImageStyle}
-              />
-
-              <View>
-                <Text style={styles.userNameStyle}>
-                  {item.CREATER_MEMBER_NAME}
-                </Text>
-                <Text style={styles.userRoleStyle}>{item.ROLE_NAME}</Text>
-                <Text style={styles.userHomeGroupStyle}>
-                  Home Group: {item.HOME_GROUP_NAME}
-                </Text>
-                <View style={{flexDirection: 'row'}}>
-                  <Feather
-                    name="calendar"
-                    size={13}
-                    color="#FF7A7A"
-                    style={{marginRight: 5}}
-                  />
-                  <Text style={styles.userPostStyle}>
-                    {/* 15 Nov 2022 04:11 pm */}
-                    {moment(item.POST_CREATED_DATETIME).format(
-                      'DD MMM YYYY  h:mm A',
-                    )}
-                  </Text>
-                </View>
-              </View>
-            </View>
-
-            {/* Post text */}
-            <ReadText text={item.DESCRIPTION} />
-
-            {/* Image Carousel   */}
-
-            <View
-              // horizontal
-              showsHorizontalScrollIndicator={false}>
-              {item?.IMAGE_URL1?.trim() !== '' ? (
-                <TouchableOpacity
-                  onPress={() => {
-                    let temp = [];
-
-                    item?.IMAGE_URL1?.trim() != ''
-                      ? temp.push({
-                          uri:
-                            BASE_URL + 'static/postImages/' + item.IMAGE_URL1,
-                          descrip: item.DESCRIPTION1,
-                        })
-                      : null;
-
-                    item?.IMAGE_URL2?.trim() != ''
-                      ? temp.push({
-                          uri:
-                            BASE_URL + 'static/postImages/' + item.IMAGE_URL2,
-                          descrip: item.DESCRIPTION2,
-                        })
-                      : null;
-
-                    item?.IMAGE_URL3?.trim() != ''
-                      ? temp.push({
-                          uri:
-                            BASE_URL + 'static/postImages/' + item.IMAGE_URL3,
-                          descrip: item.DESCRIPTION3,
-                        })
-                      : null;
-                    // setImageData(item.images);
-                    setImageData(temp);
-                    setImageView(true);
-                  }}>
-                  <Image
-                    source={{
-                      // uri: "http://giantsdemo.uvtechsoft.com:8928/static/postImages/P748140.jpg",
-                      uri: `${BASE_URL}static/postImages/` + item.IMAGE_URL1,
-                    }}
-                    // style={styles.imageSliderStyle}
-                    style={{
-                      width: width * 0.9,
-                      height: height * 0.4,
-                      borderRadius: BORDER_RADIUS,
-                      borderWidth: 1,
-                      borderColor: '#707070',
-                      // marginRight: 10,
-                    }}
-                    resizeMode="cover"
-                  />
-
-                  {item.images.length - 1 != 0 && (
-                    <View
-                      style={{
-                        height: 60,
-                        width: 60,
-                        backgroundColor: '#33333370',
-                        borderRadius: 30,
-                        position: 'absolute',
-                        bottom: height * 0.18,
-                        right: width * 0.4,
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                      }}>
-                      <Text style={{fontWeight: 'bold', color: '#FFF'}}>
-                        {'+'} {item.images.length - 1}
-                      </Text>
-                    </View>
-                  )}
-                </TouchableOpacity>
-              ) : null}
-            </View>
-
-            {/* Hash Tags */}
-            <View
-              style={{
-                flexDirection: 'row',
-                overflow: 'hidden',
-                flexWrap: 'wrap',
-                paddingTop: 7,
-              }}>
-              {renderText(item.HASHTAGS)}
-            </View>
-
-            {/* Response Icons */}
-            <View
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'space-evenly',
-                alignItems: 'center',
-                // paddingBottom: 14,
-                paddingTop: 7,
-              }}>
-              {likeLoader ? (
-                <View style={{flex: 1, flexDirection: 'row'}}>
-                  <ActivityIndicator color="#47A7FF" size="small" />
-                </View>
-              ) : (
-                <TouchableOpacity
-                  delayLongPress={160}
-                  onLongPress={() => {
-                    setLikeModal({visible: true, ID: item.ID});
-                  }}
-                  style={{
-                    flexDirection: 'row',
-                    // backgroundColor: 'yellow',
-                    flex: 1,
-                    justifyContent: 'center',
-                    // alignItems: 'center'
-                  }}>
-                  {item.LIKE_STATUS === 1 ? (
-                    <AntDesign
-                      name="like1"
-                      size={18}
-                      color="#47A7FF"
-                      onPress={() => {
-                        _likeButtonPressed(item);
-                      }}
-                    />
-                  ) : (
-                    <AntDesign
-                      name="like2"
-                      size={18}
-                      color="#a9a9a9"
-                      onPress={() => {
-                        _likeButtonPressed(item);
-                      }}
-                    />
-                  )}
-                  <Text
-                    onPress={() => setLikeModal({visible: true, ID: item.ID})}
-                    style={[styles.svgBtnTextStyle]}>
-                    {item.LIKE_COUNT}
-                  </Text>
-                </TouchableOpacity>
-              )}
-              <TouchableOpacity
-                onPress={() => {
-                  // navigation.navigate('Posts_Comments', {
-                  //   postID: '',
-                  // });
-                  setCommentModal({visible: true, postID: item.ID});
-                }}
-                style={{
-                  flexDirection: 'row',
-                  flex: 1,
-                  // backgroundColor: 'red',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  borderRightWidth: 0.7,
-                  borderRightColor: '#a9a9a9',
-                  borderLeftColor: '#a9a9a9',
-                  borderLeftWidth: 0.7,
-                }}>
-                {/* <CommentSVG width={18} height={18} /> */}
-                <MaterialCommunityIcons
-                  name="comment-outline"
-                  size={17}
-                  color="#a9a9a9"
-                />
-                <Text style={styles.svgBtnTextStyle}>{item.COMMENT_COUNT}</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => {
-                  let img1 = '';
-                  let img2 = '';
-                  let img3 = '';
-                  if (item.IMAGE_URL1 != ' ')
-                    img1 = `${BASE_URL}static/postImages/` + item.IMAGE_URL1;
-                  if (item.IMAGE_URL2 != ' ')
-                    img2 = `${BASE_URL}static/postImages/` + item.IMAGE_URL2;
-                  if (item.IMAGE_URL3 != ' ')
-                    img3 = `${BASE_URL}static/postImages/` + item.IMAGE_URL3;
-                  // navigation.navigate('Posts_Comments');
-                  let arr = [
-                    `${BASE_URL}static/postImages/` + item.IMAGE_URL1,
-                    `${BASE_URL}static/postImages/` + item.IMAGE_URL2,
-                    `${BASE_URL}static/postImages/` + item.IMAGE_URL3,
-                  ];
-                  multiPostShare(
-                    img1,
-                    img2,
-                    img3,
-                    item.DESCRIPTION,
-                    item.HASHTAGS,
-                  );
-
-                  // postShare(`${BASE_URL}static/postImages/` + item.IMAGE_URL1);
-                }}
-                style={{
-                  flexDirection: 'row',
-                  flex: 1,
-                  // backgroundColor: 'green',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}>
-                <Ionicons
-                  // onPress={() => postShare(`${BASE_URL}static/postImages/` +
-                  // item.IMAGE_URL1)}
-                  name="share-social-outline"
-                  size={17}
-                  color="#a9a9a9"
-                />
-                {/* <Text style={styles.svgBtnTextStyle}>0</Text> */}
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      );
-    },
-    [posts],
-  );
-
   const ListFooterComponent = useCallback(
     () =>
       footerLoader ? (
@@ -1490,16 +1220,6 @@ const Posts = ({navigation}) => {
 
       {modalVisible && <ChangePassword setModalVisible={setModalVisible} />}
 
-      {/* {loader == false ? (
-        <SubHeader  
-          title="Posts"
-          onPress={() => {
-            // navigation.navigate('CreatePosts_Stack');
-            setCreatePostModal(true);
-          }}
-        />
-      ) : null} */}
-
       {shareLoader && <ShareLoader />}
       {likeModal.visible && (
         <LikedMember
@@ -1652,10 +1372,11 @@ const Posts = ({navigation}) => {
         {loader ? (
           <PostShimmering />
         ) : (
-          <FlatList
+          // <FlatList
+          <FlashList
             data={posts}
             ref={flatRef}
-            // estimatedItemSize={563}
+            estimatedItemSize={563}
             // getItemLayout={(data, index) => ({
             //   length: 563, offset: (563*index)+10, index
             // })}

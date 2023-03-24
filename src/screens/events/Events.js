@@ -54,6 +54,7 @@ import ReadMoreComp from './ReadMoreComp';
 import {MathJaxSvg} from 'react-native-mathjax-html-to-svg';
 import MathJax from 'react-native-mathjax';
 import RenderItem from './RenderItem';
+import {FlashList} from '@shopify/flash-list';
 
 // const PAGE_SIZE = 5;
 
@@ -1453,9 +1454,10 @@ const Events = ({navigation}) => {
         {loader ? (
           <PostShimmering />
         ) : (
-          <FlatList
+          // <FlatList
+          <FlashList
             data={eventData}
-            // estimatedItemSize={500}
+            estimatedItemSize={620}
             bounces={false}
             showsVerticalScrollIndicator={false}
             ItemSeparatorComponent={() => (

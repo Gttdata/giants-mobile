@@ -35,6 +35,7 @@ export const styles = StyleSheet.create({
     marginRight: 20,
   },
   cardUpperPartContainer: {
+    opacity: 1,
     borderBottomWidth: 10,
     borderBottomColor: '#ff8d73',
     width: '100%',

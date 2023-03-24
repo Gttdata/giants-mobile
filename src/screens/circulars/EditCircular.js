@@ -512,6 +512,7 @@ const EditCircular = ({navigation, route}) => {
         // _getCirculars();
         toast(' Submitted To SigningAuthority 2 Successfully');
         navigation.goBack();
+        // navigation.goBack();
       } else {
         // toast('hi');
         toast(res.message);
@@ -537,13 +538,14 @@ const EditCircular = ({navigation, route}) => {
     } else if (selectedDropdownValue.signAuth1 == null) {
       toast('Please Signing Authority 1');
       return;
-    } else if (selectedDropdownValue.signAuth2 == null) {
-      toast('Please Signing Authority 2');
-      return;
-    } else if (selectedDropdownValue.signAuth3 == null) {
-      toast('Please Signing Authority 3');
-      return;
-    }
+    } 
+    // else if (selectedDropdownValue.signAuth2 == null) {
+    //   toast('Please Signing Authority 2');
+    //   return;
+    // } else if (selectedDropdownValue.signAuth3 == null) {
+    //   toast('Please Signing Authority 3');
+    //   return;
+    // }
 
     console.log('dkdfjdkfjdkfkdj');
     let a = moment(formData.date).format('YYYY-MM-DD');
@@ -571,7 +573,7 @@ const EditCircular = ({navigation, route}) => {
     }
 
     // if(signingAuthority.auth1 == true && )
-    setShowUpdateBtn(true);
+    setShowUpdateBtn(false);
     try {
       let body = {
         APPROVAL_DATETIME: moment(formData.date).format('YYYY-MM-DD'),
@@ -637,12 +639,13 @@ const EditCircular = ({navigation, route}) => {
       if (res.code === 200) {
         toast(res.message);
         navigation.goBack();
+
       } else {
         toast('Something Went Wrong');
       }
     } catch (error) {
     } finally {
-      setShowUpdateBtn(false);
+      setShowUpdateBtn(true);
     }
   };
 

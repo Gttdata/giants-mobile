@@ -46,15 +46,15 @@ const ReadText = ({text, paddingHorizontal}) => {
       style={{paddingHorizontal: paddingHorizontal ? paddingHorizontal : 0}}>
       { text &&  readtext && (
         <TouchableOpacity onPress={readMore}>
-        <MathJaxSvg fontSize={16} color="#000000" fontCache={true}>
-          {`<div>  ${text.slice(0, 200)} </div>`}
+        <MathJaxSvg fontSize={14} color="#000000" fontCache={true}>
+          {`<div>  ${text.slice(0, 150)} </div>`}
         </MathJaxSvg>
         </TouchableOpacity>
       )}
 
       {text && readtext == false && (
          <TouchableOpacity onPress={readLess}>
-        <MathJaxSvg fontSize={16} color="#000000" fontCache={true}>
+        <MathJaxSvg fontSize={14} color="#000000" fontCache={true}>
           {`<div>${text}</div>`}
         </MathJaxSvg>
         </TouchableOpacity>

@@ -67,15 +67,7 @@ export const fetchUnitDirectorArray = createAsyncThunk(
   async FED_ID => {
     console.log('\n\n\n\n\nfetchUnitDirectorArray fired');
     console.log('initial data of fetchUnitDirectorArray', FED_ID);
-    console.log('initial data of fetchUnitDirectorArray', FED_ID);
-    console.log('initial data of fetchUnitDirectorArray', FED_ID);
 
-    // let apiUnitGet = [];
-    // const FED_ID = initialData.FED_ID;
-
-    // try {
-    // setLoader(true);
-    // new Promise(async (resolve, reject) => {
     let directorArray = [];
     let vpArray = [];
 
@@ -99,21 +91,6 @@ export const fetchUnitDirectorArray = createAsyncThunk(
       });
 
       console.log('direc', directorArray);
-      // console.log('direc',directorArray);
-      //   resolve({
-      //     directorArray,
-      //     vpArray,
-      //     apiUnitGet
-      //   });
-      // } else {
-      //   resolve({
-      //     directorArray: null,
-      //     vpArray: null,
-      //     apiUnitGet: null
-      //   });
-      // }
-      // })
-      // .then(async res => {
       if (directorArray) {
 
         let dIDStr = directorArray.join();
@@ -121,16 +98,7 @@ export const fetchUnitDirectorArray = createAsyncThunk(
         let dbody = {filter: ` AND ID IN (${dIDStr})`};
 
         let dres = await apiCallPost('api/member/get', dbody);
-        // console.log('unit bod get dbodydbody member',dbody);
-        // console.log('unit bod get member',dres);
         if (dres.code === 200) {
-          // for (let i =0; i< apiUnitGet.length; i++){
-          //   if(apiUnitGet[i]['DIRECTOR']){
-          //       apiUnitGet.forEach((eachUnit, index) => {
-
-          //       })
-          //   }
-          // }
 
           let unit1 = null;
           let unit2 = null;
@@ -150,7 +118,6 @@ export const fetchUnitDirectorArray = createAsyncThunk(
           if (apiUnitGet[0]['DIRECTOR']) {
             for (let i = 0; i < dres.data.length; i++) {
               if (dres.data[i].ID === apiUnitGet[0].DIRECTOR) {
-                // setU1d(dres.data[i]);
                 unit1 = dres.data[i];
               }
             }
@@ -158,7 +125,6 @@ export const fetchUnitDirectorArray = createAsyncThunk(
           if (apiUnitGet[1]['DIRECTOR']) {
             for (let i = 0; i < dres.data.length; i++) {
               if (dres.data[i].ID === apiUnitGet[1].DIRECTOR) {
-                // setU2d(dres.data[i]);
                 unit2 = dres.data[i];
               }
             }
@@ -167,7 +133,6 @@ export const fetchUnitDirectorArray = createAsyncThunk(
             for (let i = 0; i < dres.data.length; i++) {
               if (dres.data[i].ID === apiUnitGet[2].DIRECTOR) {
                 unit3 = dres.data[i];
-                // setU3d(dres.data[i]);
               }
             }
           }
@@ -175,7 +140,6 @@ export const fetchUnitDirectorArray = createAsyncThunk(
             for (let i = 0; i < dres.data.length; i++) {
               if (dres.data[i].ID === apiUnitGet[3].DIRECTOR) {
                 unit4 = dres.data[i];
-                // setU3d(dres.data[i]);
               }
             }
           }
@@ -183,7 +147,6 @@ export const fetchUnitDirectorArray = createAsyncThunk(
             for (let i = 0; i < dres.data.length; i++) {
               if (dres.data[i].ID === apiUnitGet[4].DIRECTOR) {
                 unit5 = dres.data[i];
-                // setU3d(dres.data[i]);
               }
             }
           }
@@ -191,7 +154,6 @@ export const fetchUnitDirectorArray = createAsyncThunk(
             for (let i = 0; i < dres.data.length; i++) {
               if (dres.data[i].ID === apiUnitGet[5].DIRECTOR) {
                 unit6 = dres.data[i];
-                // setU3d(dres.data[i]);
               }
             }
           }
@@ -199,7 +161,6 @@ export const fetchUnitDirectorArray = createAsyncThunk(
             for (let i = 0; i < dres.data.length; i++) {
               if (dres.data[i].ID === apiUnitGet[6].DIRECTOR) {
                 unit7 = dres.data[i];
-                // setU3d(dres.data[i]);
               }
             }
           }
@@ -207,7 +168,6 @@ export const fetchUnitDirectorArray = createAsyncThunk(
             for (let i = 0; i < dres.data.length; i++) {
               if (dres.data[i].ID === apiUnitGet[7].DIRECTOR) {
                 unit8 = dres.data[i];
-                // setU3d(dres.data[i]);
               }
             }
           }
@@ -215,7 +175,6 @@ export const fetchUnitDirectorArray = createAsyncThunk(
             for (let i = 0; i < dres.data.length; i++) {
               if (dres.data[i].ID === apiUnitGet[8].DIRECTOR) {
                 unit9 = dres.data[i];
-                // setU3d(dres.data[i]);
               }
             }
           }
@@ -223,7 +182,6 @@ export const fetchUnitDirectorArray = createAsyncThunk(
             for (let i = 0; i < dres.data.length; i++) {
               if (dres.data[i].ID === apiUnitGet[9].DIRECTOR) {
                 unit10 = dres.data[i];
-                // setU3d(dres.data[i]);
               }
             }
           }
@@ -231,7 +189,6 @@ export const fetchUnitDirectorArray = createAsyncThunk(
             for (let i = 0; i < dres.data.length; i++) {
               if (dres.data[i].ID === apiUnitGet[10].DIRECTOR) {
                 unit11 = dres.data[i];
-                // setU3d(dres.data[i]);
               }
             }
           }
@@ -239,7 +196,6 @@ export const fetchUnitDirectorArray = createAsyncThunk(
             for (let i = 0; i < dres.data.length; i++) {
               if (dres.data[i].ID === apiUnitGet[11].DIRECTOR) {
                 unit12 = dres.data[i];
-                // setU3d(dres.data[i]);
               }
             }
           }
@@ -247,7 +203,6 @@ export const fetchUnitDirectorArray = createAsyncThunk(
             for (let i = 0; i < dres.data.length; i++) {
               if (dres.data[i].ID === apiUnitGet[12].DIRECTOR) {
                 unit13 = dres.data[i];
-                // setU3d(dres.data[i]);
               }
             }
           }
@@ -255,7 +210,6 @@ export const fetchUnitDirectorArray = createAsyncThunk(
             for (let i = 0; i < dres.data.length; i++) {
               if (dres.data[i].ID === apiUnitGet[13].DIRECTOR) {
                 unit14 = dres.data[i];
-                // setU3d(dres.data[i]);
               }
             }
           }
@@ -303,8 +257,6 @@ export const fetchFederationArray = createAsyncThunk(
     console.log('unit get res', res);
     if (res.code == 200) {
       return res.data;
-      // dispatch(setUnitArray(res.data));
-      // setData(res.data);
     }
   },
 );
@@ -312,22 +264,9 @@ export const fetchFederationArray = createAsyncThunk(
 export const fetchFederationBODData = createAsyncThunk(
   'group/fetchFederationBODData',
   async initialData => {
-    // console.log(
-    //   '\n\n\n\n\naction action action action action action action action',
-    //   initialData,
-    // );
-    // console.log(
-    //   'action action action action action action action action',
-    //   initialData,
-    // );
-    // console.log('before method gets called', initialData.federationBODID);
-    // console.log('before method gets called', );
     let id = initialData.federationBODID.join();
 
-    // console.log('action id action action action action action id', argument1 );
-    // console.log('async method gets called', id);
     let res = await apiCallPost('api/member/get', {
-      // filter: " AND ID IN (1057,1055,1056,1054)"
       filter: ` AND ID IN (${id})`,
     });
 
@@ -406,10 +345,6 @@ export const federationSlice = createSlice({
     setFederationArray: (state, action) => {
       state.federationArray = action.payload;
     },
-    // setLoadMoreGroupArray: (state, action) => {
-    //   let updatedList = [...state.federationArray, ...action.payload];
-    //   state.federationArray = updatedList;
-    // },
   },
   extraReducers(builder) {
     builder
@@ -759,21 +694,7 @@ export const federationSlice = createSlice({
       })
       .addCase(fetchUnitDirectorArray.fulfilled, (state, action) => {
         console.log(
-          '\n\n\fetchUnitDirectorArray fulfilled fulfilled fulfilled',
-        );
-        console.log(
-          'fetchUnitDirectorArray fulfilled fulfilled fulfilled',
-          action.payload,
-        );
-        console.log(
-          'fetchUnitDirectorArray fulfilled fulfilled fulfilled',
-          action.payload,
-        );
-        console.log('fetchUnitDirectorArray fulfilled fulfilled fulfilled');
-        console.log('fetchUnitDirectorArray fulfilled fulfilled fulfilled');
-        console.log('fetchUnitDirectorArray fulfilled fulfilled fulfilled');
-        console.log(
-          'fetchUnitDirectorArrayfetchUnitDirectorArray action',
+          '\n\nfetchUnitDirectorArrayfetchUnitDirectorArray action',
           action,
         );
         console.log(

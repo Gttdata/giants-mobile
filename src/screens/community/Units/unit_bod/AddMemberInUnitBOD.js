@@ -10,7 +10,7 @@ import moment from 'moment';
 import { toast } from '../../../../global/GlobalFunctions';
 import AddMember from './AddMember';
 import { useDispatch } from 'react-redux';
-import { fetchUnitArray, fetchUnitBODData } from '../../../../redux/features/unit/unit_BOD_data';
+import {  fetchUnitBODData } from '../../../../redux/features/unit/unit_BOD_data';
 import Header2 from '../../../../components/Header2';
 
 const dropdownData2 = [
@@ -160,7 +160,6 @@ const AddMemberInUnitBOD = ({route, navigation}) => {
         // return
         // dispatch(fetchUnitBODData({ unitBODID: tempAr , disignation : tempAr2 }));
         dispatch(fetchUnitBODData(param));
-        // dispatch(fetchUnitArray());
       } catch (error) {
         console.error('unit get and async fetch error', error);
       }

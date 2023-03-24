@@ -3,7 +3,7 @@ import {
   StyleSheet,
   Text,
   View,
-  Animated,
+  // Animated,
   TouchableOpacity,
   Pressable,
   ScrollView,
@@ -26,6 +26,8 @@ import { cleanToken } from '../redux/features/userDataSlice';
 import { toast } from '../global/GlobalFunctions';
 // import CommunitySVG from '../assets/svg/Community.svg';
 import CommunitySVG from '../assets/svg/Community.svg';
+import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming, } from 'react-native-reanimated';
+
 
 const AntDesignDATA = [
   {
@@ -82,7 +84,15 @@ const AntDesignDATA = [
 ];
 
 const Drawer = ({navigation, onClose, setModalVisible}) => {
-  const animValue = useRef(new Animated.Value(-400)).current;
+  // const animValue = useRef(new Animated.Value(-400)).current;
+  const animX = useSharedValue(-400);
+
+  const sty = useAnimatedStyle(() => {
+    return {
+      transform: [{translateX: animX.value}]
+    }
+  });
+
   const [loader, setLoader] = useState(false);
   const dispatch = useDispatch();
 
@@ -99,6 +109,8 @@ const Drawer = ({navigation, onClose, setModalVisible}) => {
     // getRoleName();
     slideIn();
   }, []);
+
+
 
   const getRoleName = async () => {
     let res = await AsyncStorage.getItem('COOKIE');
@@ -153,24 +165,36 @@ const Drawer = ({navigation, onClose, setModalVisible}) => {
     }
   };
   const slideIn = () => {
-    Animated.timing(animValue, {
-      toValue: 0,
-      duration: 300,
-      useNativeDriver: true,
-    }).start();
+
+    animX.value = withTiming(0, {duration: 300, easing: Easing.bezier(0.25, 0.1, 0.25, 1),});
+
+
+    // Animated.timing(animValue, {
+    //   toValue: 0,
+    //   duration: 300,
+    //   useNativeDriver: true,
+    // }).start();
   };
 
   const slideOut = () => {
-    Animated.timing(animValue, {
-      toValue: -400,
-      duration: 200,
-      useNativeDriver: true,
-    }).start(({finished}) => {
-      /* completion callback */
-      if (finished) {
-        onClose();
-      }
+
+    animX.value = withTiming(-400, {duration: 200, easing: Easing.bezier(0.25, 0.1, 0.25, 1)}, (e) => {
+      console.log('slideOut',e);
+      runOnJS(onClose)();
     });
+
+
+
+    // Animated.timing(animValue, {
+    //   toValue: -400,
+    //   duration: 200,
+    //   useNativeDriver: true,
+    // }).start(({finished}) => {
+    //   /* completion callback */
+    //   if (finished) {
+    //     onClose();
+    //   }
+    // });
   };
 
   return (
@@ -187,9 +211,10 @@ const Drawer = ({navigation, onClose, setModalVisible}) => {
             //   extrapolate: 'clamp'
             // }),
           },
-          {
-            transform: [{translateX: animValue}],
-          },
+          sty
+          // {
+          //   transform: [{translateX: animValue}],
+          // },
         ]}>
         <View
           style={{

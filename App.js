@@ -22,6 +22,16 @@ import GroupBOD from './src/screens/community/groups/group_bod/GroupBOD';
 import AddMemberInGroupBOD from './src/screens/community/groups/group_bod/AddMemberInGroupBOD';
 import messaging from '@react-native-firebase/messaging';
 import { NotificationServices } from './src/utils/PushNotifications';
+import AnimationScreen from './AnimationScreen';
+import CreateMeet from './src/screens/meetings/CreateMeet';
+import EditMeet from './src/screens/meetings/EditMeet';
+import UploadDetailsEvent from './src/screens/events/UploadDetailsEvent';
+import { EditEvent } from './src/screens/events';
+import { EditCircular } from './src/screens/circulars';
+import { Federation } from './src/screens/community/Federation';
+import { EditUnit, Units } from './src/screens/community/Units';
+import { CreateGroup, EditGroup, Groups } from './src/screens/community/groups';
+import { CreateMember, EditMember, Members } from './src/screens/community/members';
 // setToken
 const Stack = createNativeStackNavigator();
 
@@ -225,6 +235,29 @@ const App = () => {
         <Stack.Screen name="AddMemberInUnitBOD" component={AddMemberInUnitBOD} />
         <Stack.Screen name="GroupBOD" component={GroupBOD} />
         <Stack.Screen name="AddMemberInGroupBOD" component={AddMemberInGroupBOD} />
+        <Stack.Screen name="CreateMeet_Stack" component={CreateMeet} />
+        <Stack.Screen name="EditMeet_Stack" component={EditMeet} />
+        <Stack.Screen name="AnimationScreen" component={AnimationScreen} />
+        {/* <Stack.Screen name="CreateEvent_Stack" component={CreateEvent} /> */}
+        <Stack.Screen name="EditEvent_Stack" component={EditEvent} />
+        <Stack.Screen name="UploadDetailsEvent_Stack" component={UploadDetailsEvent} />
+        {/* <Stack.Screen name="CreateCircular_Stack" component={CreateCircular} /> */}
+        <Stack.Screen name="EditCircular_Stack" component={EditCircular} />
+
+        <Stack.Screen name="Community_Federation" component={Federation} />
+      <Stack.Screen name="Community_Units" component={Units} />
+      <Stack.Screen name="Community_Edit_Units" component={EditUnit} />
+
+      <Stack.Screen name="Community_Groups" component={Groups} />
+      <Stack.Screen name="Community_Create_Groups" component={CreateGroup} />
+      <Stack.Screen name="Community_Edit_Groups" component={EditGroup} />
+      {/* <Stack.Screen name="Community_BOD_Groups" component={BODGroup} /> */}
+
+      <Stack.Screen name="CommunityMember" component={Members} />
+      <Stack.Screen name="CommunityCreateMember" component={CreateMember} />
+      <Stack.Screen name="CommunityEditMember" component={EditMember} /> 
+      {/* <Stack.Screen name="CommunityCreateMember" component={CreateMember}  /> */}
+
         </>
       )}
     </Stack.Navigator>

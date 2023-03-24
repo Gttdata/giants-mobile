@@ -47,6 +47,7 @@ import {ScrollView} from 'react-native';
 import moment from 'moment';
 import {toast} from '../../global/GlobalFunctions';
 import RenderItem from './RenderItem';
+import { FlashList } from '@shopify/flash-list';
 
 // const PAGE_SIZE = 5;
 
@@ -1321,9 +1322,10 @@ let ind = fileName.lastIndexOf('.');
         {loader ? (
           <PostShimmering />
         ) : (
-          <FlatList
+          // <FlatList
+          <FlashList
             data={circularData}
-            // estimatedItemSize={180}
+            estimatedItemSize={189}
             scrollEventThrottle={8}
             showsVerticalScrollIndicator={false}
             ItemSeparatorComponent={ItemSeparatorComponent}

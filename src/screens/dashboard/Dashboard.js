@@ -6,10 +6,11 @@ import {
   BackHandler,
   Alert,
   NativeModules,
+  RefreshControl,
+  TouchableOpacity
 } from 'react-native';
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useEffect,  useState, useCallback} from 'react';
 import {styles} from './Styles';
-import AntDesign from 'react-native-vector-icons/AntDesign';
 import Feather from 'react-native-vector-icons/Feather';
 import Fontisto from 'react-native-vector-icons/Fontisto';
 import PostSVG from '../../assets/svg/Post.svg';
@@ -25,17 +26,19 @@ import {
   SECONDARY_COLOR,
   SHIMMERING_HIGHLITER,
 } from '../../constants/Constants';
-import DashFilter from './DashFilter';
 import {Dropdown} from 'react-native-element-dropdown';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import WebViewForReports from './WebViewForReports';
-import {TouchableOpacity} from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
-import {RefreshControl} from 'react-native';
-import {Animated} from 'react-native';
-// import {styles} from './index'
+import Animated, {
+  Easing,
+  Extrapolate,
+  interpolate,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 
-const DATA = [{}, {}, {}, {}, {}, {}];
 const YEARDATA = [
   {VALUE: '2023-2024'},
   {VALUE: '2022-2023'},
@@ -47,11 +50,8 @@ const YEARDATA = [
 const Spacer = () => <View style={{height: 20}} />;
 
 const Dashboard = ({navigation}) => {
-  const opacityRef = useRef(new Animated.Value(0)).current;
-  const rotateZRef = useRef(new Animated.Value(-70)).current;
-  const xAxis1 = useRef(new Animated.Value(0)).current;
-  const xAxis2 = useRef(new Animated.Value(0)).current;
-  const xAxis3 = useRef(new Animated.Value(0)).current;
+  const opX = useSharedValue(0);
+  const soX = useSharedValue(0);
 
   const [webViewModal, setWebViewModal] = useState(false);
   const [selectedYear, setSelectedYear] = useState('');
@@ -71,8 +71,33 @@ const Dashboard = ({navigation}) => {
   const [circularOverview, setCircularview] = useState([]);
   const [projectOverview, setProjectview] = useState([]);
   const [collectedFeeOverview, setCollectedFeeview] = useState([]);
-  // console.log('event data',eventOverview);
   const {CalendarModule} = NativeModules;
+
+  const sty = useAnimatedStyle(() => {
+    const opac = interpolate(soX.value, [0, 1], [0, 1], {
+      extrapolateLeft: Extrapolate.CLAMP,
+      extrapolateRight: Extrapolate.CLAMP,
+    });
+    const rota = interpolate(soX.value, [0, 1], [-45, 0], {
+      extrapolateLeft: Extrapolate.CLAMP,
+      extrapolateRight: Extrapolate.CLAMP,
+    });
+    return {
+      opacity: opac,
+      transform: [{rotateX: `${rota}deg`}],
+    };
+  });
+
+  const opacsty = useAnimatedStyle(() => {
+    const opac = interpolate(opX.value, [0, 2], [0.2, 1], {
+      extrapolateLeft: Extrapolate.CLAMP,
+      extrapolateRight: Extrapolate.CLAMP,
+    });
+
+    return {
+      opacity: opac,
+    };
+  });
 
   useFocusEffect(
     React.useCallback(() => {
@@ -80,56 +105,23 @@ const Dashboard = ({navigation}) => {
         global.memberRole != 'Member' &&
           BackHandler.addEventListener(
             'hardwareBackPress',
-            // onBackPress
             back_Button_Press,
           );
       }
 
-      Animated.sequence([
-        // Animated.timing(xAxis1, {
-        //   toValue: 100,
-        //   duration: 200,
-        //   useNativeDriver: true,
-        // }),
-        // Animated.timing(xAxis2, {
-        //   toValue: 100,
-        //   duration: 150,
-        //   useNativeDriver: true,
-        // }),
-        // Animated.timing(xAxis3, {
-        //   toValue: 100,
-        //   duration: 100,
-        //   useNativeDriver: true,
-        // }),
-        Animated.timing(opacityRef, {
-          toValue: 1,
-          duration: 450,
-          useNativeDriver: true,
-        }),
-        Animated.timing(rotateZRef, {
-          toValue: 0,
+      opX.value = withTiming(2, {
+        duration: 500,
+        easing: Easing.bezier(0.25, 0.1, 0.25, 1),
+      },
+      () => {
+        soX.value = withTiming(1, {
           duration: 500,
-          useNativeDriver: true,
-        }),
-      ]).start();
+          // easing: Easing.bezier(0.25, 0.1, 0.25, 1),
+          easing: Easing.in
+        })
+      }
+      );
 
-      // Animated.timing(xAxis1, {
-      //   toValue: 100,
-      //   duration: 400,
-      //   useNativeDriver: true
-      // }).start();
-
-      // Animated.timing(opacityRef, {
-      //   toValue: 1,
-      //   duration: 600,
-      //   useNativeDriver: true,
-      // }).start(() => {
-      //   Animated.timing(rotateZRef, {
-      //     toValue: 0,
-      //     duration: 700,
-      //     useNativeDriver: true,
-      //   }).start();
-      // });
       getAllDashboardData();
       getPostOverview();
       getMeetingOverview();
@@ -138,9 +130,6 @@ const Dashboard = ({navigation}) => {
       getProjectOverview();
       getCollectedFeeOverview();
 
-      // const unsubscribe = API.subscribe(userId, user => setUser(user));
-
-      // return () => unsubscribe();
       return () => {
         {
           global.memberRole != 'Member' &&
@@ -157,11 +146,9 @@ const Dashboard = ({navigation}) => {
   React.useEffect(() => {
     const unsubscribe = navigation.addListener('blur', () => {
       // Do something when the screen blurs
-      xAxis1.setValue(0);
-      xAxis2.setValue(0);
-      xAxis3.setValue(0);
-      opacityRef.setValue(0);
-      rotateZRef.setValue(-70);
+      opX.value = 0;
+      soX.value = 0;
+
       setSelectedYear('');
       setPostOverview([]);
       setMeetOverview([]);
@@ -210,7 +197,7 @@ const Dashboard = ({navigation}) => {
       console.error('getData method error in Dashboard', e);
     }
   };
-  const getAllDashboardData = async year => {
+  const getAllDashboardData = useCallback( async year => {
     let FEDERATION_ID = 0;
     let UNIT_ID = 0;
     let GROUP_ID = 0;
@@ -247,9 +234,9 @@ const Dashboard = ({navigation}) => {
     let res = await apiCallPost('api/federation/getAllDataDashboard', body);
     // console.log('res post overview', res);
     res.code === 200 ? setAllDashboadData(res.data[0]) : null;
-  };
+  },[]);
 
-  const getPostOverview = async year => {
+  const getPostOverview = useCallback( async year => {
     let FEDERATION_ID = 0;
     let UNIT_ID = 0;
     let GROUP_ID = 0;
@@ -286,9 +273,9 @@ const Dashboard = ({navigation}) => {
     let res = await apiCallPost('api/postStatisticsDetails/postOverview', body);
     // console.log('res post overview', res);
     res.code === 200 ? setPostOverview(res.data[0]) : null;
-  };
+  },[]);
 
-  const getMeetingOverview = async year => {
+  const getMeetingOverview = useCallback( async year => {
     let FEDERATION_ID = 0;
     let UNIT_ID = 0;
     let GROUP_ID = 0;
@@ -317,9 +304,9 @@ const Dashboard = ({navigation}) => {
     );
     // console.log('res meet overview', res);
     res.code === 200 ? setMeetOverview(res.data[0]) : null;
-  };
+  },[]);
 
-  const getEventsOverview = async year => {
+  const getEventsOverview = useCallback( async year => {
     let FEDERATION_ID = 0;
     let UNIT_ID = 0;
     let GROUP_ID = 0;
@@ -351,9 +338,9 @@ const Dashboard = ({navigation}) => {
       setEventOverview(res.data[0]);
       setTopEvents(res.TopEvents);
     }
-  };
+  },[]);
 
-  const getCircularOverview = async year => {
+  const getCircularOverview = useCallback( async year => {
     let FEDERATION_ID = 0;
     let UNIT_ID = 0;
     let GROUP_ID = 0;
@@ -382,9 +369,9 @@ const Dashboard = ({navigation}) => {
     );
     // console.log('res meet overview', res);
     res.code === 200 ? setCircularview(res.data[0]) : null;
-  };
+  },[]);
 
-  const getProjectOverview = async year => {
+  const getProjectOverview = useCallback( async year => {
     let FEDERATION_ID = 0;
     let UNIT_ID = 0;
     let GROUP_ID = 0;
@@ -413,9 +400,9 @@ const Dashboard = ({navigation}) => {
     );
     // console.log('res meet overview', res);
     res.code === 200 ? setProjectview(res.data[0]) : null;
-  };
+  },[]);
 
-  const getCollectedFeeOverview = async year => {
+  const getCollectedFeeOverview = useCallback( async year => {
     let FEDERATION_ID = 0;
     let UNIT_ID = 0;
     let GROUP_ID = 0;
@@ -444,20 +431,7 @@ const Dashboard = ({navigation}) => {
     );
     // console.log('res meet overview', res);
     res.code === 200 ? setCollectedFeeview(res.data[0]) : null;
-  };
-
-  function numDifferentiation(value) {
-    if (value == undefined) return '';
-
-    var val = Math.abs(value);
-    if (val >= 10000000) {
-      val = (val / 10000000).toFixed(2) + ' Cr';
-    } else if (val >= 100000) {
-      val = (val / 100000).toFixed(2) + ' Lac';
-    }
-
-    return val;
-  }
+  },[]);
 
   function comma(value) {
     var x = value;
@@ -485,12 +459,6 @@ const Dashboard = ({navigation}) => {
     }, 350);
   };
 
-  // <Feather
-  //           name="user"
-  //           size={44}
-  //           color={'#fa82fa'}
-  //           style={{marginRight: 24}}
-  //         />
   return (
     <View style={{flex: 1, backgroundColor: '#fff'}}>
       <View style={styles.headerStyle}>
@@ -549,25 +517,7 @@ const Dashboard = ({navigation}) => {
           {global.memberRole?.toLowerCase().includes('federation') && (
             <Animated.View
               style={[
-                {
-                  flexDirection: 'row',
-                  backgroundColor: '#fff',
-                  padding: 20,
-                  elevation: 7,
-                  borderRadius: BORDER_RADIUS,
-                  marginRight: 20,
-                  opacity: opacityRef,
-                },
-                // {
-                //   transform: [
-                //      {
-                //        translateX: xAxis1.interpolate({
-                //          inputRange: [0, 100],
-                //          outputRange: [300, 0],
-                //        }),
-                //      },
-                //   ],
-                // },
+                styles.horizontalScrollItemContainer,opacsty
               ]}>
               <Fontisto
                 onPress={() => {
@@ -602,17 +552,7 @@ const Dashboard = ({navigation}) => {
             <Animated.View
               style={[
                 styles.horizontalScrollItemContainer,
-                {opacity: opacityRef},
-                // {
-                //   transform: [
-                //     {
-                //       translateX: xAxis2.interpolate({
-                //         inputRange: [0, 100],
-                //         outputRange: [300, 0],
-                //       }),
-                //     },
-                //   ],
-                // },
+                opacsty
               ]}>
               <Feather
                 onPress={() => {
@@ -648,20 +588,13 @@ const Dashboard = ({navigation}) => {
             <Animated.View
               style={[
                 styles.horizontalScrollItemContainer,
-                {opacity: opacityRef},
-                // {
-                //   transform: [
-                //     {
-                //       translateX: xAxis3.interpolate({
-                //         inputRange: [0, 100],
-                //         outputRange: [300, 0],
-                //       }),
-                //     },
-                //   ],
-                // },
+                opacsty
               ]}>
               <Feather
                 name="user"
+                onPress={() => {
+                  navigation.navigate('AnimationScreen');
+                }}
                 size={44}
                 color="#82defa"
                 style={{marginRight: 24}}
@@ -685,37 +618,18 @@ const Dashboard = ({navigation}) => {
 
         {/* Post Card */}
         <View style={{flex: 1, paddingHorizontal: 20}}>
-          <Animated.View style={[styles.subContainer, {opacity: opacityRef}]}>
+          <Animated.View
+            style={[
+              styles.subContainer,
+              opacsty
+            ]}>
             <View style={{padding: 20, width: '100%'}}>
-              <Animated.View
-                style={[
-                  styles.cardUpperPartContainer,
-                  {
-                    opacity: rotateZRef.interpolate({
-                      inputRange: [-70, -40, 0],
-                      outputRange: [0, 0.2, 1],
-                    }),
-                  },
-                  // {transform: [{translateY: rotateZRef}, {rotateX: '45deg'}]},
-                  {
-                    transform: [
-                      // {translateY: rotateZRef},
-                      {
-                        rotateX: rotateZRef.interpolate({
-                          inputRange: [-70, -50, 0],
-                          outputRange: ['-75deg', '-50deg', '0deg'],
-                          extrapolate: 'clamp',
-                        }),
-                      },
-                    ],
-                  },
-                ]}>
+              <Animated.View style={[styles.cardUpperPartContainer, sty]}>
                 {/* <AntDesign  /> */}
                 <PostSVG fill="#707070" height={36} width={36} />
 
                 <TouchableOpacity
                   onPress={() => {
-                    // console.log("createCalendarEvent pressed");
                     CalendarModule.createCalendarEvent(
                       'testName',
                       'testLocation',
@@ -746,10 +660,7 @@ const Dashboard = ({navigation}) => {
             <View style={{padding: 10, height: 140}}>
               <View
                 style={{
-                  // flexDirection: 'row',
                   flex: 1,
-                  // flexWrap: 'wrap',
-                  // justifyContent: 'space-evenly',
                 }}>
                 <View style={{flexDirection: 'row'}}>
                   <View style={{height: 70, flex: 1}}>
@@ -816,31 +727,13 @@ const Dashboard = ({navigation}) => {
 
         {/* Meeting Card */}
         <View style={{flex: 1, paddingHorizontal: 20, paddingTop: 20}}>
-          <Animated.View style={[styles.subContainer, {opacity: opacityRef}]}>
+          <Animated.View
+            style={[
+              styles.subContainer,
+              opacsty
+            ]}>
             <View style={{padding: 20, width: '100%'}}>
-              <Animated.View
-                style={[
-                  styles.cardUpperPartContainer,
-                  {
-                    opacity: rotateZRef.interpolate({
-                      inputRange: [-70, -40, 0],
-                      outputRange: [0, 0.2, 1],
-                    }),
-                  },
-                  // {transform: [{translateY: rotateZRef}, {rotateX: '45deg'}]},
-                  {
-                    transform: [
-                      // {translateY: rotateZRef},
-                      {
-                        rotateX: rotateZRef.interpolate({
-                          inputRange: [-70, -50, 0],
-                          outputRange: ['-75deg', '-50deg', '0deg'],
-                          extrapolate: 'clamp',
-                        }),
-                      },
-                    ],
-                  },
-                ]}>
+              <Animated.View style={[styles.cardUpperPartContainer, sty]}>
                 {/* <AntDesign  /> */}
                 <MeetingsSVG fill="#707070" height={36} width={36} />
 
@@ -869,10 +762,7 @@ const Dashboard = ({navigation}) => {
             <View style={{padding: 10, height: 140}}>
               <View
                 style={{
-                  // flexDirection: 'row',
                   flex: 1,
-                  // flexWrap: 'wrap',
-                  // justifyContent: 'space-evenly',
                 }}>
                 <View style={{flexDirection: 'row'}}>
                   <View style={{height: 70, flex: 1}}>
@@ -940,31 +830,13 @@ const Dashboard = ({navigation}) => {
         {/* Events Card */}
         {
           <View style={{flex: 1, paddingHorizontal: 20, paddingTop: 20}}>
-            <Animated.View style={[styles.subContainer, {opacity: opacityRef}]}>
+            <Animated.View
+              style={[
+                styles.subContainer,
+                opacsty
+              ]}>
               <View style={{padding: 20, width: '100%'}}>
-                <Animated.View
-                  style={[
-                    styles.cardUpperPartContainer,
-                    {
-                      opacity: rotateZRef.interpolate({
-                        inputRange: [-70, -40, 0],
-                        outputRange: [0, 0.2, 1],
-                      }),
-                    },
-                    // {transform: [{translateY: rotateZRef}, {rotateX: '45deg'}]},
-                    {
-                      transform: [
-                        // {translateY: rotateZRef},
-                        {
-                          rotateX: rotateZRef.interpolate({
-                            inputRange: [-70, -50, 0],
-                            outputRange: ['-75deg', '-50deg', '0deg'],
-                            extrapolate: 'clamp',
-                          }),
-                        },
-                      ],
-                    },
-                  ]}>
+                <Animated.View style={[styles.cardUpperPartContainer, sty]}>
                   {/* <AntDesign  /> */}
                   <EventsSVG fill="#707070" height={36} width={36} />
 
@@ -993,10 +865,7 @@ const Dashboard = ({navigation}) => {
               <View style={{padding: 10}}>
                 <View
                   style={{
-                    // flexDirection: 'row',
                     flex: 1,
-                    // flexWrap: 'wrap',
-                    // justifyContent: 'space-evenly',
                   }}>
                   <View style={{flexDirection: 'row'}}>
                     <View style={styles.microView}>
@@ -1082,31 +951,13 @@ const Dashboard = ({navigation}) => {
 
         {/* Circulars Card */}
         <View style={{flex: 1, paddingHorizontal: 20, paddingTop: 20}}>
-          <Animated.View style={[styles.subContainer, {opacity: opacityRef}]}>
+          <Animated.View
+            style={[
+              styles.subContainer,
+              opacsty
+            ]}>
             <View style={{padding: 20, width: '100%'}}>
-              <Animated.View
-                style={[
-                  styles.cardUpperPartContainer,
-                  {
-                    opacity: rotateZRef.interpolate({
-                      inputRange: [-70, -40, 0],
-                      outputRange: [0, 0.2, 1],
-                    }),
-                  },
-                  // {transform: [{translateY: rotateZRef}, {rotateX: '45deg'}]},
-                  {
-                    transform: [
-                      // {translateY: rotateZRef},
-                      {
-                        rotateX: rotateZRef.interpolate({
-                          inputRange: [-70, -50, 0],
-                          outputRange: ['-75deg', '-50deg', '0deg'],
-                          extrapolate: 'clamp',
-                        }),
-                      },
-                    ],
-                  },
-                ]}>
+              <Animated.View style={[styles.cardUpperPartContainer, sty]}>
                 {/* <AntDesign  /> */}
                 <CircularsSVG fill="#707070" height={36} width={36} />
 
@@ -1135,10 +986,7 @@ const Dashboard = ({navigation}) => {
             <View style={{padding: 10, height: 140}}>
               <View
                 style={{
-                  // flexDirection: 'row',
                   flex: 1,
-                  // flexWrap: 'wrap',
-                  // justifyContent: 'space-evenly',
                 }}>
                 <View style={{flexDirection: 'row'}}>
                   <View style={{height: 70, flex: 1}}>
@@ -1188,31 +1036,13 @@ const Dashboard = ({navigation}) => {
 
         {/* Projects Card */}
         <View style={{flex: 1, paddingHorizontal: 20, paddingTop: 20}}>
-          <Animated.View style={[styles.subContainer, {opacity: opacityRef}]}>
+          <Animated.View
+            style={[
+              styles.subContainer,
+              opacsty
+            ]}>
             <View style={{padding: 20, width: '100%'}}>
-              <Animated.View
-                style={[
-                  styles.cardUpperPartContainer,
-                  {
-                    opacity: rotateZRef.interpolate({
-                      inputRange: [-70, -40, 0],
-                      outputRange: [0, 0.2, 1],
-                    }),
-                  },
-                  // {transform: [{translateY: rotateZRef}, {rotateX: '45deg'}]},
-                  {
-                    transform: [
-                      // {translateY: rotateZRef},
-                      {
-                        rotateX: rotateZRef.interpolate({
-                          inputRange: [-70, -50, 0],
-                          outputRange: ['-75deg', '-50deg', '0deg'],
-                          extrapolate: 'clamp',
-                        }),
-                      },
-                    ],
-                  },
-                ]}>
+              <Animated.View style={[styles.cardUpperPartContainer, sty]}>
                 {/* <AntDesign  /> */}
                 <CommunitySVG fill="#707070" height={36} width={36} />
 
@@ -1241,10 +1071,7 @@ const Dashboard = ({navigation}) => {
             <View style={{padding: 10, height: 140}}>
               <View
                 style={{
-                  // flexDirection: 'row',
                   flex: 1,
-                  // flexWrap: 'wrap',
-                  // justifyContent: 'space-evenly',
                 }}>
                 <View style={{flexDirection: 'row'}}>
                   <View style={{height: 70, flex: 1}}>
@@ -1318,31 +1145,13 @@ const Dashboard = ({navigation}) => {
 
         {/* Collected Fees Card */}
         <View style={{flex: 1, paddingHorizontal: 20, paddingTop: 20}}>
-          <Animated.View style={[styles.subContainer, {opacity: opacityRef}]}>
+          <Animated.View
+            style={[
+              styles.subContainer,
+              opacsty
+            ]}>
             <View style={{padding: 20, width: '100%'}}>
-              <Animated.View
-                style={[
-                  styles.cardUpperPartContainer,
-                  {
-                    opacity: rotateZRef.interpolate({
-                      inputRange: [-70, -40, 0],
-                      outputRange: [0, 0.2, 1],
-                    }),
-                  },
-                  // {transform: [{translateY: rotateZRef}, {rotateX: '45deg'}]},
-                  {
-                    transform: [
-                      // {translateY: rotateZRef},
-                      {
-                        rotateX: rotateZRef.interpolate({
-                          inputRange: [-70, -50, 0],
-                          outputRange: ['-75deg', '-50deg', '0deg'],
-                          extrapolate: 'clamp',
-                        }),
-                      },
-                    ],
-                  },
-                ]}>
+              <Animated.View style={[styles.cardUpperPartContainer, sty]}>
                 {/* <AntDesign  /> */}
                 <CollectedFeeSVG fill="#707070" height={36} width={36} />
 

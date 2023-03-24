@@ -48,6 +48,8 @@ import {toast} from '../../global/GlobalFunctions';
 import MeetFilter from './MeetFilter';
 import {ScrollView} from 'react-native';
 import {MathJaxSvg} from 'react-native-mathjax-html-to-svg';
+import {FlashList} from '@shopify/flash-list';
+import ReadText from '../../components/ReadText';
 
 const {width, height} = Dimensions.get('screen');
 // const PAGE_SIZE = 5;
@@ -707,13 +709,21 @@ const Meetings = ({navigation}) => {
             </View>
 
             {/* Post text */}
-            <View style={{paddingHorizontal: 10,
-                paddingBottom: 10,}}>
+            <View
+              style={{
+                paddingHorizontal: 10,
+                paddingVertical: 10,
+                // paddingBottom: 10,
+                // marginBottom: 10,
+                // backgroundColor: 'red'
+              }}>
               {/* <Text style={styles.postText}>{item.AGENDA}</Text> */}
 
-              <MathJaxSvg fontSize={16} color="#000000" fontCache={true}>
+              <ReadText text={item.AGENDA} />
+
+              {/* <MathJaxSvg fontSize={16} color="#000000" fontCache={true}>
                 {`<div>${item.AGENDA}</div>`}
-              </MathJaxSvg>
+              </MathJaxSvg> */}
             </View>
 
             {/* Image Carousel */}
@@ -754,9 +764,11 @@ const Meetings = ({navigation}) => {
                 {item.MINUTES}
               </Text> */}
 
-              <MathJaxSvg fontSize={16} color="#000000" fontCache={true}>
+              <ReadText text={item.MINUTES} />
+
+              {/* <MathJaxSvg fontSize={16} color="#000000" fontCache={true}>
                 {`<div>${item.MINUTES}</div>`}
-              </MathJaxSvg>
+              </MathJaxSvg> */}
             </View>
 
             {/* Response Icons */}
@@ -1334,11 +1346,12 @@ const Meetings = ({navigation}) => {
         {loader ? (
           <PostShimmering />
         ) : (
-          <FlatList
+          // <FlatList
+            <FlashList
             data={meetingsData}
             ref={flatRef}
             initialNumToRender={5}
-            // estimatedItemSize={644}
+            estimatedItemSize={770}
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{paddingBottom: 180}}
             onEndReached={onEndReached}

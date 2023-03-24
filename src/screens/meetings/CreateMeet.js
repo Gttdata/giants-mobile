@@ -133,7 +133,7 @@ const CreateMeet = ({navigation, onClose, _getMeetings}) => {
 
       console.log('\n\n\n\nbody of create meet', body);
 
-      return;
+      // return;
       let res = await apiCallPost('api/groupMeeting/createMeeting', body);
 
       // console.log('', );

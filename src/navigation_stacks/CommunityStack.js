@@ -17,19 +17,19 @@ const Stack = createNativeStackNavigator();
 const CommunityStack = () => {
   return (
     <Stack.Navigator initialRouteName='Community_Stack' screenOptions={{headerShown: false}}>
-      <Stack.Screen name="Community_Stack" component={Community} />
+      {/* <Stack.Screen name="Community_Stack" component={Community} />
       <Stack.Screen name="Community_Federation" component={Federation} />
       <Stack.Screen name="Community_Units" component={Units} />
       <Stack.Screen name="Community_Edit_Units" component={EditUnit} />
 
       <Stack.Screen name="Community_Groups" component={Groups} />
       <Stack.Screen name="Community_Create_Groups" component={CreateGroup} />
-      <Stack.Screen name="Community_Edit_Groups" component={EditGroup} />
+      <Stack.Screen name="Community_Edit_Groups" component={EditGroup} /> */}
       {/* <Stack.Screen name="Community_BOD_Groups" component={BODGroup} /> */}
 
-      <Stack.Screen name="CommunityMember" component={Members} />
+      {/* <Stack.Screen name="CommunityMember" component={Members} />
       <Stack.Screen name="CommunityCreateMember" component={CreateMember} />
-      <Stack.Screen name="CommunityEditMember" component={EditMember} /> 
+      <Stack.Screen name="CommunityEditMember" component={EditMember} />  */}
       {/* <Stack.Screen name="CommunityCreateMember" component={CreateMember}  /> */}
     </Stack.Navigator>
   );

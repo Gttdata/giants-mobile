@@ -13,8 +13,7 @@ const MeetingStack = () => {
   return (
     <Stack.Navigator screenOptions={{headerShown: false}}>
       <Stack.Screen name="Meetings_Stack" component={Meetings} />
-      <Stack.Screen name="CreateMeet_Stack" component={CreateMeet} />
-      <Stack.Screen name="EditMeet_Stack" component={EditMeet} />
+
       {/* <Stack.Screen name="Profile" component={Profile} />
       <Stack.Screen name="Settings" component={Settings} /> */}
     </Stack.Navigator>

@@ -15,24 +15,6 @@ const initialState = {
   error: null
 }
 
-export const fetchUnitArray = createAsyncThunk('unit/fetchUnitArray', async () => {
-  console.log('\n\n\n\n fetchUnitArray gets called');
-  let res = await apiCallPost('api/unit/getTilesUnitCount', {
-    filter: '',
-    pageIndex: 1,
-    pageSize: PAGE_SIZE,
-    sortKey: 'ID',
-    sortValue: 'desc',
-  });
-
-  console.log('unit get res', res);
-  if (res.code == 200) {
-    return res.data;
-    // dispatch(setUnitArray(res.data));
-    // setData(res.data);
-  }
-})
-
 export const fetchUnitBODData = createAsyncThunk('unit/fetchUnitBOD', async initialData  => {
 
   let id = initialData.unitBODID.join();
@@ -163,21 +145,6 @@ export const unitSlice = createSlice({
         console.error('fetchUnitBODData failed');
         state.status = 'failed'
         state.error = action.error.message
-      })
-      .addCase(fetchUnitArray.pending, (state, action) => {
-        console.log('\n\n\n\nfetchUnitBODData pending pending pending');
-        // state.status = 'failed'
-        // state.error = action.error.message
-      })
-      .addCase(fetchUnitArray.fulfilled, (state, action) => {
-        console.log('\n\n\nfetchUnitBODData fulfilled fulfilled fulfilled');
-        state.unitArray = action.payload;
-      })
-      .addCase(fetchUnitArray.rejected, (state, action) => {
-        console.error('\n\n\n\n\nfetchUnitArray failed failed failed');
-        console.error('fetchUnitArray failed failed failed');
-        // state.status = 'failed'
-        // state.error = action.error.message
       })
   }
 })

@@ -11,10 +11,10 @@ const Stack = createNativeStackNavigator();
 const EventStack = () => {
   return (
     <Stack.Navigator screenOptions={{headerShown: false}}>
-      <Stack.Screen name="Events_Stack" component={Events} />
+      {/* <Stack.Screen name="Events_Stack" component={Events} />
       <Stack.Screen name="CreateEvent_Stack" component={CreateEvent} />
       <Stack.Screen name="EditEvent_Stack" component={EditEvent} />
-      <Stack.Screen name="UploadDetailsEvent_Stack" component={UploadDetailsEvent} />
+      <Stack.Screen name="UploadDetailsEvent_Stack" component={UploadDetailsEvent} /> */}
       {/* <Stack.Screen name="Profile" component={Profile} />
       <Stack.Screen name="Settings" component={Settings} /> */}
     </Stack.Navigator>

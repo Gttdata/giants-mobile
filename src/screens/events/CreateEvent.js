@@ -81,7 +81,6 @@ const CreateEvent = ({navigation, onClose, getEV}) => {
   const [show, setShow] = useState(false);
   const [hashtagsTextInput, setHashtagsTextInput] = useState('');
   const [enteredHTI, setEnteredHTI] = useState([]);
-  var ffFF = '';
   const state = useSelector(state => state.user);
   // console.log('group id::::',state.userData.GROUP_ID);
 
@@ -235,7 +234,7 @@ const CreateEvent = ({navigation, onClose, getEV}) => {
       };
 
       console.log('\n\nbody', body);
-      return;
+      // return;
 
       let result = await apiCallPost(
         'api/groupProjectActivity/createActivity',

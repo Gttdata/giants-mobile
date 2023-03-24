@@ -381,7 +381,6 @@ const EditMeet = ({navigation}) => {
   return (  
     <View style={{flex: 1, backgroundColor: '#FAFAFA'}}>
       <Header2 title="Edit Meeting" onBack={() => navigation.goBack()} />
-      <Text>Upload minutes</Text>
       {agendaModal && (
           <Editor2
             description={agenda}
