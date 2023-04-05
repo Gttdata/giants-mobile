@@ -15,6 +15,7 @@ import SubHeader from '../../components/SubHeader';
 import {
   APIKEY,
   APPLICATION_KEY,
+  BACKGROUND_COLOR,
   BASE_URL,
   BORDER_RADIUS,
   BOX_BORDER_COLOR,
@@ -38,20 +39,30 @@ import {useFocusEffect} from '@react-navigation/native';
 import CreateCircular from './CreateCircular';
 import ViewCircular from './ViewCircular';
 import RNHTMLtoPDF from 'react-native-html-to-pdf';
-import RNFS, { DocumentDirectoryPath, downloadFile } from 'react-native-fs';
+import RNFS, {DocumentDirectoryPath, downloadFile} from 'react-native-fs';
 import FileViewer from 'react-native-file-viewer';
-import PlusBtn from '../../components/PlusBtn';
+import AnimatedPlusBtn from '../../components/AnimatedPlusBtn';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import CircularFilter from './CircularFilter';
 import {ScrollView} from 'react-native';
 import moment from 'moment';
 import {toast} from '../../global/GlobalFunctions';
 import RenderItem from './RenderItem';
-import { FlashList } from '@shopify/flash-list';
+import {FlashList} from '@shopify/flash-list';
+import Animated, {
+  Easing,
+  Extrapolate,
+  interpolate,
+  runOnJS,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 
 // const PAGE_SIZE = 5;
 
 const Circulars = ({navigation}) => {
+  const scaleX = useSharedValue(1);
   const flatRef = useRef();
   const pageIndexRef = useRef(1);
   const lastPageIndexRef = useRef(4);
@@ -123,6 +134,44 @@ const Circulars = ({navigation}) => {
       _getCirculars();
     }, []),
   );
+
+  const sty = useAnimatedStyle(() => {
+    let rotateX = interpolate(scaleX.value, [1, 1.4], [0, -205], {
+      Extrapolate: Extrapolate.CLAMP,
+    });
+    let right = interpolate(scaleX.value, [1, 1.4], [20, 40], {
+      Extrapolate: Extrapolate.CLAMP,
+    });
+
+    let bottom = interpolate(scaleX.value, [1, 1.4], [20, 40], {
+      Extrapolate: Extrapolate.CLAMP,
+    });
+    return {
+      right,
+      bottom,
+      transform: [
+        {scale: scaleX.value},
+        {rotate: `${rotateX}deg`},
+        // {translateX},
+        // {translateY},
+      ],
+    };
+  });
+
+  const animate = async () => {
+    scaleX.value = withTiming(
+      1.7,
+      {
+        duration: 700,
+        easing: Easing.bezier(0.25, 0.1, 0.25, 1),
+      },
+      e => {
+        runOnJS(_createCircularHandler)();
+        console.log('animation complete', e);
+        // scaleX.value = 1;
+      },
+    );
+  };
 
   const onRefresh = () => {
     // console.log("refreshing called");
@@ -421,7 +470,9 @@ const Circulars = ({navigation}) => {
   };
 
   const ItemSeparatorComponent = () => (
-    <View style={{height: 10, backgroundColor: '#FAFAFA', width: '100%'}} />
+    <View
+      style={{height: 10, backgroundColor: BACKGROUND_COLOR, width: '100%'}}
+    />
   );
 
   const ListFooterComponent = useCallback(
@@ -490,9 +541,9 @@ const Circulars = ({navigation}) => {
       //   fileName;
 
       const url = `${BASE_URL}static/circularPdf/${fileName}`;
-let ind = fileName.lastIndexOf('.');
-      let justName = fileName.slice(0,ind);
-      console.log('jsutName',justName);
+      let ind = fileName.lastIndexOf('.');
+      let justName = fileName.slice(0, ind);
+      console.log('jsutName', justName);
 
       const extension = getUrlExtension(url);
       // const {config, fs} = RNFetchBlob;
@@ -576,54 +627,58 @@ let ind = fileName.lastIndexOf('.');
     }
   };
 
-  const viewFile2 = async (link) => {
-    console.log('viewFile 2',link);
+  const viewFile2 = async link => {
+    console.log('viewFile 2', link);
 
     const path = `${DocumentDirectoryPath}/C964047.pdf`;
 
     const headers = {
-      'Accept': 'application/pdf',
+      Accept: 'application/pdf',
       'Content-Type': 'application/pdf',
       // 'Authorization': `Bearer [token]`
-    }
+    };
 
     const options = {
       fromUrl: `${BASE_URL}/static/circularPdf/C964047.pdf`,
       toFile: path,
-      headers: headers
-    }
+      headers: headers,
+    };
 
     const response = await downloadFile(options);
 
     response.promise.then(async res => {
-      if(res && res.statusCode == 200 && res.bytesWritten > 0 ){
-        console.log('logging res',res);
-        FileViewer.open(path).then(() => { 
-          //Can do anything you want after opening the file successfully
-          console.log('Success');
-        })
-        .catch(_err => {
-          //Handle failure here
-          console.error(_err);
-        });
+      if (res && res.statusCode == 200 && res.bytesWritten > 0) {
+        console.log('logging res', res);
+        FileViewer.open(path)
+          .then(() => {
+            //Can do anything you want after opening the file successfully
+            console.log('Success');
+          })
+          .catch(_err => {
+            //Handle failure here
+            console.error(_err);
+          });
       }
     });
-    
+  };
 
-
-  }
-
-  const viewFile1 = async (link) => {
-    console.log('viewFile 1',link);
-
-
-  }
+  const viewFile1 = async link => {
+    console.log('viewFile 1', link);
+  };
 
   const render = ({item, index}) => {
     return (
-      <RenderItem item={item} index={index} navigation={navigation} downloadViewFile={downloadViewFile}  viewFile1={viewFile1} viewFile2={viewFile2}  setCircularViewModal={setCircularViewModal} />
-    )
-  }
+      <RenderItem
+        item={item}
+        index={index}
+        navigation={navigation}
+        downloadViewFile={downloadViewFile}
+        viewFile1={viewFile1}
+        viewFile2={viewFile2}
+        setCircularViewModal={setCircularViewModal}
+      />
+    );
+  };
   const renderItem = ({item, index}) => {
     return (
       <View
@@ -768,7 +823,7 @@ let ind = fileName.lastIndexOf('.');
           </View>
         )}
 
-        {(showRejectRemark3) && (
+        {showRejectRemark3 && (
           <View style={{flexDirection: 'row'}}>
             <AntDesign
               name="down"
@@ -796,9 +851,8 @@ let ind = fileName.lastIndexOf('.');
           </View>
         )}
 
-        {(showRejectRemark2) && (
+        {showRejectRemark2 && (
           <View style={{flexDirection: 'row'}}>
-            
             <AntDesign
               name="down"
               size={20}
@@ -1160,19 +1214,14 @@ let ind = fileName.lastIndexOf('.');
   );
 
   return (
-    <View style={{flex: 1, backgroundColor: '#FAFAFA'}}>
-      <View
-        style={{
-          height: 120,
-          backgroundColor: '#FAFAFA',
-        }}>
-        <Header
-          getOut={() => {
-            // navigation.navigate('Login');
-          }}
-        />
+    <View style={{flex: 1, backgroundColor: BACKGROUND_COLOR}}>
+      <Header
+        getOut={() => {
+          // navigation.navigate('Login');
+        }}
+      />
 
-        {/* {global.roleName == 'Federation President' ||
+      {/* {global.roleName == 'Federation President' ||
       global.roleName == 'Group President' ||
       global.roleName == 'Unit Director' ? (
         <SubHeader
@@ -1183,95 +1232,94 @@ let ind = fileName.lastIndexOf('.');
         />
       ) : null} */}
 
-        <View style={{paddingHorizontal: 10, paddingTop: 10}}>
-          <View style={styles.containerViewStyle}>
-            {searchVisible ? (
-              <>
-                <TextInput
-                  placeholder="Seach Circulars"
-                  autoFocus
-                  value={searchState.searchInput}
-                  placeholderTextColor="#828282"
-                  onSubmitEditing={() => {
-                    let text = searchState.searchInput;
-                    if (!text.replace(/\s/g, '').length) {
-                      console.log(
-                        'string only contains whitespace (ie. spaces, tabs or line breaks)',
-                      );
-                      toast('Please Enter Valid Text ');
-                      return;
-                    }
-
-                    let newList = [
-                      ...searchState.searchText,
-                      searchState.searchInput,
-                    ];
-                    setSearchState({searchInput: '', searchText: newList});
-                    _getCirculars(
-                      newList,
-                      selectedFed,
-                      selectedUnits,
-                      selectedGroups,
-                      selectedVenues,
-                      true,
+      <View style={{paddingHorizontal: 10, paddingTop: 10}}>
+        <View style={styles.containerViewStyle}>
+          {searchVisible ? (
+            <>
+              <TextInput
+                placeholder="Seach Circulars"
+                autoFocus
+                value={searchState.searchInput}
+                placeholderTextColor="#828282"
+                onSubmitEditing={() => {
+                  let text = searchState.searchInput;
+                  if (!text.replace(/\s/g, '').length) {
+                    console.log(
+                      'string only contains whitespace (ie. spaces, tabs or line breaks)',
                     );
-                  }}
-                  onChangeText={e => {
-                    setSearchState({...searchState, searchInput: e});
-                    // onSearch(e);
-                  }}
-                  style={{
-                    flex: 1,
-                    backgroundColor: '#fff',
-                    fontFamily: 'Poppins-Regular',
-                    color: '#000',
-                    fontSize: 12,
-                  }}
-                />
+                    toast('Please Enter Valid Text ');
+                    return;
+                  }
+
+                  let newList = [
+                    ...searchState.searchText,
+                    searchState.searchInput,
+                  ];
+                  setSearchState({searchInput: '', searchText: newList});
+                  _getCirculars(
+                    newList,
+                    selectedFed,
+                    selectedUnits,
+                    selectedGroups,
+                    selectedVenues,
+                    true,
+                  );
+                }}
+                onChangeText={e => {
+                  setSearchState({...searchState, searchInput: e});
+                  // onSearch(e);
+                }}
+                style={{
+                  flex: 1,
+                  backgroundColor: '#fff',
+                  fontFamily: 'Poppins-Regular',
+                  color: '#000',
+                  fontSize: 12,
+                }}
+              />
+              <AntDesign
+                onPress={() => {
+                  setSearchVisible(false);
+                }}
+                name="search1"
+                size={20}
+                style={{paddingLef: 7}}
+                color="#828282"
+              />
+            </>
+          ) : (
+            <>
+              <Text
+                style={{
+                  fontFamily: 'Poppins-Medium',
+                  fontSize: 16,
+                  color: '#2E2E2E',
+                }}>
+                {'Circulars'}
+              </Text>
+              <TouchableOpacity style={styles.createButtonStyle}>
                 <AntDesign
                   onPress={() => {
-                    setSearchVisible(false);
+                    setSearchVisible(true);
                   }}
                   name="search1"
                   size={20}
                   style={{paddingLef: 7}}
-                  color="#828282"
+                  color="#47A7FF"
                 />
-              </>
-            ) : (
-              <>
-                <Text
-                  style={{
-                    fontFamily: 'Poppins-Medium',
-                    fontSize: 16,
-                    color: '#2E2E2E',
-                  }}>
-                  {'Circulars'}
-                </Text>
-                <TouchableOpacity style={styles.createButtonStyle}>
-                  <AntDesign
-                    onPress={() => {
-                      setSearchVisible(true);
-                    }}
-                    name="search1"
-                    size={20}
-                    style={{paddingLef: 7}}
-                    color="#47A7FF"
-                  />
-                  <AntDesign
-                    onPress={() => {
-                      setFilterModal(true);
-                      // toast("Coming Soon");
-                    }}
-                    name="filter"
-                    size={20}
-                    style={{paddingLeft: 10}}
-                    color="#47A7FF"
-                  />
-                </TouchableOpacity>
-              </>
-            )}
-          </View>
+                <AntDesign
+                  onPress={() => {
+                    setFilterModal(true);
+                    // toast("Coming Soon");
+                  }}
+                  name="filter"
+                  size={20}
+                  style={{paddingLeft: 10}}
+                  color="#47A7FF"
+                />
+              </TouchableOpacity>
+            </>
+          )}
         </View>
       </View>
 
@@ -1350,11 +1398,34 @@ let ind = fileName.lastIndexOf('.');
         <PlusBtn onPress={_createCircularHandler} />
       ) : null} */}
       {global.memberRole != 'Member' ? (
-        <PlusBtn onPress={_createCircularHandler} />
+        <Animated.View
+          style={[
+            {
+              zIndex: 270,
+              position: 'absolute',
+              bottom: 20,
+              right: 20,
+              justifyContent: 'center',
+              alignItems: 'center',
+              height: 60,
+              width: 60,
+              borderRadius: 30,
+              backgroundColor: SECONDARY_COLOR,
+              elevation: 10,
+              // shadowColor: '#52006A',
+              // shadowColor: '#03fc49'
+              // shadowColor: '#000',
+              shadowColor: '#FF7A7A',
+            },
+            sty,
+          ]}>
+          <AnimatedPlusBtn onPress={animate} />
+        </Animated.View>
       ) : null}
 
       {createCircularModal && (
         <CreateCircular
+          scaleX={scaleX}
           _getCirculars={_getCirculars}
           onClose={() => setCreateCircularModal(false)}
         />

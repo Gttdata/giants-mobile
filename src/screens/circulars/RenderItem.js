@@ -1,16 +1,23 @@
-import {   StyleSheet,
-    Text,
-    View,
-    FlatList,
-    RefreshControl,
-    PermissionsAndroid,
-    ActivityIndicator,
-    TouchableOpacity,
-    Image,
-    ScrollView,
-    TextInput, } from 'react-native'
-import React, { useState } from 'react'
-import { BASE_URL, BORDER_RADIUS, SECONDARY_COLOR, SECONDARY_TEXT_COLOR } from '../../constants/Constants';
+import {
+  StyleSheet,
+  Text,
+  View,
+  FlatList,
+  RefreshControl,
+  PermissionsAndroid,
+  ActivityIndicator,
+  TouchableOpacity,
+  Image,
+  ScrollView,
+  TextInput,
+} from 'react-native';
+import React, {useState} from 'react';
+import {
+  BASE_URL,
+  BORDER_RADIUS,
+  SECONDARY_COLOR,
+  SECONDARY_TEXT_COLOR,
+} from '../../constants/Constants';
 import moment from 'moment';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Feather from 'react-native-vector-icons/Feather';
@@ -19,327 +26,382 @@ import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityI
 import Entypo from 'react-native-vector-icons/Entypo';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
 
-const RenderItem = ({item, index, navigation, downloadViewFile, viewFile1, viewFile2, setCircularViewModal}) => {
+const RenderItem = ({
+  item,
+  index,
+  navigation,
+  downloadViewFile,
+  viewFile1,
+  viewFile2,
+  setCircularViewModal,
+}) => {
+  const [showRejectRemark2, setShowRejectRemark2] = useState(false);
+  const [showRejectRemark3, setShowRejectRemark3] = useState(false);
 
-    const [showRejectRemark2, setShowRejectRemark2] = useState(false);
-    const [showRejectRemark3, setShowRejectRemark3] = useState(false);
-    return (
-        <View
-          style={{
-            padding: 10,
-            backgroundColor: '#FFF',
-            borderRadius: BORDER_RADIUS,
-          }}>
-          {/* Top View (image section) */}
-          <View style={{flexDirection: 'row'}}>
-            {/* Image View */}
-            {item.CREATOR_PROFILE_IMAGE == null ||
-            item.CREATOR_PROFILE_IMAGE.trim() == '' ? (
-              <Image
-                source={require('../../assets/user_avatar.jpg')}
-                style={{height: 70, width: 70, borderRadius: 35}}
-              />
-            ) : (
-              <Image
-                // source={require('../../assets/Avataar.png')}
-                source={{
-                  uri: `${BASE_URL}static/profileImage/${item.CREATOR_PROFILE_IMAGE}`,
+  const [t3Dot, setT3Dot] = useState(false);
+  const [deleteLoader, setDeleteLoader] = useState(false);
+  return (
+    <View
+      style={{
+        padding: 10,
+        backgroundColor: '#FFF',
+        borderRadius: BORDER_RADIUS,
+      }}>
+      {item.STATUS == 'D' ? (
+        <View style={{flexDirection: 'row'}}>
+          <MaterialCommunityIcons
+            name="note-outline"
+            size={16}
+            color="#34eb34"
+          />
+          <Text
+            style={{
+              fontFamily: 'Poppins-Regular',
+              fontSize: 10,
+              color: '#34eb34',
+              marginLeft: 10,
+              marginBottom: 10,
+            }}>
+            In Draft Mode
+          </Text>
+        </View>
+      ) : null}
+      {/* Top View (image section) */}
+      <View style={{flexDirection: 'row'}}>
+        {/* Image View */}
+        {item.CREATOR_PROFILE_IMAGE == null ||
+        item.CREATOR_PROFILE_IMAGE.trim() == '' ? (
+          <Image
+            source={require('../../assets/user_avatar.jpg')}
+            style={{height: 70, width: 70, borderRadius: 35}}
+          />
+        ) : (
+          <Image
+            // source={require('../../assets/Avataar.png')}
+            source={{
+              uri: `${BASE_URL}static/profileImage/${item.CREATOR_PROFILE_IMAGE}`,
+            }}
+            style={{height: 70, width: 70, borderRadius: 35}}
+          />
+        )}
+
+        {/* Right side of image view */}
+        <View style={{flex: 1, marginLeft: 7}}>
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+            }}>
+            <Text style={styles.nameStyle}>{item.CREATOR_NAME}</Text>
+
+            {(item.SIGNING_AUTHORITY1 == global.userID && item.STATUS == 'D') ||
+            (item.SIGNING_AUTHORITY2 == global.userID && item.STATUS == 'D') ||
+            (item.SIGNING_AUTHORITY3 == global.userID && item.STATUS == 'D') ? (
+              <Feather
+                onPress={() => {
+                  navigation.navigate('EditCircular_Stack', {
+                    item,
+                    from: 'editCircular',
+                  });
                 }}
-                style={{height: 70, width: 70, borderRadius: 35}}
+                // style={{alignSelf: 'center'}}
+                name="edit"
+                size={24}
+                color="#707070"
               />
-            )}
-  
-            {/* Right side of image view */}
-            <View style={{flex: 1, marginLeft: 7}}>
-              <View
-                style={{
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                }}>
-                <Text style={styles.nameStyle}>{item.CREATOR_NAME}</Text>
-                {(item.SIGNING_AUTHORITY1 == global.userID &&
-                  item.STATUS != 'P') ||
-                (item.SIGNING_AUTHORITY2 == global.userID &&
-                  item.STATUS != 'P') ||
-                (item.SIGNING_AUTHORITY3 == global.userID &&
-                  item.STATUS != 'P') ? (
-                  <Feather
-                    onPress={() => {
-                      navigation.navigate('EditCircular_Stack', {
-                        item,
-                        from: 'editCircular',
-                      });
-                    }}
-                    // style={{alignSelf: 'center'}}
-                    name="edit"
-                    size={24}
-                    color="#707070"
-                  />
-                ) : null}
-              </View>
-  
-              <Text style={styles.roleStyle}>{item.MEMBER_ROLE}</Text>
-  
-              <View style={{flexDirection: 'row', alignItems: 'center'}}>
-                <Feather
-                  name="calendar"
-                  size={13}
-                  color="#FF7A7A"
-                  style={{marginRight: 5}}
-                />
-                <Text style={styles.dateStyle}>
-                  {' '}
-                  {moment(item.DATE).format('DD MMM YYYY')}{' '}
-                </Text>
-              </View>
-            </View>
+            ) : null}
           </View>
-  
-          {/* Unique Number */}
-          <Text style={styles.uniqueStyle}>{item.CIRCULAR_NO}</Text>
-  
-          {/* Announcement */}
-          <Text style={styles.annoucementStyle}>{item.CIRCULAR_TYPE_NAME}</Text>
-  
-          {/* Subject */}
-          <Text style={styles.subject}>{item.SUBJECT}</Text>
-  
-          {item.SIGNING_AUTHORITY2 != null &&
-            !(item.SIGNING_AUTHORITY2 == global.userID) &&
-            item.SUBMITTED_TO_SIGNING_AUTHORITY2 == 1 &&
-            item.SIGNING_AUTHORITY2_STATUS == 'NA' &&
-            item.STATUS == 'D' && (
-              <Text style={[styles.subject, {color: '#008000'}]}>
-                Submited To Signing Authority 2
-              </Text>
-            )}
-  
-          {item.SIGNING_AUTHORITY2 != null &&
-            item.SIGNING_AUTHORITY2 == global.userID &&
-            item.SUBMITTED_TO_SIGNING_AUTHORITY2 == 1 &&
-            item.SIGNING_AUTHORITY2_STATUS == 'NA' &&
-            item.STATUS == 'D' && (
-              <Text style={[styles.subject, {color: '#3443eb'}]}>
-                Submitted To You
-              </Text>
-            )}
-  
-          {item.SIGNING_AUTHORITY3 != null &&
-            item.SIGNING_AUTHORITY3 == global.userID &&
-            item.SUBMITTED_TO_SIGNING_AUTHORITY3 == 1 &&
-            item.SIGNING_AUTHORITY3_STATUS == 'NA' &&
-            item.STATUS == 'D' && (
-              <Text style={[styles.subject, {color: '#3443eb', fontSize: 11}]}>
-                Submitted To You
-              </Text>
-            )}
-  
-          {item.SIGNING_AUTHORITY2 != null &&
-            item.SUBMITTED_TO_SIGNING_AUTHORITY2 == 1 &&
-            item.SIGNING_AUTHORITY2_STATUS == 'A' &&
-            item.STATUS == 'D' && (
-              <Text style={[styles.subject, {color: '#008000', fontSize: 11}]}>
-                Approved By Signing Authority 2
-              </Text>
-            )}
-  
-          {item.SIGNING_AUTHORITY3 != null &&
-            item.SUBMITTED_TO_SIGNING_AUTHORITY3 == 1 &&
-            item.SIGNING_AUTHORITY3_STATUS == 'A' &&
-            item.STATUS == 'D' && (
-              <Text style={[styles.subject, {color: '#008000', fontSize: 11}]}>
-                Approved By Signing Authority 3
-              </Text>
-            )}
-  
-          {item.SIGNING_AUTHORITY3_REMARK != '' && item.STATUS == 'D' && (
-            <View style={{flexDirection: 'row'}}>
-              {  showRejectRemark3 == true ?               
-              <AntDesign
-                name="down"
-                size={14}
-                color="#000"
-                onPress={() => {
-                    setShowRejectRemark3(false);
-                }}
-              />
-              :
-               <AntDesign
-                name="right"
-                size={14}
-                color="#000"
-                onPress={() => {
-                  setShowRejectRemark3(true);
-                }}
-              />}
-              <Text style={{fontFamily: 'Poppins-SemiBold', fontSize: 11, color: '#d43333', marginLeft: 4}}> Rejected By Signing Authority 3 </Text>
-            </View>
-          )}
-  
-          {(showRejectRemark3) && (
-            <View style={{flexDirection: 'row'}}>
-              <Text style={{fontFamily: 'Poppins-Regular', fontSize: 10, color: SECONDARY_TEXT_COLOR}}>{item.SIGNING_AUTHORITY3_REMARK}</Text>
-            </View>
-          )}
-  
-          {item.SIGNING_AUTHORITY2_REMARK != '' && item.STATUS == 'D' && (
-            <View style={{flexDirection: 'row'}}>
-              { showRejectRemark2 == true ? 
-              <AntDesign
-                name="down"
-                size={14}
-                color="#000"
-                onPress={() => {
-                  setShowRejectRemark2(false);
-                }}
-              />
-              :
-                <AntDesign
-                name="right"
-                size={14}
-                color="#000"
-                onPress={() => {
-                  setShowRejectRemark2(true);
-                }}
-              />}
-              <Text style={{fontFamily: 'Poppins-SemiBold', fontSize: 11, color: '#d43333', marginLeft: 4}}> Rejected By Signing Authority 2 </Text>
-            </View>
-          )}
-  
-          {(showRejectRemark2) && (
-            <View style={{flexDirection: 'row'}}>
-              
-              
-              <Text style={{fontFamily: 'Poppins-Regular', fontSize: 10, color: SECONDARY_TEXT_COLOR}}>{item.SIGNING_AUTHORITY2_REMARK}</Text>
-            </View>
-          )}
-  
-          <View style={{flexDirection: 'row', justifyContent: 'flex-end'}}>
-            <Entypo
-              onPress={() => setCircularViewModal({visible: true, data: item})}
-              name="attachment"
-              size={14}
-              color="#000000A6"
-              style={{paddingRight: 4}}
+
+          <Text style={styles.roleStyle}>{item.MEMBER_ROLE}</Text>
+
+          <View style={{flexDirection: 'row', alignItems: 'center'}}>
+            <Feather
+              name="calendar"
+              size={13}
+              color="#FF7A7A"
+              style={{marginRight: 5}}
             />
-            <Text
-              onPress={() => { 
-                setCircularViewModal({visible: true, data: item});
-              }}
-              style={styles.detailTextStyle}>
-              View Circular
+            <Text style={styles.dateStyle}>
+              {' '}
+              {moment(item.DATE).format('DD MMM YYYY')}{' '}
             </Text>
-
-
-
-            <Entypo
-              onPress={() => {
-                viewFile1(item);
-                // setCircularViewModal({visible: true, data: item})
-              }}
-              name="attachment"
-              size={14}
-              color="#000000A6"
-              style={{paddingHorizontal: 4}}
-            />
-            <Text
-              onPress={() => { 
-                downloadViewFile(item.ATTACHED_PDF1);
-                // viewFile1(item);
-                // setCircularViewModal({visible: true, data: item});
-              }}
-              style={styles.detailTextStyle}>
-              View File 1
-            </Text>
-
-
-            <Entypo
-              onPress={() => {
-                viewFile2(item);
-                // setCircularViewModal({visible: true, data: item})
-              }}
-              name="attachment"
-              size={14}
-              color="#000000A6"
-              style={{paddingHorizontal: 4}}
-            />
-            <Text
-              onPress={() => { 
-                downloadViewFile(item.ATTACHED_PDF2);
-                // viewFile2(item);
-                // setCircularViewModal({visible: true, data: item});
-              }}
-              style={styles.detailTextStyle}>
-               View File 2
-            </Text>
-            
           </View>
         </View>
-      );
-}
+      </View>
 
-export default RenderItem
+      {/* Unique Number */}
+      <Text style={styles.uniqueStyle}>{item.CIRCULAR_NO}</Text>
+
+      {/* Announcement */}
+      <Text style={styles.annoucementStyle}>{item.CIRCULAR_TYPE_NAME}</Text>
+
+      {/* Subject */}
+      <Text style={styles.subject}>{item.SUBJECT}</Text>
+
+      {item.SIGNING_AUTHORITY2 != null &&
+        !(item.SIGNING_AUTHORITY2 == global.userID) &&
+        item.SUBMITTED_TO_SIGNING_AUTHORITY2 == 1 &&
+        item.SIGNING_AUTHORITY2_STATUS == 'NA' &&
+        item.STATUS == 'D' && (
+          <Text style={[styles.subject, {color: '#008000'}]}>
+            Submited To Signing Authority 2
+          </Text>
+        )}
+
+      {item.SIGNING_AUTHORITY2 != null &&
+        item.SIGNING_AUTHORITY2 == global.userID &&
+        item.SUBMITTED_TO_SIGNING_AUTHORITY2 == 1 &&
+        item.SIGNING_AUTHORITY2_STATUS == 'NA' &&
+        item.STATUS == 'D' && (
+          <Text style={[styles.subject, {color: '#3443eb'}]}>
+            Submitted To You
+          </Text>
+        )}
+
+      {item.SIGNING_AUTHORITY3 != null &&
+        item.SIGNING_AUTHORITY3 == global.userID &&
+        item.SUBMITTED_TO_SIGNING_AUTHORITY3 == 1 &&
+        item.SIGNING_AUTHORITY3_STATUS == 'NA' &&
+        item.STATUS == 'D' && (
+          <Text style={[styles.subject, {color: '#3443eb', fontSize: 11}]}>
+            Submitted To You
+          </Text>
+        )}
+
+      {item.SIGNING_AUTHORITY2 != null &&
+        item.SUBMITTED_TO_SIGNING_AUTHORITY2 == 1 &&
+        item.SIGNING_AUTHORITY2_STATUS == 'A' &&
+        item.STATUS == 'D' && (
+          <Text style={[styles.subject, {color: '#008000', fontSize: 11}]}>
+            Approved By Signing Authority 2
+          </Text>
+        )}
+
+      {item.SIGNING_AUTHORITY3 != null &&
+        item.SUBMITTED_TO_SIGNING_AUTHORITY3 == 1 &&
+        item.SIGNING_AUTHORITY3_STATUS == 'A' &&
+        item.STATUS == 'D' && (
+          <Text style={[styles.subject, {color: '#008000', fontSize: 11}]}>
+            Approved By Signing Authority 3
+          </Text>
+        )}
+
+      {item.SIGNING_AUTHORITY3_REMARK != '' && item.STATUS == 'D' && (
+        <View style={{flexDirection: 'row'}}>
+          {showRejectRemark3 == true ? (
+            <AntDesign
+              name="down"
+              size={14}
+              color="#000"
+              onPress={() => {
+                setShowRejectRemark3(false);
+              }}
+            />
+          ) : (
+            <AntDesign
+              name="right"
+              size={14}
+              color="#000"
+              onPress={() => {
+                setShowRejectRemark3(true);
+              }}
+            />
+          )}
+          <Text
+            style={{
+              fontFamily: 'Poppins-SemiBold',
+              fontSize: 11,
+              color: '#d43333',
+              marginLeft: 4,
+            }}>
+            {' '}
+            Rejected By Signing Authority 3{' '}
+          </Text>
+        </View>
+      )}
+
+      {showRejectRemark3 && (
+        <View style={{flexDirection: 'row'}}>
+          <Text
+            style={{
+              fontFamily: 'Poppins-Regular',
+              fontSize: 10,
+              color: SECONDARY_TEXT_COLOR,
+            }}>
+            {item.SIGNING_AUTHORITY3_REMARK}
+          </Text>
+        </View>
+      )}
+
+      {item.SIGNING_AUTHORITY2_REMARK != '' && item.STATUS == 'D' && (
+        <View style={{flexDirection: 'row'}}>
+          {showRejectRemark2 == true ? (
+            <AntDesign
+              name="down"
+              size={14}
+              color="#000"
+              onPress={() => {
+                setShowRejectRemark2(false);
+              }}
+            />
+          ) : (
+            <AntDesign
+              name="right"
+              size={14}
+              color="#000"
+              onPress={() => {
+                setShowRejectRemark2(true);
+              }}
+            />
+          )}
+          <Text
+            style={{
+              fontFamily: 'Poppins-SemiBold',
+              fontSize: 11,
+              color: '#d43333',
+              marginLeft: 4,
+            }}>
+            {' '}
+            Rejected By Signing Authority 2{' '}
+          </Text>
+        </View>
+      )}
+
+      {showRejectRemark2 && (
+        <View style={{flexDirection: 'row'}}>
+          <Text
+            style={{
+              fontFamily: 'Poppins-Regular',
+              fontSize: 10,
+              color: SECONDARY_TEXT_COLOR,
+            }}>
+            {item.SIGNING_AUTHORITY2_REMARK}
+          </Text>
+        </View>
+      )}
+
+      <View style={{flexDirection: 'row', justifyContent: 'flex-end'}}>
+        <Entypo
+          onPress={() => setCircularViewModal({visible: true, data: item})}
+          name="attachment"
+          size={14}
+          color="#000000A6"
+          style={{paddingRight: 4}}
+        />
+        <Text
+          onPress={() => {
+            setCircularViewModal({visible: true, data: item});
+          }}
+          style={styles.detailTextStyle}>
+          View Circular
+        </Text>
+
+        <AntDesign
+          onPress={() => {
+            viewFile1(item);
+            // setCircularViewModal({visible: true, data: item})
+          }}
+          name="pdffile1"
+          size={14}
+          color="#000000A6"
+          style={{paddingHorizontal: 4}}
+        />
+        <Text
+          onPress={() => {
+            downloadViewFile(item.ATTACHED_PDF1);
+            // viewFile1(item);
+            // setCircularViewModal({visible: true, data: item});
+          }}
+          style={styles.detailTextStyle}>
+          View PDF 1
+        </Text>
+
+        <AntDesign
+          onPress={() => {
+            viewFile2(item);
+            // setCircularViewModal({visible: true, data: item})
+          }}
+          name="pdffile1"
+          size={14}
+          color="#000000A6"
+          style={{paddingHorizontal: 4}}
+        />
+        <Text
+          onPress={() => {
+            downloadViewFile(item.ATTACHED_PDF2);
+            // viewFile2(item);
+            // setCircularViewModal({visible: true, data: item});
+          }}
+          style={styles.detailTextStyle}>
+          View PDF 2
+        </Text>
+      </View>
+    </View>
+  );
+};
+
+export default RenderItem;
 
 const styles = StyleSheet.create({
-        nameStyle: {
-        fontFamily: 'Poppins-SemiBold',
-        fontSize: 14,
-        color: '#000000A6'
-    },
-    roleStyle: {
-        fontFamily: 'Poppins-Medium',
-        fontSize: 10,
-        color: SECONDARY_COLOR,
-        marginTop: 2,
-    },
-    dateStyle: {
-        fontFamily: 'Poppins-Regular',
-        fontSize: 10,
-        color: '#000000A6',
-        marginTop: 4,
-    },
-    uniqueStyle: {
-        fontFamily: 'Poppins-Regular',
-        fontSize: 10,
-        color: SECONDARY_COLOR,
-        marginTop: 4,
-        textAlign: 'right'
-    },
-    annoucementStyle: {
-        fontFamily: 'Poppins-Regular',
-        fontSize: 14,
-        color: '#000000A6',
-        marginTop: 4,
-    },
-    subject: {
-        fontFamily: 'Poppins-Medium',
-        fontSize: 14,
-        color: '#000000A6',
-        marginTop: 2,
-    },
-    detailTextStyle: {
-        fontFamily: 'Poppins-Regular',
-        fontSize: 10,
-        color: '#000000A6',
-      },
-      createButtonStyle: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        // borderWidth: 1,
-        // borderColor: "#47A7FF",
-        borderRadius: BORDER_RADIUS,
-        height: 38,
-        paddingHorizontal: 14,
-      },
-      containerViewStyle: {
-        height: 58,
-        width: '100%',
-        backgroundColor: '#FFF',
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        paddingHorizontal: 10,
-        borderRadius: BORDER_RADIUS,
-      },
-})
+  nameStyle: {
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 14,
+    color: '#000000A6',
+  },
+  roleStyle: {
+    fontFamily: 'Poppins-Medium',
+    fontSize: 10,
+    color: SECONDARY_COLOR,
+    marginTop: 2,
+  },
+  dateStyle: {
+    fontFamily: 'Poppins-Regular',
+    fontSize: 10,
+    color: '#000000A6',
+    marginTop: 4,
+  },
+  uniqueStyle: {
+    fontFamily: 'Poppins-Regular',
+    fontSize: 10,
+    color: SECONDARY_COLOR,
+    marginTop: 4,
+    textAlign: 'right',
+  },
+  annoucementStyle: {
+    fontFamily: 'Poppins-Regular',
+    fontSize: 14,
+    color: '#000000A6',
+    marginTop: 4,
+  },
+  subject: {
+    fontFamily: 'Poppins-Medium',
+    fontSize: 14,
+    color: '#000000A6',
+    marginTop: 2,
+  },
+  detailTextStyle: {
+    fontFamily: 'Poppins-Regular',
+    fontSize: 10,
+    color: '#000000A6',
+  },
+  createButtonStyle: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    // borderWidth: 1,
+    // borderColor: "#47A7FF",
+    borderRadius: BORDER_RADIUS,
+    height: 38,
+    paddingHorizontal: 14,
+  },
+  containerViewStyle: {
+    height: 58,
+    width: '100%',
+    backgroundColor: '#FFF',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+    borderRadius: BORDER_RADIUS,
+  },
+});

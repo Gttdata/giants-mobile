@@ -2,6 +2,9 @@ import {StyleSheet, Text, View} from 'react-native';
 import React from 'react';
 import Animated, { Easing, Extrapolate, interpolate, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { Button } from 'react-native-elements';
+import notifee from '@notifee/react-native';
+import Clipboard from '@react-native-clipboard/clipboard';
+import { toast } from './src/global/GlobalFunctions';
 
 const AnimationScreen = ({navigation}) => {
 
@@ -49,9 +52,41 @@ const AnimationScreen = ({navigation}) => {
         soX.value = withTiming(0, {duration: 500});
     }
 
+    async function onDisplayNotification() {
+      // Request permissions (required for iOS)
+      await notifee.requestPermission()
+  
+      // Create a channel (required for Android)
+      const channelId = await notifee.createChannel({
+        id: 'default',
+        name: 'Default Channel',
+      });
+  
+      // Display a notification
+      await notifee.displayNotification({
+        title: 'Notification Title',
+        body: 'Main body content of the notification',
+        android: {
+          channelId,
+          showTimestamp: true,
+          largeIcon: require('./src/assets/GiantsLogo.jpg'),
+          // smallIcon: 'name-of-a-small-icon', // optional, defaults to 'ic_launcher'. GiantsLogo.jpg
+          // pressAction is needed if you want the notification to open the app when pressed
+          pressAction: {
+            id: 'default',
+          },
+        },
+      });
+    }
+
   return (
     <View style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
       {/* <Text>AnimationScreen</Text> */}
+
+      <Text onPress={() => {
+        Clipboard.setString("My App");
+        toast('copied to clipboard');
+      }}>My World</Text>
 
       <Animated.View style={[styles.box, sty]}>
         <Text>Nice Animation</Text>
@@ -59,6 +94,8 @@ const AnimationScreen = ({navigation}) => {
 
       <Button title={'animate in'} onPress={animateIn} />
       <Button title={'animate out'} onPress={animateOut} />
+      <Button title={'Notification out'} onPress={onDisplayNotification} />
+
     </View>
   );
 };

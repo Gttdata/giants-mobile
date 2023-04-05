@@ -13,17 +13,18 @@ import {
         <View style={{flexDirection: 'row', alignItems: 'center'}}>
         <Ionicons
           onPress={onBack ? () => onBack() : null}
-            name="return-up-back"
+            // name="return-up-back"
+            name="arrow-back"
             color={'#000'}
             size={28}
-            style={{marginRight: 10}}
+            // style={{marginRight: 0}}
           />
           {/* <Image
             source={require('../assets/GiantsLogo.jpg')}
             style={{height: 40, width: 40}}
             resizeMode="contain"
           /> */}
-          <Text style={{fontSize: 16, marginHorizontal: 10, fontFamily: 'Poppins-Regular', fontWeight: '700',
+          <Text style={{fontSize: 16, marginHorizontal: 8, fontFamily: 'Poppins-Regular', fontWeight: '700',
         color: '#2e2e2e'
         }}>{title}</Text>
         </View>

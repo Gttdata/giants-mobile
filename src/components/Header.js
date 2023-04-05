@@ -1,14 +1,15 @@
 import {
   Image,
+  Linking,
   Modal,
   StyleSheet,
   Text,
   TextInput,
   ToastAndroid,
   TouchableOpacity,
-  View, 
+  View,
 } from 'react-native';
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import {apiCallPost, apiCallPut} from '../services/Services';
@@ -21,10 +22,11 @@ import {toast} from '../global/GlobalFunctions';
 import UserUpdate from './UserUpdate';
 import FullScreenLoader from './FullScreenLoader';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { cleanToken } from '../redux/features/userDataSlice';
+import {cleanToken} from '../redux/features/userDataSlice';
+import notifee, {EventType, AndroidStyle} from '@notifee/react-native';
+import {useNavigation} from '@react-navigation/native';
+import {EventRegister} from 'react-native-event-listeners';
 // GiantsLogo.png
-
-
 
 const Header = ({setPrevent, mainPage, getOut}) => {
   const [modalVisible, setModalVisible] = useState(false);
@@ -34,19 +36,19 @@ const Header = ({setPrevent, mainPage, getOut}) => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [userModalVisible, setUserModalVisible] = useState(false);
   const [loader, setLoader] = useState(false);
+
   const dispatch = useDispatch();
 
   const _logoutCall = async () => {
-
-    if(mainPage){
+    if (mainPage) {
       const res = new Promise((resolve, reject) => {
         setPrevent();
-        resolve ("hello");
-      })
+        resolve('hello');
+      });
 
       res.then(param => {
-        console.log('param',param);
-      })
+        console.log('param', param);
+      });
     }
 
     try {
@@ -58,15 +60,29 @@ const Header = ({setPrevent, mainPage, getOut}) => {
         alert('some thing went wrong');
       }
       if (res?.code == 200) {
-        await AsyncStorage.removeItem('COOKIE',(e) => { console.log('COOKIE removeItem Callback',e) })
-        await AsyncStorage.removeItem('GET_USER',(e) => { console.log('GET_USER removeItem Callback',e) })
-        await AsyncStorage.removeItem('MEMBER_ROLE',(e) => { console.log(' MEMBER_ROLE removeItem Callback',e) })
-        await AsyncStorage.removeItem('drawerDetails',(e) => { console.log(' drawerDetails removeItem Callback',e) })
-        await AsyncStorage.removeItem('userID',(e) => { console.log(' userID removeItem Callback',e) })
-        await AsyncStorage.removeItem('token',(e) => { console.log(' drawerDetails removeItem Callback',e) })
-        await AsyncStorage.removeItem('userPassword',(e) => { console.log(' userPassword removeItem Callback',e) })
+        await AsyncStorage.removeItem('COOKIE', e => {
+          console.log('COOKIE removeItem Callback', e);
+        });
+        await AsyncStorage.removeItem('GET_USER', e => {
+          console.log('GET_USER removeItem Callback', e);
+        });
+        await AsyncStorage.removeItem('MEMBER_ROLE', e => {
+          console.log(' MEMBER_ROLE removeItem Callback', e);
+        });
+        await AsyncStorage.removeItem('drawerDetails', e => {
+          console.log(' drawerDetails removeItem Callback', e);
+        });
+        await AsyncStorage.removeItem('userID', e => {
+          console.log(' userID removeItem Callback', e);
+        });
+        await AsyncStorage.removeItem('token', e => {
+          console.log(' drawerDetails removeItem Callback', e);
+        });
+        await AsyncStorage.removeItem('userPassword', e => {
+          console.log(' userPassword removeItem Callback', e);
+        });
         storeData('NO');
-        dispatch(cleanToken())
+        dispatch(cleanToken());
       } else {
         alert('some thing went wrong');
       }
@@ -85,14 +101,15 @@ const Header = ({setPrevent, mainPage, getOut}) => {
     }
   };
 
-  const storeData = async (value) => {
+  const storeData = async value => {
     try {
-      await AsyncStorage.setItem('isLoggedIn', value)
+      await AsyncStorage.setItem('isLoggedIn', value);
     } catch (e) {
-      console.error('error while setting isLoggedIn',e);
+      console.error('error while setting isLoggedIn', e);
       // saving error
     }
-  }
+  };
+
 
   return (
     <View style={styles.headerStyle}>
@@ -102,7 +119,16 @@ const Header = ({setPrevent, mainPage, getOut}) => {
           style={{height: 40, width: 40}}
           resizeMode="contain"
         />
-        <Text style={{fontSize: 16, marginHorizontal: 10, fontFamily: 'Poppins-SemiBold', color: PRIMARY_TEXT_COLOR, marginTop: 3}}>Giants</Text>
+        <Text
+          style={{
+            fontSize: 16,
+            marginHorizontal: 10,
+            fontFamily: 'Poppins-SemiBold',
+            color: PRIMARY_TEXT_COLOR,
+            marginTop: 3,
+          }}>
+          Giants
+        </Text>
       </View>
       <View
         style={{
@@ -110,17 +136,15 @@ const Header = ({setPrevent, mainPage, getOut}) => {
           alignItems: 'center',
           justifyContent: 'space-evenly',
         }}>
-        {/* <Text>Icons</Text> */}
-        <AntDesign
+        {/* <AntDesign
           onPress={() => {
-            toast("moved to drawer touch on more");
-            // setUserModalVisible(true)
+            // toast("moved to drawer touch on more");
           }}
           name="user"
           color={'#000'}
           size={22}
           style={{marginRight: 10}}
-        />
+        /> */}
         <Ionicons
           onPress={() => {
             setModalVisible(true);
@@ -130,12 +154,16 @@ const Header = ({setPrevent, mainPage, getOut}) => {
           size={22}
           style={{marginRight: 10}}
         />
-        <AntDesign
+
+        {/* <AntDesign
+          onPress={() => {
+            navigation.navigate('Notifications');
+          }}
           name="bells"
           color={'#000'}
           size={22}
           style={{marginRight: 10}}
-        />
+        /> */}
         <AntDesign
           onPress={_logoutCall}
           name="logout"
@@ -258,8 +286,6 @@ const Header = ({setPrevent, mainPage, getOut}) => {
               {currentPageModal === 1 ? (
                 <TouchableOpacity
                   onPress={() => {
-
-
                     try {
                       console.log('globale pass', global.userPassword);
                       console.log('cuure pass', currentPassword);
@@ -272,9 +298,8 @@ const Header = ({setPrevent, mainPage, getOut}) => {
                         alert('wrong password');
                       }
                     } catch (error) {
-                      console.error("Check error");
+                      console.error('Check error');
                     }
-                   
                   }}
                   style={styles.touchableStyle}>
                   <Text style={styles.checkButtonStyle}>Check</Text>
@@ -282,11 +307,13 @@ const Header = ({setPrevent, mainPage, getOut}) => {
               ) : (
                 <TouchableOpacity
                   onPress={async () => {
-
                     //do here min 8 num validation
-                    if(confirmPassword.length <=8 || newPassword.length <=8){
-                      toast("Enter Minimum 8 Character");
-                      return
+                    if (
+                      confirmPassword.length <= 8 ||
+                      newPassword.length <= 8
+                    ) {
+                      toast('Enter Minimum 8 Character');
+                      return;
                     }
                     if (newPassword == '') {
                       toast('Please Enter New Password');
@@ -308,25 +335,23 @@ const Header = ({setPrevent, mainPage, getOut}) => {
                           body,
                         );
                         console.log('\n\n\n\nres of change pass', res);
-                        console.log('body',body);
-                        console.log("new pass",newPassword);
+                        console.log('body', body);
+                        console.log('new pass', newPassword);
                         if (res.code == 200) {
-                           setCurrentPassword('');
-                           setNewPassword('');
+                          setCurrentPassword('');
+                          setNewPassword('');
                           setConfirmPassword('');
                           setCurrentPageModal(1);
                           setModalVisible(false);
-                          
+
                           toast('Password updated successfully');
-         
                         } else toast('Something went wrong');
                       } else {
                         alert('wrong password');
                       }
                     } catch (error) {
-                      console.error("stupid error", error);
+                      console.error('stupid error', error);
                     }
-                   
                   }}
                   style={styles.touchableStyle}>
                   <Text style={styles.checkButtonStyle}>Update Password</Text>

@@ -22,7 +22,7 @@ export default styles = StyleSheet.create({
     alignItems: 'center',
     borderColor: '#000',
     borderWidth: 1,
-    width: '100%',
+    width: '90%',
     marginTop: 40,
     borderColor: '#D9D9D9',
     paddingHorizontal: 14,

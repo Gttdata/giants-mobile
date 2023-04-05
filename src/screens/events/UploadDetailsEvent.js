@@ -41,7 +41,7 @@ import {useRoute} from '@react-navigation/native';
 import DocumentPicker from 'react-native-document-picker';
 import ImagePicker from 'react-native-image-crop-picker';
 import {useRef} from 'react';
-import { Editor2 } from '../circulars';
+import {Editor2} from '../circulars';
 
 const Spacer = () => <View style={{height: 14}} />;
 
@@ -99,7 +99,7 @@ const UploadDetailsEvent = ({navigation}) => {
     toTime: false,
   });
 
-  const [details,setDetails] = useState('');
+  const [details, setDetails] = useState('');
   const [detailsModal, setDetailsModal] = useState(false);
 
   const [loader, setLoader] = useState(false);
@@ -207,7 +207,7 @@ const UploadDetailsEvent = ({navigation}) => {
 
     return beginString + replace + endString;
   }
-  /////////////////////// 
+  ///////////////////////
   const _eventHandler = async () => {
     try {
       if (!eventData.venue.replace(/\s/g, '').length) {
@@ -300,7 +300,7 @@ const UploadDetailsEvent = ({navigation}) => {
           ? uploadData.description4
           : route.params.item.DESCRIPTION4,
         DESCRIPTION5: uploadData.description5
-          ? uploadData.description5
+          ? uploadData.description5s
           : route.params.item.DESCRIPTION5,
 
         DETAILS: details,
@@ -308,10 +308,15 @@ const UploadDetailsEvent = ({navigation}) => {
         FEDERATION_ID: route.params.item.EVENT_NO,
         FEDERATION_NAME: route.params.item.FEDERATION_NAME,
         FEDERATION_SHORT_NAME: route.params.item.FEDERATION_SHORT_NAME,
+        FROM_TIME: route.params.item.FROM_TIME,
         GROUP_ID: route.params.item.GROUP_ID,
+        GROUP_NAME: route.params.item.GROUP_NAME,
+        GROUP_SHORT_NAME: route.params.item.GROUP_SHORT_NAME,
+
         // HASHTAGS: result7 == ',' ? "" : result7 ,
         HASHTAGS: myStr,
         ID: route.params.item.ID,
+        IS_DELETED: route.params.item.IS_DELETED,
 
         LIKE_COUNT: route.params.item.LIKE_COUNT,
         LIKE_STATUS: route.params.item.LIKE_STATUS,
@@ -329,8 +334,8 @@ const UploadDetailsEvent = ({navigation}) => {
 
         PROJECT_NAME: route.params.item.PROJECT_NAME,
         READ_ONLY: route.params.item.READ_ONLY,
-        STATUS: 'C',
-
+        STATUS: 'P',
+        TO_TIME: route.params.item.TO_TIME,
         UNIT_ID: route.params.item.UNIT_ID,
         UNIT_NAME: route.params.item.UNIT_NAME,
         UNIT_SHORT_NAME: route.params.item.UNIT_SHORT_NAME,
@@ -416,17 +421,16 @@ const UploadDetailsEvent = ({navigation}) => {
         // alert('Canceled from single doc picker');
       } else {
         //For Unknown Error
-        console.error('error in _photoSelector ',err);
+        console.error('error in _photoSelector ', err);
         maxTry.current = maxTry.current + 1;
 
-
-        if(maxTry.current <= 5){
-        _photoSelector(photoNumber, image);
+        if (maxTry.current <= 5) {
+          _photoSelector(photoNumber, image);
         }
 
-      if(maxTry.current >= 6){
-        toast('Not Able to Select Image Successfully Try Again');
-      }
+        if (maxTry.current >= 6) {
+          toast('Not Able to Select Image Successfully Try Again');
+        }
         // alert('Not Successfully Selected Please Select It Again');
         // alert('Unknown Error: ' + JSON.stringify(err));
         // throw err;
@@ -543,14 +547,14 @@ const UploadDetailsEvent = ({navigation}) => {
       <Header2 onBack={() => navigation.goBack()} title={'Upload Details'} />
 
       {detailsModal && (
-          <Editor2
-            description={details}
-            setDescription={setDetails}
-            onClose={() => setDetailsModal(false)}
-          />
-        )}
+        <Editor2
+          description={details}
+          setDescription={setDetails}
+          onClose={() => setDetailsModal(false)}
+        />
+      )}
       {loader ? <FullScreenLoader /> : null}
-      
+
       <ScrollView contentContainerStyle={{padding: 10}}>
         <View style={{flexDirection: 'row'}}>
           <View style={{flex: 1, marginRight: 10}}>
@@ -583,9 +587,10 @@ const UploadDetailsEvent = ({navigation}) => {
                 onChangeText={e => {
                   setEventData({...eventData, venue: e});
                 }}
+                placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
                 placeholder="Enter Venue"
                 value={eventData.venue}
-                style={{flex: 1, backgroundColor: '#fff'}}
+                style={{flex: 1, backgroundColor: '#fff', color: '#000'}}
               />
             </View>
           </View>
@@ -663,31 +668,31 @@ const UploadDetailsEvent = ({navigation}) => {
         </View> */}
 
         <View>
-            <Text style={styles.textLableStyle}>Event Details</Text>
+          <Text style={styles.textLableStyle}>Event Details</Text>
 
-            <View style={{flexDirection: 'row'}}>
-              <TouchableOpacity
-                onPress={() => {
-                  setDetailsModal(true);
-                }}
+          <View style={{flexDirection: 'row'}}>
+            <TouchableOpacity
+              onPress={() => {
+                setDetailsModal(true);
+              }}
+              style={{
+                backgroundColor: '#1890ff',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: 10,
+                borderRadius: BORDER_RADIUS,
+              }}>
+              <Text
                 style={{
-                  backgroundColor: '#1890ff',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  padding: 10,
-                  borderRadius: BORDER_RADIUS,
+                  color: '#fff',
+                  fontFamily: 'Poppins-Regular',
+                  fontSize: 12,
                 }}>
-                <Text
-                  style={{
-                    color: '#fff',
-                    fontFamily: 'Poppins-Regular',
-                    fontSize: 12,
-                  }}>
-                    Details
-                </Text>
-              </TouchableOpacity>
-            </View>
+                Details
+              </Text>
+            </TouchableOpacity>
           </View>
+        </View>
 
         <Spacer />
 
@@ -717,7 +722,7 @@ const UploadDetailsEvent = ({navigation}) => {
             paddingHorizontal: 10,
             textAlignVertical: 'top',
             backgroundColor: '#fff',
-            color: '#000'
+            color: '#000',
           }}
         />
 
@@ -725,19 +730,25 @@ const UploadDetailsEvent = ({navigation}) => {
           {hashRef.current?.isFocused() && hashData.length >= 1 && (
             <ScrollView
               nestedScrollEnabled={true}
-              contentContainerStyle={{paddingVertical:15}}
+              contentContainerStyle={{paddingVertical: 15}}
               style={{
                 borderWidth: 1,
                 borderColor: '#D9D9D9',
                 borderRadius: BORDER_RADIUS,
                 maxHeight: deviceHeight * 0.4,
                 overflow: 'hidden',
-                backgroundColor: '#fff'
+                backgroundColor: '#fff',
               }}>
               {hashData.map((item, index) => {
                 return (
                   <Text
-                  style={{paddingBottom: 14, paddingHorizontal: 15, color: '#000', fontSize: 12, fontFamily: 'Poppins-Regular'}}
+                    style={{
+                      paddingBottom: 14,
+                      paddingHorizontal: 15,
+                      color: '#000',
+                      fontSize: 12,
+                      fontFamily: 'Poppins-Regular',
+                    }}
                     onPress={() => {
                       let temp = item.NAME;
                       let hT = hashText;
@@ -1240,9 +1251,7 @@ const UploadDetailsEvent = ({navigation}) => {
           onPress={showUpdateBtn ? () => _eventHandler() : null}
           style={styles.updateButtonStyle}>
           {showUpdateBtn ? (
-            <Text style={{color: '#FFF', letterSpacing: 0.5}}>
-              Save & Close
-            </Text>
+            <Text style={{color: '#FFF', letterSpacing: 0.5}}>Publish</Text>
           ) : (
             <View>
               {/* <Text>Hi dkfdk</Text> */}
@@ -1379,10 +1388,10 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     paddingHorizontal: 7,
   },
-  chooseIMGTextStyle:{
-fontFamily: 'Poppins-Regular',
-fontSize: 12,
-color: PRIMARY_TEXT_COLOR
+  chooseIMGTextStyle: {
+    fontFamily: 'Poppins-Regular',
+    fontSize: 12,
+    color: PRIMARY_TEXT_COLOR,
   },
   chooseImageTouchableBtnStyle: {
     width: '100%',
@@ -1469,7 +1478,11 @@ color: PRIMARY_TEXT_COLOR
     justifyContent: 'center',
     marginLeft: 3.5,
   },
-  textLableStyle: {fontFamily: 'Poppins-Medium', fontSize: 15, color: '#2e2e2e'},
+  textLableStyle: {
+    fontFamily: 'Poppins-Medium',
+    fontSize: 15,
+    color: '#2e2e2e',
+  },
   container: {
     borderWidth: 1,
     borderColor: '#D9D9D9',
@@ -1487,7 +1500,7 @@ color: PRIMARY_TEXT_COLOR
   placeholderStyle: {
     fontSize: 14,
     color: PLACEHOLDER_TEXT_COLOR,
-    fontFamily: 'Poppins-Regular'
+    fontFamily: 'Poppins-Regular',
   },
   selectedTextStyle: {
     fontSize: 14,
@@ -1514,6 +1527,6 @@ color: PRIMARY_TEXT_COLOR
   selectedStyle: {
     borderRadius: 12,
     fontFamily: 'Poppins-Regular',
-    color: PRIMARY_TEXT_COLOR
+    color: PRIMARY_TEXT_COLOR,
   },
 });

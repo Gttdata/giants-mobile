@@ -14,6 +14,7 @@ import {styles} from './Styles';
 import Feather from 'react-native-vector-icons/Feather';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import {
+  BACKGROUND_COLOR,
   BASE_URL,
   BORDER_RADIUS,
   BOX_BORDER_COLOR,
@@ -26,10 +27,11 @@ import {
 import ReadText2 from '../../../components/ReadText2';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
 import AntDesign from 'react-native-vector-icons/AntDesign';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import Entypo from 'react-native-vector-icons/Entypo';
 import Header from '../../../components/Header';
 import {useEffect} from 'react';
-import {apiCallPost} from '../../../services/Services';
+import {apiCallPost, apiCallPut} from '../../../services/Services';
 import moment from 'moment';
 import {ActivityIndicator} from 'react-native';
 import PostShimmering from '../../../components/PostShimmering';
@@ -40,6 +42,7 @@ import ImageShower from '../../../components/ImageShower';
 import PlusBtn from '../../../components/PlusBtn';
 import CreateProject from '../create_project/CreateProject';
 import EditProject from '../edit_project/EditProject';
+import RenderItem from '../RenderItem';
 
 const Project = ({navigation}) => {
   const flatRef = useRef();
@@ -48,7 +51,6 @@ const Project = ({navigation}) => {
   const isLoadingRef = useRef(false);
 
   const [editModal, setEditModal] = useState({visible: false, item: {}});
-
 
   const [projectsData, setProjectsData] = useState([]);
 
@@ -64,7 +66,8 @@ const Project = ({navigation}) => {
   const [searchVisible, setSearchVisible] = useState(false);
 
   //below states are for filter
-  const [filterModal, setFilterModal] = useState(false);  const [selectedFed, setSelectedFed] = useState([]);
+  const [filterModal, setFilterModal] = useState(false);
+  const [selectedFed, setSelectedFed] = useState([]);
   const [selectedGroups, setSelectedGroups] = useState([]);
   const [selectedUnits, setSelectedUnits] = useState([]);
   const [selectedProjectTypes, setSelectedProjectTypes] = useState([]);
@@ -74,11 +77,9 @@ const Project = ({navigation}) => {
     toDate: null,
   });
 
-
   const [imageView, setImageView] = useState({visible: false, data: []});
 
   const [createProject, setCreateProject] = useState(false);
-
 
   useEffect(() => {
     _getProjects();
@@ -92,14 +93,21 @@ const Project = ({navigation}) => {
     setSelectedUnits([]);
     setSelectedFed([]);
     setSelectedProjectTypes([]);
-    setDate({fromDate: null, toDate: null})
+    setDate({fromDate: null, toDate: null});
     setTimeout(() => {
       _getProjects();
       setRefreshing(false);
     }, 700);
   };
 
-  const _getProjects = async (searchTextArray, selectedFd, selectedUnt, selectedGrp, selectedPrt, selectedDates) => {
+  const _getProjects = async (
+    searchTextArray,
+    selectedFd,
+    selectedUnt,
+    selectedGrp,
+    selectedPrt,
+    selectedDates,
+  ) => {
     // console.log('date params in get meeting', selectedDates);
     // if (selectedDates) {
     // console.log('date states', date);
@@ -119,10 +127,14 @@ const Project = ({navigation}) => {
 
         for (let i = 0; i < searchTextArray.length; i++) {
           if (i == searchTextArray.length - 1) {
-            temp = temp + `PROJECT_NAME like '%${searchTextArray[i]}%' OR PROJECT_TYPE_NAME like '%${searchTextArray[i]}%' OR DESCRIPTION like '%${searchTextArray[i]}%' OR AWARDS_RECEIVED like '%${searchTextArray[i]}%'`;
+            temp =
+              temp +
+              `PROJECT_NAME like '%${searchTextArray[i]}%' OR PROJECT_TYPE_NAME like '%${searchTextArray[i]}%' OR DESCRIPTION like '%${searchTextArray[i]}%' OR AWARDS_RECEIVED like '%${searchTextArray[i]}%'`;
             break;
           }
-          temp = temp + ` PROJECT_NAME like '%${searchTextArray[i]}%' OR PROJECT_TYPE_NAME like '%${searchTextArray[i]}%' OR DESCRIPTION like '%${searchTextArray[i]}%' OR AWARDS_RECEIVED like '%${searchTextArray[i]}%' OR `;
+          temp =
+            temp +
+            ` PROJECT_NAME like '%${searchTextArray[i]}%' OR PROJECT_TYPE_NAME like '%${searchTextArray[i]}%' OR DESCRIPTION like '%${searchTextArray[i]}%' OR AWARDS_RECEIVED like '%${searchTextArray[i]}%' OR `;
         }
         searchFilter = searchFilter + '(' + temp + ')';
       }
@@ -188,14 +200,15 @@ const Project = ({navigation}) => {
           temp5 = temp5 + ` PROJECT_TYPE_NAME like '%${selectedPrt[i]}%' OR`;
         }
 
-        selectedProjectTypesFilter = selectedProjectTypesFilter + '(' + temp5 + ')';
+        selectedProjectTypesFilter =
+          selectedProjectTypesFilter + '(' + temp5 + ')';
       }
 
       let dateFilter = '';
       if (selectedDates && date.fromDate != null && date.toDate != null) {
-        dateFilter = ` AND ( (DATE_OF_PROJECT BETWEEN '${moment(date.fromDate).format(
-          'YYYY-MM-DD',
-        )} 00:00:00' AND '${moment(date.toDate).format(
+        dateFilter = ` AND ( (DATE_OF_PROJECT BETWEEN '${moment(
+          date.fromDate,
+        ).format('YYYY-MM-DD')} 00:00:00' AND '${moment(date.toDate).format(
           'YYYY-MM-DD',
         )} 23:59:59') )`;
       }
@@ -203,13 +216,14 @@ const Project = ({navigation}) => {
       let res = await apiCallPost('api/groupProjects/get', {
         // filter: " AND FEDERATION_ID=7",
         filter:
-         '' +
-         (searchTextArray?.length == 0 ? '' : searchFilter) +
-        (selectedGrp?.length >= 1 ? selectedGroupsFilter : '') +
-        (selectedUnt?.length >= 1 ? selectedUnitsFilter : '') +
-        (selectedFd?.length >= 1 ? selectedFedFilter : '') +
-        (selectedPrt?.length >= 1 ? selectedProjectTypesFilter : '') +
-        (date.toDate != null ? dateFilter : ''),
+          '' +
+          (searchTextArray?.length == 0 ? '' : searchFilter) +
+          (selectedGrp?.length >= 1 ? selectedGroupsFilter : '') +
+          (selectedUnt?.length >= 1 ? selectedUnitsFilter : '') +
+          (selectedFd?.length >= 1 ? selectedFedFilter : '') +
+          (selectedPrt?.length >= 1 ? selectedProjectTypesFilter : '') +
+          (date.toDate != null ? dateFilter : '') +
+          ` AND ((IS_DELETED=0 AND CREATOR_ID=${global.userID}) OR (IS_DELETED=0 AND STATUS='P'))`,
         pageIndex: 1,
         pageSize: PAGE_SIZE,
         sortKey: 'DATE_OF_PROJECT',
@@ -247,10 +261,14 @@ const Project = ({navigation}) => {
       if (searchState.searchText.length >= 1) {
         for (let i = 0; i < searchState.searchText.length; i++) {
           if (i == searchState.searchText.length - 1) {
-            temp = temp + ` PROJECT_NAME like '%${searchState.searchText[i]}%' OR PROJECT_TYPE_NAME like '%${searchState.searchText[i]}%' OR DESCRIPTION like '%${searchState.searchText[i]}%' OR AWARDS_RECEIVED like '%${searchState.searchText[i]}%'`;
+            temp =
+              temp +
+              ` PROJECT_NAME like '%${searchState.searchText[i]}%' OR PROJECT_TYPE_NAME like '%${searchState.searchText[i]}%' OR DESCRIPTION like '%${searchState.searchText[i]}%' OR AWARDS_RECEIVED like '%${searchState.searchText[i]}%'`;
             break;
           }
-          temp = temp + ` PROJECT_NAME like '%${searchState.searchText[i]}%' OR PROJECT_TYPE_NAME like '%${searchState.searchText[i]}%' OR DESCRIPTION like '%${searchState.searchText[i]}%' OR AWARDS_RECEIVED like '%${searchState.searchText[i]}%' OR`;
+          temp =
+            temp +
+            ` PROJECT_NAME like '%${searchState.searchText[i]}%' OR PROJECT_TYPE_NAME like '%${searchState.searchText[i]}%' OR DESCRIPTION like '%${searchState.searchText[i]}%' OR AWARDS_RECEIVED like '%${searchState.searchText[i]}%' OR`;
         }
       }
       searchFilter = searchFilter + temp;
@@ -263,10 +281,14 @@ const Project = ({navigation}) => {
         console.log('in selected group condition', selectedGroups);
         for (let i = 0; i < selectedGroups.length; i++) {
           if (i == selectedGroups.length - 1) {
-            temp = temp + ` MEETING_SUB like '%${selectedGroups[i]}%' OR VENUE like '%${selectedGroups[i]}%' OR AGENDA like '%${selectedGroups[i]}%' OR MINUTES like '%${selectedGroups[i]}%'`;
+            temp =
+              temp +
+              ` MEETING_SUB like '%${selectedGroups[i]}%' OR VENUE like '%${selectedGroups[i]}%' OR AGENDA like '%${selectedGroups[i]}%' OR MINUTES like '%${selectedGroups[i]}%'`;
             break;
           }
-          temp = temp + ` MEETING_SUB like '%${selectedGroups[i]}%' OR VENUE like '%${selectedGroups[i]}%' OR AGENDA like '%${selectedGroups[i]}%' OR MINUTES like '%${selectedGroups[i]}%' OR`;
+          temp =
+            temp +
+            ` MEETING_SUB like '%${selectedGroups[i]}%' OR VENUE like '%${selectedGroups[i]}%' OR AGENDA like '%${selectedGroups[i]}%' OR MINUTES like '%${selectedGroups[i]}%' OR`;
         }
 
         selectedGroupsFilter = selectedGroupsFilter + '(' + temp2 + ')';
@@ -307,37 +329,44 @@ const Project = ({navigation}) => {
       let selectedProjectTypesFilter = ' AND ';
       let temp5 = '';
       if (selectedProjectTypes?.length >= 1) {
-        console.log('in selected PROJECT_TYPE_NAME condition', selectedProjectTypes);
+        console.log(
+          'in selected PROJECT_TYPE_NAME condition',
+          selectedProjectTypes,
+        );
         for (let i = 0; i < selectedProjectTypes.length; i++) {
           if (i == selectedProjectTypes.length - 1) {
-            temp5 = temp5 + ` PROJECT_TYPE_NAME like '%${selectedProjectTypes[i]}%'`;
+            temp5 =
+              temp5 + ` PROJECT_TYPE_NAME like '%${selectedProjectTypes[i]}%'`;
             break;
           }
 
-          temp5 = temp5 + ` PROJECT_TYPE_NAME like '%${selectedProjectTypes[i]}%' OR`;
+          temp5 =
+            temp5 + ` PROJECT_TYPE_NAME like '%${selectedProjectTypes[i]}%' OR`;
         }
 
-        selectedProjectTypesFilter = selectedProjectTypesFilter + '(' + temp5 + ')';
+        selectedProjectTypesFilter =
+          selectedProjectTypesFilter + '(' + temp5 + ')';
       }
 
       let dateFilter = '';
       if (date.fromDate != null && date.toDate != null) {
-        dateFilter = ` AND ( (DATE_OF_PROJECT BETWEEN '${moment(date.fromDate).format(
-          'YYYY-MM-DD',
-        )} 00:00:00' AND '${moment(date.toDate).format(
+        dateFilter = ` AND ( (DATE_OF_PROJECT BETWEEN '${moment(
+          date.fromDate,
+        ).format('YYYY-MM-DD')} 00:00:00' AND '${moment(date.toDate).format(
           'YYYY-MM-DD',
         )} 23:59:59') )`;
       }
 
       let res = await apiCallPost('api/groupProjects/get', {
-        filter: 
-        '' +
-        (searchState.searchText.length == 0 ? '' : searchFilter) +
-        (selectedGroups.length >= 1 ? selectedGroupsFilter : '') +
-        (selectedUnits.length >= 1 ? selectedUnitsFilter : '') +
-        (selectedFed.length >= 1 ? selectedFedFilter : '') +
-        (selectedProjectTypes.length >= 1 ? selectedProjectTypesFilter : '') +
-        (date.toDate != null ? dateFilter : ''),
+        filter:
+          '' +
+          (searchState.searchText.length == 0 ? '' : searchFilter) +
+          (selectedGroups.length >= 1 ? selectedGroupsFilter : '') +
+          (selectedUnits.length >= 1 ? selectedUnitsFilter : '') +
+          (selectedFed.length >= 1 ? selectedFedFilter : '') +
+          (selectedProjectTypes.length >= 1 ? selectedProjectTypesFilter : '') +
+          (date.toDate != null ? dateFilter : '') +
+          ` AND ((IS_DELETED=0 AND CREATOR_ID=${global.userID}) OR (IS_DELETED=0 AND STATUS='P'))`,
         // filter: searchTextArray?.length == 0 ? '' : searchFilter + selectedGroups.length>=1 ? selectedGroupsFilter : '' ,
         pageIndex: pageIndex,
         pageSize: PAGE_SIZE,
@@ -457,74 +486,150 @@ const Project = ({navigation}) => {
     setCreateProject(true);
   }, []);
 
-  const onImageTouch = useCallback((item) => {
-    let temp = [];
+  const onImageTouch = useCallback(
+    item => {
+      let temp = [];
 
-    item.PHOTO1.trim() != ''
-      ? temp.push({
-          uri: BASE_URL + 'static/groupProjectPhotos/' + item.PHOTO1,
-          descrip: item.PROJECT_TYPE_NAME,
-        })
-      : null;
+      item.PHOTO1.trim() != ''
+        ? temp.push({
+            uri: BASE_URL + 'static/groupProjectPhotos/' + item.PHOTO1,
+            descrip: item.PROJECT_TYPE_NAME,
+          })
+        : null;
 
-    item.PHOTO2.trim() != ''
-      ? temp.push({
-          uri: BASE_URL + 'static/groupProjectPhotos/' + item.PHOTO2,
-          descrip: item.PROJECT_TYPE_NAME,
-        })
-      : null;
+      item.PHOTO2.trim() != ''
+        ? temp.push({
+            uri: BASE_URL + 'static/groupProjectPhotos/' + item.PHOTO2,
+            descrip: item.PROJECT_TYPE_NAME,
+          })
+        : null;
 
-    item.PHOTO3.trim() != ''
-      ? temp.push({
-          uri: BASE_URL + 'static/groupProjectPhotos/' + item.PHOTO3,
-          descrip: item.PROJECT_TYPE_NAME,
-        })
-      : null;
+      item.PHOTO3.trim() != ''
+        ? temp.push({
+            uri: BASE_URL + 'static/groupProjectPhotos/' + item.PHOTO3,
+            descrip: item.PROJECT_TYPE_NAME,
+          })
+        : null;
 
-    // setImageData(item.images);
-    // setImageData(temp);
-    setImageView({visible: true, data: temp});
-  },[imageView.data, imageView.visible]);
+      // setImageData(item.images);
+      // setImageData(temp);
+      setImageView({visible: true, data: temp});
+    },
+    [imageView.data, imageView.visible],
+  );
 
-  const getStatus = (statusID) => {
+  const getStatus = statusID => {
     switch (statusID) {
       case 'P':
-        return "Pending"
+        return 'Pending';
         break;
       case 'C':
-        return "Completed"
+        return 'Completed';
         break;
       case 'H':
-        return "On hold"
+        return 'On hold';
         break;
       case 'S':
-        return "In Process"
+        return 'In Process';
         break;
-    
+
       default:
         break;
     }
+  };
 
-  }
   const _renderItem = useCallback(({item, index}) => {
     return (
       <View style={styles.tileDesin}>
+        {item.STATUS == 'D' ? (
+          <View style={{flexDirection: 'row'}}>
+            <MaterialCommunityIcons
+              name="note-outline"
+              size={16}
+              color="#34eb34"
+            />
+            <Text
+              style={{
+                fontFamily: 'Poppins-Regular',
+                fontSize: 10,
+                color: '#34eb34',
+                marginLeft: 10,
+              }}>
+              In Draft Mode
+            </Text>
+          </View>
+        ) : null}
         <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
-        <Text style={styles.projectName}>{item.PROJECT_NAME}</Text>
-        { global.userID == item.CREATOR_ID && <Feather
-                  onPress={() => {
-                    console.log("kddddddddddd");
-                    setEditModal({ visible: true, item: item });
-                    // navigation.navigate('EditMeet_Stack', {
-                    //   item,
-                    //   from: 'editMeet',
-                    // });
+          <Text style={styles.projectName}>{item.PROJECT_NAME}</Text>
+
+          {global.userID == item.CREATOR_ID && (
+            <Entypo
+              onPress={() => {
+                setT3Dot(!t3Dot);
+              }}
+              name="dots-three-vertical"
+              color={'#000'}
+              size={20}
+            />
+          )}
+
+          {t3Dot && (
+            <View style={styles.t3Dotview}>
+              {deleteLoader ? (
+                <ActivityIndicator size={'small'} color="#1890ff" />
+              ) : (
+                <AntDesign
+                  onPress={async () => {
+                    try {
+                      setDeleteLoader(true);
+                      // await _deletePostHandler(item, item.ID);
+                      await deleteMeet(item);
+                    } catch (e) {
+                      console.error('dele err', e);
+                    } finally {
+                      setDeleteLoader(false);
+                      setT3Dot(false);
+                    }
                   }}
-                  style={{alignSelf: 'center'}}
+                  name="delete"
+                  size={28}
+                  color={'red'}
+                />
+              )}
+              {item.MINUTES == '' && item.CREATOR_ID === global.userID ? (
+                <Feather
+                  onPress={() => {
+                    navigation.navigate('EditMeet_Stack', {
+                      item,
+                      from: 'editMeet',
+                    });
+                  }}
+                  // style={{alignSelf: 'center'}}
+                  style={{marginTop: 16}}
                   name="edit"
-                  size={22}
-                  color="#707070"
-                />}
+                  size={28}
+                  color={'#1890ff'}
+                />
+              ) : null}
+            </View>
+          )}
+
+          {global.userID == item.CREATOR_ID && (
+            <Feather
+              onPress={() => {
+                console.log('kddddddddddd');
+                setEditModal({visible: true, item: item});
+                // navigation.navigate('EditMeet_Stack', {
+                //   item,
+                //   from: 'editMeet',
+                // });
+              }}
+              style={{alignSelf: 'center'}}
+              name="edit"
+              size={22}
+              color="#707070"
+            />
+          )}
         </View>
         <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
           <View style={{flexDirection: 'row'}}>
@@ -555,7 +660,9 @@ const Project = ({navigation}) => {
             <Text style={[styles.dateStyle, {color: SECONDARY_COLOR}]}>
               Status:{' '}
             </Text>
-            <Text style={[styles.dateStyle,{marginLeft: 4}]}>{ getStatus(item.CURRENT_STATUS) }</Text>
+            <Text style={[styles.dateStyle, {marginLeft: 4}]}>
+              {getStatus(item.CURRENT_STATUS)}
+            </Text>
           </View>
         </View>
 
@@ -572,16 +679,19 @@ const Project = ({navigation}) => {
         {/* Image */}
         {item.PHOTO1 != ' ' && (
           <TouchableOpacity
-           style={{height: deviceHeight * 0.3, width: '100%'}}
-           onPress={() => onImageTouch(item)}
-           >
+            style={{height: deviceHeight * 0.3, width: '100%'}}
+            onPress={() => onImageTouch(item)}>
             <Image
               source={{
                 uri: `${BASE_URL}static/groupProjectPhotos/` + item.PHOTO1,
               }}
-              style={{height: '100%', width: '100%', borderRadius: BORDER_RADIUS}}
+              style={{
+                height: '100%',
+                width: '100%',
+                borderRadius: BORDER_RADIUS,
+              }}
             />
-                        {item.images.length - 1 != 0 && (
+            {item.images.length - 1 != 0 && (
               <View
                 style={{
                   height: 60,
@@ -589,7 +699,7 @@ const Project = ({navigation}) => {
                   backgroundColor: '#33333370',
                   borderRadius: 30,
                   position: 'absolute',
-                  bottom: (deviceHeight * 0.15) - 30,
+                  bottom: deviceHeight * 0.15 - 30,
                   right: deviceWidth * 0.42,
                   justifyContent: 'center',
                   alignItems: 'center',
@@ -608,6 +718,62 @@ const Project = ({navigation}) => {
         </Text>
       </View>
     );
+  }, []);
+
+  const _render = useCallback(({item, index}) => {
+    return (
+      <RenderItem
+        item={item}
+        getStatus={getStatus}
+        setEditModal={setEditModal}
+        onImageTouch={onImageTouch}
+        deleteProject={deleteProject}
+      />
+    );
+  }, []);
+
+  const deleteProject = useCallback(async item => {
+    let body = {
+      AWARDS_RECEIVED: item.AWARDS_RECEIVED,
+      BENIFICIERY_DETAILS: item.BENIFICIERY_DETAILS,
+      CLIENT_ID: 1,
+      CREATOR_ID: item.CREATOR_ID,
+      CURRENT_STATUS: item.CURRENT_STATUS,
+      DATE_OF_PROJECT: item.DATE_OF_PROJECT,
+      DESCRIPTION: item.DESCRIPTION,
+      FEDERATION_ID: item.FEDERATION_ID,
+      FEDERATION_NAME: item.FEDERATION_NAME,
+      GROUP_ID: item.GROUP_ID,
+      GROUP_NAME: item.GROUP_NAME,
+      ID: item.ID,
+      IS_DELETED: true,
+      NAME: item.NAME,
+      PHOTO1: item.PHOTO1,
+      PHOTO2: item.PHOTO2,
+      PHOTO3: item.PHOTO3,
+      PROJECT_NAME: item.PROJECT_NAME,
+      PROJECT_TYPE_ID: 27,
+      PROJECT_TYPE_NAME: item.PROJECT_TYPE_NAME,
+      STATUS: item.STATUS,
+      TOTAL_EXPENSES: item.TOTAL_EXPENSES,
+      UNIT_ID: item.UNIT_ID,
+      UNIT_NAME: item.UNIT_NAME,
+      WEB_STATUS: item.WEB_STATUS,
+    };
+    console.log('\n\ndelete project body', body);
+
+    let res = await apiCallPut('api/groupProjects/update', body);
+    console.log('res of delete project');
+    if (res.code == 200) {
+      toast('Project Deleted Successfully');
+      setProjectsData(prev => {
+        let updatedList = prev.filter((elem, index) => {
+          return elem.ID != item.ID;
+        });
+
+        return updatedList;
+      });
+    }
   }, []);
 
   const searchTextViewRenderer = useCallback(
@@ -696,7 +862,14 @@ const Project = ({navigation}) => {
               onPress={() => {
                 let updatedList = selectedGroups.filter(elem => elem != item);
                 setSelectedGroups(updatedList);
-                _getMeetings(searchState.searchText, selectedFed, selectedUnits,   updatedList, selectedProjectTypes, true);
+                _getMeetings(
+                  searchState.searchText,
+                  selectedFed,
+                  selectedUnits,
+                  updatedList,
+                  selectedProjectTypes,
+                  true,
+                );
                 // setSearchState({...searchState, searchInput: ''});
               }}
               name="cross"
@@ -748,7 +921,7 @@ const Project = ({navigation}) => {
                   updatedList,
                   selectedGroups,
                   selectedProjectTypes,
-                  true
+                  true,
                 );
                 // setSearchState({...searchState, searchInput: ''});
               }}
@@ -801,7 +974,7 @@ const Project = ({navigation}) => {
                   selectedUnits,
                   selectedGroups,
                   selectedProjectTypes,
-                  true
+                  true,
                 );
                 // setSearchState({...searchState, searchInput: ''});
               }}
@@ -846,7 +1019,9 @@ const Project = ({navigation}) => {
 
             <Entypo
               onPress={() => {
-                let updatedList = selectedProjectTypes.filter(elem => elem != item);
+                let updatedList = selectedProjectTypes.filter(
+                  elem => elem != item,
+                );
                 setSelectedVenues(updatedList);
                 _getMeetings(
                   searchState.searchText,
@@ -854,7 +1029,7 @@ const Project = ({navigation}) => {
                   selectedUnits,
                   selectedGroups,
                   updatedList,
-                  true
+                  true,
                 );
                 // setSearchState({...searchState, searchInput: ''});
               }}
@@ -872,7 +1047,7 @@ const Project = ({navigation}) => {
 
   // console.log('editModaleditModal',editModal);
   return (
-    <View style={{flex: 1}}>
+    <View style={{flex: 1, backgroundColor: BACKGROUND_COLOR}}>
       {/* <Header
         getOut={() => {
           navigation.navigate('Login');
@@ -911,7 +1086,13 @@ const Project = ({navigation}) => {
                   setSearchState({...searchState, searchInput: e});
                   // onSearch(e);
                 }}
-                style={{flex: 1, backgroundColor: '#fff', fontFamily: 'Poppins-Regular', color: '#000', fontSize: 12}}
+                style={{
+                  flex: 1,
+                  backgroundColor: '#fff',
+                  fontFamily: 'Poppins-Regular',
+                  color: '#000',
+                  fontSize: 12,
+                }}
               />
               <AntDesign
                 onPress={() => {
@@ -965,9 +1146,7 @@ const Project = ({navigation}) => {
         selectedGroups.length >= 1 ||
         selectedUnits.length >= 1 ||
         selectedFed.length >= 1 ||
-        selectedProjectTypes.length >= 1
-        ) &&
-         (
+        selectedProjectTypes.length >= 1) && (
         <View
           style={{
             borderWidth: 0.7,
@@ -1021,21 +1200,28 @@ const Project = ({navigation}) => {
             refreshControl={
               <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
             }
-            renderItem={_renderItem}
+            // renderItem={_renderItem}
+            renderItem={_render}
           />
         )}
       </View>
 
+      <PlusBtn onPress={_createProjectsHandler} />
 
-     <PlusBtn onPress={_createProjectsHandler} />
+      {editModal.visible && (
+        <EditProject
+          item={editModal.item}
+          _getProjects={_getProjects}
+          onClose={() => setEditModal({visible: false, item: {}})}
+        />
+      )}
 
-     {
-      editModal.visible && <EditProject item={editModal.item} _getProjects={_getProjects} onClose={() => setEditModal({ visible: false, item: {}})} />
-     }
-
-     {
-      createProject && <CreateProject _getProjects={_getProjects}  onClose={() => setCreateProject(false)} />
-     }
+      {createProject && (
+        <CreateProject
+          _getProjects={_getProjects}
+          onClose={() => setCreateProject(false)}
+        />
+      )}
 
       {imageView.visible && (
         <ImageShower

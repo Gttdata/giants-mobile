@@ -1,13 +1,12 @@
 import {LogBox, StyleSheet, } from 'react-native';
-import React, {useEffect} from 'react';
+import React, {useEffect, useState} from 'react';
 import {Login} from './src/screens/login';
 import {useDispatch, useSelector} from 'react-redux';
 import MainTabs from './src/navigation_stacks/MainTabs';
 import DeviceInfo from 'react-native-device-info';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { login } from './src/redux/features/loginStateSlice';
-import { useState } from 'react';
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer,  } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import Splash from './Splash';
 import { setDrawerDetails, setToken } from './src/redux/features/userDataSlice';
@@ -32,6 +31,15 @@ import { Federation } from './src/screens/community/Federation';
 import { EditUnit, Units } from './src/screens/community/Units';
 import { CreateGroup, EditGroup, Groups } from './src/screens/community/groups';
 import { CreateMember, EditMember, Members } from './src/screens/community/members';
+import notifee, { EventType, AndroidStyle } from '@notifee/react-native';
+import UserManuals from './src/screens/manuals/UserManuals';
+import { imageNotification, textNotification } from './src/global/GlobalFunctions';
+import Notifications from './src/screens/notifications/Notifications';
+import { EventRegister } from 'react-native-event-listeners'
+import { Platform } from 'react-native';
+import { PermissionsAndroid } from 'react-native';
+import NavigationService from './src/utils/NavigationService';
+import UploadMinutes from './src/screens/meetings/UploadMinutes';
 // setToken
 const Stack = createNativeStackNavigator();
 
@@ -51,15 +59,79 @@ const App = () => {
   LogBox.ignoreAllLogs();
 
   useEffect(() => {
+
+  //   const listener = EventRegister.addEventListener('myCustomEvent', (data) => {
+  //     console.log('lister',data);
+  //     navigation.navigate('Notifications');
+  //     // this.setState({
+  //     //     data,
+  //     // })
+  // })
+
+  // if(Platform.OS == 'android'){
+  //   PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS).then((res) => {
+  //     console.log('res++++',res);
+  //     if(!!res && res == 'granted'){
+  //       // requestUserPermissions();
+  //       console.log('granted ?',res);
+  //     }
+  //   }).catch((e) => {
+  //     console.error('permissions error',e);
+  //   })
+  // }
+    
+
+    const unsubscribeNotifeeForegroundListener = notifee.onForegroundEvent(({ type, detail }) => {
+      console.log("notifee.onForegroundEvent",detail);
+      console.log("notifee.onForegroundEvent type",type);
+      switch (type) {
+        case EventType.DISMISSED:
+          console.log('User dismissed notification', detail.notification);
+          break;
+        case EventType.PRESS:
+          console.log('User pressed notification', detail.notification);
+          break;
+      }
+    });
+
+    
     const unsubscribe = messaging().onMessage(async remoteMessage => {
       // Alert.alert('A new FCM message arrived!', JSON.stringify(remoteMessage));
       console.log('\n\nforground notifications',remoteMessage);
-      console.log('forground notifications',remoteMessage);
-      console.log('forground notifications',remoteMessage);
-      console.log('forground notifications',remoteMessage);
+
+      // await AsyncStorage.setItem('isForeground', 'yes'); 
+
+      // let previousCount = await AsyncStorage.getItem('unreadNotiCount', e => {
+      //   console.log(' getItem unreadNotiCount callback', e);
+      // });
+      // let num = 0;
+      // if (previousCount) {
+      //   num = parseInt(previousCount);
+      //   num = num + 1;
+      // } else {
+      //   console.log('previousCount', previousCount);
+      // }
+  
+      // await AsyncStorage.setItem('unreadNotiCount', num + '', e => {
+      //   console.log('setItem in index.js unreadNotiCount callback', e);
+      // });
+  
+      // await AsyncStorage.setItem('fromNoti', 'yes');
+  
+      // console.log('badge count',num);
+      // EventRegister.emit('myCustomEventM5', num);
+  
+
+      if(remoteMessage.data.data2 == "T"){
+        await textNotification(remoteMessage);
+      }else if(remoteMessage.data.data2 == "I"){
+        await imageNotification(remoteMessage);
+      }
 
     });
     NotificationServices();
+
+
 
 
 
@@ -75,7 +147,7 @@ const App = () => {
 
 
       
-      // getSupportKeyCall();
+      // getSupportKeyCall(); 
 
       async function x() {
         const getData = async () => {
@@ -112,6 +184,14 @@ const App = () => {
         global.token = await getData1('token');
         global.userPassword = await getData1('userPassword');
         global.support_key = await getData1('support_key');
+        let homeID = await getData1('homeGroupID');
+        global.homeGroupID = parseInt(homeID);
+
+        let unitID = await getData1('homeUnitID');
+        global.homeUnitID = parseInt(unitID);
+
+        let fedID = await getData1('homeFederationID');
+        global.homeFederationID = parseInt(fedID);
         // global.roleName = await getData1('roleName');
         global.memberRole = await getData1('MEMBER_ROLE');
         if(await getData1('drawerDetails')){
@@ -137,7 +217,11 @@ const App = () => {
 
    
     // setLoader(false);
-    return unsubscribe;
+    return () => {
+      // EventRegister.removeEventListener(listener);
+      unsubscribe();
+      unsubscribeNotifeeForegroundListener();
+    };
 
   }, []);
 
@@ -208,7 +292,7 @@ const App = () => {
   }
 
   return (
-    <NavigationContainer>
+    <NavigationContainer ref={(ref) => NavigationService.setTopLevelNavigator(ref)}>
     <Stack.Navigator screenOptions={{headerShown: false,}}>
       {state1 == null ? (
         // No token found, user isn't signed in
@@ -237,6 +321,7 @@ const App = () => {
         <Stack.Screen name="AddMemberInGroupBOD" component={AddMemberInGroupBOD} />
         <Stack.Screen name="CreateMeet_Stack" component={CreateMeet} />
         <Stack.Screen name="EditMeet_Stack" component={EditMeet} />
+        <Stack.Screen name="UploadMinutes" component={UploadMinutes} />
         <Stack.Screen name="AnimationScreen" component={AnimationScreen} />
         {/* <Stack.Screen name="CreateEvent_Stack" component={CreateEvent} /> */}
         <Stack.Screen name="EditEvent_Stack" component={EditEvent} />
@@ -256,6 +341,8 @@ const App = () => {
       <Stack.Screen name="CommunityMember" component={Members} />
       <Stack.Screen name="CommunityCreateMember" component={CreateMember} />
       <Stack.Screen name="CommunityEditMember" component={EditMember} /> 
+      <Stack.Screen name="UserManuals" component={UserManuals} /> 
+      <Stack.Screen name="Notifications" component={Notifications} /> 
       {/* <Stack.Screen name="CommunityCreateMember" component={CreateMember}  /> */}
 
         </>

@@ -9,14 +9,14 @@ import {
   RefreshControl,
   Dimensions,
   TextInput,
-  Animated,
+  
 } from 'react-native';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import Header from '../../components/Header';
-import SubHeader from '../../components/SubHeader';
 import {
   APIKEY,
   APPLICATION_KEY,
+  BACKGROUND_COLOR,
   BASE_URL,
   BORDER_RADIUS,
   BOX_BORDER_COLOR,
@@ -28,7 +28,7 @@ import {
 import Feather from 'react-native-vector-icons/Feather';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import {apiCallPost} from '../../services/Services';
+import {apiCallPost, apiCallPut} from '../../services/Services';
 import moment from 'moment';
 import PostShimmering from '../../components/PostShimmering';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
@@ -43,19 +43,22 @@ import FullScreenLoader from '../../components/FullScreenLoader';
 import ImageShower from '../../components/ImageShower';
 import CreateMeet from './CreateMeet';
 import ViewAttendance from './ViewAttendance';
-import PlusBtn from '../../components/PlusBtn';
+import AnimatedPlusBtn from '../../components/AnimatedPlusBtn';
 import {toast} from '../../global/GlobalFunctions';
 import MeetFilter from './MeetFilter';
 import {ScrollView} from 'react-native';
 import {MathJaxSvg} from 'react-native-mathjax-html-to-svg';
 import {FlashList} from '@shopify/flash-list';
 import ReadText from '../../components/ReadText';
+import RenderItem from './RenderItem';
+import Animated, { Easing, Extrapolate, interpolate, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 const {width, height} = Dimensions.get('screen');
 // const PAGE_SIZE = 5;
 
 const Meetings = ({navigation}) => {
   const flatRef = useRef();
+  const scaleX = useSharedValue(1);
 
   const [date, setDate] = useState({
     fromDate: null,
@@ -131,6 +134,44 @@ const Meetings = ({navigation}) => {
       _getMeetings();
     }, []),
   );
+
+  const sty = useAnimatedStyle(() => {
+    let rotateX = interpolate(scaleX.value, [1, 1.4], [0, -205], {
+      Extrapolate: Extrapolate.CLAMP,
+    });
+    let right = interpolate(scaleX.value, [1, 1.4], [20, 40], {
+      Extrapolate: Extrapolate.CLAMP,
+    });
+
+    let bottom = interpolate(scaleX.value, [1, 1.4], [20, 40], {
+      Extrapolate: Extrapolate.CLAMP,
+    });
+    return {
+      right,
+      bottom,
+      transform: [
+        {scale: scaleX.value},
+        {rotate: `${rotateX}deg`},
+        // {translateX},
+        // {translateY},
+      ],
+    };
+  });
+
+  const animate = async () => {
+    scaleX.value = withTiming(
+      1.7,
+      {
+        duration: 700,
+        easing: Easing.bezier(0.25, 0.1, 0.25, 1),
+      },
+      e => {
+        runOnJS(_createMeetHandler)();
+        console.log('animation complete', e);
+        // scaleX.value = 1;
+      },
+    );
+  };
 
   const onRefresh = () => {
     // console.log("refreshing called");
@@ -223,6 +264,70 @@ const Meetings = ({navigation}) => {
 
     return arr;
   };
+
+  const deleteMeet = useCallback(async item => {
+    try {
+      let body = {
+        AGENDA: item.AGENDA,
+        ARCHIVE_FLAG: item.ARCHIVE_FLAG,
+        CLIENT_ID: 1,
+        CREATED_MODIFIED_DATE: item.CREATED_MODIFIED_DATE,
+        CREATOR_ID: item.CREATOR_ID,
+        CREATOR_NAME: item.CREATOR_NAME,
+        DATE: item.DATE,
+        DESCRIPTION1: item.DESCRIPTION1,
+        DESCRIPTION2: item.DESCRIPTION2,
+        DESCRIPTION3: item.DESCRIPTION3,
+        DESCRIPTION4: item.DESCRIPTION4,
+        DESCRIPTION5: item.DESCRIPTION5,
+        FEDERATION_ID: item.FEDERATION_ID,
+        FEDERATION_NAME: item.FEDERATION_NAME,
+        FEDERATION_SHORT_NAME: item.FEDERATION_SHORT_NAME,
+        FROM_TIME: item.FROM_TIME,
+        GROUP_ID: item.GROUP_ID,
+        GROUP_NAME: item.GROUP_NAME,
+        GROUP_SHORT_NAME: item.GROUP_SHORT_NAME,
+        ID: item.ID,
+        INVITEES: item.INVITEES,
+        IS_DELETED: true,
+        MEETING_ATTENDANCE: item.MEETING_ATTENDANCE,
+        MEETING_NUMBER: item.MEETING_NUMBER,
+        MEETING_SUB: item.MEETING_SUB,
+        MINUTES: item.MINUTES,
+        PDF1: item.PDF1,
+        PDF2: item.PDF2,
+        PHOTO1: item.PHOTO1,
+        PHOTO2: item.PHOTO2,
+        PHOTO3: item.PHOTO3,
+        PHOTO4: item.PHOTO4,
+        PHOTO5: item.PHOTO5,
+        READ_ONLY: item.READ_ONLY,
+        STATUS: item.STATUS,
+        TO_TIME: item.TO_TIME,
+        UNIT_ID: item.UNIT_ID,
+        UNIT_NAME: item.UNIT_NAME,
+        UNIT_SHORT_NAME: item.UNIT_SHORT_NAME,
+        VENUE: item.VENUE,
+        WEB_LATEST_NEWS_STATUS: item.WEB_MEETING_STATUS,
+        WEB_MEETING_STATUS: item.WEB_MEETING_STATUS,
+      };
+      let res = await apiCallPut('api/groupMeeting/update', body);
+      console.log('api/groupMeeting/update', res);
+      if (res.code == 200) {
+        toast('Meeting Deleted Successfully');
+
+        setMeetingsData(prev => {
+          let updatedList = prev.filter((elem, index) => {
+            return elem.ID != item.ID;
+          });
+
+          return updatedList;
+        });
+      }
+    } catch (error) {
+      console.error('Meeting Delete method', error);
+    }
+  }, []);
 
   const _getMeetings = useCallback(
     async (
@@ -346,7 +451,8 @@ const Meetings = ({navigation}) => {
             (selectedUnt?.length >= 1 ? selectedUnitsFilter : '') +
             (selectedFd?.length >= 1 ? selectedFedFilter : '') +
             (selectedVns?.length >= 1 ? selectedVenuesFilter : '') +
-            (date.toDate != null ? dateFilter : ''),
+            (date.toDate != null ? dateFilter : '') +
+            ` AND ((IS_DELETED=0 AND CREATOR_ID=${global.userID}) OR (IS_DELETED=0 AND STATUS='P'))`,
           pageIndex: 1,
           pageSize: PAGE_SIZE,
           sortKey: 'DATE',
@@ -484,7 +590,9 @@ const Meetings = ({navigation}) => {
           (selectedUnits.length >= 1 ? selectedUnitsFilter : '') +
           (selectedFed.length >= 1 ? selectedFedFilter : '') +
           (selectedVenues.length >= 1 ? selectedVenuesFilter : '') +
-          (date.toDate != null ? dateFilter : ''),
+          (date.toDate != null ? dateFilter : '') +
+          +(date.toDate != null ? dateFilter : '') +
+          ` AND ((IS_DELETED=0 AND CREATOR_ID=${global.userID}) OR (IS_DELETED=0 AND STATUS='P'))`,
         // filter: searchTextArray?.length == 0 ? '' : searchFilter + selectedGroups.length>=1 ? selectedGroupsFilter : '' ,
         pageIndex: pageIndex,
         pageSize: PAGE_SIZE,
@@ -655,6 +763,59 @@ const Meetings = ({navigation}) => {
               <MathJaxSvg fontSize={16} color="#000000" fontCache={true}>
                 {`<div>${item.MEETING_SUB}</div>`}
               </MathJaxSvg>
+              {/* 3 Dot code started */}
+              {GET_USER_REF?.current.ID == item.MEMBER_ID && (
+                <Entypo
+                  onPress={() => {
+                    setT3Dot(!t3Dot);
+                  }}
+                  name="dots-three-vertical"
+                  color={'#000'}
+                  size={20}
+                />
+              )}
+
+              {t3Dot && (
+                <View style={styles.t3Dotview}>
+                  {deleteLoader ? (
+                    <ActivityIndicator size={'small'} color="#1890ff" />
+                  ) : (
+                    <AntDesign
+                      onPress={async () => {
+                        try {
+                          setDeleteLoader(true);
+                          // await _deletePostHandler(item, item.ID);
+                        } catch (e) {
+                          console.error('dele err', e);
+                        } finally {
+                          setDeleteLoader(false);
+                          setT3Dot(false);
+                        }
+                      }}
+                      name="delete"
+                      size={28}
+                      color={'red'}
+                    />
+                  )}
+                  {item.MINUTES == '' && item.CREATOR_ID === global.userID ? (
+                    <Feather
+                      onPress={() => {
+                        navigation.navigate('EditMeet_Stack', {
+                          item,
+                          from: 'editMeet',
+                        });
+                      }}
+                      style={{alignSelf: 'center'}}
+                      name="edit"
+                      size={22}
+                      color="#707070"
+                    />
+                  ) : null}
+                </View>
+              )}
+
+              {/* 3 Dot code finished */}
+
               {item.MINUTES == '' && item.CREATOR_ID === global.userID ? (
                 <Feather
                   onPress={() => {
@@ -713,9 +874,6 @@ const Meetings = ({navigation}) => {
               style={{
                 paddingHorizontal: 10,
                 paddingVertical: 10,
-                // paddingBottom: 10,
-                // marginBottom: 10,
-                // backgroundColor: 'red'
               }}>
               {/* <Text style={styles.postText}>{item.AGENDA}</Text> */}
 
@@ -1181,9 +1339,27 @@ const Meetings = ({navigation}) => {
     [selectedVenues],
   );
 
+  const _render = useCallback(
+    ({item, index}) => {
+      return (
+        <RenderItem
+          item={item}
+          navigation={navigation}
+          imagePressHandler={imagePressHandler}
+          setAttendanceModal={setAttendanceModal}
+          setViewAttendance={setViewAttendance}
+          downloadViewFile={downloadViewFile}
+          attendanceModal={attendanceModal}
+          deleteMeet={deleteMeet}
+        />
+      );
+    },
+    [meetingsData],
+  );
+
   console.log('federeation selected', selectedFed);
   return (
-    <View style={{flex: 1, backgroundColor: '#FAFAFA'}}>
+    <View style={{flex: 1, backgroundColor: BACKGROUND_COLOR}}>
       <Header
         getOut={() => {
           navigation.navigate('Login');
@@ -1347,7 +1523,7 @@ const Meetings = ({navigation}) => {
           <PostShimmering />
         ) : (
           // <FlatList
-            <FlashList
+          <FlashList
             data={meetingsData}
             ref={flatRef}
             initialNumToRender={5}
@@ -1360,7 +1536,8 @@ const Meetings = ({navigation}) => {
             refreshControl={
               <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
             }
-            renderItem={_renderItem}
+            // renderItem={_renderItem}
+            renderItem={_render}
           />
         )}
       </View>
@@ -1381,8 +1558,28 @@ const Meetings = ({navigation}) => {
       ) : null} */}
 
       {global.memberRole != 'Member' ? (
-        <Animated.View style={{}}>
-          <PlusBtn onPress={_createMeetHandler} />
+        <Animated.View
+          style={[
+            {
+              zIndex: 270,
+              position: 'absolute',
+              bottom: 20,
+              right: 20,
+              justifyContent: 'center',
+              alignItems: 'center',
+              height: 60,
+              width: 60,
+              borderRadius: 30,
+              backgroundColor: SECONDARY_COLOR,
+              elevation: 10,
+              // shadowColor: '#52006A',
+              // shadowColor: '#03fc49'
+              // shadowColor: '#000',
+              shadowColor: '#FF7A7A',
+            },
+            sty,
+          ]}>
+          <AnimatedPlusBtn onPress={animate}  />
         </Animated.View>
       ) : null}
 
@@ -1397,6 +1594,7 @@ const Meetings = ({navigation}) => {
         <CreateMeet
           _getMeetings={_getMeetings}
           onClose={() => setCreateMeetingModal(false)}
+          scaleX={scaleX}
         />
       )}
 

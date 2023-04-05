@@ -54,6 +54,7 @@ const EditCircular = ({navigation, route}) => {
   console.log('reoutee', route.params);
 
   const leftIDRef = useRef(null);
+  const maxTry = useRef(0);
 
   const [topLeftLetterHeadID, setTopLeftLetterHeadID] = useState(null);
   const [rejectByModal, setRejectByModal] = useState(false);
@@ -106,8 +107,20 @@ const EditCircular = ({navigation, route}) => {
   const [user, setUser] = useState({});
   const [uploadStatusPre, setUploadStatusPre] = useState('');
 
+  const [image, setImage] = useState(null);
+  const [defaultImage, setDefaultImage] = useState(' ');
+  console.log('\n\n\n\n\nimage', image);
+
   useEffect(() => {
     leftIDRef.current = route.params.item.LETTER_HEAD_ID;
+
+    if (
+      route.params.item &&
+      route.params.item.ATTACHED_PDF3 != null &&
+      route.params.item.ATTACHED_PDF3 != ' '
+    ) {
+      setDefaultImage(route.params.item.ATTACHED_PDF3);
+    }
 
     if (route.params.item.SIGNING_AUTHORITY2 == global.userID) {
       setSigningAuthority2Button(true);
@@ -214,7 +227,7 @@ const EditCircular = ({navigation, route}) => {
           selectedCircularValue: route.params.item.CIRCULAR_TYPE_ID,
           selectedCircularNameValue: route.params.item.CIRCULAR_TYPE_NAME,
           pdf1: route.params.item.ATTACHED_PDF1,
-          pdf2: route.params.item.ATTACHED_PDF2
+          pdf2: route.params.item.ATTACHED_PDF2,
         });
       }
     } catch (error) {
@@ -261,6 +274,20 @@ const EditCircular = ({navigation, route}) => {
       letterHeadID = selectedDropdownValue.signAuth3;
     }
 
+    let imageName = '';
+    try {
+      if (image != '') {
+        let imgRes = await imageUpload(image);
+        if (imgRes) {
+          imageName = imgRes;
+        } else {
+          return;
+        }
+      }
+    } catch (error) {
+      console.error('image upload error in publish handler', error);
+    }
+
     // if(signingAuthority.auth1 == true && )
     setShowUpdateBtn(true);
     try {
@@ -271,6 +298,7 @@ const EditCircular = ({navigation, route}) => {
         ATTACHMENT: '',
         ATTACHED_PDF1: formData.pdf1,
         ATTACHED_PDF2: formData.pdf2,
+        ATTACHED_PDF3: imageName != '' ? imageName : defaultImage,
         CIRCULAR_NO: route.params.item.CIRCULAR_NO, //
         CIRCULAR_TYPE_ID: formData.selectedCircularValue,
         CIRCULAR_TYPE_NAME: route.params.item.CIRCULAR_TYPE_NAME, //
@@ -362,14 +390,13 @@ const EditCircular = ({navigation, route}) => {
         body['SIGN_AUTHORITY_NAME3'] = null;
         body['SIGN_AUTHORITY_SIGN3'] = null;
         body['SUBMITTED_TO_SIGNING_AUTHORITY3'] = 0;
-      }else {
+      } else {
         body['SIGNING_AUTHORITY2'] = null;
         body['SIGNING_AUTHORITY2_REMARK'] = '';
         body['SIGNING_AUTHORITY2_STATUS'] = 'NA';
         body['SIGN_AUTHORITY_NAME2'] = null;
         body['SIGN_AUTHORITY_SIGN2'] = null;
         body['SUBMITTED_TO_SIGNING_AUTHORITY2'] = 0;
-
 
         body['SIGNING_AUTHORITY3'] = null;
         body['SIGNING_AUTHORITY3_REMARK'] = '';
@@ -396,7 +423,7 @@ const EditCircular = ({navigation, route}) => {
     }
   };
 
-  const submitToSigningAuthority2 = async () => { 
+  const submitToSigningAuthority2 = async () => {
     console.log('submitToSigningAuthority2 called');
 
     if (formData.selectedCircularValue == '') {
@@ -408,14 +435,14 @@ const EditCircular = ({navigation, route}) => {
     } else if (description == '') {
       toast('Please Enter Discription');
       return;
-    } 
+    }
     // else if (selectedDropdownValue.signAuth1 == null) {
     //   toast('Please Signing Authority 1');
     //   return;
     // } else if (selectedDropdownValue.signAuth2 == null) {
     //   toast('Please Signing Authority 2');
     //   return;
-    // } 
+    // }
     // else if (selectedDropdownValue.signAuth3 == null) {
     //   toast('Please Signing Authority 3');
     //   return;
@@ -445,6 +472,20 @@ const EditCircular = ({navigation, route}) => {
       letterHeadID = selectedDropdownValue.signAuth3;
     }
 
+    let imageName = '';
+    try {
+      if (image != '') {
+        let imgRes = await imageUpload(image);
+        if (imgRes) {
+          imageName = imgRes;
+        } else {
+          return;
+        }
+      }
+    } catch (error) {
+      console.error('image upload error in publish handler', error);
+    }
+
     // if(signingAuthority.auth1 == true && )
     setShowUpdateBtn(false);
     try {
@@ -454,12 +495,13 @@ const EditCircular = ({navigation, route}) => {
         ATTACHMENT: '',
         ATTACHED_PDF1: formData.pdf1,
         ATTACHED_PDF2: formData.pdf2,
+        ATTACHED_PDF3: imageName != '' ? imageName : defaultImage,
         CIRCULAR_NO: route.params.item.CIRCULAR_NO, //
         CIRCULAR_TYPE_ID: formData.selectedCircularValue,
         CIRCULAR_TYPE_NAME: formData.selectedCircularNameValue, //
         CLIENT_ID: 1,
         CREATER_ID: route.params.item.CREATER_ID,
-        CREATOR_NAME: route.params.item.CREATOR_NAME,////////
+        CREATOR_NAME: route.params.item.CREATOR_NAME, ////////
         CREATOR_PROFILE_IMAGE: route.params.item.CREATOR_PROFILE_IMAGE,
         DATE: moment(formData.date).format('YYYY-MM-DD'),
         DESCRIPTION: description,
@@ -480,21 +522,21 @@ const EditCircular = ({navigation, route}) => {
         ROLE_ID: route.params.item.ROLE_ID,
         SIGNING_AUTHORITY1: selectedDropdownValue.signAuth1,
         SIGNING_AUTHORITY2: selectedDropdownValue.signAuth2,
-        SIGNING_AUTHORITY2_REMARK: "",     //new
-        SIGNING_AUTHORITY2_STATUS: "NA",   //new
+        SIGNING_AUTHORITY2_REMARK: '', //new
+        SIGNING_AUTHORITY2_STATUS: 'NA', //new
         SIGNING_AUTHORITY3: selectedDropdownValue.signAuth3,
-        SIGNING_AUTHORITY3_REMARK: "",      //new
-        SIGNING_AUTHORITY3_STATUS: "NA",    //new
+        SIGNING_AUTHORITY3_REMARK: '', //new
+        SIGNING_AUTHORITY3_STATUS: 'NA', //new
         SIGN_AUTORITY_NAME1: selectedDropdownValue.signAuth1Name,
         SIGN_AUTHORITY_NAME2: selectedDropdownValue.signAuth2Name,
         SIGN_AUTHORITY_NAME3: selectedDropdownValue.signAuth3Name,
         SIGN_AUTHORITY_SIGN1: route.params.item.SIGN_AUTHORITY_SIGN1,
         SIGN_AUTHORITY_SIGN2: selectedDropdownValue.signAuth2Signature,
         SIGN_AUTHORITY_SIGN3: selectedDropdownValue.signAuth3Signature,
-        STATUS: 'D',           //'D' for Draft
+        STATUS: 'D', //'D' for Draft
         SUBJECT: formData.subject,
-        SUBMITTED_TO_SIGNING_AUTHORITY2: true,  //new   make is true when submitted to sigining authority2 clicked
-        SUBMITTED_TO_SIGNING_AUTHORITY3: 0,  //new
+        SUBMITTED_TO_SIGNING_AUTHORITY2: true, //new   make is true when submitted to sigining authority2 clicked
+        SUBMITTED_TO_SIGNING_AUTHORITY3: 0, //new
         UNIT_ID: route.params.item.UNIT_ID,
         UNIT_NAME: route.params.item.UNIT_NAME,
         UNIT_SHORT_NAME: route.params.item.UNIT_SHORT_NAME,
@@ -504,7 +546,7 @@ const EditCircular = ({navigation, route}) => {
       console.log('submitToSigningAuthority2 form data', body);
       console.log('submitToSigningAuthority2 form data', body);
       console.log('submitToSigningAuthority2 form data', body);
-      // return;
+      return;
 
       let res = await apiCallPut('api/circular/update', body);
       console.log('submitToSigningAuthority2 circular res', res);
@@ -518,11 +560,11 @@ const EditCircular = ({navigation, route}) => {
         toast(res.message);
       }
     } catch (error) {
-      console.error("submitToSigningAuthority2 method error",error);
+      console.error('submitToSigningAuthority2 method error', error);
     } finally {
       setShowUpdateBtn(true);
     }
-  }
+  };
 
   const saveAsDraftHandler = async () => {
     console.log('_updateCircularHandler');
@@ -538,7 +580,7 @@ const EditCircular = ({navigation, route}) => {
     } else if (selectedDropdownValue.signAuth1 == null) {
       toast('Please Signing Authority 1');
       return;
-    } 
+    }
     // else if (selectedDropdownValue.signAuth2 == null) {
     //   toast('Please Signing Authority 2');
     //   return;
@@ -572,6 +614,20 @@ const EditCircular = ({navigation, route}) => {
       letterHeadID = selectedDropdownValue.signAuth3;
     }
 
+    let imageName = '';
+    try {
+      if (image != '') {
+        let imgRes = await imageUpload(image);
+        if (imgRes) {
+          imageName = imgRes;
+        } else {
+          return;
+        }
+      }
+    } catch (error) {
+      console.error('image upload error in publish handler', error);
+    }
+
     // if(signingAuthority.auth1 == true && )
     setShowUpdateBtn(false);
     try {
@@ -582,6 +638,7 @@ const EditCircular = ({navigation, route}) => {
         ATTACHMENT: '',
         ATTACHED_PDF1: formData.pdf1,
         ATTACHED_PDF2: formData.pdf2,
+        ATTACHED_PDF3: imageName != '' ? imageName : defaultImage,
         CIRCULAR_NO: route.params.item.CIRCULAR_NO, //
         CIRCULAR_TYPE_ID: formData.selectedCircularValue,
         CIRCULAR_TYPE_NAME: route.params.item.CIRCULAR_TYPE_NAME, //
@@ -606,11 +663,11 @@ const EditCircular = ({navigation, route}) => {
         ROLE_ID: route.params.item.ROLE_ID,
         SIGNING_AUTHORITY1: selectedDropdownValue.signAuth1,
         SIGNING_AUTHORITY2: selectedDropdownValue.signAuth2,
-        SIGNING_AUTHORITY2_REMARK: "",
-        SIGNING_AUTHORITY2_STATUS: "NA",
+        SIGNING_AUTHORITY2_REMARK: '',
+        SIGNING_AUTHORITY2_STATUS: 'NA',
         SIGNING_AUTHORITY3: selectedDropdownValue.signAuth3,
-        SIGNING_AUTHORITY3_REMARK: "",
-        SIGNING_AUTHORITY3_STATUS: "NA",
+        SIGNING_AUTHORITY3_REMARK: '',
+        SIGNING_AUTHORITY3_STATUS: 'NA',
         SIGN_AUTORITY_NAME1: route.params.item.SIGN_AUTORITY_NAME1, //
         SIGN_AUTHORITY_NAME2: route.params.item.SIGN_AUTHORITY_NAME2, //
         SIGN_AUTHORITY_NAME3: route.params.item.SIGN_AUTHORITY_NAME3, //
@@ -639,7 +696,6 @@ const EditCircular = ({navigation, route}) => {
       if (res.code === 200) {
         toast(res.message);
         navigation.goBack();
-
       } else {
         toast('Something Went Wrong');
       }
@@ -692,14 +748,16 @@ const EditCircular = ({navigation, route}) => {
       let body = {
         APPROVAL_DATETIME: moment(formData.date).format('YYYY-MM-DD'),
         APPROVER_ID: global.userID,
-        ARCHIVE_FLAG: route.params.item.ARCHIVE_FLAG, //
+        // ARCHIVE_FLAG: route.params.item.ARCHIVE_FLAG,
         ATTACHMENT: '',
         ATTACHED_PDF1: formData.pdf1,
         ATTACHED_PDF2: formData.pdf2,
+        ATTACHED_PDF3: defaultImage,
         CIRCULAR_NO: route.params.item.CIRCULAR_NO, //
         CIRCULAR_TYPE_ID: formData.selectedCircularValue,
         CIRCULAR_TYPE_NAME: formData.selectedCircularNameValue, //
         CLIENT_ID: 1,
+        CREATER_FEDERATION_ID: route.params.item.CREATER_FEDERATION_ID, //new addedd
         CREATED_MODIFIED_DATE: route.params.item.CREATED_MODIFIED_DATE, // latest date when editing
         CREATER_ID: route.params.item.CREATER_ID,
         CREATOR_NAME: route.params.item.CREATOR_NAME, //
@@ -716,7 +774,7 @@ const EditCircular = ({navigation, route}) => {
         LETTER_HEAD: letterHead,
         LETTER_HEAD_ID: letterHeadID,
         MEMBER_ROLE: route.params.item.MEMBER_ROLE, //
-        READ_ONLY: route.params.item.READ_ONLY, //
+        // READ_ONLY: route.params.item.READ_ONLY,
         REMARK: '',
         ROLE_ID: route.params.item.ROLE_ID,
         SIGNING_AUTHORITY1: selectedDropdownValue.signAuth1,
@@ -813,6 +871,7 @@ const EditCircular = ({navigation, route}) => {
         ATTACHMENT: '',
         ATTACHED_PDF1: formData.pdf1,
         ATTACHED_PDF2: formData.pdf2,
+        ATTACHED_PDF3: defaultImage,
         CIRCULAR_NO: route.params.item.CIRCULAR_NO, //
         CIRCULAR_TYPE_ID: formData.selectedCircularValue,
         CIRCULAR_TYPE_NAME: route.params.item.CIRCULAR_TYPE_NAME, //
@@ -927,14 +986,16 @@ const EditCircular = ({navigation, route}) => {
       let body = {
         APPROVAL_DATETIME: moment(formData.date).format('YYYY-MM-DD'),
         APPROVER_ID: global.userID,
-        ARCHIVE_FLAG: route.params.item.ARCHIVE_FLAG, //
+        // ARCHIVE_FLAG: route.params.item.ARCHIVE_FLAG,
         ATTACHMENT: '',
         ATTACHED_PDF1: formData.pdf1,
         ATTACHED_PDF2: formData.pdf2,
+        ATTACHED_PDF3: defaultImage,
         CIRCULAR_NO: route.params.item.CIRCULAR_NO, //
         CIRCULAR_TYPE_ID: formData.selectedCircularValue,
         CIRCULAR_TYPE_NAME: formData.selectedCircularNameValue, //
         CLIENT_ID: 1,
+        CREATER_FEDERATION_ID: route.params.item.CREATER_FEDERATION_ID, //checking
         CREATED_MODIFIED_DATE: moment(new Date()).format('YYYY-MM-DD HH:mm:SS'), // latest date when editing
         CREATER_ID: route.params.item.CREATER_ID,
         CREATOR_NAME: route.params.item.CREATOR_NAME, //
@@ -951,7 +1012,7 @@ const EditCircular = ({navigation, route}) => {
         LETTER_HEAD: letterHead,
         LETTER_HEAD_ID: letterHeadID,
         MEMBER_ROLE: route.params.item.MEMBER_ROLE, //
-        READ_ONLY: route.params.item.READ_ONLY, //
+        // READ_ONLY: route.params.item.READ_ONLY,
         REMARK: '',
         ROLE_ID: route.params.item.ROLE_ID,
         SIGNING_AUTHORITY1: selectedDropdownValue.signAuth1,
@@ -975,18 +1036,32 @@ const EditCircular = ({navigation, route}) => {
         // PDF1: '',
 
         SUBJECT: formData.subject,
+
+        SUBMITTED_TO_SIGNING_AUTHORITY2:
+          route.params.item.SUBMITTED_TO_SIGNING_AUTHORITY2,
+        SUBMITTED_TO_SIGNING_AUTHORITY3:
+          route.params.item.SUBMITTED_TO_SIGNING_AUTHORITY3,
+
         UNIT_ID: route.params.item.UNIT_ID, //
         UNIT_NAME: route.params.item.UNIT_NAME, //
         UNIT_SHORT_NAME: route.params.item.UNIT_SHORT_NAME, //
         UPLOAD_STATUS: uploadStatus,
       };
 
-      if (route.params.item.SIGNING_AUTHORITY3 != null) {
-        body['SUBMITTED_TO_SIGNING_AUTHORITY2'] = 1;
-        body['SUBMITTED_TO_SIGNING_AUTHORITY3'] = true;
-      }
+      //extra added CREATER_FEDERATION_ID
 
+      // if (route.params.item.SIGNING_AUTHORITY3 != null) {
+      //   body['SUBMITTED_TO_SIGNING_AUTHORITY2'] = 1;
+      //   body['SUBMITTED_TO_SIGNING_AUTHORITY3'] = true;
+      // }
+      let body2 = {
+        SUBMITTED_TO_SIGNING_AUTHORITY2:
+          route.params.item.SUBMITTED_TO_SIGNING_AUTHORITY2,
+        SUBMITTED_TO_SIGNING_AUTHORITY3:
+          route.params.item.SUBMITTED_TO_SIGNING_AUTHORITY3,
+      };
       console.log('\n\n\n\n approveBySigningAuthority2 form data', body);
+      console.log('text1', body2);
       // return;
 
       let res = await apiCallPut('api/circular/update', body);
@@ -1057,14 +1132,16 @@ const EditCircular = ({navigation, route}) => {
       let body = {
         APPROVAL_DATETIME: route.params.item.APPROVAL_DATETIME,
         APPROVER_ID: global.userID,
-        ARCHIVE_FLAG: route.params.item.ARCHIVE_FLAG, //
+        //  ARCHIVE_FLAG: route.params.item.ARCHIVE_FLAG,
         ATTACHMENT: '',
         ATTACHED_PDF1: formData.pdf1,
         ATTACHED_PDF2: formData.pdf2,
+        ATTACHED_PDF3: defaultImage,
         CIRCULAR_NO: route.params.item.CIRCULAR_NO, //
         CIRCULAR_TYPE_ID: formData.selectedCircularValue,
         CIRCULAR_TYPE_NAME: route.params.item.CIRCULAR_TYPE_NAME, //
         CLIENT_ID: 1,
+        CREATER_FEDERATION_ID: route.params.item.CREATER_FEDERATION_ID, //checking
         CREATED_MODIFIED_DATE: moment(new Date()).format('YYYY-MM-DD HH:mm:SS'), // latest date when editing
         CREATER_ID: route.params.item.CREATER_ID,
         CREATOR_NAME: route.params.item.CREATOR_NAME, //
@@ -1081,7 +1158,7 @@ const EditCircular = ({navigation, route}) => {
         LETTER_HEAD: letterHead,
         LETTER_HEAD_ID: letterHeadID,
         MEMBER_ROLE: route.params.item.MEMBER_ROLE, //
-        READ_ONLY: route.params.item.READ_ONLY, //
+        //READ_ONLY: route.params.item.READ_ONLY,
         REMARK: '',
         ROLE_ID: route.params.item.ROLE_ID,
         SIGNING_AUTHORITY1: selectedDropdownValue.signAuth1,
@@ -1131,6 +1208,39 @@ const EditCircular = ({navigation, route}) => {
     }
   };
 
+  const imageUpload = async image => {
+    try {
+      setLoader(true);
+
+      console.log('imageUpload result called');
+      console.log('data', image);
+      let photoRes = await apiUploadPdfAndImage('upload/circularPdf', image);
+      console.log('photoRes', photoRes);
+      console.log('execution comming here ?');
+      if (photoRes.code === 200) {
+        maxTry.current = 0;
+        console.log('photoRes', photoRes);
+        return photoRes.name;
+      } else {
+        // return null;
+        throw 'Custom error throw';
+      }
+    } catch (err) {
+      console.error('error in imageUpload ', err);
+      maxTry.current = maxTry.current + 1;
+
+      if (maxTry.current <= 3) {
+        imageUpload(image);
+      }
+
+      if (maxTry.current >= 4) {
+        toast('Not Able to Select Image Successfully Try Again');
+      }
+    } finally {
+      setLoader(false);
+    }
+  };
+
   const _photoSelector = async image => {
     try {
       setLoader(true);
@@ -1167,7 +1277,7 @@ const EditCircular = ({navigation, route}) => {
     }
   };
 
-  const newPhotoSelector = async () => {
+  const newPhotoSelector = async type => {
     Alert.alert('Image', 'Do you want take photo or pick from gallery', [
       {
         text: 'Cancel',
@@ -1184,7 +1294,12 @@ const EditCircular = ({navigation, route}) => {
             // cropping: true
           }).then(async image => {
             console.log('gallery', image);
-            await _photoSelector(image);
+
+            if (type == 'image') {
+              setImage(image);
+            } else {
+              await _photoSelector(image);
+            }
           });
         },
       },
@@ -1198,7 +1313,11 @@ const EditCircular = ({navigation, route}) => {
             // cropping: true,
           }).then(async image => {
             console.log('\n\n\n\nimage from camera', image);
-            await _photoSelector(image);
+            if (type == 'image') {
+              setImage(image);
+            } else {
+              await _photoSelector(image);
+            }
           });
         },
       },
@@ -1259,17 +1378,22 @@ const EditCircular = ({navigation, route}) => {
     newPhotoSelector();
   };
 
-
   // route.params.item.SIGNING_AUTHORITY2_STATUS == "NA" && signingAuthority2Button == false && signingAuthority3Button == false
 
   // console.log('route.params.item.SIGNING_AUTHORITY2_STATUS',route.params.item.SIGNING_AUTHORITY2_STATUS == "NA")
-  console.log('route.params.item.SIGNING_AUTHORITY2',route.params.item.SIGNING_AUTHORITY2);
-  console.log('route.params.item.SIGNING_AUTHORITY2 != null',route.params.item.SIGNING_AUTHORITY2 != null);
+  console.log(
+    'route.params.item.SIGNING_AUTHORITY2',
+    route.params.item.SIGNING_AUTHORITY2,
+  );
+  console.log(
+    'route.params.item.SIGNING_AUTHORITY2 != null',
+    route.params.item.SIGNING_AUTHORITY2 != null,
+  );
   return (
     <View style={{flex: 1, backgroundColor: '#FAFAFA'}}>
       <Header2 onBack={onBack} title={'Update Circular'} />
 
-      {loader && <FullScreenLoader/>}
+      {loader && <FullScreenLoader />}
 
       {rejectByModal && (
         <RejectByModal
@@ -1370,7 +1494,11 @@ const EditCircular = ({navigation, route}) => {
               onChange={item => {
                 // setValue(item.value);
                 console.log('hello', item.ID);
-                setFormData({...formData, selectedCircularValue: item.ID, selectedCircularNameValue: item.NAME});
+                setFormData({
+                  ...formData,
+                  selectedCircularValue: item.ID,
+                  selectedCircularNameValue: item.NAME,
+                });
               }}
             />
             {circularListLoader && (
@@ -1521,12 +1649,12 @@ const EditCircular = ({navigation, route}) => {
               ]}
               autoScroll={false}
               disable={() => {
-                if(signingAuthority2Button || signingAuthority3Button){
-                  return false
-                }else {
-                  return signListLoader
+                if (signingAuthority2Button || signingAuthority3Button) {
+                  return false;
+                } else {
+                  return signListLoader;
                 }
-                } }
+              }}
               placeholderStyle={styles.placeholderStyle}
               selectedTextStyle={styles.selectedTextStyle}
               inputSearchStyle={styles.inputSearchStyle}
@@ -1545,7 +1673,7 @@ const EditCircular = ({navigation, route}) => {
                 setSelectedDropdownValue({
                   ...selectedDropdownValue,
                   signAuth1: item.ID,
-                  signAuth1Name: item.NAME
+                  signAuth1Name: item.NAME,
                 });
                 global.userID == selectedDropdownValue.signAuth1
                   ? setUploadStatusPre('S1')
@@ -1641,27 +1769,32 @@ const EditCircular = ({navigation, route}) => {
               autoScroll={false}
               // disable={false}  //false means allow dropdown
               // disable={true}   //true means disable dropdown
-              disable={(route.params.item.SIGNING_AUTHORITY2_STATUS == "NA" && signingAuthority2Button == false && signingAuthority3Button == false) ? false : true}
-            //   disable={ () => {
-            //     if(route.params.item.SIGNING_AUTHORITY2_STATUS == "NA" && signingAuthority2Button == false && signingAuthority3Button == false){
-            //       console.log("\n\n\n\nconditionnnnn sssss");
-            //       console.log("conditionnnnn sssss");
-            //       console.log("conditionnnnn sssss");
-            //       console.log("conditionnnnn sssss");
-            //       console.log("conditionnnnn sssss");
-            //       console.log("conditionnnnn sssss");
-            //       console.log("conditionnnnn sssss");
-            //       return false
-            //     }
+              disable={
+                route.params.item.SIGNING_AUTHORITY2_STATUS == 'NA' &&
+                signingAuthority2Button == false &&
+                signingAuthority3Button == false
+                  ? false
+                  : true
+              }
+              //   disable={ () => {
+              //     if(route.params.item.SIGNING_AUTHORITY2_STATUS == "NA" && signingAuthority2Button == false && signingAuthority3Button == false){
+              //       console.log("\n\n\n\nconditionnnnn sssss");
+              //       console.log("conditionnnnn sssss");
+              //       console.log("conditionnnnn sssss");
+              //       console.log("conditionnnnn sssss");
+              //       console.log("conditionnnnn sssss");
+              //       console.log("conditionnnnn sssss");
+              //       console.log("conditionnnnn sssss");
+              //       return false
+              //     }
 
-
-            //     if(signingAuthority2Button || signingAuthority3Button){
-            //       return true
-            //     }else {
-            //       return signListLoader
-            //     }
-            //     } 
-            //  }
+              //     if(signingAuthority2Button || signingAuthority3Button){
+              //       return true
+              //     }else {
+              //       return signListLoader
+              //     }
+              //     }
+              //  }
               placeholderStyle={styles.placeholderStyle}
               selectedTextStyle={styles.selectedTextStyle}
               inputSearchStyle={styles.inputSearchStyle}
@@ -1685,7 +1818,7 @@ const EditCircular = ({navigation, route}) => {
                   ...selectedDropdownValue,
                   signAuth2: item.ID,
                   signAuth2Name: item.NAME,
-                  signAuth2Signature: item.SIGNATURE
+                  signAuth2Signature: item.SIGNATURE,
                 });
 
                 signingAuthority.auth2 == true
@@ -1777,16 +1910,20 @@ const EditCircular = ({navigation, route}) => {
               }}
               autoScroll={false}
               disable={() => {
-                if(route.params.item.SIGNING_AUTHORITY2_STATUS == "NA" && signingAuthority2Button == false && signingAuthority3Button == false){
-                  return signListLoader
+                if (
+                  route.params.item.SIGNING_AUTHORITY2_STATUS == 'NA' &&
+                  signingAuthority2Button == false &&
+                  signingAuthority3Button == false
+                ) {
+                  return signListLoader;
                 }
 
-                if(signingAuthority2Button || signingAuthority3Button){
-                  return false
-                }else {
-                  return signListLoader
+                if (signingAuthority2Button || signingAuthority3Button) {
+                  return false;
+                } else {
+                  return signListLoader;
                 }
-                } }
+              }}
               placeholderStyle={styles.placeholderStyle}
               selectedTextStyle={styles.selectedTextStyle}
               inputSearchStyle={styles.inputSearchStyle}
@@ -1806,7 +1943,7 @@ const EditCircular = ({navigation, route}) => {
                   ...selectedDropdownValue,
                   signAuth3: item.ID,
                   signAuth3Name: item.NAME,
-                  signAuth3Signature: item.SIGNATURE
+                  signAuth3Signature: item.SIGNATURE,
                 });
 
                 signingAuthority.auth3 == true
@@ -1880,77 +2017,164 @@ const EditCircular = ({navigation, route}) => {
 
         <Spacer />
 
-<View>
-  <Text style={styles.textLableStyle}>PDF 1</Text>
+        <View>
+          <Text style={styles.textLableStyle}>PDF 1</Text>
 
-  <View style={{flexDirection: 'row'}}>
-    <TouchableOpacity
-      onPress={() => {
-        _pdfSelector(1);
-      }}
-      style={{
-        padding: 10,
-        backgroundColor: PRIMARY_COLOR,
-        borderRadius: BORDER_RADIUS,
-      }}>
-      <Text style={{fontFamily: 'Poppins-Regular', color: '#FFF'}}>
-        Choose File
-      </Text>
-    </TouchableOpacity>
-  </View>
+          <View style={{flexDirection: 'row'}}>
+            <TouchableOpacity
+              onPress={() => {
+                _pdfSelector(1);
+              }}
+              style={{
+                padding: 10,
+                backgroundColor: PRIMARY_COLOR,
+                borderRadius: BORDER_RADIUS,
+              }}>
+              <Text style={{fontFamily: 'Poppins-Regular', color: '#FFF'}}>
+                Choose File
+              </Text>
+            </TouchableOpacity>
+          </View>
 
-  {formData.pdf1 != '' && (
-    <View
-      style={{flexDirection: 'row', justifyContent: 'space-between'}}>
-      <Text>{formData.pdf1}</Text>
-      <AntDesign
-        onPress={() => {
-          setFormData({...formData, pdf1: ''});
-        }}
-        name="delete"
-        color={'red'}
-        size={20}
-      />
-    </View>
-  )}
-</View>
+          {formData.pdf1 != '' && (
+            <View
+              style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+              <Text>{formData.pdf1}</Text>
+              <AntDesign
+                onPress={() => {
+                  setFormData({...formData, pdf1: ''});
+                }}
+                name="delete"
+                color={'red'}
+                size={20}
+              />
+            </View>
+          )}
+        </View>
 
-<Spacer />
+        <Spacer />
 
-<View>
-  <Text style={styles.textLableStyle}>PDF 2</Text>
+        <View>
+          <Text style={styles.textLableStyle}>PDF 2</Text>
 
-  <View style={{flexDirection: 'row'}}>
-    <TouchableOpacity
-      onPress={() => {
-        _pdfSelector(2);
-      }}
-      style={{
-        padding: 10,
-        backgroundColor: PRIMARY_COLOR,
-        borderRadius: BORDER_RADIUS,
-      }}>
-      <Text style={{fontFamily: 'Poppins-Regular', color: '#FFF'}}>
-        Choose File
-      </Text>
-    </TouchableOpacity>
-  </View>
+          <View style={{flexDirection: 'row'}}>
+            <TouchableOpacity
+              onPress={() => {
+                _pdfSelector(2);
+              }}
+              style={{
+                padding: 10,
+                backgroundColor: PRIMARY_COLOR,
+                borderRadius: BORDER_RADIUS,
+              }}>
+              <Text style={{fontFamily: 'Poppins-Regular', color: '#FFF'}}>
+                Choose File
+              </Text>
+            </TouchableOpacity>
+          </View>
 
-  {formData.pdf2 != '' && (
-    <View
-      style={{flexDirection: 'row', justifyContent: 'space-between'}}>
-      <Text>{formData.pdf2}</Text>
-      <AntDesign
-        onPress={() => {
-          setFormData({...formData, pdf2: ''});
-        }}
-        name="delete"
-        color={'red'}
-        size={20}
-      />
-    </View>
-  )}
-</View>
+          {formData.pdf2 != '' && (
+            <View
+              style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+              <Text>{formData.pdf2}</Text>
+              <AntDesign
+                onPress={() => {
+                  setFormData({...formData, pdf2: ''});
+                }}
+                name="delete"
+                color={'red'}
+                size={20}
+              />
+            </View>
+          )}
+        </View>
+
+        <Spacer />
+
+        {route.params.item.SIGNING_AUTHORITY1 == global.userID ? (
+          <View>
+            <Text style={styles.textLableStyle}>Image 1</Text>
+
+            <View style={{flexDirection: 'row'}}>
+              <TouchableOpacity
+                onPress={() => {
+                  newPhotoSelector('image');
+                  // _pdfSelector(1);
+                }}
+                style={{
+                  padding: 10,
+                  backgroundColor: PRIMARY_COLOR,
+                  borderRadius: BORDER_RADIUS,
+                }}>
+                <Text style={{fontFamily: 'Poppins-Regular', color: '#FFF'}}>
+                  Choose File
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            {defaultImage && defaultImage != ' ' ? (
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  marginTop: 7,
+                }}>
+                <Text
+                  style={{
+                    fontFamily: 'Poppins-Regular',
+                    color: SECONDARY_TEXT_COLOR,
+                    fontSize: 12,
+                  }}>
+                  {defaultImage}
+                </Text>
+                <AntDesign
+                  onPress={() => {
+                    setDefaultImage(' ');
+                  }}
+                  name="delete"
+                  color={'red'}
+                  size={20}
+                />
+              </View>
+            ) : null}
+
+            {image && image != null && image.path != '' && (
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  position: 'relative',
+                  zIndex: 1,
+                }}>
+                <Image
+                  source={{uri: image.path}}
+                  style={{width: '100%', height: deviceHeight * 0.3, zIndex: 1}}
+                  resizeMode="contain"
+                />
+                <AntDesign
+                  onPress={() => {
+                    setImage(null);
+                  }}
+                  name="closecircleo"
+                  color={'#000'}
+                  size={36}
+                  style={{
+                    position: 'absolute',
+                    top: 20,
+                    right: 20,
+                    backgroundColor: '#aba4a4',
+                    zIndex: 4,
+                    borderRadius: 8,
+                    padding: 6,
+                  }}
+                />
+              </View>
+            )}
+          </View>
+        ) : null}
+
+        <View style={{height: 200, width: '100%'}} />
       </ScrollView>
 
       {signingAuthority2Button == false && signingAuthority3Button == false && (
@@ -1980,74 +2204,77 @@ const EditCircular = ({navigation, route}) => {
         </View>
       )}
 
-      {signingAuthority2Button == false && signingAuthority3Button == false && route.params.item.SIGNING_AUTHORITY2 != null  &&  (route.params.item.SUBMITTED_TO_SIGNING_AUTHORITY2 != 1 || route.params.item.SUBMITTED_TO_SIGNING_AUTHORITY2 != true  ) && 
-              <TouchableOpacity
-              onPress={() => {
-                submitToSigningAuthority2();
-              }}
-              style={styles.submitToSigningAuthority2}>
-                  <Text
-                    style={{
-                      fontFamily: 'Poppins-Regular',
-                      fontSize: 14,
-                      color: PRIMARY_COLOR,
-                    }}>
-                    Submit To Signing Authority 2
-                  </Text>
-            </TouchableOpacity>
-      }
+      {signingAuthority2Button == false &&
+        signingAuthority3Button == false &&
+        route.params.item.SIGNING_AUTHORITY2 != null &&
+        (route.params.item.SUBMITTED_TO_SIGNING_AUTHORITY2 != 1 ||
+          route.params.item.SUBMITTED_TO_SIGNING_AUTHORITY2 != true) && (
+          <TouchableOpacity
+            onPress={() => {
+              submitToSigningAuthority2();
+            }}
+            style={styles.submitToSigningAuthority2}>
+            <Text
+              style={{
+                fontFamily: 'Poppins-Regular',
+                fontSize: 14,
+                color: PRIMARY_COLOR,
+              }}>
+              Submit To Signing Authority 2
+            </Text>
+          </TouchableOpacity>
+        )}
 
-      {signingAuthority2Button == false && signingAuthority3Button == false 
-      && route.params.item.SIGNING_AUTHORITY2 != null &&
-      route.params.item.SIGNING_AUTHORITY2_STATUS == 'A' && 
-            (
-        <TouchableOpacity
-          onPress={() => {
-            // if (selectedDropdownValue.signAuth2 != null) {
-            // submitToSigningAuthority2();
-            // } else if (selectedDropdownValue.signAuth2 == null) {
-            publishHandler();
-            // }
-          }}
-          style={styles.submitToSigningAuthority2}>
-          {route.params.item.SIGNING_AUTHORITY2 != null &&
-            route.params.item.SIGNING_AUTHORITY2_STATUS == 'A' && (
-              <Text
-                style={{
-                  fontFamily: 'Poppins-Regular',
-                  fontSize: 14,
-                  color: PRIMARY_COLOR,
-                }}>
-                Publish
-              </Text>
-            )}
-        </TouchableOpacity>
-      )}
+      {signingAuthority2Button == false &&
+        signingAuthority3Button == false &&
+        route.params.item.SIGNING_AUTHORITY2 != null &&
+        route.params.item.SIGNING_AUTHORITY2_STATUS == 'A' && (
+          <TouchableOpacity
+            onPress={() => {
+              // if (selectedDropdownValue.signAuth2 != null) {
+              // submitToSigningAuthority2();
+              // } else if (selectedDropdownValue.signAuth2 == null) {
+              publishHandler();
+              // }
+            }}
+            style={styles.submitToSigningAuthority2}>
+            {route.params.item.SIGNING_AUTHORITY2 != null &&
+              route.params.item.SIGNING_AUTHORITY2_STATUS == 'A' && (
+                <Text
+                  style={{
+                    fontFamily: 'Poppins-Regular',
+                    fontSize: 14,
+                    color: PRIMARY_COLOR,
+                  }}>
+                  Publish
+                </Text>
+              )}
+          </TouchableOpacity>
+        )}
 
-
-      {signingAuthority2Button == false && signingAuthority3Button == false 
-      && route.params.item.SIGNING_AUTHORITY2 == null &&
-      route.params.item.SIGNING_AUTHORITY2_STATUS == 'NA' && 
-            (
-        <TouchableOpacity
-          onPress={() => {
-            // if (selectedDropdownValue.signAuth2 != null) {
-            // submitToSigningAuthority2();
-            // } else if (selectedDropdownValue.signAuth2 == null) {
-            publishHandler();
-            // }
-          }}
-          style={styles.submitToSigningAuthority2}>
-              <Text
-                style={{
-                  fontFamily: 'Poppins-Regular',
-                  fontSize: 14,
-                  color: PRIMARY_COLOR,
-                }}>
-                Publish
-              </Text>
-        </TouchableOpacity>
-      )}
+      {signingAuthority2Button == false &&
+        signingAuthority3Button == false &&
+        route.params.item.SIGNING_AUTHORITY2 == null &&
+        route.params.item.SIGNING_AUTHORITY2_STATUS == 'NA' && (
+          <TouchableOpacity
+            onPress={() => {
+              // if (selectedDropdownValue.signAuth2 != null) {
+              // submitToSigningAuthority2();
+              // } else if (selectedDropdownValue.signAuth2 == null) {
+              publishHandler();
+              // }
+            }}
+            style={styles.submitToSigningAuthority2}>
+            <Text
+              style={{
+                fontFamily: 'Poppins-Regular',
+                fontSize: 14,
+                color: PRIMARY_COLOR,
+              }}>
+              Publish
+            </Text>
+          </TouchableOpacity>
+        )}
 
       {signingAuthority2Button == true && signingAuthority3Button == false && (
         <View style={styles.bottomViewStyle}>
@@ -2093,17 +2320,6 @@ const EditCircular = ({navigation, route}) => {
             // }
           }}
           style={styles.submitToSigningAuthority2}>
-          {/* {selectedDropdownValue.signAuth2 == null && (
-            <Text
-              style={{
-                fontFamily: 'Poppins-Regular',
-                fontSize: 14,
-                color: PRIMARY_COLOR,
-              }}>
-              Publish
-            </Text>
-          )} */}
-
           <Text
             style={{
               fontFamily: 'Poppins-Regular',

@@ -16,20 +16,20 @@ const ImageView3 = ({IMAGE_URL1, IMAGE_URL2, IMAGE_URL3}) => {
       <View style={{flex: 2, marginBottom:4, }}>
         <Image
           source={{uri: `${BASE_URL}static/postImages/${IMAGE_URL1}`}}
-          style={{height: '100%', width: '100%'}}
+          style={{height: '100%', width: '100%', borderWidth: 0.7, borderColor: '#000', borderRadius: 4}}
         />
       </View>
       <View style={{flexDirection: 'row', flex: 1.3}}>
         <View style={{flex: 1, paddingRight: 4, paddingTop: 4 }}>
           <Image
             source={{uri: `${BASE_URL}static/postImages/${IMAGE_URL2}`}}
-            style={{height: '100%', width: '100%',}}
+            style={{height: '100%', width: '100%',  borderWidth: 0.7, borderColor: '#000', borderRadius: 4}}
           />
         </View>
         <View style={{flex: 1,paddingLeft: 4, paddingTop: 4}}>
           <Image
             source={{uri: `${BASE_URL}static/postImages/${IMAGE_URL3}`}}
-            style={{height: '100%', width: '100%'}}
+            style={{height: '100%', width: '100%', borderWidth: 0.7, borderColor: '#000', borderRadius: 4}}
           />
         </View>
       </View>

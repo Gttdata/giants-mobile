@@ -2,8 +2,10 @@ import { Dimensions } from "react-native";
 
 const BORDER_RADIUS = 8;
 const BASE_URL = 'https://giantsdemo.uvtechsoft.com:8928/';  //demo
-// const BASE_URL = 'http://giants.uvtechsoft.com:8927/';  //live
+const STATIC_URL = 'https://giantsdemo.uvtechsoft.com/'; //static demo
 // const BASE_URL = 'https://memberportal.giantsinternational.org:8929/';  // new Domain live
+// const STATIC_URL = 'https://memberportal.giantsinternational.org/'; //static live
+
 const PRIMARY_COLOR = '#FF4B4B';
 const SECONDARY_COLOR = '#FF7A7A';
 const BOX_BORDER_COLOR= '#D9D9D9';
@@ -12,6 +14,9 @@ const PRIMARY_TEXT_COLOR = '#2E2E2E';
 const SECONDARY_TEXT_COLOR = '#828282';
 const TIRNARY_TEXT_COLOR = '#707070';
 const PLACEHOLDER_TEXT_COLOR = '#828282';
+let old_background_color = '#F2F2F2';
+let new_background_color = '#fff0f5';
+const BACKGROUND_COLOR = new_background_color;
 
 const SHIMMERING_HIGHLITER = '#ffeded'
 
@@ -21,7 +26,8 @@ const APPLICATION_KEY = 'EdodCfyQwy11XCDd';    //demo
 
 // const APIKEY = 'uEasCQeYxENglqc9uiHQ5xRvjB73PtSi';  //live
 // const APPLICATION_KEY = 'JCuYZ9tY949LohRi'; //live
-
+const windowWidth = Dimensions.get('window').width;
+const windowHeight = Dimensions.get('window').height;
 const {width, height} = Dimensions.get('screen');
 const deviceWidth = width;
 const deviceHeight = height;
@@ -32,4 +38,4 @@ const Colors = {
     dark: {backgroundColor: '#000', text: '#fff'}
 }
 
-export {BORDER_RADIUS, BASE_URL, PRIMARY_COLOR, SECONDARY_COLOR, BOX_BORDER_COLOR, SHIMMERING_HIGHLITER, APIKEY, APPLICATION_KEY, deviceWidth , deviceHeight, PAGE_SIZE, PRIMARY_TEXT_COLOR, SECONDARY_TEXT_COLOR, TIRNARY_TEXT_COLOR, PLACEHOLDER_TEXT_COLOR, Colors};
+export {BORDER_RADIUS, BASE_URL, STATIC_URL, PRIMARY_COLOR, SECONDARY_COLOR, BOX_BORDER_COLOR, SHIMMERING_HIGHLITER, APIKEY, APPLICATION_KEY, deviceWidth , deviceHeight, PAGE_SIZE, PRIMARY_TEXT_COLOR, SECONDARY_TEXT_COLOR, TIRNARY_TEXT_COLOR, PLACEHOLDER_TEXT_COLOR, Colors, BACKGROUND_COLOR, windowWidth, windowHeight};

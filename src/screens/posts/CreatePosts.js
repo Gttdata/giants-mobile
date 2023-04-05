@@ -17,6 +17,7 @@ import {MultiSelect} from 'react-native-element-dropdown';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import Entypo from 'react-native-vector-icons/Entypo';
+import {CheckBox} from 'react-native-elements';
 import {
   apiCallPost,
   apiUploadImage,
@@ -41,7 +42,8 @@ import {Switch} from 'react-native-elements';
 import {useRef} from 'react';
 import {Image as IMG} from 'react-native-compressor';
 import {RichEditor, actions, RichToolbar} from 'react-native-pell-rich-editor';
-import { Editor2 } from '../circulars';
+import {Editor2} from '../circulars';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 // import { err } from 'react-native-svg/lib/typescript/xml';
 
 const APIKEY = 'uEasCQeYxENglqc9uiHQ5xRvjB73PtSi';
@@ -61,7 +63,7 @@ const data = [
   {label: 'Item 8', value: '8'},
 ];
 
-const CreatePosts = ({navigation, getPosts, onClose}) => {
+const CreatePosts = ({navigation, getPosts, onClose, scaleX}) => {
   const hashRef = useRef(null);
   const maxTry = useRef(0);
 
@@ -74,6 +76,8 @@ const CreatePosts = ({navigation, getPosts, onClose}) => {
   const [hashtagsData, setHashtagsData] = useState([]);
   const [unitsData, setUnitsData] = useState([]);
   const [groupsData, setGroupsData] = useState([]);
+  const [federationsData, setFederationsData] = useState([]);
+  const [multiSelected, setMultiSelected] = useState([]);
   const [description, setDescription] = useState('');
 
   const [showUpdateBtn, setShowUpdateBtn] = useState(true);
@@ -86,6 +90,9 @@ const CreatePosts = ({navigation, getPosts, onClose}) => {
 
   const [unitStatus, setUnitStatus] = useState(true);
   const [groupStatus, setGroupStatus] = useState(true);
+  const [shareWithin, setShareWithin] = useState(false);
+
+  const [groupLoader, setGroupLoader] = useState(false);
 
   const [hashText, setHashText] = useState('');
 
@@ -104,15 +111,83 @@ const CreatePosts = ({navigation, getPosts, onClose}) => {
 
   const [editorModal, setEditorModal] = useState(false);
 
+  const [radioIndicator, setRadioIndicator] = useState('P');
+
   useEffect(() => {
     getHashtags();
     getUnits();
+    getGroups();
+    getFederations();
+    setTimeout(() => {
+      scaleX.value = 1;
+    }, 320);
     // getAllMembers();
     // getGroups();
   }, []);
 
-  const _postHandler = async () => {
+  const getFederations = async () => {
+    let memberGetUser = null;
+    const resMemAsy = await AsyncStorage.getItem('GET_USER');
+    if (resMemAsy) {
+      let parsed = await JSON.parse(resMemAsy);
+      memberGetUser = parsed;
+    }
+    console.log('resMemAsy', memberGetUser);
+
+    let user = null;
+    const resAsy = await AsyncStorage.getItem('COOKIE');
+    if (resAsy) {
+      let parsed = await JSON.parse(resAsy);
+      user = parsed;
+    }
+    console.log('parsed', user);
+
+    var federationFilter = '';
+
+    if (user.FEDERATION_ID != 0) {
+      federationFilter = ' AND ID=' + user.FEDERATION_ID;
+    }
+
+    var unitFilter = '';
+
+    if (user.UNIT_ID != 0) {
+      unitFilter =
+        ' AND ID=(SELECT FEDERATION_ID FROM unit_master WHERE ID=' +
+        user.UNIT_ID +
+        ')';
+    }
+
+    var groupFilter = '';
+
+    if (user.GROUP_ID != 0) {
+      groupFilter =
+        ' AND ID=(SELECT FEDERATION_ID FROM unit_master WHERE ID=(SELECT UNIT_ID FROM group_master WHERE ID=' +
+        user.GROUP_ID +
+        '))';
+    }
+
+    var homeFederationFilter = '';
+
+    if (this.federationID == 0 && this.unitID == 0 && this.groupID == 0) {
+      homeFederationFilter = ' AND ID=' + memberGetUser.FEDERATION_ID;
+    }
+
+    let res = await apiCallPost('api/federation/get', {
+      filter:
+        ' AND STATUS=1' +
+        federationFilter +
+        unitFilter +
+        groupFilter +
+        homeFederationFilter,
+    });
+    setFederationsData(res.data);
+  };
+
+  const _postHandler = async fromWitch => {
     try {
+      if (groupLoader) {
+        return;
+      }
       setLoader(true);
 
       if (saveInfo.current == '') {
@@ -134,6 +209,34 @@ const CreatePosts = ({navigation, getPosts, onClose}) => {
         }
       }
 
+      if (
+        shareWithin == false &&
+        radioIndicator != 'P' &&
+        radioIndicator == 'G' &&
+        multiSelected.length == 0
+      ) {
+        toast('Please Select Groups');
+        return;
+      }
+      if (
+        shareWithin == false &&
+        radioIndicator != 'P' &&
+        radioIndicator == 'U' &&
+        multiSelected.length == 0
+      ) {
+        toast('Please Select Units');
+        return;
+      }
+      if (
+        shareWithin == false &&
+        radioIndicator != 'P' &&
+        radioIndicator == 'F' &&
+        multiSelected.length == 0
+      ) {
+        toast('Please Select Federations');
+        return;
+      }
+
       let hStr = '';
 
       for (let i = 0; i < selectedHashtags.length; i++) {
@@ -151,8 +254,6 @@ const CreatePosts = ({navigation, getPosts, onClose}) => {
         hStr = hStr + ',' + enteredHTI[i];
       }
 
-      // let result = newH.replace(/#/g, ',');
-      // let m1 = newH.trim();
       let m1 = hashText.trim();
       m1 = m1.replace(/#/g, '');
       let newHA = m1.split(' ');
@@ -209,22 +310,47 @@ const CreatePosts = ({navigation, getPosts, onClose}) => {
         myStr = myStr.slice(1);
       }
 
+      let allTypeId = null;
+      if (shareWithin && radioIndicator == 'G') {
+        allTypeId = groupsData.map((item, index) => item.ID);
+        console.log('allTypeId', allTypeId);
+      } else if (shareWithin && radioIndicator == 'U') {
+        allTypeId = unitsData.map((item, index) => item.ID);
+        console.log('unit allTypeId', allTypeId);
+      } else if (shareWithin && radioIndicator == 'F') {
+        allTypeId = federationsData.map((item, index) => item.ID);
+        console.log('federation allTypeId', allTypeId);
+      }
+
       let body = {
-        MEMBER_ID: global.userID,
-        POST_TYPE: selectedGroups.length > 1 ? 'G' : 'U',
+        CLIENT_ID: 1,
+        COMMENT_COUNT: 0,
         DESCRIPTION: description,
-        // DESCRIPTION: saveInfo.current,
+        HASHTAGS: myStr,
         IMAGE_URL1: imagesUrl.image1 ? imagesUrl.image1 : ' ',
         IMAGE_URL2: imagesUrl.image2 ? imagesUrl.image2 : ' ',
         IMAGE_URL3: imagesUrl.image3 ? imagesUrl.image3 : ' ',
+        IS_DELETED: false,
+        LIKE_COUNT: 0,
+        MEMBER_ID: global.userID,
+        POST_CREATED_DATETIME: moment(new Date()).format('YYYY-MM-DD HH:mm:SS'),
+        POST_CREATED_MEMBER_ID: 0,
+        POST_STATUS: fromWitch == 'Draft' ? 'D' : 'P',
+        POST_TYPE:
+          radioIndicator == 'P'
+            ? 'P'
+            : radioIndicator == 'G'
+            ? 'G'
+            : radioIndicator == 'U'
+            ? 'U'
+            : 'F',
         STATUS: 1,
-        // HASHTAGS: result7 == ',' ? "" : result7 ,
-        HASHTAGS: myStr,
-        CLIENT_ID: 1,
-        TYPE_ID: typeID,
-
-        GROUPS: groupStatus ? [0] : selectedGroups,
-        UNITS: unitStatus ? [0] : selectedUnits,
+        TYPE_ID:
+          radioIndicator == 'P'
+            ? '0'
+            : shareWithin
+            ? allTypeId.join()
+            : multiSelected.join(),
       };
 
       console.log('boddddy', body);
@@ -250,44 +376,125 @@ const CreatePosts = ({navigation, getPosts, onClose}) => {
     }
   };
 
-  const getGroups = async items => {
-    let str = '';
-    items.forEach(id => {
-      str = str + id + ',';
-    });
-    str = str.slice(0, str.length - 1);
-    // console.log('my str', str);
-    // console.log('type of ', typeof str);  " AND STATUS=1  AND UNIT_ID in (13)"
-    // return;
+  const getGroups = async () => {
+    let memberGetUser = null;
+    const resMemAsy = await AsyncStorage.getItem('GET_USER');
+    if (resMemAsy) {
+      let parsed = await JSON.parse(resMemAsy);
+      memberGetUser = parsed;
+    }
+    console.log('resMemAsy', memberGetUser);
 
-    if (items.length > 1) {
-      str = str;
+    let user = null;
+    const resAsy = await AsyncStorage.getItem('COOKIE');
+    if (resAsy) {
+      let parsed = await JSON.parse(resAsy);
+      user = parsed;
+    }
+    console.log('parsed', user);
+
+    var federationFilter = '';
+
+    if (user.FEDERATION_ID != 0) {
+      federationFilter = ' AND FEDERATION_ID=' + user.FEDERATION_ID;
     }
 
-    let filterString =
-      items.length > 1
-        ? ` AND STATUS=1 AND UNIT_ID IN (${str})`
-        : ` AND ID=${str}`;
+    var unitFilter = '';
 
-    let fil = ` AND STATUS=1 AND UNIT_ID IN (${str})`;
+    if (user.UNIT_ID != 0) {
+      unitFilter = ' AND UNIT_ID=' + user.UNIT_ID;
+    }
 
+    var groupFilter = '';
+
+    if (user.GROUP_ID != 0) {
+      groupFilter = ' AND ID=' + user.GROUP_ID;
+    }
+
+    var homeGroupFilter = '';
+
+    if (user.FEDERATION_ID == 0 && user.UNIT_ID == 0 && user.GROUP_ID == 0) {
+      homeGroupFilter = ' AND ID=' + memberGetUser.GROUP_ID;
+    }
+
+    let fil =
+      ' AND STATUS=1' +
+      federationFilter +
+      unitFilter +
+      groupFilter +
+      homeGroupFilter;
+    setGroupLoader(true);
     let res = await apiCallPost('api/group/get', {
       // filter: ' AND ID=' + str,
       filter: fil,
     });
-    // console.log('get group ', res);
+    console.log('get group ', res.code);
+    console.log('get group ', res.count);
 
     setGroupsData(res.data);
+    setGroupLoader(false);
   };
 
   const getUnits = async () => {
-    let res = await apiCallPost('api/unit/get', {});
+    let memberGetUser = null;
+    const resMemAsy = await AsyncStorage.getItem('GET_USER');
+    if (resMemAsy) {
+      let parsed = await JSON.parse(resMemAsy);
+      memberGetUser = parsed;
+    }
+    console.log('resMemAsy', memberGetUser);
+
+    let user = null;
+    const resAsy = await AsyncStorage.getItem('COOKIE');
+    if (resAsy) {
+      let parsed = await JSON.parse(resAsy);
+      user = parsed;
+    }
+    console.log('parsed', user);
+
+    let federationFilter = '';
+
+    if (user.FEDERATION_ID != 0) {
+      federationFilter = ' AND FEDERATION_ID=' + user.FEDERATION_ID;
+    }
+
+    let unitFilter = '';
+
+    if (user.UNIT_ID != 0) {
+      unitFilter = ' AND ID=' + user.UNIT_ID;
+    }
+
+    let groupFilter = '';
+
+    if (user.GROUP_ID != 0) {
+      groupFilter =
+        ' AND ID=(SELECT UNIT_ID FROM group_master WHERE ID=' +
+        user.GROUP_ID +
+        ')';
+    }
+
+    let homeUnitFilter = '';
+
+    if (user.FEDERATION_ID == 0 && user.UNIT_ID == 0 && user.GROUP_ID == 0) {
+      homeUnitFilter = ' AND ID=' + memberGetUser.UNIT_ID;
+    }
+
+    let res = await apiCallPost('api/unit/get', {
+      filter:
+        ' AND STATUS=1' +
+        federationFilter +
+        unitFilter +
+        groupFilter +
+        homeUnitFilter,
+    });
     setUnitsData(res.data);
     // console.log("get unit ",res)
   };
 
   const getHashtags = async () => {
     let res = await apiCallPost('api/hashtag/get', {});
+    // scaleX.value = 1;
+
     setHashtagsData(res.data);
     // console.log("get hashtag ",res)
   };
@@ -393,20 +600,6 @@ const CreatePosts = ({navigation, getPosts, onClose}) => {
             image3Uri: image.path,
           });
         }
-
-        // else if (photoNumber === 4) {
-        //   setUploadData({
-        //     ...uploadData,
-        //     photo4: photoRes.name,
-        //     photo4Uri: image.path,
-        //   });
-        // } else if (photoNumber === 5) {
-        //   setUploadData({
-        //     ...uploadData,
-        //     photo5: photoRes.name,
-        //     photo5Uri: image.path,
-        //   });
-        // }
 
         return;
       }
@@ -738,12 +931,15 @@ const CreatePosts = ({navigation, getPosts, onClose}) => {
 
               <View style={{flexDirection: 'row'}}>
                 <TouchableOpacity
-                onPress={() => {setEditorModal(true)}}
+                  onPress={() => {
+                    setEditorModal(true);
+                  }}
                   style={{
                     backgroundColor: '#1890ff',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    padding: 10, borderRadius: BORDER_RADIUS
+                    padding: 10,
+                    borderRadius: BORDER_RADIUS,
                   }}>
                   <Text style={{color: '#fff', fontFamily: 'Poppins-Regular'}}>
                     Write Something
@@ -826,106 +1022,153 @@ const CreatePosts = ({navigation, getPosts, onClose}) => {
                 )}
               </View>
 
-              <Spacer />
+              {/* <Spacer /> */}
 
-              {/* Switch */}
-              <View style={{alignSelf: 'flex-start'}}>
-                <Text style={styles.textLableStyle}>
-                  {unitStatus ? 'All' : 'None'}
-                </Text>
-                <Switch
-                  value={unitStatus}
-                  onValueChange={value => setUnitStatus(value)}
+              <Text style={styles.textLableStyle}>Sharing Type</Text>
+
+              <View
+                style={{
+                  flexDirection: 'row',
+                  flexWrap: 'wrap',
+                  overflow: 'hidden',
+                }}>
+                <CheckBox
+                  center
+                  title="Public"
+                  checkedIcon="dot-circle-o"
+                  uncheckedIcon="circle-o"
+                  textStyle={{fontWeight: ''}}
+                  containerStyle={{
+                    // backgroundColor: '#d9d9d9',
+                    backgroundColor: '#F2F2F2',
+                    borderWidth: 0,
+                  }}
+                  checked={radioIndicator === 'P' ? true : false}
+                  onPress={() => {
+                    setRadioIndicator('P');
+                    setMultiSelected([]);
+                  }}
+                />
+                <CheckBox
+                  center
+                  title="Federation"
+                  checkedIcon="dot-circle-o"
+                  uncheckedIcon="circle-o"
+                  textStyle={{fontWeight: ''}}
+                  containerStyle={{
+                    // backgroundColor: '#d9d9d9',
+                    backgroundColor: '#F2F2F2',
+                    borderWidth: 0,
+                  }}
+                  style={{backgroundColor: 'red'}}
+                  checked={radioIndicator === 'F' ? true : false}
+                  onPress={() => {
+                    setRadioIndicator('F');
+                    setMultiSelected([]);
+                  }}
+                />
+                <CheckBox
+                  center
+                  title="Unit"
+                  checkedIcon="dot-circle-o"
+                  uncheckedIcon="circle-o"
+                  textStyle={{fontWeight: ''}}
+                  containerStyle={{
+                    // backgroundColor: '#d9d9d9',
+                    backgroundColor: '#F2F2F2',
+                    borderWidth: 0,
+                  }}
+                  checked={radioIndicator === 'U' ? true : false}
+                  onPress={() => {
+                    setRadioIndicator('U');
+                    setMultiSelected([]);
+                  }}
+                />
+                <CheckBox
+                  center
+                  title="Group"
+                  checkedIcon="dot-circle-o"
+                  uncheckedIcon="circle-o"
+                  textStyle={{fontWeight: ''}}
+                  containerStyle={{
+                    // backgroundColor: '#d9d9d9',
+                    backgroundColor: '#F2F2F2',
+                    borderWidth: 0,
+                  }}
+                  style={{backgroundColor: 'red'}}
+                  checked={radioIndicator === 'G' ? true : false}
+                  onPress={() => {
+                    setRadioIndicator('G');
+                    setMultiSelected([]);
+                  }}
                 />
               </View>
 
-              {unitStatus == false && (
-                <View style={styles.container}>
-                  <MultiSelect
-                    style={styles.dropdown}
-                    placeholderStyle={styles.placeholderStyle}
-                    selectedTextStyle={styles.selectedTextStyle}
-                    inputSearchStyle={styles.inputSearchStyle}
-                    itemTextStyle={styles.itemTextStyle}
-                    iconStyle={styles.iconStyle}
-                    search
-                    data={unitsData}
-                    // activeColor="#c4efff"
-                    activeColor="#FF7A7A"
-                    labelField="NAME"
-                    valueField="ID"
-                    placeholder="Select Units"
-                    searchPlaceholder="Search..."
-                    value={selectedUnits}
-                    onChange={item => {
-                      // console.log('selected units', item);
-                      setSelectedUnits(item);
-                      getGroups(item);
-                    }}
-                    renderLeftIcon={
-                      () => null
-                      // <AntDesign
-                      //   style={styles.icon}
-                      //   color="black"
-                      //   name="Safety"
-                      //   size={20}
-                      // />
-                    }
-                    selectedStyle={styles.selectedStyle}
-                  />
-                </View>
-              )}
-
               <Spacer />
 
-              <>
-                <Text style={styles.textLableStyle}>Groups</Text>
+              {/* Switch */}
+              {radioIndicator != 'P' && (
+                <View style={{alignSelf: 'flex-start', flexDirection: 'row'}}>
+                  <Text style={styles.textLableStyle}>Share Within</Text>
+                  {groupLoader && (
+                    <ActivityIndicator size={'small'} color={SECONDARY_COLOR} />
+                  )}
 
-                {/* Switch */}
-                <View style={{alignSelf: 'flex-start'}}>
-                  <Text style={styles.textLableStyle}>
-                    {groupStatus ? 'All' : 'None'}
-                  </Text>
                   <Switch
-                    value={groupStatus}
-                    onValueChange={value => setGroupStatus(value)}
+                    value={shareWithin}
+                    onValueChange={value => setShareWithin(value)}
                   />
+                  <Text style={styles.textLableStyle}>
+                    {shareWithin ? 'All' : ''}
+                  </Text>
                 </View>
-                {groupStatus == false && (
-                  <View style={styles.container}>
-                    <MultiSelect
-                      style={styles.dropdown}
-                      placeholderStyle={styles.placeholderStyle}
-                      selectedTextStyle={styles.selectedTextStyle}
-                      inputSearchStyle={styles.inputSearchStyle}
-                      iconStyle={styles.iconStyle}
-                      itemTextStyle={styles.itemTextStyle}
-                      search
-                      data={groupsData}
-                      activeColor="#FF7A7A"
-                      labelField="NAME"
-                      valueField="ID"
-                      placeholder="Select Groups"
-                      searchPlaceholder="Search..."
-                      value={selectedGroups}
-                      onChange={item => {
-                        setSelectedGroups(item);
-                      }}
-                      renderLeftIcon={
-                        () => null
-                        // <AntDesign
-                        //   style={styles.icon}
-                        //   color="black"
-                        //   name="Safety"
-                        //   size={20}
-                        // />
-                      }
-                      selectedStyle={styles.selectedStyle}
-                    />
-                  </View>
-                )}
-              </>
+              )}
             </View>
+
+            {!shareWithin && radioIndicator != 'P' && (
+              <View style={[styles.container, {marginHorizontal: 20}]}>
+                <MultiSelect
+                  style={styles.dropdown}
+                  placeholderStyle={styles.placeholderStyle}
+                  selectedTextStyle={styles.selectedTextStyle}
+                  inputSearchStyle={styles.inputSearchStyle}
+                  itemTextStyle={styles.itemTextStyle}
+                  iconStyle={styles.iconStyle}
+                  search
+                  data={
+                    radioIndicator == 'U'
+                      ? unitsData
+                      : radioIndicator == 'G'
+                      ? groupsData
+                      : radioIndicator == 'F'
+                      ? federationsData
+                      : []
+                  }
+                  // activeColor="#c4efff"
+                  activeColor="#FF7A7A"
+                  labelField="NAME"
+                  valueField="ID"
+                  placeholder={
+                    radioIndicator == 'U'
+                      ? 'Select Units'
+                      : radioIndicator == 'G'
+                      ? 'Select Groups'
+                      : radioIndicator == 'F'
+                      ? 'Select Federations'
+                      : ''
+                  }
+                  searchPlaceholder="Search..."
+                  value={multiSelected}
+                  onChange={item => {
+                    // console.log('selected units', item);
+                    setMultiSelected(item);
+                    // getGroups(item);
+                  }}
+                  selectedStyle={styles.selectedStyle}
+                />
+              </View>
+            )}
+            <Spacer />
           </ScrollView>
         )}
 
@@ -937,14 +1180,48 @@ const CreatePosts = ({navigation, getPosts, onClose}) => {
               onClose();
             }}
             style={styles.cancelButtonStyle}>
-            <Text style={{color: '#FF4B4B', letterSpacing: 0.5}}>Cancel</Text>
+            <Text
+              style={{
+                color: '#FF4B4B',
+                letterSpacing: 0.5,
+                fontFamily: 'Poppins-Regular',
+                fontSize: 12,
+              }}>
+              Cancel
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={showUpdateBtn ? () => _postHandler('Draft') : null}
+            style={styles.updateButtonStyle}>
+            {showUpdateBtn ? (
+              <Text
+                style={{
+                  color: '#FFF',
+                  letterSpacing: 0.5,
+                  fontFamily: 'Poppins-Regular',
+                  fontSize: 12,
+                }}>
+                Save as Draft
+              </Text>
+            ) : (
+              <View>
+                {/* <Text>Hi dkfdk</Text> */}
+                <ActivityIndicator size="small" color="#FFF" />
+              </View>
+            )}
           </TouchableOpacity>
           <TouchableOpacity
             onPress={showUpdateBtn ? () => _postHandler() : null}
             style={styles.updateButtonStyle}>
             {showUpdateBtn ? (
-              <Text style={{color: '#FFF', letterSpacing: 0.5}}>
-                Post & Close
+              <Text
+                style={{
+                  color: '#FFF',
+                  letterSpacing: 0.5,
+                  fontFamily: 'Poppins-Regular',
+                  fontSize: 12,
+                }}>
+                Publish
               </Text>
             ) : (
               <View>

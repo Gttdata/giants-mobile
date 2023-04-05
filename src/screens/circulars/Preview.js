@@ -1,11 +1,12 @@
-import {Modal, StyleSheet, Text, View} from 'react-native';
+import {Modal, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import React, {useEffect, useState} from 'react';
 import WebView from 'react-native-webview';
 import {apiCallPost} from '../../services/Services';
-import {BASE_URL} from '../../constants/Constants';
+import {BASE_URL, BORDER_RADIUS} from '../../constants/Constants';
 const myName = 'SAHIL SHAIKH';
 import {useWindowDimensions} from 'react-native';
 import moment from 'moment';
+import { Button } from 'react-native-elements';
 
 const Preview = ({leftID, description, DATE, uploadStatusPre, SUBJECT, S1, S2, S3, onClose}) => {
   // const [descrip, setDescrip] = useState('');
@@ -158,7 +159,7 @@ const Preview = ({leftID, description, DATE, uploadStatusPre, SUBJECT, S1, S2, S
                         </b>
                     </div>
                     <b style="text-transform:uppercase; font-size: 12px; ">
-                         ${leftSideInfo?.UNIT_NAME} 
+                         ${leftSideInfo?.MEMBER_ROLE} 
                         <br>
                         HG: ${leftSideInfo?.CITY}
                         <br>
@@ -289,6 +290,11 @@ const Preview = ({leftID, description, DATE, uploadStatusPre, SUBJECT, S1, S2, S
       source={{html: myHTML}}
     //   source={{ uri: 'https://reactnative.dev/' }} 
       />
+      <View style={{flexDirection: 'row', justifyContent: 'center'}}>
+        <TouchableOpacity onPress={onClose} style={{width: '35%', backgroundColor: '#1890ff' , paddingHorizontal: 20 , paddingVertical: 14, justifyContent: 'center', alignItems: 'center', borderRadius: BORDER_RADIUS}}>
+            <Text style={{fontFamily: 'Poppins-Regular', color: '#fff'}}>Back</Text>
+        </TouchableOpacity>
+      </View>
       </View>
     </Modal>
   );

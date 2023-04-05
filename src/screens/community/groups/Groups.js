@@ -740,10 +740,30 @@ const Groups = ({navigation, route}) => {
                         tempAr.push(item.SECRETORY);
                         param['SECRETORY'] = item.SECRETORY;
                       }
+                      if (item.DIRECTOR1) {
+                        tempAr.push(item.DIRECTOR1);
+                        param['DIRECTOR1'] = item.DIRECTOR1;
+                      }
+                      if (item.DIRECTOR2) {
+                        tempAr.push(item.DIRECTOR2);
+                        param['DIRECTOR2'] = item.DIRECTOR2;
+                      }
+                      if (item.DIRECTOR3) {
+                        tempAr.push(item.DIRECTOR3);
+                        param['DIRECTOR3'] = item.DIRECTOR3;
+                      }
+                      if (item.DIRECTOR4) {
+                        tempAr.push(item.DIRECTOR4);
+                        param['DIRECTOR4'] = item.DIRECTOR4;
+                      }
+                      if (item.DIRECTOR5) {
+                        tempAr.push(item.DIRECTOR5);
+                        param['DIRECTOR5'] = item.DIRECTOR5;
+                      }
                       param['groupBODID'] = tempAr;
                       param['GROUP_ID'] = item.ID;
                       param['UNIT_ID'] = item.UNIT_ID;
-                      // param['']
+                      // param['']  
                       navigation.navigate('GroupBOD', {
                         param,
                         ARRAY_OF_BOD_IDS: tempAr,

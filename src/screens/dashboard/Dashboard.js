@@ -5,7 +5,6 @@ import {
   ScrollView,
   BackHandler,
   Alert,
-  NativeModules,
   RefreshControl,
   TouchableOpacity
 } from 'react-native';
@@ -71,7 +70,6 @@ const Dashboard = ({navigation}) => {
   const [circularOverview, setCircularview] = useState([]);
   const [projectOverview, setProjectview] = useState([]);
   const [collectedFeeOverview, setCollectedFeeview] = useState([]);
-  const {CalendarModule} = NativeModules;
 
   const sty = useAnimatedStyle(() => {
     const opac = interpolate(soX.value, [0, 1], [0, 1], {
@@ -629,12 +627,6 @@ const Dashboard = ({navigation}) => {
                 <PostSVG fill="#707070" height={36} width={36} />
 
                 <TouchableOpacity
-                  onPress={() => {
-                    CalendarModule.createCalendarEvent(
-                      'testName',
-                      'testLocation',
-                    );
-                  }}
                   style={{paddingLeft: 10}}>
                   <Text
                     style={{

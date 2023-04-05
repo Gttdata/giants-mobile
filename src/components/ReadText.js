@@ -1,10 +1,24 @@
-import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import React from 'react';
 import {useState} from 'react';
 import {useEffect} from 'react';
 import {SECONDARY_TEXT_COLOR} from '../constants/Constants';
 import {MathJaxSvg} from 'react-native-mathjax-html-to-svg';
 import MathJax from 'react-native-mathjax';
+import Animated, {
+  Easing,
+  runOnJS,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 
 const mmlOptions = {
   messageStyle: 'none',
@@ -31,6 +45,7 @@ const mmlOptions = {
   },
 };
 const ReadText = ({text, paddingHorizontal}) => {
+  const heightX = useSharedValue(50);
   const [readtext, setReadtext] = useState(true);
 
   const readMore = () => {
@@ -41,24 +56,86 @@ const ReadText = ({text, paddingHorizontal}) => {
     setReadtext(true);
   };
 
-  return (
-    <View
-      style={{paddingHorizontal: paddingHorizontal ? paddingHorizontal : 0}}>
-      { text &&  readtext && (
-        <TouchableOpacity onPress={readMore}>
-        <MathJaxSvg fontSize={14} color="#000000" fontCache={true}>
-          {`<div>  ${text.slice(0, 150)} </div>`}
-        </MathJaxSvg>
-        </TouchableOpacity>
-      )}
+  console.log(readtext);
 
-      {text && readtext == false && (
-         <TouchableOpacity onPress={readLess}>
-        <MathJaxSvg fontSize={14} color="#000000" fontCache={true}>
-          {`<div>${text}</div>`}
-        </MathJaxSvg>
-        </TouchableOpacity>
-      )}
+  const animateSpread = () => {
+    console.log('spread animate stated',heightX.value);
+    heightX.value = withTiming(
+      300,
+      {
+        duration: 700,
+        easing: Easing.bezier(0.25, 0.1, 0.25, 1),
+      },
+      e => {
+        console.log('ReadText animateSpread complete', e);
+        runOnJS(readMore)();
+        console.log('spread animate ended',heightX.value);
+      },
+    );
+  };
+
+  const animateShrink = () => {
+    heightX.value = withTiming(
+      50,
+      {
+        duration: 700,
+        easing: Easing.bezier(0.25, 0.1, 0.25, 1),
+      },
+      e => {
+        console.log('ReadText animateShrink complete', e);
+        runOnJS(readLess)();
+      },
+    );
+  };
+
+  let sty = useAnimatedStyle(() => {
+    return {
+      height: heightX.value,
+    };
+  });
+
+  let reducedText = (
+    <MathJaxSvg fontSize={14} color="#000000" fontCache={true}>
+      {`<div>  ${text} </div>`}
+    </MathJaxSvg>
+  );
+
+  return (
+    <Animated.View
+      style={{paddingHorizontal: paddingHorizontal ? paddingHorizontal : 0}}>
+      {/* below is my animation */}
+
+      <Animated.View
+        style={[
+          {
+            // height: heightX.value,
+            width: '100%',
+            backgroundColor: '#fff',
+            // backgroundColor: 'red',
+            overflow: 'hidden',
+          },
+          ,
+          sty,
+        ]}>
+        
+          <ScrollView
+            nestedScrollEnabled={true}
+            showsVerticalScrollIndicator={readtext ? false : true}
+            scrollEnabled={readtext ? false  : true }
+            style={{height: '100%', width: '100%'}}>
+            <Pressable
+              onPress={readtext ? animateSpread : animateShrink}
+              style={{height: '100%', width: '100%'}}>
+              <MathJaxSvg fontSize={14} color="#000000" fontCache={true}>
+                {`<div>${text}</div>`}
+              </MathJaxSvg>
+            </Pressable>
+          </ScrollView>
+        
+      </Animated.View>
+
+      {/* above is my animation */}
+
       {readtext ? (
         text &&
         text.length >= 150 && (
@@ -81,7 +158,7 @@ const ReadText = ({text, paddingHorizontal}) => {
           Read less
         </Text>
       )}
-    </View>
+    </Animated.View>
   );
 };
 

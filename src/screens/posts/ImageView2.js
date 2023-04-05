@@ -13,14 +13,14 @@ const ImageView2 = ({IMAGE_URL1, IMAGE_URL2}) => {
         <View style={{flex: 1, paddingRight:4 }}>
           <Image
             source={{uri: `${BASE_URL}static/postImages/${IMAGE_URL1}`}}
-            style={{height: '100%', width: '100%'}}
+            style={{height: '100%', width: '100%', borderWidth: 1, borderColor: '#000', borderRadius: 4}}
             resizeMode="stretch"
           />
         </View>
         <View style={{flex: 1, paddingLeft: 4 }}>
           <Image
             source={{uri: `${BASE_URL}static/postImages/${IMAGE_URL2}`}}
-            style={{height: '100%', width: '100%'}}
+            style={{height: '100%', width: '100%', borderWidth: 1, borderColor: '#000', borderRadius: 4}}
             resizeMode="stretch"
           />
         </View>

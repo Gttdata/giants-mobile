@@ -154,41 +154,56 @@ const EditMeet = ({navigation}) => {
 
       setShowUpdateBtn(false);
       let body = {
-        ID: route.params.item.ID,
-        DATE: moment(meetData.date).format('YYYY-MM-DD'),
-        // FROM_TIME: moment(meetData.fromTime)
-        //   .utcOffset('+05:30')
-        //   .format('HH:mm:ss'),
-        // TO_TIME: moment(meetData.toTime).utcOffset('+05:30').format('HH:mm:ss'),
-        FROM_TIME: moment(meetData.fromTime).format('HH:mm:ss'),
-        TO_TIME:moment(meetData.toTime).format('HH:mm:ss'),
-        MEETING_NUMBER: route.params.item.MEETING_NUMBER,
-        MEETING_SUB: meetData.subjet,
         AGENDA: agenda,
+        ARCHIVE_FLAG: route.params.item.ARCHIVE_FLAG,
         CLIENT_ID: 1,
-        MINUTES: minute,
-        PHOTO1: meetData.photo1,
-        PHOTO2: meetData.photo2,
-        PHOTO3: meetData.photo3,
-        PHOTO4: meetData.photo4,
-        PHOTO5: meetData.photo5,
+        CREATED_MODIFIED_DATE: route.params.item.CREATED_MODIFIED_DATE,
+        CREATOR_ID: route.params.item.CREATOR_ID,
+        CREATOR_NAME: route.params.item.CREATOR_NAME,
+        DATE: moment(meetData.date).format('YYYY-MM-DD'),
         DESCRIPTION1: meetData.description1,
         DESCRIPTION2: meetData.description2,
         DESCRIPTION3: meetData.description3,
         DESCRIPTION4: meetData.description4,
         DESCRIPTION5: meetData.description5,
+        FEDERATION_ID: route.params.item.FEDERATION_ID,
+        FEDERATION_NAME: route.params.item.FEDERATION_NAME,
+        FEDERATION_SHORT_NAME: route.params.item.FEDERATION_SHORT_NAME,
+        // FROM_TIME: moment(meetData.fromTime)
+        //   .utcOffset('+05:30')
+        //   .format('HH:mm:ss'),
+        // TO_TIME: moment(meetData.toTime).utcOffset('+05:30').format('HH:mm:ss'),
+        FROM_TIME: moment(meetData.fromTime).format('HH:mm:ss'),
         GROUP_ID: route.params.item.GROUP_ID,
+        GROUP_NAME: route.params.item.GROUP_NAME,
+        GROUP_SHORT_NAME: route.params.item.GROUP_SHORT_NAME,
+        ID: route.params.item.ID,
+        INVITEES: route.params.item.INVITEES,
+        IS_ATTENDANCE_MARKED: route.params.item.IS_ATTENDANCE_MARKED,
+        IS_DELETED: route.params.item.IS_DELETED,
+        IS_INVITION_SEND: route.params.item.IS_INVITION_SEND,
+        MEETING_ATTENDANCE: route.params.item.MEETING_ATTENDANCE,
+        MEETING_NUMBER: route.params.item.MEETING_NUMBER,
+        MEETING_SUB: meetData.subjet,
+        MINUTES: minute,
         PDF1: meetData.pdf1,
         PDF2: meetData.pdf2,
-        CREATOR_ID: route.params.item.CREATOR_ID,
-        VENUE: meetData.venue,
-
-        ARCHIVE_FLAG: route.params.item.ARCHIVE_FLAG,
-        CREATED_MODIFIED_DATE: route.params.item.CREATED_MODIFIED_DATE,
-        CREATOR_ID: route.params.item.CREATOR_ID,
+        PHOTO1: meetData.photo1,
+        PHOTO2: meetData.photo2,
+        PHOTO3: meetData.photo3,
+        PHOTO4: meetData.photo4,
+        PHOTO5: meetData.photo5,
+        READ_ONLY: route.params.item.READ_ONLY,
+        STATUS: "D",
+        TO_TIME:moment(meetData.toTime).format('HH:mm:ss'),
         UNIT_ID: route.params.item.UNIT_ID,
         UNIT_NAME: route.params.item.UNIT_NAME,
         UNIT_SHORT_NAME: route.params.item.UNIT_SHORT_NAME,
+        VENUE: meetData.venue,
+        WEB_LATEST_NEWS_STATUS: route.params.item.WEB_LATEST_NEWS_STATUS,
+        WEB_MEETING_STATUS: route.params.item.WEB_MEETING_STATUS,
+
+
         // SUPPORT_KEY: global.support_key,
       };
 
@@ -579,316 +594,7 @@ const EditMeet = ({navigation}) => {
           />
         </View> */}
 
-        <View>
-            <Text style={styles.textLableStyle}>Meeting Minutes</Text>
 
-            <View style={{flexDirection: 'row'}}>
-              <TouchableOpacity
-                onPress={() => {
-                  
-                  setMinuteModal(true);
-                }}
-                style={{
-                  backgroundColor: '#1890ff',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  padding: 10,
-                  borderRadius: BORDER_RADIUS,
-                }}>
-                <Text
-                  style={{
-                    color: '#fff',
-                    fontFamily: 'Poppins-Regular',
-                    fontSize: 12,
-                  }}>
-                    Minutes
-                </Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-
-        <Spacer />
-
-        <View>
-          <Text style={styles.textLableStyle}>PDF 1</Text>
-          <TouchableOpacity onPress={() => {_pdfSelector(1)}} style={{height:48, backgroundColor: SECONDARY_COLOR, borderRadius: BORDER_RADIUS, justifyContent: 'center', alignItems: 'center', marginBottom: 10}}>
-                  <Text style={{fontFamily: 'Poppins-Regular', color: '#fff'}}>Select PDF1</Text>
-              </TouchableOpacity>
-          {meetData.pdf1 != '' &&   <TouchableOpacity
-            onPress={() => _pdfSelector(1)}
-            style={[
-              {
-                flexDirection: 'row',
-                height: 48,
-                alignItems: 'center',
-                justifyContent: 'space-between',
-              },
-            ]}>
-            <Text style={{color: SECONDARY_COLOR}}>
-              PDF1 Selected
-            </Text>
-            <AntDesign name="delete" onPress={() => {setMeetData({...meetData, pdf1: ''})}} size={24} color="#FF7A7A"/>
-          </TouchableOpacity>}
-        </View>
- 
-        <Spacer />
- 
-        <View>
-          <Text style={styles.textLableStyle}>PDF2</Text>
-
-
-              <TouchableOpacity
-              onPress={() => _pdfSelector(2)}
-              style={{height:48, backgroundColor: SECONDARY_COLOR, borderRadius: BORDER_RADIUS, justifyContent: 'center', alignItems: 'center', marginBottom: 10}}>
-                  <Text style={{fontFamily: 'Poppins-Regular', color: '#fff'}}>Select PDF2</Text>
-              </TouchableOpacity>
-
-
-          { meetData.pdf2 != '' &&   <TouchableOpacity
-            onPress={() => _pdfSelector(2)}
-            style={[
-              // styles.mediumHeightTextinput,
-              {
-                flexDirection: 'row',
-                height: 48,
-                alignItems: 'center',
-                justifyContent: 'space-between',
-              },
-            ]}>
-            <Text style={{color: SECONDARY_COLOR}}>
-               PDF2 Selected
-            </Text>
-            <AntDesign name="delete" onPress={() => {setMeetData({...meetData, pdf2: ''})}} size={24} color="#FF7A7A"/>
-          </TouchableOpacity>}
-        </View>
-
-        {/* <Spacer /> */}
-
-        <TouchableOpacity
-          onPress={() => {
-          newPhotoSelector(1);
-            // _photoSelector(1)f
-          
-          }}
-          style={styles.chooseImageTouchableBtnStyle}>
-          <MaterialIcons name="add" size={24} color="black" />
-          <Text style={styles.chooseIMGTextStyle}>Choose Image 1</Text>
-        </TouchableOpacity>
-
-        {meetData.photo1Uri != '' && (
-          <TouchableOpacity
-            onPress={() =>
-              setMeetData({...meetData, photo1Uri: '', photo1: ''})
-            }
-            style={[styles.crossTouchableBtnStyle, {alignSelf: 'flex-end'}]}>
-            <Entypo name="cross" size={34} color="#FFF" style={{}} />
-          </TouchableOpacity>
-        )}
-        {meetData.photo1Uri != '' && (
-          <Image
-            source={{uri: meetData.photo1Uri}}
-            style={styles.selectedIMGStyle}
-            // resizeMode="contain"
-          />
-        )}
-
-        {meetData.photo1Uri && (
-          <View>
-            {/* <Text style={styles.textLableStyle}>Meeting Subject</Text> */}
-            <TextInput
-              onChangeText={e => {
-                setMeetData({...meetData, description1: e});
-              }}
-              multiline={true}
-              numberOfLines={2}
-              placeholder="Enter Description for Photo1"
-              placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
-              maxLength={1000}
-              value={meetData.description1}
-              style={[styles.mediumHeightTextinput, {marginTop: 4}]}
-            />
-          </View>
-        )}
-
-        <TouchableOpacity
-          onPress={() => {
-            newPhotoSelector(2);
-            // _photoSelector(2)
-          }}
-          style={styles.chooseImageTouchableBtnStyle}>
-          <MaterialIcons name="add" size={24} color="black" />
-          <Text style={styles.chooseIMGTextStyle}>Choose Image 2</Text>
-        </TouchableOpacity>
-
-        {meetData.photo2Uri != '' && (
-          <TouchableOpacity
-            onPress={() =>
-              setMeetData({...meetData, photo2Uri: '', photo2: ''})
-            }
-            style={[styles.crossTouchableBtnStyle, {alignSelf: 'flex-end'}]}>
-            <Entypo name="cross" size={34} color="#FFF" style={{}} />
-          </TouchableOpacity>
-        )}
-        {meetData.photo2Uri != '' && (
-          <Image
-            source={{uri: meetData.photo2Uri}}
-            style={styles.selectedIMGStyle}
-            // resizeMode="contain"
-          />
-        )}
-
-        {meetData.photo2Uri && (
-          <View>
-            {/* <Text style={styles.textLableStyle}>Meeting Subject</Text> */}
-            <TextInput
-              onChangeText={e => {
-                setMeetData({...meetData, description2: e});
-              }}
-              placeholder="Enter Description for Photo2"
-              placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
-              multiline={true}
-              numberOfLines={2}
-              maxLength={1000}
-              value={meetData.description2}
-              style={[styles.mediumHeightTextinput, {marginTop: 4}]}
-            />
-          </View>
-        )}
-
-        <TouchableOpacity
-          onPress={() => {
-            newPhotoSelector(3);
-            // _photoSelector(3)
-          }}
-          style={styles.chooseImageTouchableBtnStyle}>
-          <MaterialIcons name="add" size={24} color="black" />
-          <Text style={styles.chooseIMGTextStyle}>Choose Image 3</Text>
-        </TouchableOpacity>
-
-        {meetData.photo3Uri != '' && (
-          <TouchableOpacity
-            onPress={() =>
-              setMeetData({...meetData, photo3Uri: '', photo3: ''})
-            }
-            style={[styles.crossTouchableBtnStyle, {alignSelf: 'flex-end'}]}>
-            <Entypo name="cross" size={34} color="#FFF" style={{}} />
-          </TouchableOpacity>
-        )}
-        {meetData.photo3Uri != '' && (
-          <Image
-            source={{uri: meetData.photo3Uri}}
-            style={styles.selectedIMGStyle}
-            // resizeMode="contain"
-          />
-        )}
-
-        {meetData.photo3Uri && (
-          <View>
-            {/* <Text style={styles.textLableStyle}>Meeting Subject</Text> */}
-            <TextInput
-              onChangeText={e => {
-                setMeetData({...meetData, description3: e});
-              }}
-              placeholder="Enter Description for Photo3"
-              placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
-              multiline={true}
-              numberOfLines={2}
-              maxLength={1000}
-              value={meetData.description3}
-              style={[styles.mediumHeightTextinput, {marginTop: 4}]}
-            />
-          </View>
-        )}
-
-        <TouchableOpacity
-          onPress={() => {
-            newPhotoSelector(4);
-            // _photoSelector(3)
-          }}
-          style={styles.chooseImageTouchableBtnStyle}>
-          <MaterialIcons name="add" size={24} color="black" />
-          <Text style={styles.chooseIMGTextStyle}>Choose Image 4</Text>
-        </TouchableOpacity>
-
-        {meetData.photo4Uri != '' && (
-          <TouchableOpacity
-            onPress={() =>
-              setMeetData({...meetData, photo4Uri: '', photo4: ''})
-            }
-            style={[styles.crossTouchableBtnStyle, {alignSelf: 'flex-end'}]}>
-            <Entypo name="cross" size={34} color="#FFF" style={{}} />
-          </TouchableOpacity>
-        )}
-        {meetData.photo4Uri != '' && (
-          <Image
-            source={{uri: meetData.photo4Uri}}
-            style={styles.selectedIMGStyle}
-            // resizeMode="contain"
-          />
-        )}
-
-        {meetData.photo4Uri && (
-          <View>
-            {/* <Text style={styles.textLableStyle}>Meeting Subject</Text> */}
-            <TextInput
-              onChangeText={e => {
-                setMeetData({...meetData, description4: e});
-              }}
-              placeholder="Enter Description for Photo4"
-              placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
-              multiline={true}
-              numberOfLines={2}
-              maxLength={1000}
-              value={meetData.description4}
-              style={[styles.mediumHeightTextinput, {marginTop: 4}]}
-            />
-          </View>
-        )}
-
-        <TouchableOpacity
-          onPress={() => {
-            newPhotoSelector(5);
-            // _photoSelector(3)
-          }}
-          style={styles.chooseImageTouchableBtnStyle}>
-          <MaterialIcons name="add" size={24} color="black" />
-          <Text style={styles.chooseIMGTextStyle}>Choose Image 5</Text>
-        </TouchableOpacity>
-
-        {meetData.photo5Uri != '' && (
-          <TouchableOpacity
-            onPress={() =>
-              setMeetData({...meetData, photo5Uri: '', photo5: ''})
-            }
-            style={[styles.crossTouchableBtnStyle, {alignSelf: 'flex-end'}]}>
-            <Entypo name="cross" size={34} color="#FFF" style={{}} />
-          </TouchableOpacity>
-        )}
-        {meetData.photo5Uri != '' && (
-          <Image
-            source={{uri: meetData.photo5Uri}}
-            style={styles.selectedIMGStyle}
-            // resizeMode="contain"
-          />
-        )}
-
-        {meetData.photo5Uri && (
-          <View>
-            {/* <Text style={styles.textLableStyle}>Meeting Subject</Text> */}
-            <TextInput
-              onChangeText={e => {
-                setMeetData({...meetData, description5: e});
-              }}
-              placeholder="Enter Description for Photo5"
-              placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
-              multiline={true}
-              numberOfLines={2}
-              maxLength={1000}
-              value={meetData.description5}
-              style={[styles.mediumHeightTextinput, {marginTop: 4}]}
-            />
-          </View>
-        )}
       </ScrollView>
 
       <View style={styles.bottomViewStyle}>
@@ -911,7 +617,7 @@ const EditMeet = ({navigation}) => {
           style={styles.updateButtonStyle}>
           {showUpdateBtn ? (
             <Text style={{color: '#FFF', letterSpacing: 0.5}}>
-              Save & Close
+              Save as Draft
             </Text>
           ) : (
             <View>

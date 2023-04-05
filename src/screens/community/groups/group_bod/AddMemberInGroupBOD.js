@@ -228,6 +228,26 @@ const AddMemberInGroupBOD = ({navigation, route}) => {
           tempAr.push(groupRes.data[0].SECRETORY);
           param['SECRETORY'] = groupRes.data[0].SECRETORY;
         }
+        if(groupRes.data[0].DIRECTOR1){
+          tempAr.push(groupRes.data[0].DIRECTOR1);
+          param['DIRECTOR1'] = groupRes.data[0].DIRECTOR1;
+        }
+        if(groupRes.data[0].DIRECTOR2){
+          tempAr.push(groupRes.data[0].DIRECTOR2);
+          param['DIRECTOR2'] = groupRes.data[0].DIRECTOR2;
+        }
+        if(groupRes.data[0].DIRECTOR3){
+          tempAr.push(groupRes.data[0].DIRECTOR3);
+          param['DIRECTOR3'] = groupRes.data[0].DIRECTOR3;
+        }
+        if(groupRes.data[0].DIRECTOR4){
+          tempAr.push(groupRes.data[0].DIRECTOR4);
+          param['DIRECTOR4'] = groupRes.data[0].DIRECTOR4;
+        }
+        if(groupRes.data[0].DIRECTOR5){
+          tempAr.push(groupRes.data[0].DIRECTOR5);
+          param['DIRECTOR5'] = groupRes.data[0].DIRECTOR5;
+        }
         param['groupBODID'] = tempAr;
         param['GROUP_ID'] = item.ID;
         param['UNIT_ID'] = item.UNIT_ID;

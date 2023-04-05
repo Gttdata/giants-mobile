@@ -1,15 +1,15 @@
 import {
   ActivityIndicator,
+  Alert,
   Image,
   ScrollView,
   Text,
   TextInput,
   TouchableOpacity,
-  BackHandler,
   View,
   Keyboard,
 } from 'react-native';
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useState, useRef} from 'react';
 import styles from './styles';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import AntDesign from 'react-native-vector-icons/AntDesign';
@@ -23,7 +23,7 @@ import {
   APPLICATION_KEY,
   SECONDARY_COLOR,
   PRIMARY_COLOR,
-  colors,
+  BOX_BORDER_COLOR
 } from '../../constants/Constants';
 import {
   setDrawerDetails,
@@ -32,16 +32,22 @@ import {
   setUserData,
 } from '../../redux/features/userDataSlice';
 import {toast} from '../../global/GlobalFunctions';
-import {useRef} from 'react';
+import DeviceInfo from 'react-native-device-info';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {Alert} from 'react-native';
-import {useIsFocused} from '@react-navigation/native';
 import OtpScreen from './OtpScreen';
 import {apiCallPost} from '../../services/Services';
 import messaging from '@react-native-firebase/messaging';
+import Animated, { interpolate, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 // import hello from '../../assets/'
 
 const Login = ({navigation}) => {
+
+  const scaleX = useSharedValue(1);
+  const scaleY = useSharedValue(1);
+  const userNameFocus = useSharedValue(false);
+  const userPassFocus = useSharedValue(false);
+
+
   const passRef = useRef(null);
   const mailRef = useRef(null);
 
@@ -78,8 +84,18 @@ const Login = ({navigation}) => {
       APPLICATION_KEY: APPLICATION_KEY,
     };
 
-    let cloudid = await messaging().getToken();
-    let deviceId = global.deviceId;
+    let cloudid = "";
+    let cld = await AsyncStorage.getItem('cloudid');
+    if(!cld){
+      cloudid = await messaging().getToken();
+    }else if(cld){
+      cloudid = cld;
+    }
+    // await messaging().getToken();
+    let deviceId = await DeviceInfo.getUniqueId().then(uniqueId => {
+      global.deviceId = uniqueId;
+      return uniqueId;
+    });
 
     const body = {
       // username: '9860191405',
@@ -103,6 +119,9 @@ const Login = ({navigation}) => {
         console.log('\n\n login res', json);
         // console.log('\n\nres.data[0].UserData.ROLE_DETAILS', json.data[0].UserData.ROLE_DETAILS);
         if (json.code == 200) {
+          
+          await AsyncStorage.setItem('cloudid', cloudid);
+
           let submitTokenBody = {
             W_CLOUD_ID: cloudid,
             EMPLOYEE_ID: json.data[0].UserData[0].USER_ID,
@@ -206,11 +225,19 @@ const Login = ({navigation}) => {
 
               console.log('member data fetch', resss);
               if (resss.code == 200) {
+                console.log('resss[0].FEDERATION_ID',resss.data[0].FEDERATION_ID);
+                console.log('resss.data[0].UNIT_ID',resss.data[0].UNIT_ID);
+                global.homeGroupID = resss.data[0].GROUP_ID;
+                global.homeUnitID = resss.data[0].UNIT_ID;
+                global.homeFederationID = resss.data[0].FEDERATION_ID;
+                await storeData1('homeGroupID', ""+ resss.data[0].GROUP_ID);
+                await storeData1('homeUnitID',""+ resss.data[0].UNIT_ID);
+                await storeData1('homeFederationID',""+ resss.data[0].FEDERATION_ID);
                 await storeData1('GET_USER', JSON.stringify(resss.data[0]));
                 dispatch(setProfilePhoto(resss.data[0].PROFILE_IMAGE));
 
                 //below do the coding of the topicToSubscribe
-                messaging()
+                await messaging()
                 .subscribeToTopic('all_mem' 
                 // + global.userID
                 )
@@ -221,17 +248,19 @@ const Login = ({navigation}) => {
                       // +
                       // global.userID,
                   ),
-                  reason => console.log(reason),
+                  reason => {
+                    console.log(reason)
+                  },
                 );
 
                 console.log('\n\ncheck 1');
 
-              messaging()
+                await messaging()
                 .subscribeToTopic(
                   'all_federation_' 
                   + resss.data[0].FEDERATION_ID )
                 .then(value =>
-                  console.log(
+                  console.log(value +
                     'Successfully subscribed ' +
                       resss.data[0].FEDERATION_ID + 
                       'all_federation_'  ,
@@ -241,12 +270,12 @@ const Login = ({navigation}) => {
 
                 console.log('\n\ncheck 2');
 
-                messaging()
+                await messaging()
                 .subscribeToTopic(
                   'all_unit_' + resss.data[0].UNIT_ID )
                 .then(value =>
-                  console.log(
-                    'Successfully subscribed ' +
+                  console.log(value +
+                    'Successfully subscribed ' + "\n" +
                       'all_unit_' + resss.data[0].UNIT_ID ,
                   ),
                   reason => console.log(reason),
@@ -255,12 +284,12 @@ const Login = ({navigation}) => {
 
                 console.log('\n\ncheck 3');
 
-                messaging()
+                await messaging()
                 .subscribeToTopic( 
                   // 'all_mem_' + global.userID + 
                   'all_group_' + resss.data[0].GROUP_ID )
                 .then(value =>
-                  console.log(
+                  console.log( value +
                     'Successfully subscribed ' +
                       // 'all_mem_' +
                       // global.userID + 
@@ -365,6 +394,29 @@ const Login = ({navigation}) => {
 
   // };
 
+  const animatedStyle = useAnimatedStyle(() => {
+
+    return {
+      borderColor: userNameFocus.value == true ?  SECONDARY_COLOR : BOX_BORDER_COLOR,
+      elevation:  userNameFocus.value == true ? 7 : 0,
+      shadowColor: SECONDARY_COLOR,
+      opacity: interpolate(scaleX.value, [1, 1.15], [0.7, 1] ),
+      transform: [{scale: scaleX.value}]
+    }
+  })
+
+  const animatedStyle2 = useAnimatedStyle(() => {
+
+    return {
+      borderColor: userPassFocus.value == true ?  SECONDARY_COLOR : BOX_BORDER_COLOR,
+      elevation:  userPassFocus.value == true ? 7 : 0,
+      shadowColor: SECONDARY_COLOR,
+      opacity: interpolate(scaleY.value, [1, 1.15], [0.7, 1] ),
+      transform: [{scale: scaleY.value}]
+    }
+  })
+  
+
   return (
     <View style={styles.container}>
       <ScrollView showsVerticalScrollIndicator={false}>
@@ -374,9 +426,6 @@ const Login = ({navigation}) => {
               backgroundColor: '#fff',
               height: '65%',
               width: '87%',
-              // borderRadius: 14,
-              // borderWidth: 1,
-              // borderColor: '#D9D9D9',
               justifyContent: 'space-between',
               alignItems: 'center',
               alignSelf: 'center',
@@ -410,12 +459,21 @@ const Login = ({navigation}) => {
                 }}>
                 GIANTS WELFARE FOUNDATION
               </Text>
-              <View style={styles.textinput_container}>
+              
+              <Animated.View style={[styles.textinput_container, animatedStyle]}>
                 <AntDesign name="user" color={'gray'} size={22} />
                 <TextInput
                   ref={mailRef}
                   blurOnSubmit={true}
                   placeholderTextColor="#828282"
+                  onFocus={() => {
+                    userNameFocus.value = true;
+                    scaleX.value = withTiming(1.15, {duration: 400});
+                  }}
+                  onBlur={() => {
+                    userNameFocus.value = false;
+                    scaleX.value = withTiming(1, {duration: 400});
+                  }}
                   onSubmitEditing={e => {
                     // mailRef.current.blur();
                     // passRef.current.focus();
@@ -433,14 +491,22 @@ const Login = ({navigation}) => {
                     setUsername(e);
                   }}
                 />
-              </View>
+              </Animated.View>
 
-              <View style={styles.textinput_container}>
+              <Animated.View style={[styles.textinput_container,animatedStyle2]}>
                 <SimpleLineIcons name="lock" color={'gray'} size={22} />
                 <TextInput
                   ref={passRef}
                   // onFocus={() => {}}
                   style={styles.textinput}
+                  onFocus={() => {
+                    userPassFocus.value = true;
+                    scaleY.value = withTiming(1.15, {duration: 400});
+                  }}
+                  onBlur={() => {
+                    userPassFocus.value = false;
+                    scaleY.value = withTiming(1, {duration: 400});
+                  }}
                   placeholder="Password"
                   placeholderTextColor="#828282"
                   value={password}
@@ -469,7 +535,7 @@ const Login = ({navigation}) => {
                     size={22}
                   />
                 )}
-              </View>
+              </Animated.View>
             </View>
 
             <TouchableOpacity
@@ -478,7 +544,7 @@ const Login = ({navigation}) => {
               }}
               style={{
                 height: 48,
-                width: '100%',
+                width: '90%',
                 // backgroundColor: '#1890ff',
                 backgroundColor: '#FF4B4B',
                 justifyContent: 'center',
@@ -498,7 +564,7 @@ const Login = ({navigation}) => {
 
             <TouchableOpacity
               onPress={() => setOtpScreenModal(true)}
-              style={{marginTop: 20, alignSelf: 'flex-end'}}>
+              style={{marginTop: 20, marginRight: 20, alignSelf: 'flex-end'}}>
               <Text
                 style={{fontFamily: 'Poppins-Regular', color: SECONDARY_COLOR}}>
                 Forgot Password ?

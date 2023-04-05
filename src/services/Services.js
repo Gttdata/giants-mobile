@@ -199,11 +199,7 @@ export const apiUploadImagination = async (apiName, file) => {
   });
 
   console.log('\n\n\n\nCompressed image',result);
-  console.log('Compressed image',result);
-  console.log('Compressed image',result);
   console.log('file path',file.path);
-  console.log('Compressed image',result);
-  console.log('Compressed image',result);
   console.log('Compressed image',result);
 
   // try {
@@ -214,9 +210,6 @@ export const apiUploadImagination = async (apiName, file) => {
     name: name ,
     // name : fileName, originalImage
     type: file.mime,
-
-
-
   });
 
   imageData.append("Image",{
@@ -224,9 +217,6 @@ export const apiUploadImagination = async (apiName, file) => {
     name: name ,
     // name : fileName, originalImage
     type: file.mime,
-
-
-
   })
 
   let url = BASE_URL  + apiName + ''
@@ -247,9 +237,13 @@ export const apiUploadImagination = async (apiName, file) => {
   console.log("body of imageUpload Call", imageData);
   let responseJson = await res.json();
 
-  console.log("responseJson of apiUpload",responseJson);
+  console.log("responseJson of apiUploadddddd",responseJson);
 
-  return {code: 200, name: name}
+  if(responseJson.code == 200 ){
+    return {code: 200, name: name}
+  }else {
+    return{code: 999, name: null}
+  }
 
   // } catch (error) {
   //   console.error('upload error',error);
@@ -276,6 +270,51 @@ export const apiUploadPdf = async ( apiName, file) => {
     name: name ,
     // name : fileName,
     type: file.type
+  })
+
+  let url = BASE_URL  + apiName + ''
+
+  let res = await fetch(
+    url
+    ,
+    {
+      method: 'post',
+      body: imageData,
+      headers: {
+        'Content-Type': 'multipart/form-data; ',
+        APIKEY: APIKEY,
+        APPLICATION_KEY: APPLICATION_KEY,
+      },
+    }
+  );
+  console.log("body of imageUpload Call", imageData);
+  let responseJson = await res.json();
+
+  console.log("responseJson of apiUpload",responseJson);
+
+  return {code: 200, name: name}
+}
+
+export const apiUploadPdfAndImage = async ( apiName, file) => {
+  console.log('\n\n\n\napiUploadPdfAndImage called');
+  console.log('file data',file);
+  let fileName = file.path;
+  let extention = '';
+  let firstIndex = fileName.lastIndexOf('.');
+  extention = fileName.slice(firstIndex+1);
+  console.log("\n\nextention", extention);
+  let name = Date.now() + '.' + extention;
+  console.log("name",name);
+  console.log("uri",file.path);
+
+
+  const imageData = new FormData();
+
+  imageData.append("Image",{
+    uri: file.path,
+    name: name ,
+    // name : fileName,
+    type: file.mime,
   })
 
   let url = BASE_URL  + apiName + ''

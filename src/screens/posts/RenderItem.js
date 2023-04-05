@@ -7,14 +7,14 @@ import {
   View,
   Animated,
 } from 'react-native';
-import React, {useRef} from 'react';
+import React, {useRef, useState} from 'react';
 import Feather from 'react-native-vector-icons/Feather';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Entypo from 'react-native-vector-icons/Entypo';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import ReadText from '../../components/ReadText';
-import {renderText} from '../../global/GlobalFunctions';
+import {renderPostHashText} from '../../global/GlobalFunctions';
 import {
   BASE_URL,
   BORDER_RADIUS,
@@ -27,6 +27,8 @@ import ImageView3 from './ImageView3';
 import ImageView2 from './ImageView2';
 import ImageView1 from './ImageView1';
 
+
+
 const RenderItem = ({
   item,
   index,
@@ -37,9 +39,27 @@ const RenderItem = ({
   _likeButtonPressed,
   setCommentModal,
   multiPostShare,
+  setGroupDetailsModal,
+  setAboutModal,
+  _deletePostHandler,
+  setEditModal,
+  GET_USER_REF,
+  getPosts,
+  selectedHashtags,
+  setSelectedHashtags,
+  searchState,
+  selectedGroups,
+  selectedUnits,
+  selectedFed,
+  selectedPostCreatedBy,
+  setSharePopUpModal
+
 }) => {
   const animValue = useRef(new Animated.Value(1)).current;
   const rotateValue = useRef(new Animated.Value(0)).current;
+
+  const [t3Dot, setT3Dot] = useState(false);
+  const [deleteLoader, setDeleteLoader] = useState(false);
 
   const likeAnimation = () => {
     Animated.sequence([
@@ -106,10 +126,77 @@ const RenderItem = ({
             style={styles.userImageStyle}
           />
 
-          <View>
-            <Text style={styles.userNameStyle}>{item.CREATER_MEMBER_NAME}</Text>
+          <View style={{flex: 1}}>
+            <View
+              style={{
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                flex: 1,
+              }}>
+              <Text
+                onPress={() => {
+                  setAboutModal({visible: true, ID: item.MEMBER_ID});
+                }}
+                style={styles.userNameStyle}>
+                {item.CREATER_MEMBER_NAME}
+              </Text>
+
+              {GET_USER_REF?.current.ID == item.MEMBER_ID  && (
+                <Entypo
+                  onPress={() => {
+                    setT3Dot(!t3Dot);
+                  }}
+                  name="dots-three-vertical"
+                  color={'#000'}
+                  size={20}
+                />
+              )}
+
+              {t3Dot && (
+                <View
+                  style={styles.t3Dotview}>
+                  {deleteLoader ? (
+                    <ActivityIndicator size={'small'} color="#1890ff" />
+                  ) : (
+                    <AntDesign
+                      onPress={async () => {
+                        try {
+                          setDeleteLoader(true);
+                          await _deletePostHandler(item, item.ID);
+                        } catch (e) {
+                          console.error('dele err', e);
+                        } finally {
+                          setDeleteLoader(false);
+                          setT3Dot(false);
+                        }
+                      }}
+                      name="delete"
+                      size={28}
+                      color={'red'}
+                    />
+                  )}
+                  { item.POST_STATUS == 'D' && <Feather
+                    onPress={() => {
+
+                      console.log('POST_STATUS',item.POST_STATUS);
+                      setEditModal({visible: true, data: item});
+                    }}
+                    name="edit"
+                    size={28}
+                    color={'#1890ff'}
+                    style={{marginTop: 16}}
+                  />}
+                </View>
+              )}
+            </View>
             <Text style={styles.userRoleStyle}>{item.ROLE_NAME}</Text>
-            <Text style={styles.userHomeGroupStyle}>
+            <Text
+              onPress={() => {
+                if (t3Dot == false) {
+                  setGroupDetailsModal({visible: true, ID: item.GROUP_ID});
+                }
+              }}
+              style={styles.userHomeGroupStyle}>
               Home Group: {item.HOME_GROUP_NAME}
             </Text>
             <View style={{flexDirection: 'row'}}>
@@ -129,31 +216,37 @@ const RenderItem = ({
           </View>
         </View>
 
-        {/* Post text */}
+        {/* Post text  */}
         <ReadText text={item.DESCRIPTION} />
 
         {/* Image Carousel   */}
         {/* <View style={{height: deviceHeight * 0.4, width: '100%'}}> */}
         <TouchableOpacity
-        style={{width: '100%'}}
+          style={{width: '100%'}}
           onPress={() => {
             let temp = [];
 
-              (item.IMAGE_URL1 && item.IMAGE_URL1 != " " &&  item?.IMAGE_URL1?.trim() != '')
+            item.IMAGE_URL1 &&
+            item.IMAGE_URL1 != ' ' &&
+            item?.IMAGE_URL1?.trim() != ''
               ? temp.push({
                   uri: BASE_URL + 'static/postImages/' + item.IMAGE_URL1,
                   descrip: item.DESCRIPTION1,
                 })
               : null;
 
-              (item.IMAGE_URL2 && item.IMAGE_URL2 != " " &&   item?.IMAGE_URL2?.trim() != '')
+            item.IMAGE_URL2 &&
+            item.IMAGE_URL2 != ' ' &&
+            item?.IMAGE_URL2?.trim() != ''
               ? temp.push({
                   uri: BASE_URL + 'static/postImages/' + item.IMAGE_URL2,
                   descrip: item.DESCRIPTION2,
                 })
               : null;
 
-              (item.IMAGE_URL3 && item.IMAGE_URL3 != " " &&  item?.IMAGE_URL3?.trim() != '')
+            item.IMAGE_URL3 &&
+            item.IMAGE_URL3 != ' ' &&
+            item?.IMAGE_URL3?.trim() != ''
               ? temp.push({
                   uri: BASE_URL + 'static/postImages/' + item.IMAGE_URL3,
                   descrip: item.DESCRIPTION3,
@@ -174,9 +267,9 @@ const RenderItem = ({
               IMAGE_URL1={item.IMAGE_URL1}
               IMAGE_URL2={item.IMAGE_URL2}
             />
-          ) :  item?.images?.length == 1 ? (
-            <ImageView1 IMAGE_URL1={item.IMAGE_URL1} />) : null
-          }
+          ) : item?.images?.length == 1 ? (
+            <ImageView1 IMAGE_URL1={item.IMAGE_URL1} />
+          ) : null}
         </TouchableOpacity>
         {/* </View> */}
 
@@ -188,7 +281,7 @@ const RenderItem = ({
             flexWrap: 'wrap',
             paddingTop: 7,
           }}>
-          {renderText(item.HASHTAGS)}
+          {renderPostHashText(item.HASHTAGS, getPosts, selectedHashtags, setSelectedHashtags, searchState, selectedGroups, selectedUnits, selectedFed, selectedPostCreatedBy)}
         </View>
 
         {/* Response Icons */}
@@ -205,18 +298,6 @@ const RenderItem = ({
               <ActivityIndicator color="#47A7FF" size="small" />
             </View>
           ) : (
-            // <Animated.View style={{  flexDirection: 'row',
-            // // backgroundColor: 'yellow',
-            // flex: 1,
-            // justifyContent: 'center',
-            // transform: [
-            //   {scale: animValue},
-            //   // {rotate: '-25deg'}
-            //   {rotate: animValue.interpolate({
-            //     inputRange: [1,2],
-            //     outputRange: ['0deg', '-20deg']
-            //   })}
-            //   ],}}>
             <TouchableOpacity
               delayLongPress={160}
               onLongPress={() => {
@@ -224,16 +305,13 @@ const RenderItem = ({
               }}
               style={{
                 flexDirection: 'row',
-                // backgroundColor: 'yellow',
                 flex: 1,
                 justifyContent: 'center',
-                // alignItems: 'center'
               }}>
               <Animated.View
                 style={{
                   transform: [
                     {scale: animValue},
-                    // {rotate: '-25deg'}
                     {
                       rotate: animValue.interpolate({
                         inputRange: [1, 2],
@@ -249,7 +327,6 @@ const RenderItem = ({
                     color="#47A7FF"
                     onPress={() => {
                       _likeButtonPressed(item);
-                      // likeAnimation();
                     }}
                   />
                 ) : (
@@ -270,7 +347,6 @@ const RenderItem = ({
                 {item.LIKE_COUNT}
               </Text>
             </TouchableOpacity>
-            // </Animated.View>
           )}
           <TouchableOpacity
             onPress={() => {
@@ -300,6 +376,12 @@ const RenderItem = ({
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => {
+              setSharePopUpModal({visible: true, data: item});
+
+              return;
+
+
+
               let img1 = '';
               let img2 = '';
               let img3 = '';
@@ -315,7 +397,14 @@ const RenderItem = ({
                 `${BASE_URL}static/postImages/` + item.IMAGE_URL2,
                 `${BASE_URL}static/postImages/` + item.IMAGE_URL3,
               ];
-              multiPostShare(img1, img2, img3, item.DESCRIPTION, item.HASHTAGS);
+              multiPostShare(
+                img1,
+                img2,
+                img3,
+                item.DESCRIPTION,
+                item.HASHTAGS,
+                item.ID,
+              );
 
               // postShare(`${BASE_URL}static/postImages/` + item.IMAGE_URL1);
             }}
@@ -344,6 +433,18 @@ const RenderItem = ({
 export default RenderItem;
 
 const styles = StyleSheet.create({
+  t3Dotview: {
+    position: 'absolute',
+    right: 20,
+    marginRight: 6,
+    backgroundColor: '#fff',
+    elevation: 7,
+    borderRadius: BORDER_RADIUS,
+    paddingVertical: 16,
+    paddingHorizontal: 16,
+    overflow: 'hidden',
+    zIndex: 22,
+  },
   userImageStyle: {
     height: 70,
     width: 70,

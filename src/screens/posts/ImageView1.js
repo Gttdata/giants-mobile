@@ -8,10 +8,10 @@ const deviceHeight = height;
 
 const ImageView1 = ({IMAGE_URL1}) => {
   return (
-    <View style={{height: deviceHeight * 0.35, width: '100%'}}>
+    <View style={{height: deviceHeight * 0.35, width: '100%', borderWidth: 0.7, borderColor: '#000', borderRadius: 4}}>
           <Image
             source={{uri: `${BASE_URL}static/postImages/${IMAGE_URL1}`}}
-            style={{height: '100%', width: '100%'}}
+            style={{height: '100%', width: '100%', }}
             // resizeMode="stretch"
             resizeMode="contain"
           />

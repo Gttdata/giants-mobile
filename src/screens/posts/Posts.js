@@ -9,7 +9,6 @@ import {
   Text,
   TouchableOpacity,
   View,
-  Animated,
   BackHandler,
   TextInput,
   Alert,
@@ -18,6 +17,7 @@ import React, {useCallback, useEffect, useRef, useState} from 'react';
 import Header from '../../components/Header';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
 import {
+  BACKGROUND_COLOR,
   BASE_URL,
   BORDER_RADIUS,
   BOX_BORDER_COLOR,
@@ -26,6 +26,7 @@ import {
   PAGE_SIZE,
   PRIMARY_COLOR,
   SECONDARY_COLOR,
+  STATIC_URL,
 } from '../../constants/Constants';
 import {useFocusEffect, useIsFocused} from '@react-navigation/native';
 import {apiCallPost} from '../../services/Services';
@@ -44,26 +45,50 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import CreatePosts from './CreatePosts';
 import ReadText from '../../components/ReadText';
 import PostFilter from './PostFilter';
-import PlusBtn from '../../components/PlusBtn';
+import AnimatedPlusBtn from '../../components/AnimatedPlusBtn';
 import Drawer from '../../components/Drawer';
 import ChangePassword from '../change_password/ChangePassword';
 import RNFetchBlob from 'rn-fetch-blob';
 import Share from 'react-native-share';
 import ShareLoader from '../../components/ShareLoader';
 import RenderItem from './RenderItem';
-import { FlashList } from "@shopify/flash-list";
+import {FlashList} from '@shopify/flash-list';
+import GroupDetailsModal from './GroupDetailsModal';
+import AboutModal from './AboutModal';
+import NestedRenderItem from './NestedRenderItem';
+import EditPost from './EditPost';
+import {EventRegister} from 'react-native-event-listeners';
+import HeaderPost from './HeaderPost';
+import PostSharePopup from './PostSharePopup';
+import Animated, {
+  Easing,
+  Extrapolate,
+  interpolate,
+  runOnJS,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 
 const {width, height} = Dimensions.get('screen');
 // const PAGE_SIZE = 5;
 const fs = RNFetchBlob.fs;
 
 const Posts = ({navigation}) => {
-  const a = useRef(new Animated.Value(0)).current;
+  const scaleX = useSharedValue(1);
   // const isFocused = useIsFocused();
 
   const [drawer, setDrawer] = useState(false);
 
   const [modalVisible, setModalVisible] = useState(false);
+  const [groupDetailsModal, setGroupDetailsModal] = useState({
+    visible: false,
+    ID: null,
+  });
+
+  const [editModal, setEditModal] = useState({visible: false, data: null});
+
+  const GET_USER_REF = useRef(null);
 
   const flatRef = useRef();
   const pageIndexRef = useRef(1);
@@ -91,7 +116,7 @@ const Posts = ({navigation}) => {
   //above states are for filter
 
   const [searchVisible, setSearchVisible] = useState(false);
-
+  const [aboutModal, setAboutModal] = useState({visible: false, ID: null});
   const [createPostModal, setCreatePostModal] = useState(false);
 
   const [posts, setPosts] = useState([]);
@@ -114,12 +139,24 @@ const Posts = ({navigation}) => {
 
   const [likeModal, setLikeModal] = useState({visible: false, ID: -1});
 
+  const [sharePopUpModal, setSharePopUpModal] = useState({
+    visible: false,
+    data: null,
+  });
+
   // const state = useSelector(state => state.user);
   // console.log("\n\nuser data in redux", state.userData);
   // console.log("token",state.token);
   // console.log("\n\n\n\nuserID:",state.userData.USER_ID);
 
   useEffect(() => {
+    const listener = EventRegister.addEventListener('myCustomEvent', data => {
+      console.log('lister in postsss', data);
+      navigation.navigate('Notifications');
+      // this.setState({
+      //     data,
+      // })
+    });
     console.log('in BLUR effect');
     const unsubscribe = navigation.addListener('blur', () => {
       setPrevent(false);
@@ -135,6 +172,7 @@ const Posts = ({navigation}) => {
     });
 
     return () => {
+      EventRegister.removeEventListener(listener);
       unsubscribe();
     };
   }, []);
@@ -142,6 +180,7 @@ const Posts = ({navigation}) => {
   useFocusEffect(
     useCallback(() => {
       // console.log('\n\n\n\nin focus');
+      redirect();
       setPrevent(true);
       // console.log('pageIndex', pageIndex);
       getPosts();
@@ -170,7 +209,58 @@ const Posts = ({navigation}) => {
     }, []),
   );
 
-  // console.log('post data', posts);
+  const sty = useAnimatedStyle(() => {
+    let rotateX = interpolate(scaleX.value, [1, 1.4], [0, -205], {
+      Extrapolate: Extrapolate.CLAMP,
+    });
+    let translateX = interpolate(scaleX.value, [1, 1.4], [0, 40], {
+      Extrapolate: Extrapolate.CLAMP,
+    });
+    let translateY = interpolate(scaleX.value, [1, 1.4], [0, -90], {
+      Extrapolate: Extrapolate.CLAMP,
+    });
+    let right = interpolate(scaleX.value, [1, 1.4], [20, 40], {
+      Extrapolate: Extrapolate.CLAMP,
+    });
+
+    let bottom = interpolate(scaleX.value, [1, 1.4], [20, 40], {
+      Extrapolate: Extrapolate.CLAMP,
+    });
+    return {
+      right,
+      bottom,
+      transform: [
+        {scale: scaleX.value},
+        {rotate: `${rotateX}deg`},
+        // {translateX},
+        // {translateY},
+      ],
+    };
+  });
+
+  const animate = async () => {
+    scaleX.value = withTiming(
+      1.7,
+      {
+        duration: 700,
+        easing: Easing.bezier(0.25, 0.1, 0.25, 1),
+      },
+      e => {
+        runOnJS(_createPostHandler)();
+        console.log('animation complete', e);
+        // scaleX.value = 1;
+      },
+    );
+  };
+
+  const redirect = async () => {
+    let af = await AsyncStorage.getItem('fromNoti');
+    let cnt = await AsyncStorage.getItem('unreadNotiCount');
+    console.log('af', af);
+    if (af == 'yes' && cnt) {
+      navigation.navigate('Notifications');
+    }
+  };
 
   const multiPostShare = async (
     i1 = '',
@@ -178,6 +268,7 @@ const Posts = ({navigation}) => {
     i3 = '',
     DESCRIPTION = '',
     HASHTAGS = '',
+    ID,
   ) => {
     let imagePath1 = null;
     let imagePath2 = null;
@@ -187,7 +278,7 @@ const Posts = ({navigation}) => {
     let imageUrl2 = null;
     let imageUrl3 = null;
 
-    console.log('\n\n\n\nDESCRIPTION',DESCRIPTION);
+    console.log('\n\n\n\nDESCRIPTION', DESCRIPTION);
 
     let hashtags = '';
     hashtags = HASHTAGS != '' ? renderHashTags(HASHTAGS) : '';
@@ -277,17 +368,7 @@ const Posts = ({navigation}) => {
 
       let shareImage = {
         title: 'Title of the Post', //string
-        message:
-          '' +
-          // DESCRIPTION + 
-          '\n' +
-          'Know more at' +
-          '\n' +
-          'https://giantsdemo.uvtechsoft.com' +
-          '\n' + //string
-          hashtags,
-        // url: imageUrl,
-        // urls: [imagesPATH[0],imagesPATH[1], imagesPATH[2]]
+        message: `\nKnow more at \n ${STATIC_URL}post-details;title=${ID}\n ${hashtags}`,
         urls: imgs,
         // eg.'http://img.gemejo.com/product/8c/099/cf53b3a6008136ef0882197d5f5.jpg',
       };
@@ -295,6 +376,10 @@ const Posts = ({navigation}) => {
       Share.open(shareImage)
         .then(res => {
           console.log(res);
+          if (res && res.success == true) {
+            toast('Shared Successfully');
+            setSharePopUpModal({visible: false, data: null});
+          }
         })
         .catch(err => {
           err && console.error('FFFFFFFFFF', err);
@@ -348,7 +433,74 @@ const Posts = ({navigation}) => {
 
   const _createPostHandler = useCallback(() => {
     setCreatePostModal(true);
+    //  setTimeout(() => {
+    // scaleX.value = 1;
+    // return true;
+    // onPress();
+    // }, 800);
   }, []);
+
+  const _deletePostHandler = useCallback(
+    async (item, ID) => {
+      console.log('delete pressed');
+      // let body = {...item, IS_DELETED: true};
+      let body = {
+        CLIENT_ID: 1,
+        COMMENT_COUNT: item.COMMENT_COUNT,
+        CREATED_MODIFIED_DATE: item.CREATED_MODIFIED_DATE,
+        CREATER_MEMBER_NAME: item.CREATER_MEMBER_NAME,
+        CREATER_MEMBER_PROFILE: item.CREATER_MEMBER_PROFILE,
+        DESCRIPTION: item.DESCRIPTION,
+        FEDERATION_ID: item.FEDERATION_ID,
+        FEDERATION_NAME: item.FEDERATION_NAME,
+        GROUP_ID: item.GROUP_ID,
+        HASHTAGS: item.HASHTAGS,
+        HOME_GROUP_NAME: item.HOME_GROUP_NAME,
+        ID: item.ID,
+        IMAGE_URL1: item.IMAGE_URL1,
+        IMAGE_URL2: item.IMAGE_URL2,
+        IMAGE_URL3: item.IMAGE_URL3,
+        IS_DELETED: true,
+        LIKE_COUNT: item.LIKE_COUNT,
+        LIKE_STATUS: item.LIKE_STATUS,
+        MEMBER_ID: item.MEMBER_ID,
+        MEMBER_ROLE: item.MEMBER_ROLE,
+        POST_CREATED_DATETIME: item.POST_CREATED_DATETIME,
+        POST_CREATED_FEDERATION_ID: item.POST_CREATED_FEDERATION_ID,
+        POST_CREATED_FEDERATION_NAME: item.POST_CREATED_FEDERATION_NAME,
+        POST_CREATED_GROUP_ID: item.POST_CREATED_GROUP_ID,
+        POST_CREATED_HOME_GROUP: item.POST_CREATED_HOME_GROUP,
+        POST_CREATED_MEMBER_ID: item.POST_CREATED_MEMBER_ID,
+        POST_CREATED_MEMBER_NAME: item.POST_CREATED_MEMBER_NAME,
+        POST_CREATED_MEMBER_ROLE: item.POST_CREATED_MEMBER_ROLE,
+        POST_CREATED_PROFILE_IMAGE: item.POST_CREATED_PROFILE_IMAGE,
+        POST_CREATED_UNIT_ID: item.POST_CREATED_UNIT_ID,
+        POST_CREATED_UNIT_NAME: item.POST_CREATED_UNIT_NAME,
+        POST_STATUS: item.POST_STATUS,
+        POST_TYPE: item.POST_TYPE,
+        ROLE_NAME: item.ROLE_NAME,
+        STATUS: item.STATUS,
+        TYPE_ID: item.TYPE_ID,
+        UNIT_ID: item.UNIT_ID,
+        UNIT_NAME: item.UNIT_NAME,
+        WEB_POST_STATUS: item.WEB_POST_STATUS,
+      };
+      console.log('body', body);
+
+      let res = await apiCallPost('api/post/updatePost', body);
+      console.log('deleted res', res);
+
+      toast('Post Deleted Successfully');
+      if (res.code == 200) {
+        let updatedList = posts.filter((postItem, index) => {
+          return postItem.ID != ID;
+        });
+
+        setPosts(updatedList);
+      }
+    },
+    [posts],
+  );
 
   const onRefresh = () => {
     // console.log("refreshing called");
@@ -392,7 +544,7 @@ const Posts = ({navigation}) => {
         {uri: item.IMAGE_URL3},
       ];
       for (let i = 0; i < images.length; i++) {
-        if ( images[i] && images[i].uri?.trim() == '') {
+        if (images[i] && images[i].uri?.trim() == '') {
         } else {
           refinedImages.push({
             uri: BASE_URL + 'static/postImages/' + images[i].uri,
@@ -539,17 +691,36 @@ const Posts = ({navigation}) => {
         )} 23:59:59') )`;
       }
 
+      if (GET_USER_REF?.current == null) {
+        let memberGetUser = null;
+        const resMemAsy = await AsyncStorage.getItem('GET_USER');
+        if (resMemAsy) {
+          let parsed = await JSON.parse(resMemAsy);
+          memberGetUser = parsed;
+          GET_USER_REF.current = parsed;
+        }
+        console.log('resMemAsy', memberGetUser);
+      }
+
       let body = {
         // filter: " AND ( (POST_CREATED_DATETIME BETWEEN '2023-01-01 00:00:00' AND '2023-01-31 23:59:59') )",
         filter:
-          '' +
           (searchTextArray?.length == 0 ? '' : searchFilter) +
           (selectedGrp?.length >= 1 ? selectedGroupsFilter : '') +
           (selectedUnt?.length >= 1 ? selectedUnitsFilter : '') +
           (selectedFd?.length >= 1 ? selectedFedFilter : '') +
           (selectedPcb?.length >= 1 ? selectedPostCreatedByFilter : '') +
           (selectedHts?.length >= 1 ? selectedHashtagsFilter : '') +
-          (date.toDate != null ? dateFilter : ''),
+          (date.toDate != null ? dateFilter : '') +
+          ` AND ((IS_DELETED=0 AND MEMBER_ID=${
+            global.userID
+          }) OR (IS_DELETED=0 AND POST_STATUS='P' AND POST_TYPE='P') OR (IS_DELETED=0 AND POST_STATUS='P' AND POST_TYPE='G' AND find_in_set('${
+            GET_USER_REF?.current && GET_USER_REF?.current.GROUP_ID
+          }',TYPE_ID)) OR (IS_DELETED=0 AND POST_STATUS='P' AND POST_TYPE='U' AND find_in_set('${
+            GET_USER_REF?.current && GET_USER_REF?.current.UNIT_ID
+          }',TYPE_ID)) OR (IS_DELETED=0 AND POST_STATUS='P' AND POST_TYPE='F' AND find_in_set('${
+            GET_USER_REF?.current && GET_USER_REF?.current.FEDERATION_ID
+          }',TYPE_ID)))`,
         pageIndex: pageIndex,
         // filter: " AND ( (POST_CREATED_DATETIME BETWEEN '2023-01-01 00:00:00' AND '2023-01-26 23:59:59') )",
         pageIndex: 1,
@@ -561,7 +732,6 @@ const Posts = ({navigation}) => {
 
       let res = await apiCallPost('api/post/getUser', body);
 
-      // console.log('res posttttttttttttttttttttt', res);
       if (res.code === 200) {
         let postArray = doIt(res.data);
         // console.log('after doIt res posttttttttttttttttttttt', postArray);
@@ -569,7 +739,11 @@ const Posts = ({navigation}) => {
         isLoadingRef.current = false;
         let lastPageNumber = Math.ceil(res.count / PAGE_SIZE);
         lastPageIndexRef.current = lastPageNumber;
-        return;
+        console.log('count', res.count);
+        console.log('PAGE_SIZE', PAGE_SIZE);
+        console.log('lastPageNumber', lastPageNumber);
+        console.log('lastPageIndexRef.current', lastPageIndexRef.current);
+        // return;
       }
     } catch (error) {
       console.error('get posts call error', error);
@@ -696,9 +870,28 @@ const Posts = ({navigation}) => {
       )} 23:59:59') )`;
     }
 
+    if (GET_USER_REF?.current == null) {
+      let memberGetUser = null;
+      const resMemAsy = await AsyncStorage.getItem('GET_USER');
+      if (resMemAsy) {
+        let parsed = await JSON.parse(resMemAsy);
+        memberGetUser = parsed;
+        GET_USER_REF.current = parsed;
+      }
+      console.log('resMemAsy', memberGetUser);
+    }
+
     let res = await apiCallPost('api/post/getUser', {
       filter:
-        '' +
+        ` AND ((IS_DELETED=0 AND MEMBER_ID=${
+          global.userID
+        }) OR (IS_DELETED=0 AND POST_STATUS='P' AND POST_TYPE='P') OR (IS_DELETED=0 AND POST_STATUS='P' AND POST_TYPE='G' AND find_in_set('${
+          GET_USER_REF?.current && GET_USER_REF?.current.GROUP_ID
+        }',TYPE_ID)) OR (IS_DELETED=0 AND POST_STATUS='P' AND POST_TYPE='U' AND find_in_set('${
+          GET_USER_REF?.current && GET_USER_REF?.current.UNIT_ID
+        }',TYPE_ID)) OR (IS_DELETED=0 AND POST_STATUS='P' AND POST_TYPE='F' AND find_in_set('${
+          GET_USER_REF?.current && GET_USER_REF?.current.FEDERATION_ID
+        }',TYPE_ID)))` +
         (searchState.searchText.length == 0 ? '' : searchFilter) +
         (selectedGroups?.length >= 1 ? selectedGroupsFilter : '') +
         (selectedUnits?.length >= 1 ? selectedUnitsFilter : '') +
@@ -722,6 +915,14 @@ const Posts = ({navigation}) => {
     setPosts(arr);
     isLoadingRef.current = false;
     setFooterLoader(false);
+  };
+
+  const onEndReached = () => {
+    if (pageIndexRef.current >= lastPageIndexRef.current) return;
+    if (isLoadingRef.current == false) {
+      pageIndexRef.current = pageIndexRef.current + 1;
+      loadMorePosts(pageIndexRef.current);
+    }
   };
 
   const _likeButtonPressed = useCallback(
@@ -783,16 +984,40 @@ const Posts = ({navigation}) => {
     }
   }, []);
 
-  const onEndReached = () => {
-    if (pageIndexRef.current >= lastPageIndexRef.current) return;
-    if (isLoadingRef.current == false) {
-      pageIndexRef.current = pageIndexRef.current + 1;
-      loadMorePosts(pageIndexRef.current);
-    }
-  };
-
   const _render = useCallback(
     ({item, index}) => {
+      if (
+        item.POST_CREATED_MEMBER_ID != null &&
+        item.POST_CREATED_MEMBER_ID != 0
+      ) {
+        return (
+          <NestedRenderItem
+            item={item}
+            index={index}
+            likeLoader={likeLoader}
+            setImageData={setImageData}
+            setImageView={setImageView}
+            setLikeModal={setLikeModal}
+            _likeButtonPressed={_likeButtonPressed}
+            setCommentModal={setCommentModal}
+            multiPostShare={multiPostShare}
+            setGroupDetailsModal={setGroupDetailsModal}
+            setAboutModal={setAboutModal}
+            _deletePostHandler={_deletePostHandler}
+            setEditModal={setEditModal}
+            GET_USER_REF={GET_USER_REF}
+            getPosts={getPosts}
+            selectedHashtags={selectedHashtags}
+            setSelectedHashtags={setSelectedHashtags}
+            searchState={searchState.searchText}
+            selectedGroups={selectedGroups}
+            selectedUnits={selectedUnits}
+            selectedFed={selectedFed}
+            selectedPostCreatedBy={selectedPostCreatedBy}
+            setSharePopUpModal={setSharePopUpModal}
+          />
+        );
+      }
       return (
         <RenderItem
           item={item}
@@ -804,11 +1029,27 @@ const Posts = ({navigation}) => {
           _likeButtonPressed={_likeButtonPressed}
           setCommentModal={setCommentModal}
           multiPostShare={multiPostShare}
+          setGroupDetailsModal={setGroupDetailsModal}
+          setAboutModal={setAboutModal}
+          _deletePostHandler={_deletePostHandler}
+          setEditModal={setEditModal}
+          GET_USER_REF={GET_USER_REF}
+          getPosts={getPosts}
+          selectedHashtags={selectedHashtags}
+          setSelectedHashtags={setSelectedHashtags}
+          searchState={searchState.searchText}
+          selectedGroups={selectedGroups}
+          selectedUnits={selectedUnits}
+          selectedFed={selectedFed}
+          selectedPostCreatedBy={selectedPostCreatedBy}
+          setSharePopUpModal={setSharePopUpModal}
         />
       );
     },
     [posts],
   );
+
+  console.log('IDIDIDIDIDIDI', GET_USER_REF?.current?.ID);
 
   const ListFooterComponent = useCallback(
     () =>
@@ -1203,8 +1444,8 @@ const Posts = ({navigation}) => {
   );
 
   return (
-    <View style={{flex: 1, backgroundColor: '#F2F2F2F2'}}>
-      <Header
+    <View style={{flex: 1, backgroundColor: BACKGROUND_COLOR}}>
+      <HeaderPost
         getOut={() => {
           navigation.navigate('Login');
         }}
@@ -1220,7 +1461,14 @@ const Posts = ({navigation}) => {
 
       {modalVisible && <ChangePassword setModalVisible={setModalVisible} />}
 
-      {shareLoader && <ShareLoader />}
+      {shareLoader && (
+        <ShareLoader
+          onClose={() => {
+            setShareLoader(false);
+          }}
+        />
+      )}
+
       {likeModal.visible && (
         <LikedMember
           ID={likeModal.ID}
@@ -1396,7 +1644,73 @@ const Posts = ({navigation}) => {
         )}
         {/* </View> */}
 
-        <PlusBtn onPress={_createPostHandler} />
+        <Animated.View
+          style={[
+            {zIndex: 270,
+              position: 'absolute',
+              bottom: 20,
+              right: 20,
+              justifyContent: 'center',
+              alignItems: 'center',
+              height: 60,
+              width: 60,
+              borderRadius: 30,
+              backgroundColor: SECONDARY_COLOR,
+              elevation: 10,
+              // shadowColor: '#52006A',
+              // shadowColor: '#03fc49'
+              // shadowColor: '#000',
+              shadowColor: '#FF7A7A',
+            },
+            sty,
+          ]}>
+          <AnimatedPlusBtn onPress={animate} />
+        </Animated.View>
+
+        {sharePopUpModal.visible && (
+          <PostSharePopup
+            hi="Hello"
+            setSharePopUpModal={setSharePopUpModal}
+            data={sharePopUpModal.data}
+            multiPostShare={multiPostShare}
+            getPosts={getPosts}
+            onClose={() => {
+              setSharePopUpModal({visible: false, data: null});
+            }}
+          />
+        )}
+
+        {editModal.visible && (
+          <EditPost
+            getPosts={getPosts}
+            data={editModal.data}
+            onClose={() => {
+              setEditModal({visible: false, data: null});
+            }}
+          />
+        )}
+
+        {aboutModal.visible && (
+          <AboutModal
+            ID={aboutModal.ID}
+            onClose={() => {
+              setAboutModal({visible: false, ID: null});
+            }}
+            setImageView={setImageView}
+            imageView={imageView}
+            imageData={imageData}
+            setImageData={setImageData}
+          />
+        )}
+
+        {groupDetailsModal.visible && (
+          <GroupDetailsModal
+            ID={groupDetailsModal.ID}
+            onClose={() => {
+              setGroupDetailsModal({visible: false, ID: null});
+            }}
+          />
+        )}
 
         {imageView && (
           <View style={{flex: 1, width: '100%', height: '100%'}}>
@@ -1439,6 +1753,7 @@ const Posts = ({navigation}) => {
           <CreatePosts
             onClose={() => setCreatePostModal(false)}
             getPosts={getPosts}
+            scaleX={scaleX}
           />
         )}
 

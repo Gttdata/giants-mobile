@@ -5,7 +5,7 @@ import SubHeader2 from '../../components/SubHeader2';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import Fontisto from 'react-native-vector-icons/Fontisto';
 import Feather from 'react-native-vector-icons/Feather';
-import {COLORS, PRIMARY_TEXT_COLOR, SECONDARY_COLOR} from '../../constants/Constants';
+import {BACKGROUND_COLOR, BORDER_RADIUS, COLORS, PRIMARY_TEXT_COLOR, SECONDARY_COLOR} from '../../constants/Constants';
 import { apiCallPost } from '../../services/Services';
 import { useDispatch } from 'react-redux';
 import { setGroupsCount, setMembersCount, setUnitsCount } from '../../redux/features/communitySlice';
@@ -76,7 +76,7 @@ try {
 
 
   return (
-    <View style={{flex: 1, backgroundColor: '#FAFAFA'}}>
+    <View style={{flex: 1, backgroundColor: BACKGROUND_COLOR}}>
       <Header getOut={() => {
         // navigation.navigate('Login')
         }} />
@@ -178,5 +178,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     padding: 10,
     marginBottom: 10,
+    borderRadius: BORDER_RADIUS
   }
 });

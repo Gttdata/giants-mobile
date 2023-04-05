@@ -37,6 +37,7 @@ import {
   apiCallPut,
   apiUploadImagination,
   apiUploadPdf,
+  apiUploadPdfAndImage,
 } from '../../services/Services';
 import Editor from './Editor';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
@@ -53,7 +54,7 @@ import FullScreenLoader from '../../components/FullScreenLoader';
 // import { KeyboardAvoidingView } from 'react-native';
 // import HTMLView from "react-native-htmlview";
 
-const CreateCircular = ({navigation, _getCirculars, onClose}) => {
+const CreateCircular = ({scaleX, navigation, _getCirculars, onClose}) => {
   const maxTry = useRef(0);
   const [formData, setFormData] = useState({
     dateVisible: false,
@@ -64,6 +65,7 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
     pdf1: '',
     pdf2: '',
   });
+  const [image, setImage] = useState(null);
   const [date, setDate] = useState(new Date());
 
   const leftIDRef = useRef(null);
@@ -101,6 +103,9 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
     MOBILE_NUMBER: '',
   });
   useEffect(() => {
+    setTimeout(() => {
+      scaleX.value = 1;
+    }, 320);
     getUser();
     _getCircularType();
     _getSignDropData();
@@ -216,12 +221,32 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
       letterHeadID = selectedDropdownValue.signAuth3;
     }
 
+    let imageName = '';
+
+    try {
+      if (image != '') {
+        let imgRes = await imageUpload(image);
+        if(imgRes){
+          imageName = imgRes;
+        }else{
+          return
+        }
+      }
+    } catch (error) {
+      console.error('image upload error in publish handler',error);
+    }
+
     // if(signingAuthority.auth1 == true && )
     setShowUpdateBtn(false);
+
+
     try {
       let body = {
         APPROVAL_DATETIME: moment(formData.date).format('YYYY-MM-DD'),
         APPROVER_ID: global.userID,
+        ATTACHED_PDF1: formData.pdf1,
+        ATTACHED_PDF2: formData.pdf2,
+        ATTACHED_PDF3: imageName != "" ? imageName : ' ',
         ATTACHMENT: '',
         CIRCULAR_TYPE_ID: formData.selectedCircularValue,
         CLIENT_ID: 1,
@@ -239,7 +264,7 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
         SIGNING_AUTHORITY3: selectedDropdownValue.signAuth3,
         SIGNING_AUTHORITY3_REMARK: '', //new
         SIGNING_AUTHORITY3_STATUS: 'NA', //new
-        STATUS: 'A', //'D' for Draft
+        STATUS: 'D', //'D' for Draft
         SUBJECT: formData.subject,
         SUBMITTED_TO_SIGNING_AUTHORITY2: false, //new   make is true when submitted to sigining authority2 clicked
         SUBMITTED_TO_SIGNING_AUTHORITY3: false, //new
@@ -301,7 +326,7 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
     }
   };
 
-  const newPhotoSelector = async () => {
+  const newPhotoSelector = async type => {
     Alert.alert('Image', 'Do you want take photo or pick from gallery', [
       {
         text: 'Cancel',
@@ -318,7 +343,11 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
             // cropping: true
           }).then(async image => {
             console.log('gallery', image);
-            await _photoSelector(image);
+            if (type == 'image') {
+              setImage(image);
+            } else {
+              await _photoSelector(image);
+            }
           });
         },
       },
@@ -332,7 +361,11 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
             // cropping: true,
           }).then(async image => {
             console.log('\n\n\n\nimage from camera', image);
-            await _photoSelector(image);
+            if (type == 'image') {
+              setImage(image);
+            } else {
+              await _photoSelector(image);
+            }
           });
         },
       },
@@ -391,6 +424,21 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
       letterHeadID = selectedDropdownValue.signAuth3;
     }
 
+    let imageName = '';
+
+    try {
+      if (image != '') {
+        let imgRes = await imageUpload(image);
+        if(imgRes){
+          imageName = imgRes;
+        }else{
+          return
+        }
+      }
+    } catch (error) {
+      console.error('image upload error in publish handler',error);
+    }
+
     // if(signingAuthority.auth1 == true && )
     setShowUpdateBtn(false);
     try {
@@ -400,6 +448,7 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
         ATTACHMENT: '',
         ATTACHED_PDF1: formData.pdf1,
         ATTACHED_PDF2: formData.pdf2,
+        ATTACHED_PDF3: imageName != "" ? imageName : ' ' ,
         CIRCULAR_TYPE_ID: formData.selectedCircularValue,
         CLIENT_ID: 1,
         CREATER_ID: global.userID,
@@ -412,8 +461,8 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
         SIGNING_AUTHORITY1: selectedDropdownValue.signAuth1,
         SIGNING_AUTHORITY2: selectedDropdownValue.signAuth2,
         SIGNING_AUTHORITY2_REMARK: '', //new
-        SIGNING_AUTHORITY2_STATUS: 'NA', //new 
-        SIGNING_AUTHORITY3: selectedDropdownValue.signAuth3,
+        SIGNING_AUTHORITY2_STATUS: 'NA', //new
+        // SIGNING_AUTHORITY3: selectedDropdownValue.signAuth3,
         SIGNING_AUTHORITY3_REMARK: '', //new
         SIGNING_AUTHORITY3_STATUS: 'NA', //new
         STATUS: 'D', //'D' for Draft
@@ -423,7 +472,15 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
         UPLOAD_STATUS: uploadStatus,
       };
 
-      console.log('submitToSigningAuthority2 form data', body);
+      if (selectedDropdownValue.signAuth3) {
+        body['SIGNING_AUTHORITY3'] = selectedDropdownValue.signAuth3;
+      }
+
+      console.log(
+        ' \n\n\n\n\n\n\n     submitToSigningAuthority2 form data',
+        body,
+      );
+      console.log('subbbbbb');
       // return;
 
       let res = await apiCallPost('api/circular/createCircular', body);
@@ -439,6 +496,39 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
       console.error('submitToSigningAuthority2 method error', error);
     } finally {
       setShowUpdateBtn(true);
+    }
+  };
+
+  const imageUpload = async image => {
+    try {
+      setLoader(true);
+
+      console.log('imageUpload result called');
+      console.log('data',image);
+      let photoRes = await apiUploadPdfAndImage('upload/circularPdf', image);
+      console.log('photoRes', photoRes);
+      console.log('execution comming here ?');
+      if (photoRes.code === 200) {
+        maxTry.current = 0;
+        console.log('photoRes', photoRes);
+        return photoRes.name;
+      } else {
+        // return null;
+        throw 'Custom error throw';
+      }
+    } catch (err) {
+      console.error('error in imageUpload ', err);
+      maxTry.current = maxTry.current + 1;
+
+      if (maxTry.current <= 3) {
+        imageUpload(image);
+      }
+
+      if (maxTry.current >= 4) {
+        toast('Not Able to Select Image Successfully Try Again');
+      }
+    } finally {
+      setLoader(false);
     }
   };
 
@@ -465,6 +555,21 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
     //   toast('Please Signing Authority 3');
     //   return;
     // }
+    let imageName = '';
+
+    try {
+      if (image != '') {
+        let imgRes = await imageUpload(image);
+        if(imgRes){
+          imageName = imgRes;
+        }else{
+          return
+        }
+      }
+    } catch (error) {
+      console.error('image upload error in publish handler',error);
+    }
+
 
     let a = moment(formData.date).format('YYYY-MM-DD');
     console.log('daatate', a);
@@ -498,6 +603,7 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
         APPROVER_ID: global.userID,
         ATTACHED_PDF1: formData.pdf1,
         ATTACHED_PDF2: formData.pdf2,
+        ATTACHED_PDF3: imageName != "" ? imageName : ' ' ,
         ATTACHMENT: '',
         CIRCULAR_TYPE_ID: formData.selectedCircularValue,
         CLIENT_ID: 1,
@@ -594,8 +700,8 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
     <Modal visible={true} onRequestClose={onClose}>
       <View style={{flex: 1, backgroundColor: '#FAFAFA'}}>
         <Header2 onBack={onClose} title={'Add Circular'} />
-        
-        {loader && <FullScreenLoader/>} 
+
+        {loader && <FullScreenLoader />}
 
         {addCircularTypeModal && (
           <AddCircularType
@@ -1262,7 +1368,9 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
             {formData.pdf1 != '' && (
               <View
                 style={{flexDirection: 'row', justifyContent: 'space-between'}}>
-                <Text>PDF 1 Selected</Text>
+                <Text style={{fontFamily: 'Poppins-Regular', color: '#000'}}>
+                  PDF 1 Selected
+                </Text>
                 <AntDesign
                   onPress={() => {
                     setFormData({...formData, pdf1: ''});
@@ -1274,7 +1382,7 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
               </View>
             )}
           </View>
-          
+
           <Spacer />
 
           <View>
@@ -1299,7 +1407,9 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
             {formData.pdf2 != '' && (
               <View
                 style={{flexDirection: 'row', justifyContent: 'space-between'}}>
-                <Text>PDF 2 Selected</Text>
+                <Text style={{fontFamily: 'Poppins-Regular', color: '#000'}}>
+                  PDF 2 Selected
+                </Text>
                 <AntDesign
                   onPress={() => {
                     setFormData({...formData, pdf2: ''});
@@ -1311,6 +1421,54 @@ const CreateCircular = ({navigation, _getCirculars, onClose}) => {
               </View>
             )}
           </View>
+
+          <Spacer />
+
+          <View>
+            <Text style={styles.textLableStyle}>Image 1</Text>
+
+            <View style={{flexDirection: 'row'}}>
+              <TouchableOpacity
+                onPress={() => {
+                  newPhotoSelector('image');
+                  // _pdfSelector(1);
+                }}
+                style={{
+                  padding: 10,
+                  backgroundColor: PRIMARY_COLOR,
+                  borderRadius: BORDER_RADIUS,
+                }}>
+                <Text style={{fontFamily: 'Poppins-Regular', color: '#FFF'}}>
+                  Choose File
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            {image && image.path != '' && (
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  position: 'relative',
+                  zIndex: 1,
+                }}>
+                <Image
+                  source={{uri: image.path}}
+                  style={{width: '100%', height: deviceHeight * 0.3, zIndex: 1}}
+                  resizeMode="contain"
+                />
+                <AntDesign
+                onPress={() => {setImage(null)}}
+                  name="closecircleo"
+                  color={'#000'}
+                  size={36}
+                  style={{position: 'absolute', top: 20, right: 20, backgroundColor: '#aba4a4', zIndex: 4, borderRadius: 8, padding: 6}}
+                />
+              </View>
+            )}
+          </View>
+
+          <View style={{height: 200, width: '100%'}} />
         </ScrollView>
 
         <View style={styles.bottomViewStyle}>

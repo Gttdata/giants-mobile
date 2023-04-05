@@ -1,5 +1,5 @@
 import {StyleSheet, Text, View, TextInput} from 'react-native';
-import React, {useCallback, useState} from 'react';
+import React, {useCallback, useEffect, useState} from 'react';
 import Header2 from '../../components/Header2';
 import {ScrollView} from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
@@ -20,7 +20,7 @@ import { Editor2 } from '../circulars';
 
 const Spacer = () => <View style={{height: 14}} />;
 
-const CreateMeet = ({navigation, onClose, _getMeetings}) => {
+const CreateMeet = ({ onClose, _getMeetings, scaleX}) => {
   const [meetData, setMeetData] = useState({
     date: new Date(),
     venue: '',
@@ -43,6 +43,12 @@ const CreateMeet = ({navigation, onClose, _getMeetings}) => {
     fromTime: false,
     toTime: false,
   });
+
+  useEffect(() => {
+    setTimeout(() => {
+      scaleX.value = 1;
+    }, 320);
+  },[])
 
   const _addMeetHandler = async () => {
     //     let sampleObj = {
@@ -100,6 +106,10 @@ const CreateMeet = ({navigation, onClose, _getMeetings}) => {
       // console.log('fromTime', fromTime);
 
       let body = {
+        AGENDA: agenda,
+        CLIENT_ID: 1,
+        CREATOR_ID: global.userID,
+
         DATE: moment(meetData.date).format('YYYY-MM-DD'),
         FROM_TIME: meetData.fromTime.toLocaleString('en-IN', {
           hour12: false,
@@ -107,27 +117,23 @@ const CreateMeet = ({navigation, onClose, _getMeetings}) => {
           minute: '2-digit',
           second: '2-digit',
         }),
+        IS_DELETED: false,
+        MEETING_SUB: meetData.subjet,
+        MINUTES: '',
+        PDF1: ' ',
+        PDF2: ' ',
+        PHOTO1: ' ',
+        PHOTO2: ' ',
+        PHOTO3: ' ',
+        PHOTO4: ' ',
+        PHOTO5: ' ',
+        STATUS: "D",
         TO_TIME: meetData.toTime.toLocaleString('en-IN', {
           hour12: false,
           hour: '2-digit',
           minute: '2-digit',
           second: '2-digit',
         }),
-        MEETING_NUMBER: '',
-        MEETING_SUB: meetData.subjet,
-        AGENDA: agenda,
-        CLIENT_ID: 1,
-        CREATOR_ID: global.userID,
-        PDF1: ' ',
-        PDF2: ' ',
-        MINUTES: '',
-        PHOTO1: ' ',
-        PHOTO2: ' ',
-        PHOTO3: ' ',
-        PHOTO4: ' ',
-        PHOTO5: ' ',
-        // DESCRIPTION1: '',
-        // DESCRIPTION1: '',
         VENUE: meetData.venue,
       };
 
@@ -392,7 +398,7 @@ const CreateMeet = ({navigation, onClose, _getMeetings}) => {
             style={styles.updateButtonStyle}>
             {showUpdateBtn ? (
               <Text style={{color: '#FFF', letterSpacing: 0.5}}>
-                Save & Close
+                Save as Draft
               </Text>
             ) : (
               <View>

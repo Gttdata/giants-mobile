@@ -1,6 +1,20 @@
-import { StyleSheet, Text, View, Image, TouchableOpacity, Animated } from 'react-native'
-import React, {useRef} from 'react'
-import { BASE_URL, BORDER_RADIUS, deviceHeight, deviceWidth, SECONDARY_COLOR, TIRNARY_TEXT_COLOR } from '../../constants/Constants';
+import {
+  StyleSheet,
+  Text,
+  View,
+  Image,
+  TouchableOpacity,
+  Animated,
+} from 'react-native';
+import React, {useRef} from 'react';
+import {
+  BASE_URL,
+  BORDER_RADIUS,
+  deviceHeight,
+  deviceWidth,
+  SECONDARY_COLOR,
+  TIRNARY_TEXT_COLOR,
+} from '../../constants/Constants';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Feather from 'react-native-vector-icons/Feather';
@@ -9,50 +23,41 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import moment from 'moment';
 import ReadText from '../../components/ReadText';
+import { useState } from 'react';
 
-const RenderItem = ({item, index, navigation, renderText, downloadViewFile, setLikeModal,_likeButtonPressed, setCommentModal, setImageView }) => {
+const RenderItem = ({
+  item,
+  index,
+  navigation,
+  renderText,
+  downloadViewFile,
+  setLikeModal,
+  _likeButtonPressed,
+  setCommentModal,
+  setImageView,
+}) => {
+  const animValue = useRef(new Animated.Value(1)).current;
+  const rotateValue = useRef(new Animated.Value(0)).current;
 
-    const animValue = useRef(new Animated.Value(1)).current;
-    const rotateValue = useRef(new Animated.Value(0)).current;
+  const [t3Dot, setT3Dot] = useState(false);
+  const [deleteLoader, setDeleteLoader] = useState(false);
 
-    const likeAnimation = () => {
-        Animated.sequence([
-          Animated.spring(animValue, {
-            toValue: 2,
-            friction: 2.4,
-            tension: 30,
-            useNativeDriver: true,
-          }),
-          // Animated.timing(rotateValue,{
-          //   toValue: 1,
-          //   duration: 300,
-          //   useNativeDriver: true
-          // }),
-          // Animated.timing(rotateValue,{
-          //   toValue: 0,
-          //   duration: 300,
-          //   useNativeDriver: true
-          // }),
-          Animated.spring(animValue, {
-            toValue: 1,
-            friction: 2.4,
-            tension: 50,
-            useNativeDriver: true,
-          }),
-        ]).start();
-    
-        // Animated.timing(animValue,{
-        //     toValue: 3,
-        //     duration: 300,
-        //     useNativeDriver: true
-        // }).start();
-    
-        // Animated.timing(animValue,{
-        //   toValue: 1,
-        //   duration: 300,
-        //   useNativeDriver: true
-        // })
-      };
+  const likeAnimation = () => {
+    Animated.sequence([
+      Animated.spring(animValue, {
+        toValue: 2,
+        friction: 2.4,
+        tension: 30,
+        useNativeDriver: true,
+      }),
+      Animated.spring(animValue, {
+        toValue: 1,
+        friction: 2.4,
+        tension: 50,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  };
 
   return (
     <View
@@ -61,6 +66,24 @@ const RenderItem = ({item, index, navigation, renderText, downloadViewFile, setL
         backgroundColor: '#FFF',
         borderRadius: BORDER_RADIUS,
       }}>
+        {item.STATUS == 'D' ? (
+          <View style={{flexDirection: 'row', }}>
+            <MaterialCommunityIcons
+              name="note-outline"
+              size={16}
+              color="#34eb34"
+            />
+            <Text
+              style={{
+                fontFamily: 'Poppins-Regular',
+                fontSize: 10,
+                color: '#34eb34',
+                marginLeft: 10,
+              }}>
+              In Draft Mode
+            </Text>
+          </View>
+        ) : null}
       {/* Title Line   */}
       <View
         style={{
@@ -69,7 +92,69 @@ const RenderItem = ({item, index, navigation, renderText, downloadViewFile, setL
           marginBottom: 2,
         }}>
         <Text style={styles.eventTitleStyle}>{item.PROJECT_NAME}</Text>
-        {item.STATUS === 'P' && global.userID == item.CREATOR_ID ? (
+
+        {global.userID == item.CREATOR_ID && (
+            <Entypo
+              onPress={() => {
+                setT3Dot(!t3Dot);
+              }}
+              name="dots-three-vertical"
+              color={'#000'}
+              size={20}
+            />
+          )}
+
+        {t3Dot && (
+            <View style={styles.t3Dotview}>
+              {deleteLoader ? (
+                <ActivityIndicator size={'small'} color="#1890ff" />
+              ) : (
+                <AntDesign
+                  onPress={async () => {
+                    try {
+                      setDeleteLoader(true);
+                      // await _deletePostHandler(item, item.ID);
+                      // await deleteMeet(item);
+                    } catch (e) {
+                      console.error('dele err', e);
+                    } finally {
+                      setDeleteLoader(false);
+                      setT3Dot(false);
+                    }
+                  }}
+                  name="delete"
+                  size={28}
+                  color={'red'}
+                />
+              )}
+
+              
+  
+
+                { item.STATUS == "D" ?  <Feather
+                  onPress={() => {
+                    navigation.navigate('EditEvent_Stack', {
+                      item,
+                      from: 'editEvent',
+                    });
+                  }}
+                  // style={{alignSelf: 'center'}}
+                  style={{marginTop: 16}}
+                  name="edit"
+                  size={28}
+                  color={'#1890ff'}
+                /> : null}
+            
+            </View>
+          )}
+
+
+
+
+
+
+
+        {/* {item.STATUS === 'P' && global.userID == item.CREATOR_ID ? (
           <Feather
             onPress={() => {
               navigation.navigate('EditEvent_Stack', {
@@ -82,7 +167,7 @@ const RenderItem = ({item, index, navigation, renderText, downloadViewFile, setL
             size={24}
             color="#707070"
           />
-        ) : null}
+        ) : null} */}
       </View>
       {/* Time, Venue Details  */}
       <View style={{marginBottom: 2}}>
@@ -90,21 +175,26 @@ const RenderItem = ({item, index, navigation, renderText, downloadViewFile, setL
           <Ionicons name="location-outline" size={18} color="#FF7A7A" />
           <Text style={[styles.timeTextStyle]}>{item.VENUE}</Text>
 
-
           <Feather name="calendar" size={18} color="#FF7A7A" />
           <Text style={[styles.timeTextStyle]}>
             {moment(item.DATE).format('DD MMM YYYY')}
           </Text>
+        </View>
 
-{ item.FROM_TIME && item.TO_TIME  &&  <Feather name="clock" size={18} color="#FF7A7A" />}
-          {item.FROM_TIME &&<Text style={[styles.timeTextStyle]}>
-             {moment( "2022-11-10 "+ item.FROM_TIME).format('h:mm A')} {' To'}
-          </Text>}
-         {item.TO_TIME && <Text style={[styles.timeTextStyle, {paddingHorizontal:0}]}>
-            {moment("2022-11-10 "+item.TO_TIME).format('h:mm A')} 
-          </Text>}
-
-          
+        <View style={{flexDirection: 'row'}}>
+          {item.FROM_TIME && item.TO_TIME && (
+            <Feather name="clock" size={18} color="#FF7A7A" />
+          )}
+          {item.FROM_TIME && (
+            <Text style={[styles.timeTextStyle]}>
+              {moment('2022-11-10 ' + item.FROM_TIME).format('h:mm A')} {' To'}
+            </Text>
+          )}
+          {item.TO_TIME && (
+            <Text style={[styles.timeTextStyle, {paddingHorizontal: 0}]}>
+              {moment('2022-11-10 ' + item.TO_TIME).format('h:mm A')}
+            </Text>
+          )}
         </View>
       </View>
       {/* Orginized by and unique no */}
@@ -131,9 +221,9 @@ const RenderItem = ({item, index, navigation, renderText, downloadViewFile, setL
       </View>
 
       {/* <ReadText2 text={item.DETAILS}  /> */}
-      <ReadText text={item.DETAILS}  />
+      <ReadText text={item.DETAILS} />
       {/* <ReadMoreComp data={item.DETAILS}  /> */}
-    
+
       {item.PHOTO1.trim() != '' ? (
         <TouchableOpacity
           onPress={() => {
@@ -247,31 +337,41 @@ const RenderItem = ({item, index, navigation, renderText, downloadViewFile, setL
             // onPress={() => {
             //   _likeButtonPressed(item);
             // }}
-            >
-                  <Animated.View
-                style={{
-                  transform: [
-                    {scale: animValue},
-                    // {rotate: '-25deg'}
-                    {
-                      rotate: animValue.interpolate({
-                        inputRange: [1, 2],
-                        outputRange: ['0deg', '-20deg'],
-                      }),
-                    },
-                  ],
-                }}>
-            {item.LIKE_STATUS === 1 ? (
-              <AntDesign name="like1" size={18} color="#47A7FF" onPress={() => {
-                _likeButtonPressed(item);
-                // likeAnimation();
-              }} />
-            ) : (
-              <AntDesign name="like2" size={18} color="#a9a9a9" onPress={() => {
-                _likeButtonPressed(item);
-                likeAnimation();
-              }} />
-            )}
+          >
+            <Animated.View
+              style={{
+                transform: [
+                  {scale: animValue},
+                  // {rotate: '-25deg'}
+                  {
+                    rotate: animValue.interpolate({
+                      inputRange: [1, 2],
+                      outputRange: ['0deg', '-20deg'],
+                    }),
+                  },
+                ],
+              }}>
+              {item.LIKE_STATUS === 1 ? (
+                <AntDesign
+                  name="like1"
+                  size={18}
+                  color="#47A7FF"
+                  onPress={() => {
+                    _likeButtonPressed(item);
+                    // likeAnimation();
+                  }}
+                />
+              ) : (
+                <AntDesign
+                  name="like2"
+                  size={18}
+                  color="#a9a9a9"
+                  onPress={() => {
+                    _likeButtonPressed(item);
+                    likeAnimation();
+                  }}
+                />
+              )}
             </Animated.View>
 
             <Text style={[styles.svgBtnTextStyle, {paddingLeft: 4}]}>
@@ -299,7 +399,7 @@ const RenderItem = ({item, index, navigation, renderText, downloadViewFile, setL
           </TouchableOpacity>
         </View>
 
-        {item.STATUS == 'P' && global.userID == item.CREATOR_ID ? (
+        {item.STATUS == 'D' && global.userID == item.CREATOR_ID ? (
           <TouchableOpacity
             onPress={() =>
               navigation.navigate('UploadDetailsEvent_Stack', {
@@ -376,12 +476,26 @@ const RenderItem = ({item, index, navigation, renderText, downloadViewFile, setL
         )}
       </View>
     </View>
-  )
-}
+  );
+};
 
-export default RenderItem
+export default RenderItem;
 
-const styles = StyleSheet.create({  eventTitleStyle: {
+const styles = StyleSheet.create({
+  t3Dotview: {
+    position: 'absolute',
+    right: 20,
+    // top: 10,
+    marginRight: 6,
+    backgroundColor: '#fff',
+    elevation: 7,
+    borderRadius: BORDER_RADIUS,
+    paddingVertical: 16,
+    paddingHorizontal: 16,
+    overflow: 'hidden',
+    zIndex: 22,
+  },
+  eventTitleStyle: {
     fontFamily: 'Poppins-Medium',
     fontSize: 14,
     color: '#000',
@@ -429,4 +543,5 @@ const styles = StyleSheet.create({  eventTitleStyle: {
     alignItems: 'center',
     paddingHorizontal: 10,
     borderRadius: BORDER_RADIUS,
-  },})
+  },
+});

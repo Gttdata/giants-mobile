@@ -33,7 +33,7 @@ import FullScreenLoader from '../../components/FullScreenLoader';
 import {Switch} from 'react-native-elements';
 import {useRoute} from '@react-navigation/native';
 import {useRef} from 'react';
-import { Editor2 } from '../circulars';
+import {Editor2} from '../circulars';
 
 const Spacer = () => <View style={{height: 14}} />;
 
@@ -77,7 +77,7 @@ const EditEvent = ({navigation}) => {
 
   const [loader, setLoader] = useState(false);
 
-  const [details,setDetails] = useState('');
+  const [details, setDetails] = useState('');
   const [detailsModal, setDetailsModal] = useState(false);
 
   const [newEventModal, setNewEventModal] = useState(false);
@@ -126,7 +126,7 @@ const EditEvent = ({navigation}) => {
     // console.log("get hashtag ",res)
   };
 
-  console.log('route',route.params.item);
+  console.log('route', route.params.item);
   const _retunGetEvents = async () => {
     console.log('KDFKDKJF');
     let result = await apiCallPost('api/project/get', {
@@ -157,13 +157,13 @@ const EditEvent = ({navigation}) => {
       });
 
       let a = '';
-      console.log('something found',route.params.item.HASHTAGS);
+      console.log('something found', route.params.item.HASHTAGS);
       let newStr = '';
-      if(route.params.item.HASHTAGS){
+      if (route.params.item.HASHTAGS) {
         newStr = route.params.item.HASHTAGS.replace(/,/g, ' #');
       }
 
-      setHashText( newStr == '' ? newStr :  '#' + newStr);
+      setHashText(newStr == '' ? newStr : '#' + newStr);
       setDetails(route.params.item.DETAILS);
     }
   };
@@ -258,6 +258,8 @@ const EditEvent = ({navigation}) => {
       let body = {
         ARCHIVE_FLAG: route.params.item.ARCHIVE_FLAG,
         CLIENT_ID: 1,
+        COMMENT_COUNT: route.params.item.COMMENT_COUNT,
+        COUNT: route.params.item.COUNT,
         // FROM_TIME: eventData.fromTime.toLocaleString('en-IN', {
         //   hour12: false,
         //   hour: '2-digit',
@@ -272,21 +274,28 @@ const EditEvent = ({navigation}) => {
         //   minute: '2-digit',
         //   second: '2-digit',
         // }),
-        COMMENT_COUNT: route.params.item.COMMENT_COUNT,
-        COUNT: route.params.item.COUNT,
+
         CREATED_MODIFIED_DATE: route.params.item.CREATED_MODIFIED_DATE,
         CREATOR_ID: global.userID,
         DATE: moment(eventData.date).format('YYYY-MM-DD'),
+
+        DESCRIPTION1: route.params.item.DESCRIPTION1,
+        DESCRIPTION2: route.params.item.DESCRIPTION2,
+        DESCRIPTION3: route.params.item.DESCRIPTION3,
+        DESCRIPTION4: route.params.item.DESCRIPTION4,
+        DESCRIPTION5: route.params.item.DESCRIPTION5,
         DETAILS: details,
         EVENT_NO: route.params.item.EVENT_NO,
-        FEDERATION_ID: route.params.item.EVENT_NO,
+        FEDERATION_ID: route.params.item.FEDERATION_ID,
         FEDERATION_NAME: route.params.item.FEDERATION_NAME,
         FEDERATION_SHORT_NAME: route.params.item.FEDERATION_SHORT_NAME,
         GROUP_ID: route.params.item.GROUP_ID,
+        GROUP_NAME: route.params.item.GROUP_NAME,
+        GROUP_SHORT_NAME: route.params.item.GROUP_SHORT_NAME,
         // HASHTAGS: result7 == ',' ? "" : result7 ,
         HASHTAGS: myStr,
         ID: route.params.item.ID,
-
+        IS_DELETED: route.params.item.IS_DELETED,
         LIKE_COUNT: route.params.item.LIKE_COUNT,
         LIKE_STATUS: route.params.item.LIKE_STATUS,
         MEMBER_NAME: route.params.item.MEMBER_NAME,
@@ -303,15 +312,18 @@ const EditEvent = ({navigation}) => {
 
         PROJECT_NAME: route.params.item.PROJECT_NAME,
         READ_ONLY: route.params.item.READ_ONLY,
-        STATUS: route.params.item.STATUS,
+
+        // STATUS: route.params.item.STATUS,
+        STATUS: 'D',
 
         UNIT_ID: route.params.item.UNIT_ID,
         UNIT_NAME: route.params.item.UNIT_NAME,
         UNIT_SHORT_NAME: route.params.item.UNIT_SHORT_NAME,
         VENUE: eventData.venue,
+        WEB_STATUS: route.params.item.WEB_STATUS
       };
 
-      console.log('\n\nbodyfffff', body);
+      console.log('\n\nbodyfffff edit event', body);
       // return;
       let result = await apiCallPut('api/groupProjectActivity/update', body);
       console.log('result of edit create', result);
@@ -405,12 +417,12 @@ const EditEvent = ({navigation}) => {
     <View style={{flex: 1, backgroundColor: '#FAFAFA'}}>
       <Header2 onBack={() => navigation.goBack()} title={'Edit Event'} />
       {detailsModal && (
-          <Editor2
-            description={details}
-            setDescription={setDetails}
-            onClose={() => setDetailsModal(false)}
-          />
-        )}
+        <Editor2
+          description={details}
+          setDescription={setDetails}
+          onClose={() => setDetailsModal(false)}
+        />
+      )}
       {loader ? <FullScreenLoader /> : null}
       <ScrollView contentContainerStyle={{padding: 10}}>
         <View style={{flexDirection: 'row'}}>
@@ -457,59 +469,60 @@ const EditEvent = ({navigation}) => {
         <Spacer />
 
         <View style={{flexDirection: 'row'}}>
-            <View style={{flex: 1, marginRight: 10}}>
-              <Text style={styles.textLableStyle}>From Time</Text>
-              <TouchableOpacity
-                onPress={() => setDateData({...dateData, fromTime: true})}
-                style={styles.fromToStyle}>
-                <TextInput
-                  editable={false}
-                  placeholder="Select From Time"
-                  placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
-                  value={
-                    dateData.defaultFromTime === true
-                      ? moment( '2022-10-22' + ' ' + route.params.item.FROM_TIME,
-                        ).format('h:mm A')
-                      : moment(eventData.fromTime).format('h:mm A')
-                  }
-                  style={{
-                    flex: 1,
-                    backgroundColor: '#fff',
-                    color: eventData.fromTime == '' ? null : 'black',
-                  }}
-                />
-                <Feather name="clock" size={24} color="#FF7A7A" />
-              </TouchableOpacity>
-            </View>
-
-            <View style={{flex: 1}}>
-              <Text style={styles.textLableStyle}>To Time</Text>
-              <TouchableOpacity
-                onPress={() => setDateData({...dateData, toTime: true})}
-                style={styles.fromToStyle}> 
-                <TextInput
-                  editable={false}
-                  placeholder="Select To Time"
-                  placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
-                  value={
-                    dateData.defaultToTime === true
-                      ? moment(
-                          '11-01-2000' + ' ' + route.params.item.TO_TIME,
-                        ).format('h:mm A')
-                      : moment(eventData.toTime).format('h:mm A')
-                  }
-                  style={{
-                    flex: 1,
-                    backgroundColor: '#fff',
-                    color: eventData.toTime == '' ? null : 'black',
-                  }}
-                />
-                <Feather name="clock" size={24} color="#FF7A7A" />
-              </TouchableOpacity>
-            </View>
+          <View style={{flex: 1, marginRight: 10}}>
+            <Text style={styles.textLableStyle}>From Time</Text>
+            <TouchableOpacity
+              onPress={() => setDateData({...dateData, fromTime: true})}
+              style={styles.fromToStyle}>
+              <TextInput
+                editable={false}
+                placeholder="Select From Time"
+                placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
+                value={
+                  dateData.defaultFromTime === true
+                    ? moment(
+                        '2022-10-22' + ' ' + route.params.item.FROM_TIME,
+                      ).format('h:mm A')
+                    : moment(eventData.fromTime).format('h:mm A')
+                }
+                style={{
+                  flex: 1,
+                  backgroundColor: '#fff',
+                  color: eventData.fromTime == '' ? null : 'black',
+                }}
+              />
+              <Feather name="clock" size={24} color="#FF7A7A" />
+            </TouchableOpacity>
           </View>
 
-          <Spacer/>
+          <View style={{flex: 1}}>
+            <Text style={styles.textLableStyle}>To Time</Text>
+            <TouchableOpacity
+              onPress={() => setDateData({...dateData, toTime: true})}
+              style={styles.fromToStyle}>
+              <TextInput
+                editable={false}
+                placeholder="Select To Time"
+                placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
+                value={
+                  dateData.defaultToTime === true
+                    ? moment(
+                        '11-01-2000' + ' ' + route.params.item.TO_TIME,
+                      ).format('h:mm A')
+                    : moment(eventData.toTime).format('h:mm A')
+                }
+                style={{
+                  flex: 1,
+                  backgroundColor: '#fff',
+                  color: eventData.toTime == '' ? null : 'black',
+                }}
+              />
+              <Feather name="clock" size={24} color="#FF7A7A" />
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        <Spacer />
 
         <Text style={styles.textLableStyle}>Event Type</Text>
         <View style={[styles.container, {flexDirection: 'row'}]}>
@@ -580,33 +593,32 @@ const EditEvent = ({navigation}) => {
           />
         </View> */}
 
-
         <View>
-            <Text style={styles.textLableStyle}>Meeting Details</Text>
+          <Text style={styles.textLableStyle}>Meeting Details</Text>
 
-            <View style={{flexDirection: 'row'}}>
-              <TouchableOpacity
-                onPress={() => {
-                  setDetailsModal(true);
-                }}
+          <View style={{flexDirection: 'row'}}>
+            <TouchableOpacity
+              onPress={() => {
+                setDetailsModal(true);
+              }}
+              style={{
+                backgroundColor: '#1890ff',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: 10,
+                borderRadius: BORDER_RADIUS,
+              }}>
+              <Text
                 style={{
-                  backgroundColor: '#1890ff',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  padding: 10,
-                  borderRadius: BORDER_RADIUS,
+                  color: '#fff',
+                  fontFamily: 'Poppins-Regular',
+                  fontSize: 12,
                 }}>
-                <Text
-                  style={{
-                    color: '#fff',
-                    fontFamily: 'Poppins-Regular',
-                    fontSize: 12,
-                  }}>
-                    Details
-                </Text>
-              </TouchableOpacity>
-            </View>
+                Details
+              </Text>
+            </TouchableOpacity>
           </View>
+        </View>
 
         <Spacer />
 
@@ -636,7 +648,7 @@ const EditEvent = ({navigation}) => {
             paddingHorizontal: 10,
             textAlignVertical: 'top',
             backgroundColor: '#fff',
-            color: '#000'
+            color: '#000',
           }}
         />
 
@@ -644,19 +656,24 @@ const EditEvent = ({navigation}) => {
           {hashRef.current?.isFocused() && hashData.length >= 1 && (
             <ScrollView
               nestedScrollEnabled={true}
-              contentContainerStyle={{paddingVertical:15}}
+              contentContainerStyle={{paddingVertical: 15}}
               style={{
                 borderWidth: 1,
                 borderColor: '#A9A9A9',
                 borderRadius: BORDER_RADIUS,
                 maxHeight: deviceHeight * 0.4,
                 overflow: 'hidden',
-                backgroundColor: '#fff'
+                backgroundColor: '#fff',
               }}>
               {hashData.map((item, index) => {
                 return (
                   <Text
-                  style={{paddingBottom: 14, paddingHorizontal: 15, color: '#000', fontFamily: 'Poppins-Regular',}}
+                    style={{
+                      paddingBottom: 14,
+                      paddingHorizontal: 15,
+                      color: '#000',
+                      fontFamily: 'Poppins-Regular',
+                    }}
                     onPress={() => {
                       let temp = item.NAME;
                       let hT = hashText;
@@ -844,7 +861,7 @@ const EditEvent = ({navigation}) => {
           style={styles.updateButtonStyle}>
           {showUpdateBtn ? (
             <Text style={{color: '#FFF', letterSpacing: 0.5}}>
-              Save & Close
+              Save as Draft
             </Text>
           ) : (
             <View>
@@ -964,27 +981,33 @@ const EditEvent = ({navigation}) => {
         />
       )}
 
-{dateData.fromTime && (
-          <DateTimePicker
-            testID="dateTimePickerd2d3"
-            value={eventData.fromTime === '' ? new Date() : eventData.fromTime}
-            mode={'time'}
-            // is24Hour={true} dateData.defaultFromTime
-            onChange={(event, selectedDate) => {
-              if (event.type === 'dismissed') {
-                setDateData({...dateData, fromTime: false});
-                return;
-              }
-              console.log("\n\n\n\nroot cause",selectedDate.toLocaleString('en-IN', {hour12: false,    hour: '2-digit',
-              minute: '2-digit',
-              second: '2-digit',}));
-              console.log(moment(selectedDate).format('h:mm A'))
-              console.log(moment(selectedDate).format('HH:mm:ss'))
-              setDateData({...dateData, fromTime: false, defaultFromTime: false});
-              setEventData({...eventData, fromTime: selectedDate});
-            }}
-          />
-        )}
+      {dateData.fromTime && (
+        <DateTimePicker
+          testID="dateTimePickerd2d3"
+          value={eventData.fromTime === '' ? new Date() : eventData.fromTime}
+          mode={'time'}
+          // is24Hour={true} dateData.defaultFromTime
+          onChange={(event, selectedDate) => {
+            if (event.type === 'dismissed') {
+              setDateData({...dateData, fromTime: false});
+              return;
+            }
+            console.log(
+              '\n\n\n\nroot cause',
+              selectedDate.toLocaleString('en-IN', {
+                hour12: false,
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+              }),
+            );
+            console.log(moment(selectedDate).format('h:mm A'));
+            console.log(moment(selectedDate).format('HH:mm:ss'));
+            setDateData({...dateData, fromTime: false, defaultFromTime: false});
+            setEventData({...eventData, fromTime: selectedDate});
+          }}
+        />
+      )}
 
       {dateData.toTime && (
         <DateTimePicker
@@ -1075,7 +1098,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginLeft: 3.5,
   },
-  textLableStyle: {fontFamily: 'Poppins-Medium', fontSize: 14, color: PRIMARY_TEXT_COLOR},
+  textLableStyle: {
+    fontFamily: 'Poppins-Medium',
+    fontSize: 14,
+    color: PRIMARY_TEXT_COLOR,
+  },
   container: {
     borderWidth: 1,
     borderColor: '#D9D9D9',
@@ -1087,14 +1114,14 @@ const styles = StyleSheet.create({
     borderRadius: BORDER_RADIUS,
     paddingHorizontal: 10,
     backgroundColor: '#FFF',
-    // borderBottomColor: 'gray',  
+    // borderBottomColor: 'gray',
     // borderBottomWidth: 0.5,
     color: '#000',
   },
   placeholderStyle: {
     fontSize: 14,
     color: PLACEHOLDER_TEXT_COLOR,
-    fontFamily: 'Poppins-Regular'
+    fontFamily: 'Poppins-Regular',
   },
   selectedTextStyle: {
     fontSize: 14,
@@ -1121,6 +1148,6 @@ const styles = StyleSheet.create({
   selectedStyle: {
     borderRadius: 12,
     fontFamily: 'Poppins-Regular',
-    color: PRIMARY_TEXT_COLOR
+    color: PRIMARY_TEXT_COLOR,
   },
 });

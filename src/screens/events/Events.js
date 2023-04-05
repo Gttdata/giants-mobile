@@ -33,7 +33,7 @@ import {
 import {Image} from 'react-native';
 import {apiCallPost} from '../../services/Services';
 import moment from 'moment';
-import {renderText, toast, shakeAnimation} from '../../global/GlobalFunctions';
+import {renderText, toast, } from '../../global/GlobalFunctions';
 import EventComment from './EventComment';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
 import AntDesign from 'react-native-vector-icons/AntDesign';
@@ -45,7 +45,7 @@ import FullScreenLoader from '../../components/FullScreenLoader';
 import ImageShower from '../../components/ImageShower';
 import CreateEvent from './CreateEvent';
 import EventFilter from './EventFilter';
-import PlusBtn from '../../components/PlusBtn';
+import AnimatedPlusBtn from '../../components/AnimatedPlusBtn';
 import DeviceInfo from 'react-native-device-info';
 import LikedMember from './LikedMember';
 import ReadText2 from '../../components/ReadText2';
@@ -55,10 +55,12 @@ import {MathJaxSvg} from 'react-native-mathjax-html-to-svg';
 import MathJax from 'react-native-mathjax';
 import RenderItem from './RenderItem';
 import {FlashList} from '@shopify/flash-list';
+import Animated, { Easing, Extrapolate, interpolate, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 // const PAGE_SIZE = 5;
 
 const Events = ({navigation}) => {
+  const scaleX = useSharedValue(1);
   const flatRef = useRef();
 
   //below states are for filter
@@ -133,6 +135,44 @@ const Events = ({navigation}) => {
       _getEvents();
     }, []),
   );
+
+  const sty = useAnimatedStyle(() => {
+    let rotateX = interpolate(scaleX.value, [1, 1.4], [0, -205], {
+      Extrapolate: Extrapolate.CLAMP,
+    });
+    let right = interpolate(scaleX.value, [1, 1.4], [20, 40], {
+      Extrapolate: Extrapolate.CLAMP,
+    });
+
+    let bottom = interpolate(scaleX.value, [1, 1.4], [20, 40], {
+      Extrapolate: Extrapolate.CLAMP,
+    });
+    return {
+      right,
+      bottom,
+      transform: [
+        {scale: scaleX.value},
+        {rotate: `${rotateX}deg`},
+        // {translateX},
+        // {translateY},
+      ],
+    };
+  });
+
+  const animate = async () => {
+    scaleX.value = withTiming(
+      1.7,
+      {
+        duration: 700,
+        easing: Easing.bezier(0.25, 0.1, 0.25, 1),
+      },
+      e => {
+        runOnJS(_createEventHandler)();
+        console.log('animation complete', e);
+        // scaleX.value = 1;
+      },
+    );
+  };
 
   const getUserInfooooooo = async () => {
     let res = await apiCallPost('api/member/get', {
@@ -339,7 +379,9 @@ const Events = ({navigation}) => {
           (selectedFd?.length >= 1 ? selectedFedFilter : '') +
           (selectedVns?.length >= 1 ? selectedVenuesFilter : '') +
           (selectedHts?.length >= 1 ? selectedHashtagsFilter : '') +
-          (date.toDate != null ? dateFilter : ''),
+          (date.toDate != null ? dateFilter : '') + 
+          ` AND ((IS_DELETED=0 AND CREATOR_ID=${global.userID}) OR (IS_DELETED=0 AND STATUS='P'))`
+          ,
         memberId: global.userID,
         pageIndex: 1,
         pageSize: PAGE_SIZE,
@@ -492,7 +534,8 @@ const Events = ({navigation}) => {
           (selectedFed.length >= 1 ? selectedFedFilter : '') +
           (selectedVenues.length >= 1 ? selectedVenuesFilter : '') +
           (selectedHashtags.length >= 1 ? selectedHashtagsFilter : '') +
-          (date.toDate != null ? dateFilter : ''),
+          (date.toDate != null ? dateFilter : '') + 
+          ` AND ((IS_DELETED=0 AND CREATOR_ID=${global.userID}) OR (IS_DELETED=0 AND STATUS='P'))`,
         memberId: global.userID,
         pageIndex: pageIndex,
         pageSize: PAGE_SIZE,
@@ -1275,8 +1318,8 @@ const Events = ({navigation}) => {
 
   console.log('global.memberRole', global.memberRole);
   return (
-    <View style={{flex: 1, backgroundColor: '#FAFAFA'}}>
-      <View style={{height: 120, backgroundColor: '#FAFAFA'}}>
+    <View style={{flex: 1, backgroundColor: '#fff0f5'}}>
+      <View style={{height: 120, backgroundColor: '#fff0f5'}}>
         <Header
           getOut={() => {
             // navigation.navigate('Login')
@@ -1462,7 +1505,11 @@ const Events = ({navigation}) => {
             showsVerticalScrollIndicator={false}
             ItemSeparatorComponent={() => (
               <View
-                style={{height: 10, backgroundColor: '#FAFAFA', width: '100%'}}
+                style={{height: 10, 
+                  // backgroundColor: '#c3cde6', 
+                  backgroundColor: '#fff0f5', 
+                  
+                  width: '100%'}}
               />
             )}
             ref={flatRef}
@@ -1515,11 +1562,34 @@ const Events = ({navigation}) => {
         </Animated.View>
       ) : null} */}
       {global.memberRole != 'Member' ? (
-        <PlusBtn onPress={_createEventHandler} />
+        <Animated.View
+        style={[
+          {
+            zIndex: 270,
+            position: 'absolute',
+            bottom: 20,
+            right: 20,
+            justifyContent: 'center',
+            alignItems: 'center',
+            height: 60,
+            width: 60,
+            borderRadius: 30,
+            backgroundColor: SECONDARY_COLOR,
+            elevation: 10,
+            // shadowColor: '#52006A',
+            // shadowColor: '#03fc49'
+            // shadowColor: '#000',
+            shadowColor: '#FF7A7A',
+          },
+          sty,
+        ]}>
+        <AnimatedPlusBtn onPress={animate} />
+        </Animated.View>
       ) : null}
 
       {createEventModal && (
         <CreateEvent
+        scaleX={scaleX}
           getEV={_getEvents}
           onClose={() => setCreateMeetingModal(false)}
         />

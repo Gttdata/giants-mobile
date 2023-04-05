@@ -276,6 +276,51 @@ const GroupBOD = ({navigation, route}) => {
             BOD_POSITION_ID={5}
           />
           <Spacer />
+          <STATIC_TILE
+            item={groupActualData.director1}
+            designation={'Director 1'}
+            navigation={navigation}
+            GROUP_ID={GROUP_ID}
+            UNIT_ID={UNIT_ID}
+            BOD_POSITION_ID={6}
+          />
+          <Spacer />
+          <STATIC_TILE
+            item={groupActualData.director2}
+            designation={'Director 2'}
+            navigation={navigation}
+            GROUP_ID={GROUP_ID}
+            UNIT_ID={UNIT_ID}
+            BOD_POSITION_ID={7}
+          />
+          <Spacer />
+          <STATIC_TILE
+            item={groupActualData.director3}
+            designation={'Director 3'}
+            navigation={navigation}
+            GROUP_ID={GROUP_ID}
+            UNIT_ID={UNIT_ID}
+            BOD_POSITION_ID={8}
+          />
+          <Spacer />
+          <STATIC_TILE
+            item={groupActualData.director4}
+            designation={'Director 4'}
+            navigation={navigation}
+            GROUP_ID={GROUP_ID}
+            UNIT_ID={UNIT_ID}
+            BOD_POSITION_ID={9}
+          />
+          <Spacer />
+          <STATIC_TILE
+            item={groupActualData.director5}
+            designation={'Director 5'}
+            navigation={navigation}
+            GROUP_ID={GROUP_ID}
+            UNIT_ID={UNIT_ID}
+            BOD_POSITION_ID={10}
+          />
+          <Spacer />
           {/* <STATIC_TILE item={groupActualData.director1} designation={"Director 1"} navigation={navigation} BOD_POSITION_ID={6} />
           <Spacer/>
           <STATIC_TILE item={groupActualData.director2} designation={"Director 2"} navigation={navigation} BOD_POSITION_ID={7} />
@@ -323,7 +368,7 @@ const GroupBOD = ({navigation, route}) => {
           )}
 
         {(showApprovalButton.length == 0 ||
-          showApprovalButton[0]['GROUP_BOD_STATUS'] == 'R') && (
+          showApprovalButton[0]['GROUP_BOD_STATUS'] == 'R') && (loggedInUserDetails.GROUP_ID == GROUP_ID) && (
           <TouchableOpacity
             onPress={sendForApprovalUnitDirectorHandler}
             style={{

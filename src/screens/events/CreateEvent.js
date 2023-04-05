@@ -35,7 +35,7 @@ import { Editor2 } from '../circulars';
 
 const Spacer = () => <View style={{height: 14}} />;
 
-const CreateEvent = ({navigation, onClose, getEV}) => {
+const CreateEvent = ({scaleX, onClose, getEV}) => {
   const hashRef = useRef(null);
   const [hashText, setHashText] = useState('');
 
@@ -85,6 +85,9 @@ const CreateEvent = ({navigation, onClose, getEV}) => {
   // console.log('group id::::',state.userData.GROUP_ID);
 
   useEffect(() => {
+    setTimeout(() => {
+      scaleX.value = 1;
+    },320)
     _getEvents();
     // _getHashtags();
   }, []);
@@ -149,7 +152,7 @@ const CreateEvent = ({navigation, onClose, getEV}) => {
         toast('Please Enter Details');
         return;
       }
-      // setLoader(true);
+      // setLoader(true);  
 
       let hStr = '';
 
@@ -211,16 +214,9 @@ const CreateEvent = ({navigation, onClose, getEV}) => {
           minute: '2-digit',
           second: '2-digit',
         }),
-        // TO_TIME: moment(eventData.toTime).format('HH:MM:00'),
-        TO_TIME: eventData.toTime.toLocaleString('en-IN', {
-          hour12: false,
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit',
-        }),
-        GROUP_ID: state.userData.GROUP_ID,
-        // HASHTAGS: result7 == ',' ? "" : result7 ,
+        GROUP_ID: global.homeGroupID,
         HASHTAGS: myStr,
+        IS_DELETED: false,
         PDF1: ' ',
         PDF2: ' ',
         PHOTO1: ' ',
@@ -229,7 +225,17 @@ const CreateEvent = ({navigation, onClose, getEV}) => {
         PHOTO4: ' ',
         PHOTO5: ' ',
         PROJECT_ID: eventData.selectedEventsValue,
-        STATUS: '',
+        STATUS: 'D',
+
+        // TO_TIME: moment(eventData.toTime).format('HH:MM:00'),
+        TO_TIME: eventData.toTime.toLocaleString('en-IN', {
+          hour12: false,
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        }),
+        // HASHTAGS: result7 == ',' ? "" : result7 ,
+
         VENUE: eventData.venue,
       };
 
@@ -776,7 +782,7 @@ const CreateEvent = ({navigation, onClose, getEV}) => {
             style={styles.updateButtonStyle}>
             {showUpdateBtn ? (
               <Text style={{color: '#FFF', letterSpacing: 0.5}}>
-                Save & Close
+                Save as Draft
               </Text>
             ) : (
               <View>
