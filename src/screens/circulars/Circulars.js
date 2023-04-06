@@ -58,6 +58,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
+import ImageView from 'react-native-image-viewing';
 
 // const PAGE_SIZE = 5;
 
@@ -67,6 +68,8 @@ const Circulars = ({navigation}) => {
   const pageIndexRef = useRef(1);
   const lastPageIndexRef = useRef(4);
   const isLoadingRef = useRef(false);
+
+  const [viewImage, setViewImage] = useState({visible: false, data: null});
 
   //below states are for filter
   const [date, setDate] = useState({
@@ -570,16 +573,15 @@ const Circulars = ({navigation}) => {
       // console.log('localfile2', localFile2);
       RNFS.downloadFile(options)
         .promise.then(() => {
-          setLoaderAct(false);
+          // setLoaderAct(false);
+          console.log('file downloaded successfully');
           FileViewer.open(localFile);
         })
         .then(() => {
           // () => FileViewer.open(localFile)
+          setLoaderAct(false);
           console.log('file downloaded and showed successfully');
         })
-        // .then(() => {
-        //   console.log("file downloaded and showed successfully");
-        // })
         .catch(error => {
           setLoaderAct(false);
           console.error('file download error', error);
@@ -676,6 +678,7 @@ const Circulars = ({navigation}) => {
         viewFile1={viewFile1}
         viewFile2={viewFile2}
         setCircularViewModal={setCircularViewModal}
+        setViewImage={setViewImage}
       />
     );
   };
@@ -1430,6 +1433,19 @@ const Circulars = ({navigation}) => {
           onClose={() => setCreateCircularModal(false)}
         />
       )}
+
+      <ImageView
+        images={viewImage.data}
+        imageIndex={0}
+        visible={viewImage.visible}
+        presentationStyle="overFullScreen"
+        backgroundColor="#000"
+        onRequestClose={() => {
+          setViewImage({visible: false, data: null});
+          // setImageData([]);
+          // setImageView(false);
+        }}
+      />
 
       {circularViewModal.visible && (
         <ViewCircular

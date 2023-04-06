@@ -24,7 +24,7 @@ import Feather from 'react-native-vector-icons/Feather';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import Entypo from 'react-native-vector-icons/Entypo';
-import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
+import EvilIcons from 'react-native-vector-icons/EvilIcons';
 
 const RenderItem = ({
   item,
@@ -34,6 +34,7 @@ const RenderItem = ({
   viewFile1,
   viewFile2,
   setCircularViewModal,
+  setViewImage,
 }) => {
   const [showRejectRemark2, setShowRejectRemark2] = useState(false);
   const [showRejectRemark3, setShowRejectRemark3] = useState(false);
@@ -122,8 +123,7 @@ const RenderItem = ({
               style={{marginRight: 5}}
             />
             <Text style={styles.dateStyle}>
-              {' '}
-              {moment(item.DATE).format('DD MMM YYYY')}{' '}
+              {moment(item.DATE).format('DD MMM YYYY')}
             </Text>
           </View>
         </View>
@@ -214,8 +214,7 @@ const RenderItem = ({
               color: '#d43333',
               marginLeft: 4,
             }}>
-            {' '}
-            Rejected By Signing Authority 3{' '}
+            Rejected By Signing Authority 3
           </Text>
         </View>
       )}
@@ -261,8 +260,8 @@ const RenderItem = ({
               color: '#d43333',
               marginLeft: 4,
             }}>
-            {' '}
-            Rejected By Signing Authority 2{' '}
+    
+            Rejected By Signing Authority 2
           </Text>
         </View>
       )}
@@ -293,9 +292,15 @@ const RenderItem = ({
             setCircularViewModal({visible: true, data: item});
           }}
           style={styles.detailTextStyle}>
-          View Circular
+          Circular
         </Text>
 
+
+        {item.ATTACHED_PDF1 &&
+        item.ATTACHED_PDF1 != '' &&
+        item.ATTACHED_PDF1 != ' ' &&
+        item.ATTACHED_PDF1 != null ? (
+          <>
         <AntDesign
           onPress={() => {
             viewFile1(item);
@@ -313,28 +318,73 @@ const RenderItem = ({
             // setCircularViewModal({visible: true, data: item});
           }}
           style={styles.detailTextStyle}>
-          View PDF 1
+          PDF 1
         </Text>
+        </>
+        ) : null}
 
-        <AntDesign
-          onPress={() => {
-            viewFile2(item);
-            // setCircularViewModal({visible: true, data: item})
-          }}
-          name="pdffile1"
-          size={14}
-          color="#000000A6"
-          style={{paddingHorizontal: 4}}
-        />
-        <Text
-          onPress={() => {
-            downloadViewFile(item.ATTACHED_PDF2);
-            // viewFile2(item);
-            // setCircularViewModal({visible: true, data: item});
-          }}
-          style={styles.detailTextStyle}>
-          View PDF 2
-        </Text>
+        {item.ATTACHED_PDF2 &&
+        item.ATTACHED_PDF2 != '' &&
+        item.ATTACHED_PDF2 != ' ' &&
+        item.ATTACHED_PDF2 != null ? (
+          <>
+            <AntDesign
+              onPress={() => {
+                viewFile2(item);
+                // setCircularViewModal({visible: true, data: item})
+              }}
+              name="pdffile1"
+              size={14}
+              color="#000000A6"
+              style={{paddingHorizontal: 4}}
+            />
+            <Text
+              onPress={() => {
+                downloadViewFile(item.ATTACHED_PDF2);
+                // viewFile2(item);
+                // setCircularViewModal({visible: true, data: item});
+              }}
+              style={styles.detailTextStyle}>
+              PDF 2
+            </Text>
+          </>
+        ) : null}
+
+
+        {item.ATTACHED_PDF3 &&
+        item.ATTACHED_PDF3 != '' &&
+        item.ATTACHED_PDF3 != ' ' &&
+        item.ATTACHED_PDF3 != null ? (
+          <>
+            <EvilIcons
+              onPress={() => {
+                viewFile2(item);
+                // setCircularViewModal({visible: true, data: item})
+              }}
+              name="image"
+              size={20}
+              color="#000000A6"
+              style={{paddingHorizontal: 4}}
+            />
+            <Text
+              onPress={() => {
+                setViewImage({
+                  visible: true,
+                  data: [
+                    {
+                      uri: `${BASE_URL}static/circularPdf/${item.ATTACHED_PDF3}`,
+                    },
+                  ],
+                });
+                // downloadViewFile(item.ATTACHED_PDF2);
+                // viewFile2(item);
+                // setCircularViewModal({visible: true, data: item});
+              }}
+              style={styles.detailTextStyle}>
+              Image
+            </Text>
+          </>
+        ) : null}
       </View>
     </View>
   );

@@ -31,9 +31,9 @@ import {
   TIRNARY_TEXT_COLOR,
 } from '../../constants/Constants';
 import {Image} from 'react-native';
-import {apiCallPost} from '../../services/Services';
+import {apiCallPost, apiCallPut} from '../../services/Services';
 import moment from 'moment';
-import {renderText, toast, } from '../../global/GlobalFunctions';
+import {renderText, toast} from '../../global/GlobalFunctions';
 import EventComment from './EventComment';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
 import AntDesign from 'react-native-vector-icons/AntDesign';
@@ -55,7 +55,15 @@ import {MathJaxSvg} from 'react-native-mathjax-html-to-svg';
 import MathJax from 'react-native-mathjax';
 import RenderItem from './RenderItem';
 import {FlashList} from '@shopify/flash-list';
-import Animated, { Easing, Extrapolate, interpolate, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, {
+  Easing,
+  Extrapolate,
+  interpolate,
+  runOnJS,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 
 // const PAGE_SIZE = 5;
 
@@ -245,6 +253,70 @@ const Events = ({navigation}) => {
     return arr;
   };
 
+  const deleteEvent = useCallback(async (item) => {
+    try {
+      let body = {
+        ARCHIVE_FLAG: item.ARCHIVE_FLAG,
+        CLIENT_ID: 1,
+        COMMENT_COUNT: item.COMMENT_COUNT,
+        COUNT: item.COUNT,
+        CREATED_MODIFIED_DATE: item.CREATED_MODIFIED_DATE,
+        CREATOR_ID: item.CREATOR_ID,
+        DATE: item.DATE,
+        DESCRIPTION1: item.DESCRIPTION1,
+        DESCRIPTION2: item.DESCRIPTION2,
+        DESCRIPTION3: item.DESCRIPTION3,
+        DESCRIPTION4: item.DESCRIPTION4,
+        DESCRIPTION5: item.DESCRIPTION5,
+        DETAILS: item.DETAILS,
+        EVENT_NO: item.EVENT_NO,
+        FEDERATION_ID: item.FEDERATION_ID,
+        FEDERATION_NAME: item.FEDERATION_NAME,
+        FEDERATION_SHORT_NAME: item.FEDERATION_SHORT_NAME,
+        FROM_TIME: item.FROM_TIME,
+        GROUP_ID: item.GROUP_ID,
+        GROUP_NAME: item.GROUP_NAME,
+        GROUP_SHORT_NAME: item.GROUP_SHORT_NAME,
+        HASHTAGS: item.HASHTAGS,
+        ID: item.ID,
+        IS_DELETED: true, //keep as it is
+        LIKE_COUNT: item.LIKE_COUNT,
+        LIKE_STATUS: item.LIKE_STATUS,
+        MEMBER_NAME: item.MEMBER_NAME,
+        MEMBER_PROFILE_IMAGE: item.MEMBER_PROFILE_IMAGE,
+        PDF1: item.PDF1,
+        PDF2: item.PDF2,
+        PHOTO1: item.PHOTO1,
+        PHOTO2: item.PHOTO2,
+        PHOTO3: item.PHOTO3,
+        PHOTO4: item.PHOTO4,
+        PHOTO5: item.PHOTO5,
+        PROJECT_ID: item.PROJECT_ID,
+        PROJECT_NAME: item.PROJECT_NAME,
+        READ_ONLY: item.READ_ONLY,
+        STATUS: item.STATUS,
+        TO_TIME: item.TO_TIME,
+        UNIT_ID: item.UNIT_ID,
+        UNIT_NAME: item.UNIT_NAME,
+        UNIT_SHORT_NAME: item.UNIT_SHORT_NAME,
+        VENUE: item.VENUE,
+        WEB_STATUS: item.WEB_STATUS,
+      };
+
+      let res = await apiCallPut('api/groupProjectActivity/update', body);
+
+      if (res.code == 200) {
+        toast("Event Deleted Successfully");
+        setEventData((prev) => {
+          let updatedList = prev.filter((elem, index) => (elem.ID != item.ID));
+          return updatedList;
+        });
+      }
+    } catch (error) {
+      console.error('deleteEvent error', error);
+    }
+  }, []);
+
   const _getEvents = async (
     searchTextArray,
     selectedFd,
@@ -379,9 +451,8 @@ const Events = ({navigation}) => {
           (selectedFd?.length >= 1 ? selectedFedFilter : '') +
           (selectedVns?.length >= 1 ? selectedVenuesFilter : '') +
           (selectedHts?.length >= 1 ? selectedHashtagsFilter : '') +
-          (date.toDate != null ? dateFilter : '') + 
-          ` AND ((IS_DELETED=0 AND CREATOR_ID=${global.userID}) OR (IS_DELETED=0 AND STATUS='P'))`
-          ,
+          (date.toDate != null ? dateFilter : '') +
+          ` AND ((IS_DELETED=0 AND CREATOR_ID=${global.userID}) OR (IS_DELETED=0 AND STATUS='P'))`,
         memberId: global.userID,
         pageIndex: 1,
         pageSize: PAGE_SIZE,
@@ -534,7 +605,7 @@ const Events = ({navigation}) => {
           (selectedFed.length >= 1 ? selectedFedFilter : '') +
           (selectedVenues.length >= 1 ? selectedVenuesFilter : '') +
           (selectedHashtags.length >= 1 ? selectedHashtagsFilter : '') +
-          (date.toDate != null ? dateFilter : '') + 
+          (date.toDate != null ? dateFilter : '') +
           ` AND ((IS_DELETED=0 AND CREATOR_ID=${global.userID}) OR (IS_DELETED=0 AND STATUS='P'))`,
         memberId: global.userID,
         pageIndex: pageIndex,
@@ -658,9 +729,23 @@ const Events = ({navigation}) => {
     }
   };
 
-  const render = useCallback(({item, index}) => (
-    <RenderItem item={item} index={index} navigation={navigation} renderText={renderText}  downloadViewFile={downloadViewFile} setLikeModal={setLikeModal} _likeButtonPressed={_likeButtonPressed} setCommentModal={setCommentModal} setImageView={setImageView} />
-  ),[eventData])
+  const render = useCallback(
+    ({item, index}) => (
+      <RenderItem
+        item={item}
+        index={index}
+        navigation={navigation}
+        renderText={renderText}
+        downloadViewFile={downloadViewFile}
+        setLikeModal={setLikeModal}
+        _likeButtonPressed={_likeButtonPressed}
+        setCommentModal={setCommentModal}
+        setImageView={setImageView}
+        deleteEvent={deleteEvent}
+      />
+    ),
+    [eventData],
+  );
 
   const _renderItem = useCallback(
     ({item, index}) => (
@@ -728,9 +813,9 @@ const Events = ({navigation}) => {
         </View>
 
         {/* <ReadText2 text={item.DETAILS}  /> */}
-        <ReadText text={item.DETAILS}  />
+        <ReadText text={item.DETAILS} />
         {/* <ReadMoreComp data={item.DETAILS}  /> */}
-      
+
         {item.PHOTO1.trim() != '' ? (
           <TouchableOpacity
             onPress={() => {
@@ -1505,11 +1590,13 @@ const Events = ({navigation}) => {
             showsVerticalScrollIndicator={false}
             ItemSeparatorComponent={() => (
               <View
-                style={{height: 10, 
-                  // backgroundColor: '#c3cde6', 
-                  backgroundColor: '#fff0f5', 
-                  
-                  width: '100%'}}
+                style={{
+                  height: 10,
+                  // backgroundColor: '#c3cde6',
+                  backgroundColor: '#fff0f5',
+
+                  width: '100%',
+                }}
               />
             )}
             ref={flatRef}
@@ -1522,7 +1609,7 @@ const Events = ({navigation}) => {
               <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
             }
             // renderItem={_renderItem}
-             renderItem={render}
+            renderItem={render}
           />
         )}
       </View>
@@ -1563,33 +1650,33 @@ const Events = ({navigation}) => {
       ) : null} */}
       {global.memberRole != 'Member' ? (
         <Animated.View
-        style={[
-          {
-            zIndex: 270,
-            position: 'absolute',
-            bottom: 20,
-            right: 20,
-            justifyContent: 'center',
-            alignItems: 'center',
-            height: 60,
-            width: 60,
-            borderRadius: 30,
-            backgroundColor: SECONDARY_COLOR,
-            elevation: 10,
-            // shadowColor: '#52006A',
-            // shadowColor: '#03fc49'
-            // shadowColor: '#000',
-            shadowColor: '#FF7A7A',
-          },
-          sty,
-        ]}>
-        <AnimatedPlusBtn onPress={animate} />
+          style={[
+            {
+              zIndex: 270,
+              position: 'absolute',
+              bottom: 20,
+              right: 20,
+              justifyContent: 'center',
+              alignItems: 'center',
+              height: 60,
+              width: 60,
+              borderRadius: 30,
+              backgroundColor: SECONDARY_COLOR,
+              elevation: 10,
+              // shadowColor: '#52006A',
+              // shadowColor: '#03fc49'
+              // shadowColor: '#000',
+              shadowColor: '#FF7A7A',
+            },
+            sty,
+          ]}>
+          <AnimatedPlusBtn onPress={animate} />
         </Animated.View>
       ) : null}
 
       {createEventModal && (
         <CreateEvent
-        scaleX={scaleX}
+          scaleX={scaleX}
           getEV={_getEvents}
           onClose={() => setCreateMeetingModal(false)}
         />

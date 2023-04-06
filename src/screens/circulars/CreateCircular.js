@@ -427,7 +427,7 @@ const CreateCircular = ({scaleX, navigation, _getCirculars, onClose}) => {
     let imageName = '';
 
     try {
-      if (image != '') {
+      if (image != null) {
         let imgRes = await imageUpload(image);
         if(imgRes){
           imageName = imgRes;
@@ -558,7 +558,7 @@ const CreateCircular = ({scaleX, navigation, _getCirculars, onClose}) => {
     let imageName = '';
 
     try {
-      if (image != '') {
+      if (image != null) {
         let imgRes = await imageUpload(image);
         if(imgRes){
           imageName = imgRes;

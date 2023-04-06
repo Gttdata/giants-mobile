@@ -628,7 +628,7 @@ const Meetings = ({navigation}) => {
       const url = `${BASE_URL}static/groupMeeting/${fileName}`;
 
       const extension = getUrlExtension(url);
-      // const {config, fs} = RNFetchBlob;
+      // const {config, fs} = RNFetchBlob;  
       // let RootDir = fs.dirs.DownloadDir;
       // let localFile2 = RootDir + 'temporaryfile.' + extension;
       // Feel free to change main path according to your requirements.

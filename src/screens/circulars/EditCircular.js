@@ -276,7 +276,7 @@ const EditCircular = ({navigation, route}) => {
 
     let imageName = '';
     try {
-      if (image != '') {
+      if (image != null) {
         let imgRes = await imageUpload(image);
         if (imgRes) {
           imageName = imgRes;
@@ -474,7 +474,7 @@ const EditCircular = ({navigation, route}) => {
 
     let imageName = '';
     try {
-      if (image != '') {
+      if (image != null) {
         let imgRes = await imageUpload(image);
         if (imgRes) {
           imageName = imgRes;
@@ -616,7 +616,7 @@ const EditCircular = ({navigation, route}) => {
 
     let imageName = '';
     try {
-      if (image != '') {
+      if (image != null) {
         let imgRes = await imageUpload(image);
         if (imgRes) {
           imageName = imgRes;
@@ -1229,11 +1229,11 @@ const EditCircular = ({navigation, route}) => {
       console.error('error in imageUpload ', err);
       maxTry.current = maxTry.current + 1;
 
-      if (maxTry.current <= 3) {
+      if (maxTry.current <= 5) {
         imageUpload(image);
       }
 
-      if (maxTry.current >= 4) {
+      if (maxTry.current >= 6) {
         toast('Not Able to Select Image Successfully Try Again');
       }
     } finally {

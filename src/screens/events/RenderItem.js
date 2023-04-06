@@ -5,6 +5,7 @@ import {
   Image,
   TouchableOpacity,
   Animated,
+  ActivityIndicator
 } from 'react-native';
 import React, {useRef} from 'react';
 import {
@@ -35,6 +36,7 @@ const RenderItem = ({
   _likeButtonPressed,
   setCommentModal,
   setImageView,
+  deleteEvent
 }) => {
   const animValue = useRef(new Animated.Value(1)).current;
   const rotateValue = useRef(new Animated.Value(0)).current;
@@ -113,6 +115,7 @@ const RenderItem = ({
                   onPress={async () => {
                     try {
                       setDeleteLoader(true);
+                      await deleteEvent(item);
                       // await _deletePostHandler(item, item.ID);
                       // await deleteMeet(item);
                     } catch (e) {

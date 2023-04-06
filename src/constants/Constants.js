@@ -1,10 +1,10 @@
 import { Dimensions } from "react-native";
 
 const BORDER_RADIUS = 8;
-const BASE_URL = 'https://giantsdemo.uvtechsoft.com:8928/';  //demo
-const STATIC_URL = 'https://giantsdemo.uvtechsoft.com/'; //static demo
-// const BASE_URL = 'https://memberportal.giantsinternational.org:8929/';  // new Domain live
-// const STATIC_URL = 'https://memberportal.giantsinternational.org/'; //static live
+// const BASE_URL = 'https://giantsdemo.uvtechsoft.com:8928/';  //demo
+// const STATIC_URL = 'https://giantsdemo.uvtechsoft.com/'; //static demo
+const BASE_URL = 'https://memberportal.giantsinternational.org:8929/';  // new Domain live
+const STATIC_URL = 'https://memberportal.giantsinternational.org/'; //static live
 
 const PRIMARY_COLOR = '#FF4B4B';
 const SECONDARY_COLOR = '#FF7A7A';
@@ -21,11 +21,12 @@ const BACKGROUND_COLOR = new_background_color;
 const SHIMMERING_HIGHLITER = '#ffeded'
 
 
-const APIKEY = 'pkrLPJOEb8jm1s8BugCa7B5DVaslvTUM';    //demo
-const APPLICATION_KEY = 'EdodCfyQwy11XCDd';    //demo
+// const APIKEY = 'pkrLPJOEb8jm1s8BugCa7B5DVaslvTUM';    //demo
+// const APPLICATION_KEY = 'EdodCfyQwy11XCDd';    //demo
 
-// const APIKEY = 'uEasCQeYxENglqc9uiHQ5xRvjB73PtSi';  //live
-// const APPLICATION_KEY = 'JCuYZ9tY949LohRi'; //live
+const APIKEY = 'uEasCQeYxENglqc9uiHQ5xRvjB73PtSi';  //live
+const APPLICATION_KEY = 'JCuYZ9tY949LohRi'; //live
+
 const windowWidth = Dimensions.get('window').width;
 const windowHeight = Dimensions.get('window').height;
 const {width, height} = Dimensions.get('screen');

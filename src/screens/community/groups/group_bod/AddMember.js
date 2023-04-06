@@ -36,7 +36,6 @@ import {
 } from '../../../../constants/Constants';
 import {Spacer} from '../../../../components/Spacer';
 import DocumentPicker from 'react-native-document-picker';
-import RNUpiPayment from 'react-native-upi-payment';
 import ImagePicker from 'react-native-image-crop-picker';
 import {DrawerLayoutAndroidBase} from 'react-native';
 // import DateTimePicker from '@react-native-community/datetimepicker';
