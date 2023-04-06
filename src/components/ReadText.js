@@ -56,7 +56,8 @@ const ReadText = ({text, paddingHorizontal}) => {
     setReadtext(true);
   };
 
-  console.log(readtext);
+  // console.log(readtext);
+  console.log('new component');
 
   const animateSpread = () => {
     console.log('spread animate stated',heightX.value);

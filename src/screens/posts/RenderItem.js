@@ -20,12 +20,15 @@ import {
   BORDER_RADIUS,
   deviceHeight,
   deviceWidth,
+  PRIMARY_TEXT_COLOR,
   SECONDARY_COLOR,
 } from '../../constants/Constants';
 import moment from 'moment';
 import ImageView3 from './ImageView3';
 import ImageView2 from './ImageView2';
 import ImageView1 from './ImageView1';
+import ReadText2 from '../../components/ReadText2';
+import OldReadText from '../../components/OldReadText';
 
 
 
@@ -52,7 +55,8 @@ const RenderItem = ({
   selectedUnits,
   selectedFed,
   selectedPostCreatedBy,
-  setSharePopUpModal
+  setSharePopUpModal,
+  setShowDetails
 
 }) => {
   const animValue = useRef(new Animated.Value(1)).current;
@@ -217,7 +221,11 @@ const RenderItem = ({
         </View>
 
         {/* Post text  */}
-        <ReadText text={item.DESCRIPTION} />
+        {/* {item?.DESCRIPTION.match(/font-size/g) ?  <Text> Old Text </Text> : <ReadText text={item.DESCRIPTION} />} */}
+        {/* {item?.DESCRIPTION.match(/font-size/g) ?  <OldReadText text={item.DESCRIPTION} /> : <ReadText text={item.DESCRIPTION} />} */}
+        {/* <OldReadText text={item.DESCRIPTION} /> */}
+        {/* <ReadText text={item.DESCRIPTION} /> */}
+        {/* <ReadText2 text={item.DESCRIPTION} /> */}
 
         {/* Image Carousel   */}
         {/* <View style={{height: deviceHeight * 0.4, width: '100%'}}> */}
@@ -283,6 +291,8 @@ const RenderItem = ({
           }}>
           {renderPostHashText(item.HASHTAGS, getPosts, selectedHashtags, setSelectedHashtags, searchState, selectedGroups, selectedUnits, selectedFed, selectedPostCreatedBy)}
         </View>
+
+        <Text onPress={() => {setShowDetails({visible: true, data: item})}} style={{fontFamily: 'Poppins-SemiBold', fontSize: 12, color: PRIMARY_TEXT_COLOR, textAlign: 'right', marginVertical: 10 }} >View Details</Text>
 
         {/* Response Icons */}
         <View

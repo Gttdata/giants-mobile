@@ -21,6 +21,7 @@ import {
   deviceHeight,
   deviceWidth,
   PRIMARY_COLOR,
+  PRIMARY_TEXT_COLOR,
   SECONDARY_COLOR,
 } from '../../constants/Constants';
 import moment from 'moment';
@@ -39,6 +40,7 @@ const NestedAboutRenderItem = ({
   setImageView,
   setGroupDetailsModal,
   setAboutModal,
+  setReadDescModal,
 }) => {
   const animValue = useRef(new Animated.Value(1)).current;
   const rotateValue = useRef(new Animated.Value(0)).current;
@@ -166,8 +168,7 @@ const NestedAboutRenderItem = ({
             </View>
           </View>
 
-          {/* Post text */}
-          <ReadText text={item.DESCRIPTION} />
+
 
           {/* Image Carousel   */}
           {/* <View style={{height: deviceHeight * 0.4, width: '100%'}}> */}
@@ -228,6 +229,11 @@ const NestedAboutRenderItem = ({
             ) : null}
           </TouchableOpacity>
           {/* </View> */}
+
+                    {/* Post text */}
+                    {/* <ReadText text={item.DESCRIPTION} /> */}
+                    <Text onPress={() => {setReadDescModal({visible: true, text: item.DESCRIPTION})}} style={{fontFamily: 'Poppins-SemiBold', fontSize: 12, color: PRIMARY_TEXT_COLOR, textAlign: 'right', marginVertical: 10 }}>Read Description</Text>
+
         </View>
         </View>
       </View>

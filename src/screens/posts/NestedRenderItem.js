@@ -21,6 +21,7 @@ import {
   BORDER_RADIUS,
   deviceHeight,
   deviceWidth,
+  PRIMARY_TEXT_COLOR,
   SECONDARY_COLOR,
 } from '../../constants/Constants';
 import moment from 'moment';
@@ -30,7 +31,7 @@ import ImageView1 from './ImageView1';
 
 const NestedRenderItem = ({
   item,
-  index,
+  index, 
   likeLoader,
   setImageData,
   setImageView,
@@ -51,7 +52,8 @@ const NestedRenderItem = ({
   selectedUnits,
   selectedFed,
   selectedPostCreatedBy,
-  setSharePopUpModal
+  setSharePopUpModal,
+  setShowDetails
 }) => {
   const animValue = useRef(new Animated.Value(1)).current;
   const rotateValue = useRef(new Animated.Value(0)).current;
@@ -241,7 +243,7 @@ const NestedRenderItem = ({
           </View>
 
           {/* Post text */}
-          <ReadText text={item.DESCRIPTION} />
+          {/* <ReadText text={item.DESCRIPTION} /> */}
 
           {/* Image Carousel   */}
           {/* <View style={{height: deviceHeight * 0.4, width: '100%'}}> */}
@@ -319,6 +321,8 @@ const NestedRenderItem = ({
           </View>
         </View>
 
+        <Text onPress={() => {setShowDetails({visible: true, data: item})}} style={{fontFamily: 'Poppins-SemiBold', fontSize: 12, color: PRIMARY_TEXT_COLOR, textAlign: 'right', marginVertical: 10 }} >View Details</Text>
+
         {/* Response Icons */}
         <View
           style={{
@@ -333,18 +337,6 @@ const NestedRenderItem = ({
               <ActivityIndicator color="#47A7FF" size="small" />
             </View>
           ) : (
-            // <Animated.View style={{  flexDirection: 'row',
-            // // backgroundColor: 'yellow',
-            // flex: 1,
-            // justifyContent: 'center',
-            // transform: [
-            //   {scale: animValue},
-            //   // {rotate: '-25deg'}
-            //   {rotate: animValue.interpolate({
-            //     inputRange: [1,2],
-            //     outputRange: ['0deg', '-20deg']
-            //   })}
-            //   ],}}>
             <TouchableOpacity
               delayLongPress={160}
               onLongPress={() => {
@@ -352,16 +344,13 @@ const NestedRenderItem = ({
               }}
               style={{
                 flexDirection: 'row',
-                // backgroundColor: 'yellow',
                 flex: 1,
                 justifyContent: 'center',
-                // alignItems: 'center'
               }}>
               <Animated.View
                 style={{
                   transform: [
                     {scale: animValue},
-                    // {rotate: '-25deg'}
                     {
                       rotate: animValue.interpolate({
                         inputRange: [1, 2],
@@ -377,7 +366,6 @@ const NestedRenderItem = ({
                     color="#47A7FF"
                     onPress={() => {
                       _likeButtonPressed(item);
-                      // likeAnimation();
                     }}
                   />
                 ) : (
@@ -398,19 +386,14 @@ const NestedRenderItem = ({
                 {item.LIKE_COUNT}
               </Text>
             </TouchableOpacity>
-            // </Animated.View>
           )}
           <TouchableOpacity
             onPress={() => {
-              // navigation.navigate('Posts_Comments', {
-              //   postID: '',
-              // });
               setCommentModal({visible: true, postID: item.ID});
             }}
             style={{
               flexDirection: 'row',
               flex: 1,
-              // backgroundColor: 'red',
               justifyContent: 'center',
               alignItems: 'center',
               borderRightWidth: 0.7,
@@ -418,7 +401,6 @@ const NestedRenderItem = ({
               borderLeftColor: '#a9a9a9',
               borderLeftWidth: 0.7,
             }}>
-            {/* <CommentSVG width={18} height={18} /> */}
             <MaterialCommunityIcons
               name="comment-outline"
               size={17}
@@ -430,49 +412,18 @@ const NestedRenderItem = ({
             onPress={() => {
               setSharePopUpModal({visible: true, data: item});
               return;
-
-
-              let img1 = '';
-              let img2 = '';
-              let img3 = '';
-              if (item.IMAGE_URL1 != ' ')
-                img1 = `${BASE_URL}static/postImages/` + item.IMAGE_URL1;
-              if (item.IMAGE_URL2 != ' ')
-                img2 = `${BASE_URL}static/postImages/` + item.IMAGE_URL2;
-              if (item.IMAGE_URL3 != ' ')
-                img3 = `${BASE_URL}static/postImages/` + item.IMAGE_URL3;
-              // navigation.navigate('Posts_Comments');
-              let arr = [
-                `${BASE_URL}static/postImages/` + item.IMAGE_URL1,
-                `${BASE_URL}static/postImages/` + item.IMAGE_URL2,
-                `${BASE_URL}static/postImages/` + item.IMAGE_URL3,
-              ];
-              multiPostShare(
-                img1,
-                img2,
-                img3,
-                item.DESCRIPTION,
-                item.HASHTAGS,
-                item.ID,
-              );
-
-              // postShare(`${BASE_URL}static/postImages/` + item.IMAGE_URL1);
             }}
             style={{
               flexDirection: 'row',
               flex: 1,
-              // backgroundColor: 'green',
               justifyContent: 'center',
               alignItems: 'center',
             }}>
             <Ionicons
-              // onPress={() => postShare(`${BASE_URL}static/postImages/` +
-              // item.IMAGE_URL1)}
               name="share-social-outline"
               size={17}
               color="#a9a9a9"
             />
-            {/* <Text style={styles.svgBtnTextStyle}>0</Text> */}
           </TouchableOpacity>
         </View>
       </View>

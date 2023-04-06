@@ -20,6 +20,7 @@ import {
     BORDER_RADIUS,
     deviceHeight,
     deviceWidth,
+    PRIMARY_TEXT_COLOR,
     SECONDARY_COLOR,
   } from '../../constants/Constants';
   import moment from 'moment';
@@ -37,7 +38,8 @@ import ImageView1 from './ImageView1';
     setImageData,
     setImageView,
     setGroupDetailsModal,
-    setAboutModal
+    setAboutModal,
+    setReadDescModal,
   
   }) => {
     const animValue = useRef(new Animated.Value(1)).current;
@@ -111,8 +113,7 @@ import ImageView1 from './ImageView1';
             </View>
           </View>
   
-          {/* Post text */}
-          <ReadText text={item.DESCRIPTION} />
+
   
           {/* Image Carousel   */}
           {/* <View style={{height: deviceHeight * 0.4, width: '100%'}}> */}
@@ -168,6 +169,10 @@ import ImageView1 from './ImageView1';
             }
           </TouchableOpacity>
           {/* </View> */}
+
+                    {/* Post text */}
+                    {/* <ReadText text={item.DESCRIPTION} /> */}
+                    <Text  onPress={() => {setReadDescModal({visible: true, text: item.DESCRIPTION})}}  style={{fontFamily: 'Poppins-SemiBold', fontSize: 12, color: PRIMARY_TEXT_COLOR, textAlign: 'right', marginVertical: 10 }}>Read Description</Text>
   
         </View>
       </View>

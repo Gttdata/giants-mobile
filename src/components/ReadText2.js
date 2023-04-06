@@ -3,10 +3,15 @@ import React from 'react';
 import {useState} from 'react';
 import {useEffect} from 'react';
 import {MathJaxSvg} from 'react-native-mathjax-html-to-svg';
-import MathJax from 'react-native-mathjax';
+// import MathJax from 'react-native-mathjax';
 
 const ReadText2 = ({text}) => {
   const [readtext, setReadtext] = useState(true);
+
+  let res = text.replace(/\\/g, "");
+  let res2 = res.replace(/font-size:14px/g,"");
+  console.log('back slash',res);
+  console.log('back slash res2',res2);
 
   const readMore = () => {
     setReadtext(false);
@@ -36,12 +41,13 @@ const ReadText2 = ({text}) => {
       </MathJax>
       )} */}
 
-{ readtext &&  text && <MathJaxSvg 
+{ readtext &&  res && <MathJaxSvg 
   fontSize={16}
   color="#000000"
   fontCache={true}
 >
-  {`<div>  ${text.substring(0,200)} </div>`}
+  {/* {`<div>  ${res.substring(0,200)} </div>`} */}
+  {`<div>  ${res2} </div>`}
 </MathJaxSvg>}
 
       {/* {readtext == false && text && (
@@ -62,12 +68,12 @@ const ReadText2 = ({text}) => {
       </MathJax>
       )} */}
 
-{ readtext == false && text  && <MathJaxSvg 
+{ readtext == false && res  && <MathJaxSvg 
   fontSize={16}
   color="#000000"
   fontCache={true}
 >
-  {`<div>  ${text} </div>`}
+  {`<div>  ${res2} </div>`}
 </MathJaxSvg>}
 
 

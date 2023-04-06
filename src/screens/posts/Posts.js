@@ -57,7 +57,6 @@ import GroupDetailsModal from './GroupDetailsModal';
 import AboutModal from './AboutModal';
 import NestedRenderItem from './NestedRenderItem';
 import EditPost from './EditPost';
-import {EventRegister} from 'react-native-event-listeners';
 import HeaderPost from './HeaderPost';
 import PostSharePopup from './PostSharePopup';
 import Animated, {
@@ -69,6 +68,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
+import PostDetails from './PostDetails';
 
 const {width, height} = Dimensions.get('screen');
 // const PAGE_SIZE = 5;
@@ -79,6 +79,8 @@ const Posts = ({navigation}) => {
   // const isFocused = useIsFocused();
 
   const [drawer, setDrawer] = useState(false);
+
+  const [showDetails, setShowDetails] = useState({visible: false, data: null});
 
   const [modalVisible, setModalVisible] = useState(false);
   const [groupDetailsModal, setGroupDetailsModal] = useState({
@@ -150,13 +152,6 @@ const Posts = ({navigation}) => {
   // console.log("\n\n\n\nuserID:",state.userData.USER_ID);
 
   useEffect(() => {
-    const listener = EventRegister.addEventListener('myCustomEvent', data => {
-      console.log('lister in postsss', data);
-      navigation.navigate('Notifications');
-      // this.setState({
-      //     data,
-      // })
-    });
     console.log('in BLUR effect');
     const unsubscribe = navigation.addListener('blur', () => {
       setPrevent(false);
@@ -172,7 +167,6 @@ const Posts = ({navigation}) => {
     });
 
     return () => {
-      EventRegister.removeEventListener(listener);
       unsubscribe();
     };
   }, []);
@@ -1015,6 +1009,7 @@ const Posts = ({navigation}) => {
             selectedFed={selectedFed}
             selectedPostCreatedBy={selectedPostCreatedBy}
             setSharePopUpModal={setSharePopUpModal}
+            setShowDetails={setShowDetails}
           />
         );
       }
@@ -1043,6 +1038,7 @@ const Posts = ({navigation}) => {
           selectedFed={selectedFed}
           selectedPostCreatedBy={selectedPostCreatedBy}
           setSharePopUpModal={setSharePopUpModal}
+          setShowDetails={setShowDetails}
         />
       );
     },
@@ -1624,7 +1620,7 @@ const Posts = ({navigation}) => {
           <FlashList
             data={posts}
             ref={flatRef}
-            estimatedItemSize={563}
+            estimatedItemSize={500}
             // getItemLayout={(data, index) => ({
             //   length: 563, offset: (563*index)+10, index
             // })}
@@ -1646,7 +1642,8 @@ const Posts = ({navigation}) => {
 
         <Animated.View
           style={[
-            {zIndex: 270,
+            {
+              zIndex: 270,
               position: 'absolute',
               bottom: 20,
               right: 20,
@@ -1709,6 +1706,38 @@ const Posts = ({navigation}) => {
             onClose={() => {
               setGroupDetailsModal({visible: false, ID: null});
             }}
+          />
+        )}
+
+        {showDetails.visible && (
+          <PostDetails
+            onClose={() => {
+              setShowDetails({visible: false, data: null});
+            }}
+            item={showDetails.data}
+            // index={index}
+            likeLoader={likeLoader}
+            setImageData={setImageData}
+            setImageView={setImageView}
+            setLikeModal={setLikeModal}
+            _likeButtonPressed={_likeButtonPressed}
+            setCommentModal={setCommentModal}
+            multiPostShare={multiPostShare}
+            setGroupDetailsModal={setGroupDetailsModal}
+            setAboutModal={setAboutModal}
+            _deletePostHandler={_deletePostHandler}
+            setEditModal={setEditModal}
+            GET_USER_REF={GET_USER_REF}
+            getPosts={getPosts}
+            selectedHashtags={selectedHashtags}
+            setSelectedHashtags={setSelectedHashtags}
+            searchState={searchState.searchText}
+            selectedGroups={selectedGroups}
+            selectedUnits={selectedUnits}
+            selectedFed={selectedFed}
+            selectedPostCreatedBy={selectedPostCreatedBy}
+            setSharePopUpModal={setSharePopUpModal}
+            setShowDetails={setShowDetails}
           />
         )}
 
