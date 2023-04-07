@@ -45,6 +45,7 @@
     "react-native-linear-gradient": "^2.6.2",
     "react-native-mathjax": "^2.1.2",
     "react-native-mathjax-html-to-svg": "^1.0.8",
+    "react-native-mmkv": "^2.5.1",
     "react-native-pell-rich-editor": "^1.8.8",
     "react-native-phone-call": "^1.2.0",
     "react-native-reanimated": "^3.0.2",

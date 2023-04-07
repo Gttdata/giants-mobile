@@ -409,7 +409,7 @@ const styles = StyleSheet.create({
   },
   venueView: {
     flexDirection: 'row',
-    marginTop: 10,
+    marginVertical: 10,
     alignItems: 'center',
   },
   meetingSubText: {

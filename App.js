@@ -177,9 +177,11 @@ const App = () => {
             console.log('error while getting isLoggedIn', e);
           }
         };
-  
+
+        
+        global.designation = await getData1('designation');
+        global.userImgUrl = await getData1('userImgUrl');
         let temp = await getData1('userID');
-  
         global.userID = parseInt(temp);
         global.token = await getData1('token');
         global.userPassword = await getData1('userPassword');

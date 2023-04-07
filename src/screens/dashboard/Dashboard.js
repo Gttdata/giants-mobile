@@ -591,7 +591,7 @@ const Dashboard = ({navigation}) => {
               <Feather
                 name="user"
                 onPress={() => {
-                  navigation.navigate('AnimationScreen');
+                  // navigation.navigate('AnimationScreen');
                 }}
                 size={44}
                 color="#82defa"

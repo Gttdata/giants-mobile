@@ -14,6 +14,7 @@ import {
   deviceHeight,
   deviceWidth,
   SECONDARY_COLOR,
+  storage,
 } from '../constants/Constants';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
@@ -27,6 +28,7 @@ import { toast } from '../global/GlobalFunctions';
 // import CommunitySVG from '../assets/svg/Community.svg';
 import CommunitySVG from '../assets/svg/Community.svg';
 import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming, } from 'react-native-reanimated';
+import { storagemmkv } from '../..';
 
 
 const AntDesignDATA = [
@@ -104,6 +106,7 @@ const Drawer = ({navigation, onClose, setModalVisible}) => {
   });
 
   const [loader, setLoader] = useState(false);
+  const [user, setUser] = useState(null);
   const dispatch = useDispatch();
 
   const state1 = useSelector(state => state.user.drawerDetails);
@@ -183,7 +186,19 @@ const Drawer = ({navigation, onClose, setModalVisible}) => {
   };
   const slideIn = () => {
 
+    let s =storagemmkv.getString('designation')
+      console.log('getString',s);
+      const username = storagemmkv.getString('user.name'); // 'Marc'
+      console.log('username',username);
+    
+
+    // let jsonObj = storage.getString('userDetails');
+    // let userObj = JSON.parse(jsonObj);
+    // console.log('userObje',userObj);
+    // setUser(userObj);
     animX.value = withTiming(0, {duration: 300, easing: Easing.bezier(0.25, 0.1, 0.25, 1),});
+
+
 
 
     // Animated.timing(animValue, {
@@ -220,18 +235,9 @@ const Drawer = ({navigation, onClose, setModalVisible}) => {
         style={[
           {
             flex: 1,
-            // backgroundColor: '#33333370',
             flexDirection: 'row',
-            // opacity: animValue.interpolate({
-            //   inputRange: [-300, -40,  0],
-            //   outputRange: [0, 0, 1],
-            //   extrapolate: 'clamp'
-            // }),
           },
           sty
-          // {
-          //   transform: [{translateX: animValue}],
-          // },
         ]}>
         <View
           style={{
@@ -251,12 +257,12 @@ const Drawer = ({navigation, onClose, setModalVisible}) => {
               source={
                 par[0].PROFILE_IMAGE
                   ? {
-                      uri: `${BASE_URL}static/profileImage/${reduxProfilePhoto}`,
+                      uri: `${BASE_URL}static/profileImage/${storagemmkv.getString('userImgUrl')}`,
                     }
                   : require('../assets/user_avatar.jpg')
               }
               style={{height: 100, width: 100, borderRadius: 50,  marginTop: 5,}}
-              // resizeMode="contain" 
+              // resizeMode="contain" designation
             />
             <Text
               style={{
@@ -269,7 +275,8 @@ const Drawer = ({navigation, onClose, setModalVisible}) => {
             </Text>
             <Text
               style={{fontFamily: 'Poppins-Bold', fontSize: 18, color: '#fff'}}>
-              {par[0].NAME}
+              {/* {par[0].NAME} */}
+              {storagemmkv.getString('name')}
             </Text>
             <Text
               style={{
@@ -277,7 +284,9 @@ const Drawer = ({navigation, onClose, setModalVisible}) => {
                 fontSize: 12,
                 color: '#fff',
               }}>
-              {global.memberRole}
+                {storagemmkv.getString('designation')}
+                {/* {user && user?.NAME} */}
+              {/* {global.designation} */}
             </Text>
           </View>
 

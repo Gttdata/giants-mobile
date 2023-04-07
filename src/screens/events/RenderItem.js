@@ -184,7 +184,7 @@ const RenderItem = ({
           </Text>
         </View>
 
-        <View style={{flexDirection: 'row'}}>
+        <View style={{flexDirection: 'row', marginVertical: 8}}>
           {item.FROM_TIME && item.TO_TIME && (
             <Feather name="clock" size={18} color="#FF7A7A" />
           )}
@@ -206,6 +206,7 @@ const RenderItem = ({
           flexDirection: 'row',
           justifyContent: 'space-between',
           marginBottom: 10,
+          // marginVertical: 10
         }}>
         <Text
           style={[

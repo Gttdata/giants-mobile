@@ -1,4 +1,5 @@
 import { Dimensions } from "react-native";
+// import { MMKV } from 'react-native-mmkv';
 
 const BORDER_RADIUS = 8;
 // const BASE_URL = 'https://giantsdemo.uvtechsoft.com:8928/';  //demo
@@ -38,5 +39,7 @@ const Colors = {
     light: {backgroundColor: '#fff', text: '#000'},
     dark: {backgroundColor: '#000', text: '#fff'}
 }
+
+// export const storage = new MMKV()
 
 export {BORDER_RADIUS, BASE_URL, STATIC_URL, PRIMARY_COLOR, SECONDARY_COLOR, BOX_BORDER_COLOR, SHIMMERING_HIGHLITER, APIKEY, APPLICATION_KEY, deviceWidth , deviceHeight, PAGE_SIZE, PRIMARY_TEXT_COLOR, SECONDARY_TEXT_COLOR, TIRNARY_TEXT_COLOR, PLACEHOLDER_TEXT_COLOR, Colors, BACKGROUND_COLOR, windowWidth, windowHeight};

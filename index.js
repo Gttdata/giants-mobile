@@ -20,6 +20,10 @@ import {EventRegister} from 'react-native-event-listeners';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import NavigationService from './src/utils/NavigationService';
 
+import { MMKV } from 'react-native-mmkv'
+
+export const storagemmkv = new MMKV();
+
 notifee.onBackgroundEvent(async ({type, detail}) => {
   console.log('back list', detail);
   console.log('back list', type);

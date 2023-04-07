@@ -23,7 +23,8 @@ import {
   APPLICATION_KEY,
   SECONDARY_COLOR,
   PRIMARY_COLOR,
-  BOX_BORDER_COLOR
+  BOX_BORDER_COLOR,
+  storage
 } from '../../constants/Constants';
 import {
   setDrawerDetails,
@@ -37,7 +38,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import OtpScreen from './OtpScreen';
 import {apiCallPost} from '../../services/Services';
 import messaging from '@react-native-firebase/messaging';
+import { MMKV } from 'react-native-mmkv';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { storagemmkv } from '../../..';
 // import hello from '../../assets/'
 
 const Login = ({navigation}) => {
@@ -225,11 +228,26 @@ const Login = ({navigation}) => {
 
               console.log('member data fetch', resss);
               if (resss.code == 200) {
+                try {
+                // MMKV.set('userDetails',JSON.stringify(resss.data[0]))
+                  
+                } catch (error) {
+                  console.error('\n\n\n\nMMKV error',error);
+                }
+
+                // storage.set('simpleUserMemberGet', JSON.stringify(resss[0]));
+                storagemmkv.set('designation',resss.data[0].MEMBER_ROLE);
+                storagemmkv.set('userImgUrl',resss.data[0].PROFILE_IMAGE);
+                storagemmkv.set('name',resss.data[0].NAME);
+                // global.designation = resss.data[0].MEMBER_ROLE;
+                // global.userImgUrl = resss.data[0].PROFILE_IMAGE;
                 console.log('resss[0].FEDERATION_ID',resss.data[0].FEDERATION_ID);
                 console.log('resss.data[0].UNIT_ID',resss.data[0].UNIT_ID);
                 global.homeGroupID = resss.data[0].GROUP_ID;
                 global.homeUnitID = resss.data[0].UNIT_ID;
                 global.homeFederationID = resss.data[0].FEDERATION_ID;
+                await storeData1('designation', resss.data[0].MEMBER_ROLE);
+                await storeData1('userImgUrl', resss.data[0].PROFILE_IMAGE);
                 await storeData1('homeGroupID', ""+ resss.data[0].GROUP_ID);
                 await storeData1('homeUnitID',""+ resss.data[0].UNIT_ID);
                 await storeData1('homeFederationID',""+ resss.data[0].FEDERATION_ID);
