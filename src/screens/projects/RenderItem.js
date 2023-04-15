@@ -166,17 +166,7 @@ const RenderItem = ({
           />
           {item.images.length - 1 != 0 && (
             <View
-              style={{
-                height: 60,
-                width: 60,
-                backgroundColor: '#33333370',
-                borderRadius: 30,
-                position: 'absolute',
-                bottom: deviceHeight * 0.15 - 30,
-                right: deviceWidth * 0.42,
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}>
+              style={styles.imgTextView}>
               <Text style={{fontWeight: 'bold', color: '#FFF'}}>
                 {'+'} {item.images.length - 1}
               </Text>
@@ -187,7 +177,7 @@ const RenderItem = ({
 
       {/* Award Text */}
       <Text style={[styles.awardText, {fontSize: 10}]}>
-        {item.PROJECT_TYPE_NAME}
+        { item && item.AWARDS_RECEIVED != null && item.AWARDS_RECEIVED != undefined && item.AWARDS_RECEIVED != '' && item.AWARDS_RECEIVED != ' '  && item.AWARDS_RECEIVED.split(',').map(item => '#'+item+ " " )}
       </Text>
     </View>
   );
@@ -196,6 +186,17 @@ const RenderItem = ({
 export default RenderItem;
 
 const styles = StyleSheet.create({
+  imgTextView: {
+    height: 60,
+    width: 60,
+    backgroundColor: '#33333370',
+    borderRadius: 30,
+    position: 'absolute',
+    bottom: deviceHeight * 0.15 - 30,
+    right: deviceWidth * 0.42,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   t3Dotview: {
     position: 'absolute',
     right: 26,

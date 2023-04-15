@@ -216,7 +216,9 @@ const Login = ({navigation}) => {
               console.log('\n\n\n\n ID BODY COOKIE', obj);
 
 
-
+              storagemmkv.set('FEDERATION_ID',obj.FEDERATION_ID);
+              storagemmkv.set('UNIT_ID',obj.UNIT_ID);
+              storagemmkv.set('GROUP_ID',obj.GROUP_ID);
 
 
               await storeData1('COOKIE', JSON.stringify(obj));
@@ -239,6 +241,9 @@ const Login = ({navigation}) => {
                 storagemmkv.set('designation',resss.data[0].MEMBER_ROLE);
                 storagemmkv.set('userImgUrl',resss.data[0].PROFILE_IMAGE);
                 storagemmkv.set('name',resss.data[0].NAME);
+                storagemmkv.set('homeUnitID',resss.data[0].UNIT_ID);
+                storagemmkv.set('homeGroupID',resss.data[0].UNIT_ID);
+                storagemmkv.set('homeFederationID',resss.data[0].FEDERATION_ID);
                 // global.designation = resss.data[0].MEMBER_ROLE;
                 // global.userImgUrl = resss.data[0].PROFILE_IMAGE;
                 console.log('resss[0].FEDERATION_ID',resss.data[0].FEDERATION_ID);

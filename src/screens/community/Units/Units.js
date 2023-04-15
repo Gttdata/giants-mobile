@@ -235,7 +235,7 @@ const Units = ({navigation, route}) => {
           }}>
           <Text style={styles.groupNameStyle}>{item.NAME}</Text>
 
-        {  ((loggedInUserDetails.FEDERATION_ID > 0 && loggedInUserDetails.FEDERATION_ID == item.FEDERATION_ID)  || loggedInUserDetails.UNIT_ID == item.UNIT_ID) &&  
+        {/* {  ((loggedInUserDetails.FEDERATION_ID > 0 && loggedInUserDetails.FEDERATION_ID == item.FEDERATION_ID)  || loggedInUserDetails.UNIT_ID == item.UNIT_ID) &&  
           <Feather
             onPress={() => {
               setEditUnitModal({visible: true, item: item});
@@ -244,7 +244,7 @@ const Units = ({navigation, route}) => {
             name="edit"
             size={24}
             color="#707070"
-          />}
+          />} */}
         </View>
 
         <View
@@ -495,11 +495,11 @@ const Units = ({navigation, route}) => {
           />
         )}
  
-        <PlusBtn
+        {/* <PlusBtn
           onPress={() => {
             setCreateUnitModal(true);
           }}
-        />
+        /> */}
       </View>
 
       {editUnitModal.visible && (

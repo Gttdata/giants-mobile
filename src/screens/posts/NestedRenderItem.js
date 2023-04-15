@@ -13,8 +13,7 @@ import AntDesign from 'react-native-vector-icons/AntDesign';
 import Entypo from 'react-native-vector-icons/Entypo';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
-import ReadText from '../../components/ReadText';
-import {renderPostHashText, renderText} from '../../global/GlobalFunctions';
+import {renderPostHashText, } from '../../global/GlobalFunctions';
 import {
   BACKGROUND_COLOR,
   BASE_URL,
@@ -25,9 +24,7 @@ import {
   SECONDARY_COLOR,
 } from '../../constants/Constants';
 import moment from 'moment';
-import ImageView3 from './ImageView3';
-import ImageView2 from './ImageView2';
-import ImageView1 from './ImageView1';
+import {  ImageView1, ImageView2, ImageView3 } from '../../components';
 
 const NestedRenderItem = ({
   item,
@@ -57,6 +54,7 @@ const NestedRenderItem = ({
 }) => {
   const animValue = useRef(new Animated.Value(1)).current;
   const rotateValue = useRef(new Animated.Value(0)).current;
+  const scaleValue = useRef(new Animated.Value(1)).current;
 
   const [t3Dot, setT3Dot] = useState(false);
 
@@ -77,8 +75,28 @@ const NestedRenderItem = ({
     ]).start();
   };
 
+  const deleteAnimation = (item, ID) => {
+    // _deletePostHandler(item, item.ID)
+    Animated.timing(scaleValue, {
+      toValue: 0,
+      duration: 400,
+      useNativeDriver: true,
+    }).start(() => {
+      _deletePostHandler(item, ID);
+    });
+  };
+
   return (
-    <View style={{width: '100%', paddingHorizontal: 10}}>
+    <Animated.View
+    style={[
+      {width: '100%', paddingHorizontal: 10},
+      {
+        transform: [
+          // {scaleX: scaleValue},
+          {scaleY: scaleValue},
+        ],
+      },
+    ]}>
       <View
         style={{
           marginTop: 10,
@@ -143,7 +161,8 @@ const NestedRenderItem = ({
                   }}>
                   <AntDesign
                     onPress={() => {
-                      _deletePostHandler(item, item.ID);
+                      deleteAnimation(item, item.ID);
+                      // _deletePostHandler(item, item.ID);
                     }}
                     name="delete"
                     size={28}
@@ -151,7 +170,15 @@ const NestedRenderItem = ({
                   />
                   { item.POST_STATUS == 'D' &&   <Feather
                     onPress={() => {
-                      setEditModal({visible: true, data: item});
+                      try {
+                        setDeleteLoader(true);
+                        setEditModal({visible: true, data: item});
+                      } catch (error) {
+                        console.error('NestedRenderItem Delete method error',error);
+                      } finally{
+                        setDeleteLoader(false);
+                      }
+          
                     }}
                     name="edit"
                     size={28}
@@ -325,28 +352,27 @@ const NestedRenderItem = ({
 
         {/* Response Icons */}
         <View
-          style={{
-            flexDirection: 'row',
-            justifyContent: 'space-evenly',
-            alignItems: 'center',
-            paddingBottom: 7,
-            paddingTop: 14,
-          }}>
+          style={styles.responseBtnContainerSty}>
           {likeLoader ? (
             <View style={{flex: 1, flexDirection: 'row'}}>
               <ActivityIndicator color="#47A7FF" size="small" />
             </View>
           ) : (
             <TouchableOpacity
+              onPress={() => {
+                if (item.LIKE_STATUS === 1) {
+                  _likeButtonPressed(item);
+                } else {
+                  console.log('in else part');
+                  _likeButtonPressed(item);
+                  likeAnimation();
+                }
+              }}
               delayLongPress={160}
               onLongPress={() => {
                 setLikeModal({visible: true, ID: item.ID});
               }}
-              style={{
-                flexDirection: 'row',
-                flex: 1,
-                justifyContent: 'center',
-              }}>
+              style={styles.likeTouchableSty}>
               <Animated.View
                 style={{
                   transform: [
@@ -364,19 +390,19 @@ const NestedRenderItem = ({
                     name="like1"
                     size={18}
                     color="#47A7FF"
-                    onPress={() => {
-                      _likeButtonPressed(item);
-                    }}
+                    // onPress={() => {
+                    //   _likeButtonPressed(item);
+                    // }}
                   />
                 ) : (
                   <AntDesign
                     name="like2"
                     size={18}
                     color="#a9a9a9"
-                    onPress={() => {
-                      _likeButtonPressed(item);
-                      likeAnimation();
-                    }}
+                    // onPress={() => {
+                    //   _likeButtonPressed(item);
+                    //   likeAnimation();
+                    // }}
                   />
                 )}
               </Animated.View>
@@ -389,18 +415,13 @@ const NestedRenderItem = ({
           )}
           <TouchableOpacity
             onPress={() => {
+              // navigation.navigate('Posts_Comments', {
+              //   postID: '',
+              // });
               setCommentModal({visible: true, postID: item.ID});
             }}
-            style={{
-              flexDirection: 'row',
-              flex: 1,
-              justifyContent: 'center',
-              alignItems: 'center',
-              borderRightWidth: 0.7,
-              borderRightColor: '#a9a9a9',
-              borderLeftColor: '#a9a9a9',
-              borderLeftWidth: 0.7,
-            }}>
+            style={styles.commentTouchableSty}>
+            {/* <CommentSVG width={18} height={18} /> */}
             <MaterialCommunityIcons
               name="comment-outline"
               size={17}
@@ -413,12 +434,7 @@ const NestedRenderItem = ({
               setSharePopUpModal({visible: true, data: item});
               return;
             }}
-            style={{
-              flexDirection: 'row',
-              flex: 1,
-              justifyContent: 'center',
-              alignItems: 'center',
-            }}>
+            style={styles.shareTouchableSty}>
             <Ionicons
               name="share-social-outline"
               size={17}
@@ -427,13 +443,42 @@ const NestedRenderItem = ({
           </TouchableOpacity>
         </View>
       </View>
-    </View>
+    </Animated.View>
   );
 };
 
 export default NestedRenderItem;
 
 const styles = StyleSheet.create({
+  responseBtnContainerSty: {
+    flexDirection: 'row',
+    justifyContent: 'space-evenly',
+    alignItems: 'center',
+    // paddingBottom: 14,
+    paddingTop: 7,
+  },
+  shareTouchableSty: {
+    flexDirection: 'row',
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  commentTouchableSty: {
+    flexDirection: 'row',
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRightWidth: 0.7,
+    borderRightColor: '#a9a9a9',
+    borderLeftColor: '#a9a9a9',
+    borderLeftWidth: 0.7,
+  },
+  likeTouchableSty: {
+    flexDirection: 'row',
+    flex: 1,
+    justifyContent: 'center',
+    // backgroundColor: 'red',
+  },
   userImageStyle: {
     height: 70,
     width: 70,

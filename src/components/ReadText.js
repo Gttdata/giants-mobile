@@ -109,30 +109,41 @@ const ReadText = ({text, paddingHorizontal}) => {
       <Animated.View
         style={[
           {
-            // height: heightX.value,
             width: '100%',
             backgroundColor: '#fff',
-            // backgroundColor: 'red',
             overflow: 'hidden',
           },
-          ,
-          sty,
+          // ,
+          // sty,
         ]}>
-        
-          <ScrollView
-            nestedScrollEnabled={true}
-            showsVerticalScrollIndicator={readtext ? false : true}
-            scrollEnabled={readtext ? false  : true }
+        {readtext && (
+          <Pressable onPress={() => {setReadtext(false)}} style={{width: '100%', height: 70, overflow: 'hidden'}}>
+            <MathJaxSvg fontSize={14} color="#000000" fontCache={true}>
+              {`<div>${text}</div>`}
+            </MathJaxSvg>
+          </Pressable>
+        )}
+        {readtext == false  && (
+          <Pressable onPress={() => {setReadtext(true)}} style={{width: '100%',  padding: 10, }}>
+            <MathJaxSvg fontSize={14} color="#000000" fontCache={true}>
+              {`<div>${text}</div>`}
+            </MathJaxSvg>
+          </Pressable>
+        )}
+
+        {/* <ScrollView
+          nestedScrollEnabled={true}
+          showsVerticalScrollIndicator={readtext ? false : true}
+          scrollEnabled={readtext ? false : true}
+          style={{height: '100%', width: '100%'}}>
+          <Pressable
+            onPress={readtext ? animateSpread : animateShrink}
             style={{height: '100%', width: '100%'}}>
-            <Pressable
-              onPress={readtext ? animateSpread : animateShrink}
-              style={{height: '100%', width: '100%'}}>
-              <MathJaxSvg fontSize={14} color="#000000" fontCache={true}>
-                {`<div>${text}</div>`}
-              </MathJaxSvg>
-            </Pressable>
-          </ScrollView>
-        
+            <MathJaxSvg fontSize={14} color="#000000" fontCache={true}>
+              {`<div>${text}</div>`}
+            </MathJaxSvg>
+          </Pressable>
+        </ScrollView> */}
       </Animated.View>
 
       {/* above is my animation */}

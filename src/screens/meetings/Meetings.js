@@ -52,6 +52,7 @@ import {FlashList} from '@shopify/flash-list';
 import ReadText from '../../components/ReadText';
 import RenderItem from './RenderItem';
 import Animated, { Easing, Extrapolate, interpolate, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Invitee from './Invitee';
 
 const {width, height} = Dimensions.get('screen');
 // const PAGE_SIZE = 5;
@@ -106,6 +107,8 @@ const Meetings = ({navigation}) => {
     MEETING_ID: null,
     GROUP_ID: null,
   });
+
+  const [inviteeModal, setInviteeModal] = useState({visible: false, data: null});
 
   const [createMeetingModal, setCreateMeetingModal] = useState(false);
 
@@ -1351,6 +1354,7 @@ const Meetings = ({navigation}) => {
           downloadViewFile={downloadViewFile}
           attendanceModal={attendanceModal}
           deleteMeet={deleteMeet}
+          setInviteeModal={setInviteeModal}
         />
       );
     },
@@ -1422,6 +1426,7 @@ const Meetings = ({navigation}) => {
           ) : (
             <>
               <Text
+              onPress={() => { setInviteeModal({visible: true, data: null})}}
                 style={{
                   fontFamily: 'Poppins-Medium',
                   fontSize: 16,
@@ -1541,6 +1546,8 @@ const Meetings = ({navigation}) => {
           />
         )}
       </View>
+
+      {inviteeModal.visible && (<Invitee _getMeetings={_getMeetings} data={inviteeModal.data} onClose={() => {setInviteeModal({visible: false, data: null})}} />)}
 
       {viewFile.visible && (
         <ViewFile

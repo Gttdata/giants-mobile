@@ -59,6 +59,10 @@ const AboutModal = ({
 
   const [data, setData] = useState([]);
 
+  const [add1, setAdd1] = useState('');
+  const [add2, setAdd2] = useState('');
+
+
   useEffect(() => {
     getData();
     getPosts();
@@ -73,7 +77,23 @@ const AboutModal = ({
       });
 
       console.log('res user', res);
-      res.code == 200 ? setUserData(res.data[0]) : null;
+      if(res.code == 200){
+        setUserData(res.data[0]);
+        let ad1 = res.data[0].ADDRESS1.replace(/\n/g,'');
+        let ad2 = res.data[0].ADDRESS2.replace(/\n/g,'');
+        console.log('ad1',ad1);
+        console.log('ad1',ad1.length);
+        if(ad1.length != 0){
+          ad1 = ad1.trim();
+          ad2 = ad2.trim();
+        }
+
+        setAdd1(ad1);
+        setAdd2(ad2);
+
+      }else {
+
+      }
     } catch (e) {
       console.error('getData error', e);
     } finally {
@@ -280,6 +300,7 @@ const AboutModal = ({
               flex: 1.25,
               justifyContent: 'flex-start',
               alignItems: 'flex-start',
+              marginRight: 18,
             }}>
             <Image
               source={
@@ -340,7 +361,7 @@ const AboutModal = ({
               </Text>
             </View>
 
-            <View
+{     userData &&    userData?.GROUP_NAME   &&     <View
               style={{
                 flexDirection: 'row',
                 justifyContent: 'flex-start',
@@ -354,9 +375,9 @@ const AboutModal = ({
               <Text style={styles.community3}>
                 {userData && userData.GROUP_NAME}
               </Text>
-            </View>
+            </View>}
 
-            <View
+{   userData &&    userData?.EMAIL_ID   &&      <View
               style={{
                 flexDirection: 'row',
                 justifyContent: 'flex-start',
@@ -370,9 +391,9 @@ const AboutModal = ({
               <Text style={styles.community3}>
                 {userData && userData.EMAIL_ID}
               </Text>
-            </View>
+            </View>}
 
-            <View
+ {   userData &&    userData?.MOBILE_NUMBER   &&    <View
               style={{
                 flexDirection: 'row',
                 justifyContent: 'flex-start',
@@ -386,8 +407,8 @@ const AboutModal = ({
               <Text style={styles.community3}>
                 {userData && userData.MOBILE_NUMBER}
               </Text>
-            </View>
-            <View
+            </View>}
+ {   userData &&    userData?.BUSSINESS_EMAIL   &&       <View
               style={{
                 flexDirection: 'row',
                 justifyContent: 'flex-start',
@@ -401,9 +422,9 @@ const AboutModal = ({
               <Text style={styles.community3}>
                 {userData && userData.BUSSINESS_EMAIL}
               </Text>
-            </View>
+            </View>}
 
-            <View
+{  userData &&    userData?.COMMUNICATION_MOBILE_NUMBER  &&      <View
               style={{
                 flexDirection: 'row',
                 justifyContent: 'flex-start',
@@ -417,7 +438,7 @@ const AboutModal = ({
               <Text style={styles.community3}>
                 {userData && userData.COMMUNICATION_MOBILE_NUMBER}
               </Text>
-            </View>
+            </View>}
           </View>
         </View>
 
@@ -430,7 +451,7 @@ const AboutModal = ({
           <View style={{flexDirection: 'row'}}>
             <Text style={styles.detailLeft}>Gender</Text>
             <Text style={styles.detailRight}>
-              : {userData && userData.GENDER}
+              : {userData && userData?.GENDER == 'M' ? "Male" : userData?.GENDER == 'F' ? "Female" : ''}
             </Text>
           </View>
           <View style={{flexDirection: 'row'}}>
@@ -443,15 +464,16 @@ const AboutModal = ({
             </Text>
           </View>
           <View style={{flexDirection: 'row'}}>
-            <Text style={styles.detailLeft}>Martial Status</Text>
+            <Text style={styles.detailLeft}>Marital Status</Text>
             <Text style={styles.detailRight}>
-              : {userData && userData.MARITAL_STATUS}
+              : {userData && userData?.MARITAL_STATUS == "M" ? "Married" : userData?.MARITAL_STATUS == "U" ? "Single" : userData?.MARITAL_STATUS == "W" ? "Widowed" : userData?.MARITAL_STATUS == "D" ? "Divorced" : userData?.MARITAL_STATUS == "S" ? "Separated" : "" } 
             </Text>
           </View>
           <View style={{flexDirection: 'row'}}>
             <Text style={styles.detailLeft}>Address</Text>
+
             <Text style={styles.detailRight}>
-              : {userData && userData.ADDRESS1} {userData && userData.ADDRESS2}
+              : {userData ?`${add1} ${add2}` : null} 
             </Text>
           </View>
           <View style={{flexDirection: 'row'}}>

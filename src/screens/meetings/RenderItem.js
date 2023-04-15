@@ -25,7 +25,8 @@ const RenderItem = ({
   downloadViewFile,
   setViewAttendance,
   attendanceModal,
-  deleteMeet
+  deleteMeet,
+  setInviteeModal
 }) => {
   const [t3Dot, setT3Dot] = useState(false);
   const [deleteLoader, setDeleteLoader] = useState(false);
@@ -92,7 +93,9 @@ const RenderItem = ({
                   color={'red'}
                 />
               )}
-              {item.MINUTES == '' && item.CREATOR_ID === global.userID ? (
+              {  (item.STATUS == 'D' ||  item.MINUTES == '')
+               && item.CREATOR_ID === global.userID 
+               ? (
                 <Feather
                   onPress={() => {
                     navigation.navigate('EditMeet_Stack', {
@@ -164,7 +167,7 @@ const RenderItem = ({
 
         {/* Image Carousel */}
 
-        <View style={{paddingHorizontal: 10}}>
+        <View style={{paddingHorizontal: 10,}}>
           {item?.PHOTO1 && item.PHOTO1.trim() ? (
             <TouchableOpacity
               style={{width: '100%', height: deviceHeight * 0.4}}
@@ -190,7 +193,7 @@ const RenderItem = ({
         </View>
 
         {/* After Meet Description */}
-        <View
+        { item.MINUTES != "" && item.MINUTES == null && item.MINUTES == ' ' ?  <View
           style={{
             paddingVertical: 10,
             paddingHorizontal: 10,
@@ -206,71 +209,78 @@ const RenderItem = ({
           {/* <MathJaxSvg fontSize={16} color="#000000" fontCache={true}>
           {`<div>${item.MINUTES}</div>`}
         </MathJaxSvg> */}
-        </View>
+        </View> : null }
 
         {/* Response Icons */}
-        {(item.MINUTES == null || item.MINUTES == '') &&
-          global.userID == item.CREATOR_ID && (
-            <View style={styles.responseIconView}>
-              <TouchableOpacity
-                meetID={attendanceModal.meetID}
-                onPress={() => {
-                  console.log('\n\n\n\nHHHHHHHHHHHHHHHHHH', item);
-                  setAttendanceModal({
-                    visible: true,
-                    meetID: item.ID,
-                    groupID: item.GROUP_ID,
-                  });
-                }}
-                style={{
-                  flexDirection: 'row',
-                }}>
-                <AntDesign
-                  name="checkcircleo"
-                  size={16}
-                  color="rgba(0,0,0,0.65)"
-                  style={{paddingRight: 5}}
-                />
-                <Text
-                  style={{
-                    color: 'rgba(0,0,0,0.65)',
-                    fontFamily: 'Poppins-Regular',
-                    fontSize: 12,
-                  }}>
-                  Mark Attendance
-                </Text>
-              </TouchableOpacity>
 
-              <TouchableOpacity
-                onPress={() => {
-                  navigation.navigate('UploadMinutes', {
-                    item,
-                    from: 'uploadMinutes',
-                  });
-                }}
+        <View style={styles.responseIconView}>
+          {global.userID == item.CREATOR_ID &&
+          item.IS_INVITION_SEND == 1 &&
+          item.IS_ATTENDANCE_MARKED == 0 ? (
+            <TouchableOpacity
+              meetID={attendanceModal.meetID}
+              onPress={() => {
+                console.log('\n\n\n\nHHHHHHHHHHHHHHHHHH', item);
+                setAttendanceModal({
+                  visible: true,
+                  meetID: item.ID,
+                  groupID: item.GROUP_ID,
+                });
+              }}
+              style={{
+                flexDirection: 'row',
+              }}>
+              <AntDesign
+                name="checkcircleo"
+                size={16}
+                color="rgba(0,0,0,0.65)"
+                style={{paddingRight: 5}}
+              />
+              <Text
                 style={{
-                  flexDirection: 'row',
+                  color: 'rgba(0,0,0,0.65)',
+                  fontFamily: 'Poppins-Regular',
+                  fontSize: 12,
                 }}>
-                <AntDesign
-                  name="upload"
-                  size={16}
-                  color="rgba(0,0,0,0.65)"
-                  style={{paddingRight: 5}}
-                />
-                <Text
-                  style={{
-                    color: 'rgba(0,0,0,0.65)',
-                    fontFamily: 'Poppins-Regular',
-                    fontSize: 12,
-                  }}>
-                  Upload Minutes
-                </Text>
-              </TouchableOpacity>
-            </View>
-          )}
+                Mark Attendance
+              </Text>
+            </TouchableOpacity>
+          ) : null}
+
+          {global.userID == item.CREATOR_ID &&
+          (item.STATUS == 'D' || item.MINUTES == '') &&
+          item.IS_INVITION_SEND == 1 &&
+          item.IS_ATTENDANCE_MARKED == 1 ? (
+            <TouchableOpacity
+              onPress={() => {
+                navigation.navigate('UploadMinutes', {
+                  item,
+                  from: 'uploadMinutes',
+                });
+              }}
+              style={{
+                flexDirection: 'row',
+              }}>
+              <AntDesign
+                name="upload"
+                size={16}
+                color="rgba(0,0,0,0.65)"
+                style={{paddingRight: 5}}
+              />
+              <Text
+                style={{
+                  color: 'rgba(0,0,0,0.65)',
+                  fontFamily: 'Poppins-Regular',
+                  fontSize: 12,
+                }}>
+                Upload Minutes
+              </Text>
+            </TouchableOpacity>
+          ) : null}
+        </View>
 
         {/* {View Attendance} */}
-        {item.MINUTES != '' && global.memberRole != 'Member' && (
+        {item.IS_INVITION_SEND == 1 && item.IS_ATTENDANCE_MARKED == 1 && (
           <Text
             style={{
               color: '#1890ff',
@@ -287,6 +297,27 @@ const RenderItem = ({
             View Attendace
           </Text>
         )}
+
+        {global.userID == item.CREATOR_ID && item.IS_INVITION_SEND == 0 ? (
+          <View style={{flexDirection: 'row'}}>
+            <AntDesign
+              onPress={() => {
+                setInviteeModal({visible: true, data: null});
+              }}
+              name="checkcircleo"
+              size={16}
+              color="rgba(0,0,0,0.65)"
+              style={{paddingLeft: 10, paddingRight: 5, marginVertical: 6}}
+            />
+            <Text
+              onPress={() => {
+                setInviteeModal({visible: true, data: item});
+              }}
+              style={[styles.lowerTxtSty, {marginVertical: 6}]}>
+              Map Invities
+            </Text>
+          </View>
+        ) : null}
 
         {/* PDF Attachments */}
         {item.MINUTES != '' && (
@@ -353,7 +384,7 @@ export default RenderItem;
 const styles = StyleSheet.create({
   t3Dotview: {
     position: 'absolute',
-    right: 20,
+    right: 35,
     top: 10,
     marginRight: 6,
     backgroundColor: '#fff',
@@ -363,6 +394,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     overflow: 'hidden',
     zIndex: 22,
+  },
+  lowerTxtSty: {
+    color: 'rgba(0,0,0,0.65)',
+    fontFamily: 'Poppins-Regular',
+    fontSize: 12,
   },
   containerView: {
     // marginHorizontal: 10,
@@ -435,6 +471,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginLeft: 10,
+    flexWrap: 'wrap',
   },
   grpNameStyle: {
     textAlignVertical: 'center',

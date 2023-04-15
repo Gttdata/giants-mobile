@@ -125,7 +125,7 @@ const CreateEvent = ({scaleX, onClose, getEV}) => {
       // setHashtagsData(result.data);
     }
   };
-  const _eventHandler = async () => {
+  const _eventHandler = async (forWhich) => {
     try {
       if (!eventData.venue.replace(/\s/g, '').length) {
         console.log(
@@ -225,7 +225,7 @@ const CreateEvent = ({scaleX, onClose, getEV}) => {
         PHOTO4: ' ',
         PHOTO5: ' ',
         PROJECT_ID: eventData.selectedEventsValue,
-        STATUS: 'D',
+        STATUS: forWhich == 'P' ? 'P' : 'D',  // D for draft and P for publish
 
         // TO_TIME: moment(eventData.toTime).format('HH:MM:00'),
         TO_TIME: eventData.toTime.toLocaleString('en-IN', {
@@ -778,11 +778,25 @@ const CreateEvent = ({scaleX, onClose, getEV}) => {
             <Text style={{color: '#FF4B4B', letterSpacing: 0.5}}>Cancel</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            onPress={showUpdateBtn ? () => _eventHandler() : null}
+            onPress={showUpdateBtn ? () => _eventHandler('D') : null}
             style={styles.updateButtonStyle}>
             {showUpdateBtn ? (
               <Text style={{color: '#FFF', letterSpacing: 0.5}}>
                 Save as Draft
+              </Text>
+            ) : (
+              <View>
+                {/* <Text>Hi dkfdk</Text> */}
+                <ActivityIndicator size="small" color="#FFF" />
+              </View>
+            )}
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={showUpdateBtn ? () => _eventHandler('P') : null}
+            style={[styles.updateButtonStyle, {marginLeft: 3.5}]}>
+            {showUpdateBtn ? (
+              <Text style={{color: '#FFF', letterSpacing: 0.5}}>
+                Publish
               </Text>
             ) : (
               <View>

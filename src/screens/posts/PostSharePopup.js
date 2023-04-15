@@ -22,7 +22,7 @@ import Clipboard from '@react-native-clipboard/clipboard';
 import {toast} from '../../global/GlobalFunctions';
 import {apiCallPost} from '../../services/Services';
 
-const PostSharePopup = ({data, multiPostShare, getPosts, onClose}) => {
+const PostSharePopup = ({data, multiPostShare, from, getPosts, onClose}) => {
   const [repostLoader, setRepostLoader] = useState(false);
 
   return (
@@ -59,22 +59,6 @@ const PostSharePopup = ({data, multiPostShare, getPosts, onClose}) => {
 
           {/* Middle Part */}
 
-          {/* <Lottie
-              source={require('../../assets/lottie/98432-loading.json')}
-              style={{height: 300, width: 300, alignSelf: 'center'}}
-              colorFilters={[
-                {
-                  //   keypath: 'button',
-                  color: '#F00000',
-                },
-                {
-                  //   keypath: 'Sending Loader',
-                  color: '#F00000',
-                },
-              ]}
-              autoPlay
-              loop
-            /> */}
           <View style={{padding: 20}}>
             {/* flex wrap view */}
             <View
@@ -116,7 +100,7 @@ const PostSharePopup = ({data, multiPostShare, getPosts, onClose}) => {
                   <ActivityIndicator size="large" color='#fff' />
                 </View>
               ) : null}
-              {global.userID != data.MEMBER_ID && !repostLoader ? (
+              {global.userID != data.MEMBER_ID && !repostLoader && from != 'Events' ? (
                 <TouchableOpacity
                   onPress={async () => {
                     try {
@@ -168,24 +152,59 @@ const PostSharePopup = ({data, multiPostShare, getPosts, onClose}) => {
               ) : null}
               <TouchableOpacity
                 onPress={() => {
-                  let img1 = '';
-                  let img2 = '';
-                  let img3 = '';
-                  if (data.IMAGE_URL1 != ' ')
-                    img1 = `${BASE_URL}static/postImages/` + data.IMAGE_URL1;
-                  if (data.IMAGE_URL2 != ' ')
-                    img2 = `${BASE_URL}static/postImages/` + data.IMAGE_URL2;
-                  if (data.IMAGE_URL3 != ' ')
-                    img3 = `${BASE_URL}static/postImages/` + data.IMAGE_URL3;
 
-                  multiPostShare(
-                    img1,
-                    img2,
-                    img3,
-                    data.DESCRIPTION,
-                    data.HASHTAGS,
-                    data.ID,
-                  );
+                  try {
+                    let img1 = '';
+                    let img2 = '';
+                    let img3 = '';
+                    let img4 = '';
+                    let img5 = '';
+
+                    console.log('from',from);
+                    // return;
+                    if (from == 'Events') {
+                      if (data.PHOTO1 != ' ')
+                        img1 = `${BASE_URL}static/groupActivity/` + data.PHOTO1;
+                      if (data.PHOTO2 != ' ')
+                        img2 = `${BASE_URL}static/groupActivity/` + data.PHOTO2;
+                      if (data.PHOTO3 != ' ')
+                        img3 = `${BASE_URL}static/groupActivity/` + data.PHOTO3;
+                      if (data.PHOTO4 != ' ')
+                        img4 = `${BASE_URL}static/groupActivity/` + data.PHOTO4;
+                      if (data.PHOTO5 != ' ')
+                        img5 = `${BASE_URL}static/groupActivity/` + data.PHOTO5;
+                    } else {
+                      if (data.IMAGE_URL1 != ' ')
+                        img1 =
+                          `${BASE_URL}static/postImages/` + data.IMAGE_URL1;
+                      if (data.IMAGE_URL2 != ' ')
+                        img2 =
+                          `${BASE_URL}static/postImages/` + data.IMAGE_URL2;
+                      if (data.IMAGE_URL3 != ' ')
+                        img3 =
+                          `${BASE_URL}static/postImages/` + data.IMAGE_URL3;
+                    }
+
+                    console.log('data ', data);
+
+                    if (from == 'Events') {
+                      multiPostShare(img1, img2, img3, img4, img5, data.ID);
+                    } else {
+                      multiPostShare(
+                        img1,
+                        img2,
+                        img3,
+                        data.DESCRIPTION,
+                        data.HASHTAGS,
+                        data.ID,
+                      );
+                    }
+                  } catch (error) {
+                    console.error('PostSharePopup error', error);
+                  }
+                 
+
+
                 }}>
                 <Ionicons
                   // onPress={() => postShare(`${BASE_URL}static/postImages/` +

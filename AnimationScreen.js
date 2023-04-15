@@ -15,12 +15,90 @@ import {toast} from './src/global/GlobalFunctions';
 // import { MMKV } from 'react-native-mmkv';
 import {useState} from 'react';
 import {storagemmkv} from '.';
+import ImageView5 from './src/components/ImageView5';
 // import { storagemmkv } from '.';
 // import { MMKV } from 'react-native-mmkv';
 
 const AnimationScreen = ({navigation}) => {
   // const storage = new MMKV()
   const [state, setState] = useState(null);
+
+  const opX = useSharedValue(0);
+
+  const roX = useSharedValue('0deg');
+
+  const soX = useSharedValue(0);
+
+  const scX = useSharedValue(5);
+
+  const trX = useSharedValue(400);
+
+  const sty = useAnimatedStyle(() => {
+    // const opac = interpolate(opX.value, [0, 2], [0.2, 1], {
+    //   extrapolateLeft: Extrapolate.CLAMP,
+    //   extrapolateRight: Extrapolate.CLAMP,
+    // });
+
+    // const rota = interpolate(opX.value, [0, 2], [0, 45], {
+    //   extrapolateLeft: Extrapolate.CLAMP,
+    //   extrapolateRight: Extrapolate.CLAMP,
+    // });
+    return {
+      
+      transform: [
+        {scale: scX.value},
+        // {rotate: '40deg'},
+        // {rotateX: `${rota}deg`},
+        // {rotateY: interpolate(soX.value, [0, 4], ['0deg', '80deg'], {extrapolateLeft: Extrapolate.CLAMP, extrapolateRight: Extrapolate.CLAMP})}
+      ],
+      // transform: [{rotate: rota}]
+    };
+  });
+
+  const sty2 = useAnimatedStyle(() => {
+
+    return ({
+      transform: [{translateX: trX.value}]
+    })
+  })
+
+  const animateIn = () => {
+    scX.value = withTiming(1, {
+      duration: 2000,
+      // easing: Easing.bezier(0.25, 0.1, 0.25, 1),
+    }, 
+    () => { 
+      trX.value = withTiming(0, {duration: 400, easing: Easing.bezier(0.25, 0.1, 0.25, 1),})
+    }
+    );
+  };
+
+  const animateOut = () => {
+    scX.value = withTiming(5, {
+      duration: 2000,
+      // easing: Easing.bezier(0.25, 0.1, 0.25, 1),
+    }, 
+    () => { 
+      trX.value = withTiming(400, {duration: 400, easing: Easing.bezier(0.25, 0.1, 0.25, 1),})
+    });
+  };
+
+  return (
+    <View style={{flex: 1}}>
+      <ImageView5/>
+    </View>
+  );
+};
+
+export default AnimationScreen;
+
+const styles = StyleSheet.create({
+  box: {height: 140, width: 140, backgroundColor: '#1890ff'},
+});
+
+const Practive1 = () => {
+
+   const [state, setState] = useState(null);
 
   const opX = useSharedValue(0);
 
@@ -131,35 +209,28 @@ const AnimationScreen = ({navigation}) => {
 
     setState(username);
   };
-
-  return (
+   return (
     <View style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
-      {/* <Text>AnimationScreen</Text> */}
+    {/* <Text>AnimationScreen</Text> */}
 
+    <Text>{state}</Text>
+
+    <Text
+      onPress={() => {
+        Clipboard.setString('My App');
+        toast('copied to clipboard');
+      }}>
+      My World
+    </Text>
+
+    <Animated.View style={[styles.box, sty]}>
       <Text>{state}</Text>
+      <Text>Nice Animation</Text>
+    </Animated.View>
 
-      <Text
-        onPress={() => {
-          Clipboard.setString('My App');
-          toast('copied to clipboard');
-        }}>
-        My World
-      </Text>
-
-      <Animated.View style={[styles.box, sty]}>
-        <Text>{state}</Text>
-        <Text>Nice Animation</Text>
-      </Animated.View>
-
-      <Button title={'animate in'} onPress={getALl} />
-      <Button title={'animate out'} onPress={check} />
-      <Button title={'Notification out'} onPress={onDisplayNotification} />
-    </View>
-  );
-};
-
-export default AnimationScreen;
-
-const styles = StyleSheet.create({
-  box: {height: 100, width: 100, backgroundColor: '#1890ff'},
-});
+    <Button title={'animate in'} onPress={getALl} />
+    <Button title={'animate out'} onPress={check} />
+    <Button title={'Notification out'} onPress={onDisplayNotification} />
+  </View>
+   )
+}

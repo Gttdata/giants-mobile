@@ -181,7 +181,7 @@ const EditEvent = ({navigation}) => {
     }
   };
 
-  const _eventHandler = async () => {
+  const _eventHandler = async (forWhich) => {
     try {
       if (!eventData.venue.replace(/\s/g, '').length) {
         console.log(
@@ -314,7 +314,7 @@ const EditEvent = ({navigation}) => {
         READ_ONLY: route.params.item.READ_ONLY,
 
         // STATUS: route.params.item.STATUS,
-        STATUS: 'D',
+        STATUS: forWhich == 'P' ? 'P' : 'D',
 
         UNIT_ID: route.params.item.UNIT_ID,
         UNIT_NAME: route.params.item.UNIT_NAME,
@@ -857,11 +857,25 @@ const EditEvent = ({navigation}) => {
           <Text style={{color: '#FF4B4B', letterSpacing: 0.5}}>Cancel</Text>
         </TouchableOpacity>
         <TouchableOpacity
-          onPress={showUpdateBtn ? () => _eventHandler() : null}
+          onPress={showUpdateBtn ? () => _eventHandler('D') : null}
           style={styles.updateButtonStyle}>
           {showUpdateBtn ? (
             <Text style={{color: '#FFF', letterSpacing: 0.5}}>
               Save as Draft
+            </Text>
+          ) : (
+            <View>
+              {/* <Text>Hi dkfdk</Text> */}
+              <ActivityIndicator size="small" color="#FFF" />
+            </View>
+          )}
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={showUpdateBtn ? () => _eventHandler('P') : null}
+          style={styles.updateButtonStyle}>
+          {showUpdateBtn ? (
+            <Text style={{color: '#FFF', letterSpacing: 0.5}}>
+              Publish
             </Text>
           ) : (
             <View>

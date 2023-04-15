@@ -109,7 +109,7 @@ const Federation = ({navigation}) => {
             {item.NAME}
           </Text>
 
-          { global.userID == item.PRESIDENT  &&  <Feather
+          {/* { global.userID == item.PRESIDENT  &&  <Feather
             onPress={() => {
               setFedEditModal({visible: true, item: item});
               // navigation.push('CommunityEditMember', {item, from: 'editMember'});
@@ -117,7 +117,7 @@ const Federation = ({navigation}) => {
             name="edit"
             size={24}
             color="#707070"
-          />}
+          />} */}
         </View>
 
         <View

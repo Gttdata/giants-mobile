@@ -41,7 +41,7 @@ const PlusBtn = ({onPress}) => {
     // <Animated.View style={[styles.viewStyle]}>
       <TouchableOpacity
         onPress={onPress}
-        // style={styles.viewStyle}
+        style={styles.viewStyle}
       >
         <MaterialIcons name="add" size={45} color="#fff" />
       </TouchableOpacity>

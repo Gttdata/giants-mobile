@@ -32,12 +32,6 @@ import { storagemmkv } from '../..';
 
 
 const AntDesignDATA = [
-  {
-    name: 'Project',
-    lable: 'Project',
-    // icon: <FontAwesome5 name={'project-diagram'} size={22} color={'#000'}  />,
-    icon: <CommunitySVG fill='#000' width={20} height={20} />,
-  },
 
   {
     name: 'User Profile',
@@ -48,6 +42,12 @@ const AntDesignDATA = [
     size={22}
     style={{marginRight: 10}}
   />
+  },
+  {
+    name: 'Project',
+    lable: 'Project',
+    // icon: <FontAwesome5 name={'project-diagram'} size={22} color={'#000'}  />,
+    icon: <CommunitySVG fill='#000' width={20} height={20} />,
   },
   {
     name: 'Video Manual',
@@ -61,7 +61,7 @@ const AntDesignDATA = [
   },
   {
     name: 'Notification',
-    lable: 'Notification',
+    lable: 'Notifications', 
     icon:   <AntDesign
     name="bells"
     color={'#000'}
@@ -249,9 +249,11 @@ const Drawer = ({navigation, onClose, setModalVisible}) => {
           }}>
           <View
             style={{
-              height: deviceHeight * 0.25,
+              // height: deviceHeight * 0.25,
               backgroundColor: SECONDARY_COLOR,
               alignItems: 'center',
+              paddingVertical: 25,
+              paddingHorizontal: 6
             }}>
             <Image
               source={
@@ -274,17 +276,18 @@ const Drawer = ({navigation, onClose, setModalVisible}) => {
               Welcome
             </Text>
             <Text
-              style={{fontFamily: 'Poppins-Bold', fontSize: 18, color: '#fff'}}>
+              style={{fontFamily: 'Poppins-Bold', fontSize: 18, color: '#fff', textAlign: 'center'}}>
               {/* {par[0].NAME} */}
-              {storagemmkv.getString('name')}
+              {storagemmkv.getString('name')} 
             </Text>
             <Text
               style={{
                 fontFamily: 'Poppins-SemiBold',
                 fontSize: 12,
-                color: '#fff',
+                color: '#fff'
+                , textAlign: 'center'
               }}>
-                {storagemmkv.getString('designation')}
+                {storagemmkv.getString('designation')} 
                 {/* {user && user?.NAME} */}
               {/* {global.designation} */}
             </Text>
@@ -305,9 +308,10 @@ const Drawer = ({navigation, onClose, setModalVisible}) => {
                     _logoutCall();
                   }else if(item.lable === 'ChangePassword'){
                     setModalVisible(true);
-                  }else if(item.lable === 'Notification'){
-                    toast('Available Soon...')
                   }
+                  // else if(item.lable === 'Notification'){
+                  //   toast('Available Soon...')
+                  // }
                   else
                 navigation.navigate(item.lable);
                 },210)

@@ -48,7 +48,7 @@ const Spacer = () => <View style={{height: 14}} />;
 const UploadDetailsEvent = ({navigation}) => {
   let route = useRoute();
   // console.log('reoute', route);
-  console.log('reoute params', route.params);
+  // console.log('reoute params', route.params);
 
   const hashRef = useRef(null);
   const maxTry = useRef(0);
@@ -165,7 +165,11 @@ const UploadDetailsEvent = ({navigation}) => {
     let a = '';
     let newStr = route.params.item.HASHTAGS.replace(/,/g, ' #');
 
-    setHashText('#' + newStr);
+    if(newStr == null || newStr == '' || newStr == ' '){
+      setHashText('');
+    }else{
+      setHashText('#' + newStr);
+    }
     setDetails(route.params.item.DETAILS);
   };
   const _getEvents = async () => {
@@ -208,7 +212,7 @@ const UploadDetailsEvent = ({navigation}) => {
     return beginString + replace + endString;
   }
   ///////////////////////
-  const _eventHandler = async () => {
+  const _eventHandler = async (forWhich) => {
     try {
       if (!eventData.venue.replace(/\s/g, '').length) {
         console.log(
@@ -334,7 +338,7 @@ const UploadDetailsEvent = ({navigation}) => {
 
         PROJECT_NAME: route.params.item.PROJECT_NAME,
         READ_ONLY: route.params.item.READ_ONLY,
-        STATUS: 'P',
+        STATUS: forWhich == 'D' ? 'D' : 'P',
         TO_TIME: route.params.item.TO_TIME,
         UNIT_ID: route.params.item.UNIT_ID,
         UNIT_NAME: route.params.item.UNIT_NAME,
@@ -342,10 +346,10 @@ const UploadDetailsEvent = ({navigation}) => {
         VENUE: eventData.venue,
       };
 
-      console.log('\n\nbody', body);
+      // console.log('\n\nbody', body);
       // return;
       let result = await apiCallPut('api/groupProjectActivity/update', body);
-      console.log('result of edit create', result);
+      // console.log('result of edit create', result);
       if (result.code === 200) {
         setLoader(false);
         toast('Event Updated Successfully');
@@ -711,7 +715,7 @@ const UploadDetailsEvent = ({navigation}) => {
             let arr = e.split(' ');
             let lastWord = arr[arr.length - 1];
             lastWord = lastWord.trim();
-            console.log('lastWord', lastWord);
+            // console.log('lastWord', lastWord);
             global.SEARCH_TEXT = lastWord;
             getRelatedHashTags(lastWord);
           }}
@@ -1248,7 +1252,19 @@ const UploadDetailsEvent = ({navigation}) => {
           <Text style={{color: '#FF4B4B', letterSpacing: 0.5}}>Cancel</Text>
         </TouchableOpacity>
         <TouchableOpacity
-          onPress={showUpdateBtn ? () => _eventHandler() : null}
+          onPress={showUpdateBtn ? () => _eventHandler('D') : null}
+          style={[styles.updateButtonStyle,{marginRight: 3.5}]}>
+          {showUpdateBtn ? (
+            <Text style={{color: '#FFF', letterSpacing: 0.5}}>Save as Draft</Text>
+          ) : (
+            <View>
+              {/* <Text>Hi dkfdk</Text> */}
+              <ActivityIndicator size="small" color="#FFF" />
+            </View>
+          )}
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={showUpdateBtn ? () => _eventHandler('P') : null}
           style={styles.updateButtonStyle}>
           {showUpdateBtn ? (
             <Text style={{color: '#FFF', letterSpacing: 0.5}}>Publish</Text>

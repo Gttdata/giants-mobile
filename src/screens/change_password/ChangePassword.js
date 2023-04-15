@@ -5,6 +5,7 @@ import { BORDER_RADIUS } from '../../constants/Constants';
 import { apiCallPost } from '../../services/Services';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import { Modal } from 'react-native';
+import { toast } from '../../global/GlobalFunctions';
 
 const ChangePassword = ({setModalVisible}) => {
 
@@ -149,7 +150,7 @@ const ChangePassword = ({setModalVisible}) => {
             onPress={async () => {
 
               //do here min 8 num validation
-              if(confirmPassword.length <=8 || newPassword.length <=8){
+              if(confirmPassword.length <8 || newPassword.length <8){
                 toast("Enter Minimum 8 Character");
                 return
               }

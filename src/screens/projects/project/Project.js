@@ -521,7 +521,7 @@ const Project = ({navigation}) => {
   const getStatus = statusID => {
     switch (statusID) {
       case 'P':
-        return 'Pending';
+        return 'Upcoming';
         break;
       case 'C':
         return 'Completed';

@@ -27,11 +27,10 @@ import {
     SECONDARY_TEXT_COLOR,
   } from '../../constants/Constants';
   import moment from 'moment';
-  import ImageView3 from './ImageView3';
-  import ImageView2 from './ImageView2';
-  import ImageView1 from './ImageView1';
 import OldReadText from '../../components/OldReadText';
 import { ScrollView } from 'react-native';
+
+import {  ImageView1, ImageView2, ImageView3 } from '../../components';
 
 const PostDetails = ({
   onClose,

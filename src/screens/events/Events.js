@@ -28,6 +28,7 @@ import {
   PAGE_SIZE,
   PRIMARY_COLOR,
   SECONDARY_COLOR,
+  STATIC_URL,
   TIRNARY_TEXT_COLOR,
 } from '../../constants/Constants';
 import {Image} from 'react-native';
@@ -55,6 +56,7 @@ import {MathJaxSvg} from 'react-native-mathjax-html-to-svg';
 import MathJax from 'react-native-mathjax';
 import RenderItem from './RenderItem';
 import {FlashList} from '@shopify/flash-list';
+import Share from 'react-native-share';
 import Animated, {
   Easing,
   Extrapolate,
@@ -64,7 +66,12 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
+import RNFetchBlob from 'rn-fetch-blob';
+import PostSharePopup from '../posts/PostSharePopup';
+import ShareLoader from '../../components/ShareLoader';
 
+
+const fs = RNFetchBlob.fs;
 // const PAGE_SIZE = 5;
 
 const Events = ({navigation}) => {
@@ -117,6 +124,12 @@ const Events = ({navigation}) => {
   const [imageView, setImageView] = useState({visible: false, data: []});
 
   const [loaderAct, setLoaderAct] = useState(false);
+
+  const [shareLoader, setShareLoader] = useState(false);
+  const [sharePopUpModal, setSharePopUpModal] = useState({
+    visible: false,
+    data: null,
+  });
 
   useEffect(() => {
     console.log('in effect event');
@@ -742,6 +755,7 @@ const Events = ({navigation}) => {
         setCommentModal={setCommentModal}
         setImageView={setImageView}
         deleteEvent={deleteEvent}
+        setSharePopUpModal={setSharePopUpModal}
       />
     ),
     [eventData],
@@ -1040,6 +1054,181 @@ const Events = ({navigation}) => {
     ),
     [eventData],
   );
+
+  const multiPostShare = async (
+    i1 = '',
+    i2 = '',
+    i3 = '',
+    i4 = '',
+    i5 = '',
+    ID,
+  ) => {
+    let imagePath1 = null;
+    let imagePath2 = null;
+    let imagePath3 = null;
+    let imagePath4 = null;
+    let imagePath5 = null;
+
+    let imageUrl1 = null;
+    let imageUrl2 = null;
+    let imageUrl3 = null;
+    let imageUrl4 = null;
+    let imageUrl5 = null;
+
+
+    try {
+      let imgs = [];
+
+      setShareLoader(true);
+
+      if (i1 != '') {
+        await RNFetchBlob.config({
+          fileCache: true,
+        })
+          .fetch('GET', i1)
+          // the image is now dowloaded to device's storage 
+          .then(resp => {
+            // the image path you can use it directly with Image component
+            imagePath1 = resp.path();
+            return resp.readFile('base64');
+          })
+          .then(base64Data => {
+            imageUrl1 = 'data:image/png;base64,' + base64Data;
+            imgs.push(imageUrl1);
+            // console.log('in then ',imageUrl1);
+            if (i2 == '' && i3 == '') {
+              setShareLoader(false);
+            }
+          })
+          .catch(err => {
+            console.error('imagePath1 error', err);
+          });
+      }
+
+      // let arg2 = imagesPATH[1];
+      if (i2 != '') {
+        await RNFetchBlob.config({
+          fileCache: true,
+        })
+          .fetch('GET', i2)
+          // the image is now dowloaded to device's storage
+          .then(resp => {
+            // the image path you can use it directly with Image component
+            imagePath2 = resp.path();
+            return resp.readFile('base64');
+          })
+          .then(base64Data => {
+            imageUrl2 = 'data:image/png;base64,' + base64Data;
+            imgs.push(imageUrl2);
+            if (i3 == '') {
+              setShareLoader(false);
+            }
+          })
+          .catch(err => {
+            console.error('imagePath1 error', err);
+          });
+      }
+
+      // let arg3 = imagesPATH[2];
+      if (i3 != '') {
+        await RNFetchBlob.config({
+          fileCache: true,
+        })
+          .fetch('GET', i3)
+          // the image is now dowloaded to device's storage
+          .then(resp => {
+            // the image path you can use it directly with Image component
+            imagePath3 = resp.path();
+            return resp.readFile('base64');
+          })
+          .then(base64Data => {
+            imageUrl3 = 'data:image/png;base64,' + base64Data;
+            imgs.push(imageUrl3);
+            setShareLoader(false);
+          })
+          .catch(err => {
+            console.error('imagePath1 error', err);
+          });
+      }
+      if (i4 != '') {
+        await RNFetchBlob.config({
+          fileCache: true,
+        })
+          .fetch('GET', i4)
+          // the image is now dowloaded to device's storage
+          .then(resp => {
+            // the image path you can use it directly with Image component
+            imagePath4 = resp.path();
+            return resp.readFile('base64');
+          })
+          .then(base64Data => {
+            imageUrl4 = 'data:image/png;base64,' + base64Data;
+            imgs.push(imageUrl4);
+            setShareLoader(false);
+          })
+          .catch(err => {
+            console.error('imagePath1 error', err);
+          });
+      }
+
+
+      if (i5 != '') {
+        await RNFetchBlob.config({
+          fileCache: true,
+        })
+          .fetch('GET', i5)
+          // the image is now dowloaded to device's storage
+          .then(resp => {
+            // the image path you can use it directly with Image component
+            imagePath5 = resp.path();
+            return resp.readFile('base64');
+          })
+          .then(base64Data => {
+            imageUrl5 = 'data:image/png;base64,' + base64Data;
+            imgs.push(imageUrl5);
+            setShareLoader(false);
+          })
+          .catch(err => {
+            console.error('imagePath1 error', err);
+          });
+      }
+
+      // let imgs = [imageUrl1, imageUrl2, imageUrl3];
+
+      if (imgs.length == 0) return;
+
+
+      console.log('\n\n\n\n imgs.length',imgs.length);
+
+      let shareImage = {
+        title: 'Title of the Post', //string
+        // message: `\nKnow more at \n ${STATIC_URL}post-details;title=${ID}\n ${hashtags}`,
+        message: `\nKnow more at \n ${STATIC_URL}event-details;title=${ID}`,
+        urls: imgs,
+        // eg.'http://img.gemejo.com/product/8c/099/cf53b3a6008136ef0882197d5f5.jpg',
+      };
+
+      Share.open(shareImage)
+        .then(res => {
+          console.log(res);
+          if (res && res.success == true) {
+            toast('Shared Successfully');
+            setSharePopUpModal({visible: false, data: null});
+          }
+        })
+        .catch(err => {
+          err && console.error('FFFFFFFFFF', err);
+        });
+
+      imagePath1 != null ? fs.unlink(imagePath1) : null;
+      imagePath2 != null ? fs.unlink(imagePath2) : null;
+      imagePath3 != null ? fs.unlink(imagePath3) : null;
+      imagePath4 != null ? fs.unlink(imagePath4) : null;
+      imagePath5 != null ? fs.unlink(imagePath5) : null;
+    } catch (error) {
+      console.error('multi error', error);
+    }
+  };
 
   const onEndReached = () => {
     if (pageIndexRef.current >= lastPageIndexRef.current) return;
@@ -1401,7 +1590,6 @@ const Events = ({navigation}) => {
     [selectedVenues],
   );
 
-  console.log('global.memberRole', global.memberRole);
   return (
     <View style={{flex: 1, backgroundColor: '#fff0f5'}}>
       <View style={{height: 120, backgroundColor: '#fff0f5'}}>
@@ -1674,11 +1862,33 @@ const Events = ({navigation}) => {
         </Animated.View>
       ) : null}
 
+{sharePopUpModal.visible && (
+          <PostSharePopup
+            hi="Hello"
+            from="Events"
+            setSharePopUpModal={setSharePopUpModal}
+            data={sharePopUpModal.data}
+            multiPostShare={multiPostShare}
+            getPosts={_getEvents}
+            onClose={() => {
+              setSharePopUpModal({visible: false, data: null});
+            }}
+          />
+        )}
+
       {createEventModal && (
         <CreateEvent
           scaleX={scaleX}
           getEV={_getEvents}
           onClose={() => setCreateMeetingModal(false)}
+        />
+      )}
+
+{shareLoader && (
+        <ShareLoader
+          onClose={() => {
+            setShareLoader(false);
+          }}
         />
       )}
 

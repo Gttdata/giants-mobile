@@ -33,6 +33,11 @@ import Entypo from 'react-native-vector-icons/Entypo';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import ImagePicker from 'react-native-image-crop-picker';
 import { Editor2 } from '../circulars';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { CheckBox, Switch } from 'react-native-elements';
+import { MultiSelect } from 'react-native-element-dropdown';
+import ReactNativeCalendarEvents from 'react-native-calendar-events';
+import CalendarModal from './CalendarModal';
 
 const Spacer = () => <View style={{height: 14}} />;
 
@@ -87,8 +92,21 @@ const EditMeet = ({navigation}) => {
     defaultToTime: true,
   });
 
+  const [radioIndicator, setRadioIndicator] = useState('P');
+  const [multiSelected, setMultiSelected] = useState([]);
+  const [groupLoader, setGroupLoader] = useState(false);
+  const [shareWithin, setShareWithin] = useState(false);
+  const [unitsData, setUnitsData] = useState([]);
+  const [groupsData, setGroupsData] = useState([]);
+  const [federationsData, setFederationsData] = useState([]);
+
+  const [calendarModal, setCalendarModal] = useState({visible: false, forWhich: null});
+
   // console.log('fromTime :::::::', meetData.fromTime);
   useEffect(() => {
+    getUnits();
+    getGroups();
+    getFederations();
     setMeetData({
       ...meetData,
       venue: route.params.item.VENUE,
@@ -119,7 +137,180 @@ const EditMeet = ({navigation}) => {
     setMinute(route.params.item.MINUTES ==  "-" ? "" : route.params.item.MINUTES);
   }, []);
 
-  const _updateMeetHandler = async () => {
+  const getFederations = async () => {
+    let memberGetUser = null;
+    const resMemAsy = await AsyncStorage.getItem('GET_USER');
+    if (resMemAsy) {
+      let parsed = await JSON.parse(resMemAsy);
+      memberGetUser = parsed;
+    }
+    console.log('resMemAsy', memberGetUser);
+
+    let user = null;
+    const resAsy = await AsyncStorage.getItem('COOKIE');
+    if (resAsy) {
+      let parsed = await JSON.parse(resAsy);
+      user = parsed;
+    }
+    console.log('parsed', user);
+
+    var federationFilter = '';
+
+    if (user.FEDERATION_ID != 0) {
+      federationFilter = ' AND ID=' + user.FEDERATION_ID;
+    }
+
+    var unitFilter = '';
+
+    if (user.UNIT_ID != 0) {
+      unitFilter =
+        ' AND ID=(SELECT FEDERATION_ID FROM unit_master WHERE ID=' +
+        user.UNIT_ID +
+        ')';
+    }
+
+    var groupFilter = '';
+
+    if (user.GROUP_ID != 0) {
+      groupFilter =
+        ' AND ID=(SELECT FEDERATION_ID FROM unit_master WHERE ID=(SELECT UNIT_ID FROM group_master WHERE ID=' +
+        user.GROUP_ID +
+        '))';
+    }
+
+    var homeFederationFilter = '';
+
+    if (this.federationID == 0 && this.unitID == 0 && this.groupID == 0) {
+      homeFederationFilter = ' AND ID=' + memberGetUser.FEDERATION_ID;
+    }
+
+    let res = await apiCallPost('api/federation/get', {
+      filter:
+        ' AND STATUS=1' +
+        federationFilter +
+        unitFilter +
+        groupFilter +
+        homeFederationFilter,
+    });
+    setFederationsData(res.data);
+  };
+
+  const getUnits = async () => {
+    let memberGetUser = null;
+    const resMemAsy = await AsyncStorage.getItem('GET_USER');
+    if (resMemAsy) {
+      let parsed = await JSON.parse(resMemAsy);
+      memberGetUser = parsed;
+    }
+    console.log('resMemAsy', memberGetUser);
+
+    let user = null;
+    const resAsy = await AsyncStorage.getItem('COOKIE');
+    if (resAsy) {
+      let parsed = await JSON.parse(resAsy);
+      user = parsed;
+    }
+    console.log('parsed', user);
+
+    let federationFilter = '';
+
+    if (user.FEDERATION_ID != 0) {
+      federationFilter = ' AND FEDERATION_ID=' + user.FEDERATION_ID;
+    }
+
+    let unitFilter = '';
+
+    if (user.UNIT_ID != 0) {
+      unitFilter = ' AND ID=' + user.UNIT_ID;
+    }
+
+    let groupFilter = '';
+
+    if (user.GROUP_ID != 0) {
+      groupFilter =
+        ' AND ID=(SELECT UNIT_ID FROM group_master WHERE ID=' +
+        user.GROUP_ID +
+        ')';
+    }
+
+    let homeUnitFilter = '';
+
+    if (user.FEDERATION_ID == 0 && user.UNIT_ID == 0 && user.GROUP_ID == 0) {
+      homeUnitFilter = ' AND ID=' + memberGetUser.UNIT_ID;
+    }
+
+    let res = await apiCallPost('api/unit/get', {
+      filter:
+        ' AND STATUS=1' +
+        federationFilter +
+        unitFilter +
+        groupFilter +
+        homeUnitFilter,
+    });
+    setUnitsData(res.data);
+    // console.log("get unit ",res)
+  };
+
+  const getGroups = async () => {
+    let memberGetUser = null;
+    const resMemAsy = await AsyncStorage.getItem('GET_USER');
+    if (resMemAsy) {
+      let parsed = await JSON.parse(resMemAsy);
+      memberGetUser = parsed;
+    }
+    console.log('resMemAsy', memberGetUser);
+
+    let user = null;
+    const resAsy = await AsyncStorage.getItem('COOKIE');
+    if (resAsy) {
+      let parsed = await JSON.parse(resAsy);
+      user = parsed;
+    }
+    console.log('parsed', user);
+
+    var federationFilter = '';
+
+    if (user.FEDERATION_ID != 0) {
+      federationFilter = ' AND FEDERATION_ID=' + user.FEDERATION_ID;
+    }
+
+    var unitFilter = '';
+
+    if (user.UNIT_ID != 0) {
+      unitFilter = ' AND UNIT_ID=' + user.UNIT_ID;
+    }
+
+    var groupFilter = '';
+
+    if (user.GROUP_ID != 0) {
+      groupFilter = ' AND ID=' + user.GROUP_ID;
+    }
+
+    var homeGroupFilter = '';
+
+    if (user.FEDERATION_ID == 0 && user.UNIT_ID == 0 && user.GROUP_ID == 0) {
+      homeGroupFilter = ' AND ID=' + memberGetUser.GROUP_ID;
+    }
+
+    let fil =
+      ' AND STATUS=1' +
+      federationFilter +
+      unitFilter +
+      groupFilter +
+      homeGroupFilter;
+    setGroupLoader(true);
+    let res = await apiCallPost('api/group/get', {
+      // filter: ' AND ID=' + str,
+      filter: fil,
+    });
+    console.log('get group ', res.code);
+    console.log('get group ', res.count);
+
+    setGroupsData(res.data);
+    setGroupLoader(false);
+  };
+
+  const _updateMeetHandler = async (forWhich) => {
 
     try {
       if (meetData.venue === '') {
@@ -194,7 +385,7 @@ const EditMeet = ({navigation}) => {
         PHOTO4: meetData.photo4,
         PHOTO5: meetData.photo5,
         READ_ONLY: route.params.item.READ_ONLY,
-        STATUS: "D",
+        STATUS: forWhich == 'D' ? 'D' : 'P' ,
         TO_TIME:moment(meetData.toTime).format('HH:mm:ss'),
         UNIT_ID: route.params.item.UNIT_ID,
         UNIT_NAME: route.params.item.UNIT_NAME,
@@ -216,6 +407,7 @@ const EditMeet = ({navigation}) => {
       console.log('\n\n\n\n\nres', res);
       if (res.code === 200) {
         toast('Meeting Updated Successfully');
+        setCalendarModal({ visible: false, forWhich: null});
         navigation.goBack();
       } else {
         toast('Something went wrong');
@@ -223,6 +415,7 @@ const EditMeet = ({navigation}) => {
     } catch (error) {
       console.error('error while updating meet', error);
     } finally {
+      setCalendarModal({ visible: false, forWhich: null});
       setShowUpdateBtn(true);
     }
   };
@@ -391,6 +584,37 @@ const EditMeet = ({navigation}) => {
       ],
     );
 
+  }
+
+  const setCalendarEvent = () => {
+    const date = new Date();
+    const newDate = new Date(date);
+      newDate.setHours(newDate.getHours() + 2); 
+
+      console.log('member',meetData);
+
+      try {
+
+        let lastTry = new Date(meetData.date);
+        console.log('lastTry',lastTry);
+
+          ReactNativeCalendarEvents.saveEvent("Sahil Event", {
+          calendarId: '3',
+          startDate: lastTry.toISOString(),
+          endDate: lastTry.toISOString(),
+          location: meetData.venue,
+          description: meetData.subjet
+        }).then((value) => {
+          console.log('Event Id--->', value);
+        }).catch((error) => {
+          console.log(' Did Not work Threw an error --->',error)
+        })
+      } catch (error) {
+        console.error('2nd attempt', error);
+      }
+
+
+     
   }
 
   return (  
@@ -578,6 +802,158 @@ const EditMeet = ({navigation}) => {
 
         <Spacer />
 
+
+        <View>
+            <Text style={styles.textLableStyle}>Sharing Type</Text>
+
+            <View
+              style={{
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                overflow: 'hidden',
+              }}>
+              <CheckBox
+                center
+                title="Public"
+                checkedIcon="dot-circle-o"
+                uncheckedIcon="circle-o"
+                textStyle={{fontWeight: ''}}
+                containerStyle={{
+                  // backgroundColor: '#d9d9d9',
+                  backgroundColor: '#F2F2F2',
+                  borderWidth: 0,
+                }}
+                checked={radioIndicator === 'P' ? true : false}
+                onPress={() => {
+                  setRadioIndicator('P');
+                  setMultiSelected([]);
+                }}
+              />
+              <CheckBox
+                center
+                title="Federation"
+                checkedIcon="dot-circle-o"
+                uncheckedIcon="circle-o"
+                textStyle={{fontWeight: ''}}
+                containerStyle={{
+                  // backgroundColor: '#d9d9d9',
+                  backgroundColor: '#F2F2F2',
+                  borderWidth: 0,
+                }}
+                style={{backgroundColor: 'red'}}
+                checked={radioIndicator === 'F' ? true : false}
+                onPress={() => {
+                  setRadioIndicator('F');
+                  setMultiSelected([]);
+                }}
+              />
+              <CheckBox
+                center
+                title="Unit"
+                checkedIcon="dot-circle-o"
+                uncheckedIcon="circle-o"
+                textStyle={{fontWeight: ''}}
+                containerStyle={{
+                  // backgroundColor: '#d9d9d9',
+                  backgroundColor: '#F2F2F2',
+                  borderWidth: 0,
+                }}
+                checked={radioIndicator === 'U' ? true : false}
+                onPress={() => {
+                  setRadioIndicator('U');
+                  setMultiSelected([]);
+                }}
+              />
+              <CheckBox
+                center
+                title="Group"
+                checkedIcon="dot-circle-o"
+                uncheckedIcon="circle-o"
+                textStyle={{fontWeight: ''}}
+                containerStyle={{
+                  // backgroundColor: '#d9d9d9',
+                  backgroundColor: '#F2F2F2',
+                  borderWidth: 0,
+                }}
+                style={{backgroundColor: 'red'}}
+                checked={radioIndicator === 'G' ? true : false}
+                onPress={() => {
+                  setRadioIndicator('G');
+                  setMultiSelected([]);
+                }}
+              />
+            </View>
+
+            <Spacer/>
+
+            {radioIndicator != 'P' && (
+                <View style={{alignSelf: 'flex-start', flexDirection: 'row'}}>
+                  <Text style={styles.textLableStyle}>Share Within</Text>
+                  {groupLoader && (
+                    <ActivityIndicator size={'small'} color={SECONDARY_COLOR} />
+                  )}
+
+                  <Switch
+                    value={shareWithin}
+                    onValueChange={value => setShareWithin(value)}
+                  />
+                  <Text style={styles.textLableStyle}>
+                    {shareWithin ? 'All' : ''}
+                  </Text>
+                </View>
+              )}
+
+          </View>
+
+          <Spacer/>
+
+{/* put below */}
+          <View>
+          {!shareWithin && radioIndicator != 'P' && (
+              <View style={[styles.container, ]}>
+                <MultiSelect
+                  style={styles.dropdown}
+                  placeholderStyle={styles.placeholderStyle}
+                  selectedTextStyle={styles.selectedTextStyle}
+                  inputSearchStyle={styles.inputSearchStyle}
+                  itemTextStyle={styles.itemTextStyle}
+                  iconStyle={styles.iconStyle}
+                  search
+                  data={
+                    radioIndicator == 'U'
+                      ? unitsData
+                      : radioIndicator == 'G'
+                      ? groupsData
+                      : radioIndicator == 'F'
+                      ? federationsData
+                      : []
+                  }
+                  // activeColor="#c4efff"
+                  activeColor="#FF7A7A"
+                  labelField="NAME"
+                  valueField="ID"
+                  placeholder={
+                    radioIndicator == 'U'
+                      ? 'Select Units'
+                      : radioIndicator == 'G'
+                      ? 'Select Groups'
+                      : radioIndicator == 'F'
+                      ? 'Select Federations'
+                      : ''
+                  }
+                  searchPlaceholder="Search..."
+                  value={multiSelected}
+                  onChange={item => {
+                    // console.log('selected units', item);
+                    setMultiSelected(item);
+                    // getGroups(item);
+                  }}
+                  selectedStyle={styles.selectedStyle}
+                />
+              </View>
+            )}
+          </View>
+          <Spacer />
         {/* <View>
           <Text style={styles.textLableStyle}>Minutes</Text>
           <TextInput
@@ -607,10 +983,17 @@ const EditMeet = ({navigation}) => {
           <Text style={{color: '#FF4B4B', letterSpacing: 0.5}}>Cancel</Text>
         </TouchableOpacity>
         <TouchableOpacity
+          // onPress={
+          //   showUpdateBtn
+          //     ? () => {
+          //         _updateMeetHandler('D');
+          //       }
+          //     : () => {}
+          // }
           onPress={
             showUpdateBtn
               ? () => {
-                  _updateMeetHandler();
+                setCalendarModal({visible: true, forWhich: 'D'});
                 }
               : () => {}
           }
@@ -626,7 +1009,49 @@ const EditMeet = ({navigation}) => {
             </View>
           )}
         </TouchableOpacity>
+        <TouchableOpacity
+          // onPress={
+          //   showUpdateBtn
+          //     ? () => {
+          //         _updateMeetHandler('P');
+          //       }
+          //     : () => {}
+          // }
+          onPress={
+            showUpdateBtn
+              ? () => {
+                  setCalendarModal({visible: true, forWhich: 'P'});
+                }
+              : () => {}
+          }
+          style={styles.updateButtonStyle}>
+          {showUpdateBtn ? (
+            <Text style={{color: '#FFF', letterSpacing: 0.5}}>
+              Publish
+            </Text>
+          ) : (
+            <View>
+              {/* <Text>Hi dkfdk</Text> */}
+              <ActivityIndicator size="small" color="#FFF" />
+            </View>
+          )}
+        </TouchableOpacity>
       </View>
+
+      {calendarModal.visible && (
+          <CalendarModal
+            setCalendarEvent={setCalendarEvent}
+            _addMeetHandler={_updateMeetHandler}
+            meetData={meetData}
+            createModal={() => {
+              onClose();
+            }}
+            onClose={() => {
+              setCalendarModal({visible: false, forWhich: null});
+            }}
+            forWhich={calendarModal.forWhich}
+          />
+        )}
 
       {dateData.date && (
         <DateTimePicker
@@ -691,6 +1116,12 @@ const EditMeet = ({navigation}) => {
 export default EditMeet;
 
 const styles = StyleSheet.create({
+  container: {
+    borderWidth: 1,
+    borderColor: '#D9D9D9',
+    borderRadius: BORDER_RADIUS,
+    padding: 8,
+  },
   dateViewStyle: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -711,6 +1142,10 @@ const styles = StyleSheet.create({
     borderColor: '#D9D9D9',
     borderRadius: BORDER_RADIUS,
     overflow: 'hidden',
+  },
+  selectedStyle: {
+    borderRadius: 12,
+    color: '#2E2E2E',
   },
   chooseIMGTextStyle: {
     fontFamily: 'Poppins-Regular',

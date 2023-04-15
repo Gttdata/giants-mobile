@@ -234,7 +234,7 @@ const STATIC_TILE = ({
           </Text>
         </View>
       </View>
-      <TouchableOpacity
+      {/* <TouchableOpacity
         onPress={() => {
           console.log('\n\n\n\nnavigating to AddMemberInUnitBOD', UNIT_ID);
           navigation.navigate('AddMemberInUnitBOD', {
@@ -247,7 +247,7 @@ const STATIC_TILE = ({
         }}
         style={styles.manageBtnStyle}>
         <Text style={{fontFamily: 'Poppins-Regular'}}>Manage</Text>
-      </TouchableOpacity>
+      </TouchableOpacity> */}
     </View>
   );
 };

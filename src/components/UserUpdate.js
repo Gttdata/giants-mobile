@@ -111,100 +111,114 @@ const UserUpdate = ({navigation}) => {
   }, []);
 
   const getUserData = async () => {
-    let body = {filter: ' AND ID=' + global.userID};
-    const res = await apiCallPost('api/member/get', body);
-    console.log('member get res', res);
-    // return
-    setUser({
-      name: res.data[0].NAME,
-      imageName: res.data[0].PROFILE_IMAGE,
-      email: res.data[0].EMAIL_ID,
-      mobile: res.data[0].MOBILE_NUMBER,
-      fedName: res.data[0].FEDERATION_NAME,
-      unitName: res.data[0].UNIT_NAME,
-      groupName: res.data[0].GROUP_NAME,
-    });
 
-    setPart1({
-      photo: '',
-      photoUri:
-        res.data[0].PROFILE_IMAGE && res.data[0].PROFILE_IMAGE == ' '
-          ? ''
-          : res.data[0].PROFILE_IMAGE == null
-          ? ''
-          : res.data[0].PROFILE_IMAGE,
-      sign: '',
-      signUri:
-        res.data[0].SIGNATURE && res.data[0].SIGNATURE == ' '
-          ? ''
-          : res.data[0].SIGNATURE == null
-          ? ''
-          : res.data[0].SIGNATURE,
-    });
+    try {
+      let body = {filter: ' AND ID=' + global.userID};
+      const res = await apiCallPost('api/member/get', body);
+      console.log('member get res', res);
+      console.log('member get res', res.data[0].BUSSINESS_EMAIL);
+      
+      // return
+      setUser({
+        name: res.data[0].NAME,
+        imageName: res.data[0].PROFILE_IMAGE,
+        email: res.data[0].EMAIL_ID,
+        mobile: res.data[0].MOBILE_NUMBER,
+        fedName: res.data[0].FEDERATION_NAME,
+        unitName: res.data[0].UNIT_NAME,
+        groupName: res.data[0].GROUP_NAME,
+      });
+  
+      setPart1({
+        photo: '',
+        photoUri:
+          res.data[0].PROFILE_IMAGE && res.data[0].PROFILE_IMAGE == ' '
+            ? ''
+            : res.data[0].PROFILE_IMAGE == null
+            ? ''
+            : res.data[0].PROFILE_IMAGE,
+        sign: '',
+        signUri:
+          res.data[0].SIGNATURE && res.data[0].SIGNATURE == ' '
+            ? ''
+            : res.data[0].SIGNATURE == null
+            ? ''
+            : res.data[0].SIGNATURE,
+      });
+  
+      if (
+        res.data[0].COMMUNICATION_MOBILE_NUMBER &&
+        res.data[0].COMMUNICATION_MOBILE_NUMBER.length >= 1 &&
+        res.data[0].COMMUNICATION_MOBILE_NUMBER.includes(',')
+      ) {
+        let list = res.data[0].COMMUNICATION_MOBILE_NUMBER.split(',');
+        setCommuMobNoArray(list);
+      } else if (
+        res.data[0].COMMUNICATION_MOBILE_NUMBER &&
+        res.data[0].COMMUNICATION_MOBILE_NUMBER != undefined &&
+        res.data[0].COMMUNICATION_MOBILE_NUMBER != null 
+        // res.data[0].COMMUNICATION_MOBILE_NUMBER.length == 1
+      ) {
+        setCommuMobNoArray([res.data[0].COMMUNICATION_MOBILE_NUMBER]);
+      }
+  
+      if (
+        res.data[0].EMAIL_ID &&
+        res.data[0].EMAIL_ID.length >= 1 &&
+        res.data[0].EMAIL_ID.includes(',')
+      ) {
+        let list = res.data[0].EMAIL_ID.split(',');
+        setCommuEmailArray(list);
+      } else if (res.data[0].EMAIL_ID && res.data[0].EMAIL_ID != undefined) {
+        setCommuEmailArray([res.data[0].EMAIL_ID]);
+      }
+  
+      if (
+        res.data[0].BUSSINESS_EMAIL &&
+        res.data[0].BUSSINESS_EMAIL.length >= 1 &&
+        res.data[0].BUSSINESS_EMAIL.includes(',')
+      ) {
+        console.log('\n\n\n\nfffffffffffffffffffffsetBussEmailArray',res.data[0].BUSSINESS_EMAIL);
+        let list = res.data[0].BUSSINESS_EMAIL.split(',');
+        setBussEmailArray(list);
+      } else if (
+        res.data[0].BUSSINESS_EMAIL &&
+        res.data[0].BUSSINESS_EMAIL != undefined 
+        // &&
+        // res.data[0].BUSSINESS_EMAIL.length == 1
+      ) {
 
-    if (
-      res.data[0].COMMUNICATION_MOBILE_NUMBER &&
-      res.data[0].COMMUNICATION_MOBILE_NUMBER.length >= 1 &&
-      res.data[0].COMMUNICATION_MOBILE_NUMBER.includes(',')
-    ) {
-      let list = res.data[0].COMMUNICATION_MOBILE_NUMBER.split(',');
-      setCommuMobNoArray(list);
-    } else if (
-      res.data[0].COMMUNICATION_MOBILE_NUMBER &&
-      res.data[0].COMMUNICATION_MOBILE_NUMBER.length == 1
-    ) {
-      setCommuMobNoArray([res.data[0].COMMUNICATION_MOBILE_NUMBER]);
+        console.log('\n\n\n\nffgggggggggggggggfffffffffffffffffffsetBussEmailArray',res.data[0].BUSSINESS_EMAIL);
+        setBussEmailArray([res.data[0].BUSSINESS_EMAIL]);
+      }
+  
+      setAddress({
+        address1: res.data[0]?.ADDRESS1,
+        address2: res.data[0]?.ADDRESS2,
+        city: res.data[0]?.CITY,
+        pincode: res.data[0]?.PINCODE,
+      });
+  
+      setSelectedIndex(res.data[0]?.GENDER);
+      setDropdownValue(res.data[0]?.MARITAL_STATUS);
+  
+      if (res.data[0]?.DOB != null) {
+        setDOB({...DOB, date: res.data[0]?.DOB});
+      }
+  
+      if (res.data[0]?.ANNIVERSARY_DATE != null) {
+        setAnni({...Anni, date: res.data[0]?.ANNIVERSARY_DATE});
+      }
+  
+      setAllData(res.data[0]);
+    } catch (error) {
+      console.error('getUserData',error);
     }
 
-    if (
-      res.data[0].EMAIL_ID &&
-      res.data[0].EMAIL_ID.length >= 1 &&
-      res.data[0].EMAIL_ID.includes(',')
-    ) {
-      let list = res.data[0].EMAIL_ID.split(',');
-      setCommuEmailArray(list);
-    } else if (res.data[0].EMAIL_ID && res.data[0].EMAIL_ID.length == 1) {
-      setCommuEmailArray([res.data[0].EMAIL_ID]);
-    }
-
-    if (
-      res.data[0].BUSSINESS_EMAIL &&
-      res.data[0].BUSSINESS_EMAIL.length >= 1 &&
-      res.data[0].BUSSINESS_EMAIL.includes(',')
-    ) {
-      let list = res.data[0].BUSSINESS_EMAIL.split(',');
-      setBussEmailArray(list);
-    } else if (
-      res.data[0].BUSSINESS_EMAIL &&
-      res.data[0].BUSSINESS_EMAIL != undefined &&
-      res.data[0].BUSSINESS_EMAIL.length == 1
-    ) {
-      setBussEmailArray([res.data[0].BUSSINESS_EMAIL]);
-    }
-
-    setAddress({
-      address1: res.data[0]?.ADDRESS1,
-      address2: res.data[0]?.ADDRESS2,
-      city: res.data[0]?.CITY,
-      pincode: res.data[0]?.PINCODE,
-    });
-
-    setSelectedIndex(res.data[0]?.GENDER);
-    setDropdownValue(res.data[0]?.MARITAL_STATUS);
-
-    if (res.data[0]?.DOB != null) {
-      setDOB({...DOB, date: res.data[0]?.DOB});
-    }
-
-    if (res.data[0]?.ANNIVERSARY_DATE != null) {
-      setAnni({...Anni, date: res.data[0]?.ANNIVERSARY_DATE});
-    }
-
-    setAllData(res.data[0]);
   };
 
-  console.log('all data', commuMobNoArray);
-  console.log('all data', commuMobNoArray.join());
+  // console.log('all data', commuMobNoArray);
+  // console.log('all data', commuMobNoArray.join());
   const _updateHandler = async () => {
     // if (selectedIndex == null) {
     //   toast('Kindly Select Gender');
@@ -266,10 +280,10 @@ const UserUpdate = ({navigation}) => {
       imageName = allData.PROFILE_IMAGE;
     }
 
-    console.log('all data', commuMobNoArray);
-    console.log(' in bodyddydydall data', commuMobNoArray.join());
+    // console.log('all data', commuMobNoArray);
+    // console.log(' in bodyddydydall data', commuMobNoArray.join());
     let commuMTry = commuMobNoArray.join();
-    console.log(' in bodyddydydall data', commuMTry);
+    // console.log(' in bodyddydydall data', commuMTry);
 
     console.log('buss', bussEmailArray.join());
     console.log('EMAIL_ID', commuEmailArray.join());
@@ -411,7 +425,7 @@ const UserUpdate = ({navigation}) => {
     }
   };
 
-  console.log('\n\n\n\npart1 sign state', part1);
+  // console.log('\n\n\n\npart1 sign state', part1);
 
   const _photoSelectorSignature = async (photoNumber, image) => {
     try {
@@ -493,9 +507,9 @@ const UserUpdate = ({navigation}) => {
     }
   };
 
-  console.log('showUpdateBtn', showUpdateBtn);
-  console.log(`${BASE_URL}static/profileImage/${user?.imageName}`);
-  console.log('user', user);
+  // console.log('showUpdateBtn', showUpdateBtn);
+  // console.log(`${BASE_URL}static/profileImage/${user?.imageName}`);
+  // console.log('user', user);
   return (
     // <Modal visible={true} onRequestClose={onClose} animationType="slide">
     <View style={{flex: 1, alignItems: 'center'}}>

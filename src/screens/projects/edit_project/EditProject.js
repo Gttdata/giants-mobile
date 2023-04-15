@@ -40,7 +40,7 @@ import {Editor2} from '../../circulars';
 const Spacer = () => <View style={{height: 14}} />;
 
 const CURRENT_STATUS = [
-  {NAME: 'Pending', ID: 'P'},
+  {NAME: 'Upcoming', ID: 'P'},
   {NAME: 'In Progress', ID: 'S'},
   {NAME: 'On hold', ID: 'H'},
   {NAME: 'Completed', ID: 'C'},
@@ -405,11 +405,12 @@ const EditProject = ({item, _getProjects, onClose}) => {
               placeholderTextColor={'#828282'}
               style={styles.textInputStyle}
               value={awardTextinput}
-              onSubmitEditing={() => {
+              onBlur={() => {
                 let updatedList = [...enteredAward, awardTextinput];
                 setEnteredAward(updatedList);
                 setAwardTextinput('');
               }}
+              // onSubmitEditing={}
               onChangeText={e => {
                 setAwardTextinput(e);
               }}

@@ -484,13 +484,19 @@ const Posts = ({navigation}) => {
       let res = await apiCallPost('api/post/updatePost', body);
       console.log('deleted res', res);
 
-      toast('Post Deleted Successfully');
       if (res.code == 200) {
+      toast('Post Deleted Successfully');
+
         let updatedList = posts.filter((postItem, index) => {
           return postItem.ID != ID;
         });
-
+        // console.log('old post length',posts.length);
+        // console.log('new post length',updatedList.length);
+        // console.log('new list is setting up'); 
+        setPosts([]);
+        // setPosts([...updatedList]);
         setPosts(updatedList);
+        // setPosts(new Array(...updatedList));
       }
     },
     [posts],
@@ -733,10 +739,10 @@ const Posts = ({navigation}) => {
         isLoadingRef.current = false;
         let lastPageNumber = Math.ceil(res.count / PAGE_SIZE);
         lastPageIndexRef.current = lastPageNumber;
-        console.log('count', res.count);
-        console.log('PAGE_SIZE', PAGE_SIZE);
-        console.log('lastPageNumber', lastPageNumber);
-        console.log('lastPageIndexRef.current', lastPageIndexRef.current);
+        // console.log('count', res.count);
+        // console.log('PAGE_SIZE', PAGE_SIZE);
+        // console.log('lastPageNumber', lastPageNumber);s
+        // console.log('lastPageIndexRef.current', lastPageIndexRef.current);
         // return;
       }
     } catch (error) {

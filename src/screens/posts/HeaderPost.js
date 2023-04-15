@@ -180,7 +180,7 @@ import UserUpdate from '../../components/UserUpdate';
             size={22}
             style={{marginRight: 10}}
           /> */}
-          <Ionicons
+          {/* <Ionicons
             onPress={() => {
               setModalVisible(true);
             }}
@@ -188,7 +188,7 @@ import UserUpdate from '../../components/UserUpdate';
             color={'#000'}
             size={22}
             style={{marginRight: 10}}
-          />
+          /> */}
   
           <AntDesign
             onPress={() => {
@@ -210,13 +210,13 @@ import UserUpdate from '../../components/UserUpdate';
             }}>
             <Text style={{color: '#fff', fontSize: 11}}>{badgeCount}</Text>
           </View> : null} */}
-          <AntDesign
+          {/* <AntDesign
             onPress={_logoutCall}
             name="logout"
             color={'#000'}
             size={22}
             style={{marginRight: 10}}
-          />
+          /> */}
         </View>
   
         {loader ? <FullScreenLoader /> : null}

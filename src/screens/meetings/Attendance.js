@@ -1,12 +1,13 @@
 import {ActivityIndicator, Dimensions, FlatList, Modal, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import React, {useCallback, useEffect, useState} from 'react';
 import {apiCallPost} from '../../services/Services';
-import Feather from 'react-native-vector-icons/Feather';
+import EvilIcons from 'react-native-vector-icons/EvilIcons';
 import CheckBox from '@react-native-community/checkbox';
-import { PRIMARY_COLOR, SECONDARY_COLOR, SHIMMERING_HIGHLITER } from '../../constants/Constants';
+import { BORDER_RADIUS, BOX_BORDER_COLOR, PRIMARY_COLOR, SECONDARY_COLOR, SHIMMERING_HIGHLITER } from '../../constants/Constants';
 import DeviceInfo from 'react-native-device-info';
 import { toast } from '../../global/GlobalFunctions';
 import SkeletonPlaceholder from 'react-native-skeleton-placeholder';
+import { TextInput } from 'react-native';
 
 const width = Dimensions.get('screen').width;
 let dummyData = [0,0,0,0,0,0,0,0,0,0,0];
@@ -14,6 +15,9 @@ const Attendance = ({ groupID,meetID, onClose}) => {
   const [data, setData] = useState([]);
   const [showUpdateBtn, setShowUpdateBtn] = useState(true);
   const [loader, setLoader] = useState(false);
+  const [searchText, setSearchText] = useState('');
+
+  const [searchedList, setSearchedList] = useState([]);
 
   useEffect(() => {
     getAttendance();
@@ -48,7 +52,7 @@ const Attendance = ({ groupID,meetID, onClose}) => {
     }
   };
 
-  console.log("device id:::::",global.deviceId);
+  // console.log("device id:::::",global.deviceId);
 
   const _markAttendance = async () => {
 
@@ -65,8 +69,10 @@ const Attendance = ({ groupID,meetID, onClose}) => {
       let body = {
         CLIENT_ID: 1,
         GROUP_ID: groupID,
+        IS_ATTENDANCE_MARKED: true,
+        IS_INVITION_SEND: true,
         MEETING_ID: meetID,
-        data
+        data,
       };
       let result = await apiCallPost('api/groupMeetingAttendance/addBulk',body);
       console.log("result of mark Attendance",result);
@@ -86,123 +92,206 @@ const Attendance = ({ groupID,meetID, onClose}) => {
     [],
   );
 
-  console.log('first index', data[0]);
+  const handleSearch = (e) => {
+    setSearchText(e);
+    let newList = data.filter((elem, index) => {
+      if(elem.MEMBER_NAME.includes(e)){
+        return (true)
+      }
+    })
+
+    console.log('search List',newList);
+    setSearchedList(newList);
+  }
+
+  console.log('first index', searchText);
   return (
     <Modal visible={true} onRequestClose={onClose}>
       <View style={{flex: 1, backgroundColor: '#fff'}}>
         {/* <Text>Attendance</Text> */}
 
-        <View style={styles.header}>
-          <Text
-            style={{
-              flex: 1.4,
-              fontFamily: 'Poppins-Regular',
-              fontWeight: '700',
-              color: '#666564',
-              textAlign: 'center',
-              borderRightWidth: 1,
-              borderRightColor: '#000',
-              fontSize: 16,
-            }}>
-            Present/Absent
-          </Text>
-          <Text
-            style={{
-              flex: 4,
-              textAlignVertical: 'center',
-              fontFamily: 'Poppins-Regular',
-              fontWeight: '700',
-              color: '#666564',
-              textAlign: 'center',
-              fontSize: 16,
-            }}>
-            Member Name
-          </Text>
+        <View style={{padding: 20,}}>
+          <View style={{flexDirection: 'row', borderWidth: 1, borderColor: BOX_BORDER_COLOR, borderRadius: BORDER_RADIUS, alignItems: 'center' }}>
+          <TextInput
+          style={{padding: 8, flex: 1}}
+          placeholder='Search Member'
+          value={searchText}
+          onChangeText={handleSearch}
+          />
+          <EvilIcons name='search' size={22} color={BOX_BORDER_COLOR} style={{paddingRight: 8,}} />
+          </View>
         </View>
 
+        <View style={{paddingHorizontal: 20}}>
+          <View style={styles.header}>
+            <Text
+              style={{
+                flex: 1.4,
+                fontFamily: 'Poppins-Regular',
+                fontWeight: '700',
+                color: '#666564',
+                textAlign: 'center',
+                borderRightWidth: 1,
+                borderRightColor: '#000',
+                fontSize: 16,
+              }}>
+              Present/Absent
+            </Text>
+            <Text
+              style={{
+                flex: 4,
+                textAlignVertical: 'center',
+                fontFamily: 'Poppins-Regular',
+                fontWeight: '700',
+                color: '#666564',
+                textAlign: 'center',
+                fontSize: 16,
+              }}>
+              Member Name
+            </Text>
+          </View>
+        </View>
 
-            {loader ? 
-            <FlatList 
+        {loader ? (
+          <FlatList
             data={dummyData}
             renderItem={() => {
-              return(
+              return (
                 <SkeletonPlaceholder
-                      highlightColor={SHIMMERING_HIGHLITER}
-                      backgroundColor="#fff">
-                      <View
-                        style={{
-                          marginLeft: 20,
-                          marginTop: 20,
-                        }}>
-                          <View
-                            style={{
-                              height: 40,
-                              width: width * 0.9,
-                              marginBottom: 18,
-                            }}
-                          />
-                        </View>
-                    </SkeletonPlaceholder>
-              )
+                  highlightColor={SHIMMERING_HIGHLITER}
+                  backgroundColor="#fff">
+                  <View
+                    style={{
+                      marginLeft: 20,
+                      marginTop: 20,
+                    }}>
+                    <View
+                      style={{
+                        height: 40,
+                        width: width * 0.9,
+                        marginBottom: 18,
+                      }}
+                    />
+                  </View>
+                </SkeletonPlaceholder>
+              );
             }}
-            /> 
-            :
-             <FlatList
-          data={data}
-          ItemSeparatorComponent={seperatorComponrnt}
-          contentContainerStyle={{paddingHorizontal: 20, paddingVertical: 20, width: '100%'}}
-          renderItem={({item, index}) => (
-            <View
-              style={styles.checkBoxContainer}>
-              <CheckBox
-                value={item.P_A === 1 ? true : false}
-                onValueChange={() => {
-                  let arr = [];
-                  for (let i = 0; i < data.length; i++) {
-                    if (data[i].MEMBER_ID == item.MEMBER_ID) {
-                      console.log('\n\n\n\nYou fint it hoore at index', i);
-                      arr.push({...data[i], P_A: data[i].P_A == 1 ? false : 1});
-                      // break;
-                    } else {
-                      arr.push({...data[i]});
+          />
+        ) : (
+          <FlatList
+            data={searchedList.length >=1 ? searchedList : data}
+            ItemSeparatorComponent={seperatorComponrnt}
+            contentContainerStyle={{
+              paddingHorizontal: 20,
+              paddingVertical: 20,
+              width: '100%',
+            }}
+            renderItem={({item, index}) => (
+              <View style={styles.checkBoxContainer}>
+                <CheckBox
+                  value={item.P_A === 1 ? true : false}
+                  onValueChange={() => {
+
+
+                    console.log('search list');
+
+                    if(searchedList.length >= 1){
+                      let arr = [];
+                      for (let i = 0; i < searchedList.length; i++) {
+                        if (searchedList[i].MEMBER_ID == item.MEMBER_ID) {
+                          console.log('\n\n\n\nYou fint it hoore at index', i);
+                          arr.push({
+                            ...searchedList[i],
+                            P_A: searchedList[i].P_A == 1 ? false : 1,
+                          });
+                          // break;
+                        } else {
+                          arr.push({...searchedList[i]});
+                        }
+                      }
+
+                      console.log('search list', arr);
+  
+                      setSearchedList(arr);
+                      // setData(arr);
                     }
-                  }
 
-                  setData(arr);
-                }}
-                tintColors={{true: 'blue', false: '#000'}}
-                size={22}
-              />
-              <Text
-              onPress={() => {
-                let arr = [];
-                for (let i = 0; i < data.length; i++) {
-                  if (data[i].MEMBER_ID == item.MEMBER_ID) {
-                    console.log('\n\n\n\nYou fint it hoore at index', i);
-                    arr.push({...data[i], P_A: data[i].P_A == 1 ? false : 1});
-                    // break;
-                  } else {
-                    arr.push({...data[i]});
-                  }
-                }
 
-                setData(arr);
-              }}
-                style={styles.textStyle}>
-                {item.MEMBER_NAME}
-              </Text>
-            </View>
-          )}
-        />}
+                    let arr = [];
+                    for (let i = 0; i < data.length; i++) {
+                      if (data[i].MEMBER_ID == item.MEMBER_ID) {
+                        console.log('\n\n\n\nYou fint it hoore at index', i);
+                        arr.push({
+                          ...data[i],
+                          P_A: data[i].P_A == 1 ? false : 1,
+                        });
+                        // break;
+                      } else {
+                        arr.push({...data[i]});
+                      }
+                    }
 
-        
+                    setData(arr);
+                  }}
+                  tintColors={{true: 'blue', false: '#000'}}
+                  size={22}
+                />
+                <Text
+                  onPress={() => {
+
+
+                    if(searchedList.length >= 1){
+                      let arr = [];
+                      for (let i = 0; i < searchedList.length; i++) {
+                        if (searchedList[i].MEMBER_ID == item.MEMBER_ID) {
+                          console.log('\n\n\n\nYou fint it hoore at index', i);
+                          arr.push({
+                            ...searchedList[i],
+                            P_A: searchedList[i].P_A == 1 ? false : 1,
+                          });
+                          // break;
+                        } else {
+                          arr.push({...searchedList[i]});
+                        }
+                      }
+
+                      console.log('search list', arr);
+  
+                      setSearchedList(arr);
+                      // setData(arr);
+                    }
+
+
+                    let arr = [];
+                    for (let i = 0; i < data.length; i++) {
+                      if (data[i].MEMBER_ID == item.MEMBER_ID) {
+                        console.log('\n\n\n\nYou fint it hoore at index', i);
+                        arr.push({
+                          ...data[i],
+                          P_A: data[i].P_A == 1 ? false : 1,
+                        });
+                        // break;
+                      } else {
+                        arr.push({...data[i]});
+                      }
+                    }
+
+                    setData(arr);
+                  }}
+                  style={styles.textStyle}>
+                  {item.MEMBER_NAME}
+                </Text>
+              </View>
+            )}
+          />
+        )}
       </View>
 
       <View style={styles.bottomViewStyle}>
         {/* <ActivityIndicator size="small" color="#0000ff" /> */}
         <TouchableOpacity
           onPress={() => {
-            onClose()
+            onClose();
           }}
           style={styles.cancelButtonStyle}>
           <Text style={{color: '#FF4B4B', letterSpacing: 0.5}}>Cancel</Text>

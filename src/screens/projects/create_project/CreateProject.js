@@ -30,7 +30,7 @@ import BeneficieryEditor from './BeneficieryEditor';
 const Spacer = () => <View style={{height: 14}} />;
 
 const CURRENT_STATUS = [
-  {NAME: 'Pending', ID: 'P'},
+  {NAME: 'Upcoming', ID: 'P'},
   {NAME: 'In Progress', ID: 'S'},
   {NAME: 'On hold', ID: 'H'},
   {NAME: 'Completed', ID: 'C'},

@@ -33,6 +33,8 @@ import Entypo from 'react-native-vector-icons/Entypo';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import ImagePicker from 'react-native-image-crop-picker';
 import { Editor2 } from '../circulars';
+import ReactNativeCalendarEvents from 'react-native-calendar-events';
+import CalendarModal from './CalendarModal';
 
 const Spacer = () => <View style={{height: 14}} />;
 
@@ -87,6 +89,8 @@ const UploadMinutes = ({navigation}) => {
     defaultToTime: true,
   });
 
+  const [calendarModal, setCalendarModal] = useState({visible: false, forWhich: null});
+
   // console.log('fromTime :::::::', meetData.fromTime);
   useEffect(() => {
     setMeetData({
@@ -119,7 +123,38 @@ const UploadMinutes = ({navigation}) => {
     setMinute(route.params.item.MINUTES ==  "-" ? "" : route.params.item.MINUTES);
   }, []);
 
-  const _updateMeetHandler = async () => {
+  const setCalendarEvent = () => {
+    const date = new Date();
+    const newDate = new Date(date);
+      newDate.setHours(newDate.getHours() + 2); 
+
+      console.log('member',meetData);
+
+      try {
+
+        let lastTry = new Date(meetData.date);
+        console.log('lastTry',lastTry);
+
+          ReactNativeCalendarEvents.saveEvent("Sahil Event", {
+          calendarId: '3',
+          startDate: lastTry.toISOString(),
+          endDate: lastTry.toISOString(),
+          location: meetData.venue,
+          description: meetData.subjet
+        }).then((value) => {
+          console.log('Event Id--->', value);
+        }).catch((error) => {
+          console.log(' Did Not work Threw an error --->',error)
+        })
+      } catch (error) {
+        console.error('2nd attempt', error);
+      }
+
+
+     
+  }
+
+  const _updateMeetHandler = async (forWhich) => {
 
     try {
       if (meetData.venue === '') {
@@ -161,7 +196,7 @@ const UploadMinutes = ({navigation}) => {
         AGENDA: agenda,
 
 
-        GROUP_ID: route.params.item.GROUP_ID,
+        // GROUP_ID: route.params.item.GROUP_ID,
 
 
         ARCHIVE_FLAG: route.params.item.ARCHIVE_FLAG,
@@ -199,8 +234,9 @@ const UploadMinutes = ({navigation}) => {
         PHOTO4: meetData.photo4,
         PHOTO5: meetData.photo5,
         READ_ONLY: route.params.item.READ_ONLY,
-        STATUS: "P",
+        STATUS: forWhich == 'D' ? 'D' : 'P',
         TO_TIME:moment(meetData.toTime).format('HH:mm:ss'),
+        TYPE_ID: route.params.item.TYPE_ID,
         UNIT_ID: route.params.item.UNIT_ID,
         UNIT_NAME: route.params.item.UNIT_NAME,
         UNIT_SHORT_NAME: route.params.item.UNIT_SHORT_NAME,
@@ -219,6 +255,7 @@ const UploadMinutes = ({navigation}) => {
       console.log('\n\n\n\n\nres', res);
       if (res.code === 200) {
         toast('Meeting Updated Successfully');
+        setCalendarModal({ visible: false, forWhich: null});
         navigation.goBack();
       } else {
         toast('Something went wrong');
@@ -226,6 +263,7 @@ const UploadMinutes = ({navigation}) => {
     } catch (error) {
       console.error('error while updating meet', error);
     } finally {
+      setCalendarModal({ visible: false, forWhich: null});
       setShowUpdateBtn(true);
     }
   };
@@ -919,10 +957,44 @@ const UploadMinutes = ({navigation}) => {
           <Text style={{color: '#FF4B4B', letterSpacing: 0.5}}>Cancel</Text>
         </TouchableOpacity>
         <TouchableOpacity
+          // onPress={
+          //   showUpdateBtn
+          //     ? () => {
+          //         _updateMeetHandler('D');
+          //       }
+          //     : () => {}
+          // }
           onPress={
             showUpdateBtn
               ? () => {
-                  _updateMeetHandler();
+                  _updateMeetHandler('P');
+                }
+              : () => {}
+          }
+          style={styles.updateButtonStyle}>
+          {showUpdateBtn ? (
+            <Text style={{color: '#FFF', letterSpacing: 0.5}}>
+              Save as Draft
+            </Text>
+          ) : (
+            <View>
+              {/* <Text>Hi dkfdk</Text> */}
+              <ActivityIndicator size="small" color="#FFF" />
+            </View>
+          )}
+        </TouchableOpacity>
+        <TouchableOpacity
+          // onPress={
+          //   showUpdateBtn
+          //     ? () => {
+          //         _updateMeetHandler();
+          //       }
+          //     : () => {}
+          // }
+          onPress={
+            showUpdateBtn
+              ? () => {
+                  setCalendarModal({visible: true, forWhich: 'P'});
                 }
               : () => {}
           }
@@ -939,6 +1011,17 @@ const UploadMinutes = ({navigation}) => {
           )}
         </TouchableOpacity>
       </View>
+
+      {calendarModal.visible && (
+          <CalendarModal
+            setCalendarEvent={setCalendarEvent}
+            _addMeetHandler={_updateMeetHandler}
+            onClose={() => {
+              setCalendarModal({visible: false, forWhich: null});
+            }}
+            forWhich={calendarModal.forWhich}
+          />
+        )}
 
       {dateData.date && (
         <DateTimePicker

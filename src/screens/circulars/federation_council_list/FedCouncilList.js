@@ -63,7 +63,9 @@ const STATIC_TILE = ({item, index, designation, BOD_POSITION_ID, FEDERATION_ID, 
         </Text>
       </View>
     </View>
-   { loggedInUserDetails?.FEDERATION_ID == FEDERATION_ID &&  <TouchableOpacity
+
+
+   {/* { loggedInUserDetails?.FEDERATION_ID == FEDERATION_ID &&  <TouchableOpacity
       onPress={() =>
         {
           // if(loader) return
@@ -82,7 +84,7 @@ const STATIC_TILE = ({item, index, designation, BOD_POSITION_ID, FEDERATION_ID, 
       }
       style={styles.manageBtnStyle}>
       <Text style={{fontFamily: 'Poppins-Regular'}}>Manage</Text>
-    </TouchableOpacity>}
+    </TouchableOpacity>} */}
   </View>
     )
 }
@@ -223,10 +225,6 @@ const FedCouncilList = ({navigation, route}) => {
 
 
   console.log("\n\n\n\nYESSSSSSSSSSSSS unitDIrector1",federationActualData.unitDirector1);
-  console.log("\n\n\n\nYESSSSSSSSSSSSS unitDIrector2",federationActualData.unitDirector2);
-  console.log("\n\n\n\nYESSSSSSSSSSSSS unitDIrector3",federationActualData.unitDirector3);
-  console.log("\n\n\n\nYESSSSSSSSSSSSS unitDIrector4",federationActualData.unitDirector4);
-  console.log("\n\n\n\nYESSSSSSSSSSSSS unitDIrector5",federationActualData.unitDirector5);
   console.log("\n\n\n\nYESSSSSSSSSSSSS unitDIrector14",federationActualData.unitDirector14);
 
   let FED_ID = route.params.FEDERATION_ID;

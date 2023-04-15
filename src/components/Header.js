@@ -145,7 +145,7 @@ const Header = ({setPrevent, mainPage, getOut}) => {
           size={22}
           style={{marginRight: 10}}
         /> */}
-        <Ionicons
+        {/* <Ionicons
           onPress={() => {
             setModalVisible(true);
           }}
@@ -153,7 +153,7 @@ const Header = ({setPrevent, mainPage, getOut}) => {
           color={'#000'}
           size={22}
           style={{marginRight: 10}}
-        />
+        /> */}
 
         {/* <AntDesign
           onPress={() => {
@@ -164,13 +164,13 @@ const Header = ({setPrevent, mainPage, getOut}) => {
           size={22}
           style={{marginRight: 10}}
         /> */}
-        <AntDesign
+        {/* <AntDesign
           onPress={_logoutCall}
           name="logout"
           color={'#000'}
           size={22}
           style={{marginRight: 10}}
-        />
+        /> */}
       </View>
 
       {loader ? <FullScreenLoader /> : null}
@@ -180,187 +180,7 @@ const Header = ({setPrevent, mainPage, getOut}) => {
       )}
 
       {/* Change password modal is below */}
-      {modalVisible && (
-        <Modal
-          visible={true}
-          onRequestClose={() => {
-            setModalVisible(false);
-            setCurrentPassword('');
-            setNewPassword('');
-            setConfirmPassword('');
-          }}
-          animationType="slide"
-          transparent>
-          <TouchableOpacity
-            onPress={() => {
-              // setModalVisible(false);
-              // setCurrentPassword('');
-              // setNewPassword('');
-              // setConfirmPassword('');
-            }}
-            style={styles.modalViewContainer}>
-            <View style={styles.innerModalContainer}>
-              <View style={styles.headerBar}>
-                <Text
-                  style={{fontSize: 18, fontWeight: '700', letterSpacing: 0.5}}>
-                  Change Password
-                </Text>
-                <AntDesign
-                  onPress={() => {
-                    setCurrentPageModal(1);
-                    setModalVisible(false);
-                    setCurrentPassword('');
-                    setNewPassword('');
-                    setConfirmPassword('');
-                  }}
-                  name="close"
-                  color={'#000'}
-                  size={30}
-                  style={{marginRight: 0}}
-                />
-              </View>
 
-              {/* Current Password Input */}
-              {currentPageModal === 1 ? (
-                <View
-                  style={{borderBottomColor: '#D9D9D9', borderBottomWidth: 1}}>
-                  <View style={{flexDirection: 'row'}}>
-                    <Text style={styles.startTextStyle}>*</Text>
-                    <Text style={styles.textLableStyle}>Current Password</Text>
-                  </View>
-                  <View style={{paddingHorizontal: 14}}>
-                    <TextInput
-                      placeholder="Enter Your Current Password"
-                      value={currentPassword}
-                      onChangeText={e => setCurrentPassword(e)}
-                      style={styles.textInputStyle}
-                    />
-                  </View>
-                </View>
-              ) : (
-                <View>
-                  <View
-                  // style={{borderBottomColor: '#D9D9D9', borderBottomWidth: 1}}
-                  >
-                    <View style={{flexDirection: 'row'}}>
-                      <Text style={styles.startTextStyle}>*</Text>
-                      <Text style={styles.textLableStyle}>New Password</Text>
-                    </View>
-                    <View style={{paddingHorizontal: 14}}>
-                      <TextInput
-                        placeholder="Enter Your New Password"
-                        value={newPassword}
-                        maxLength={16}
-                        onChangeText={e => setNewPassword(e)}
-                        style={styles.newTextinputStyle}
-                      />
-                    </View>
-                  </View>
-
-                  <View
-                    style={{
-                      borderBottomColor: '#D9D9D9',
-                      borderBottomWidth: 1,
-                    }}>
-                    {/* style={{borderBottomColor: '#D9D9D9', borderBottomWidth: 1}}> */}
-                    <View style={{flexDirection: 'row'}}>
-                      <Text style={styles.startTextStyle}>*</Text>
-                      <Text style={styles.textLableStyle}>
-                        Confirm Password
-                      </Text>
-                    </View>
-                    <View style={{paddingHorizontal: 14}}>
-                      <TextInput
-                        placeholder="Enter Your Confirm Password"
-                        value={confirmPassword}
-                        maxLength={16}
-                        onChangeText={e => setConfirmPassword(e)}
-                        style={styles.confirmTextinputStyle}
-                      />
-                    </View>
-                  </View>
-                </View>
-              )}
-
-              {/* Check Button */}
-              {currentPageModal === 1 ? (
-                <TouchableOpacity
-                  onPress={() => {
-                    try {
-                      console.log('globale pass', global.userPassword);
-                      console.log('cuure pass', currentPassword);
-                      if (
-                        global.userPassword == currentPassword &&
-                        currentPassword != ''
-                      ) {
-                        setCurrentPageModal(2);
-                      } else {
-                        alert('wrong password');
-                      }
-                    } catch (error) {
-                      console.error('Check error');
-                    }
-                  }}
-                  style={styles.touchableStyle}>
-                  <Text style={styles.checkButtonStyle}>Check</Text>
-                </TouchableOpacity>
-              ) : (
-                <TouchableOpacity
-                  onPress={async () => {
-                    //do here min 8 num validation
-                    if (
-                      confirmPassword.length <= 8 ||
-                      newPassword.length <= 8
-                    ) {
-                      toast('Enter Minimum 8 Character');
-                      return;
-                    }
-                    if (newPassword == '') {
-                      toast('Please Enter New Password');
-                      return;
-                    } else if (confirmPassword == '') {
-                      toast('Please Enter Confirm Password');
-                      return;
-                    }
-
-                    try {
-                      if (newPassword === confirmPassword) {
-                        let body = {
-                          MEMBER_ID: global.userID + '',
-                          NEW_PASSWORD: newPassword,
-                          OLD_PASSWORD: global.userPassword,
-                        };
-                        const res = await apiCallPost(
-                          'api/member/changepassword',
-                          body,
-                        );
-                        console.log('\n\n\n\nres of change pass', res);
-                        console.log('body', body);
-                        console.log('new pass', newPassword);
-                        if (res.code == 200) {
-                          setCurrentPassword('');
-                          setNewPassword('');
-                          setConfirmPassword('');
-                          setCurrentPageModal(1);
-                          setModalVisible(false);
-
-                          toast('Password updated successfully');
-                        } else toast('Something went wrong');
-                      } else {
-                        alert('wrong password');
-                      }
-                    } catch (error) {
-                      console.error('stupid error', error);
-                    }
-                  }}
-                  style={styles.touchableStyle}>
-                  <Text style={styles.checkButtonStyle}>Update Password</Text>
-                </TouchableOpacity>
-              )}
-            </View>
-          </TouchableOpacity>
-        </Modal>
-      )}
     </View>
   );
 };
