@@ -10,6 +10,7 @@ import userDataSlice from './features/userDataSlice'
 import unitReducer from './features/unit/unit_BOD_data';
 import groupReducer from './features/group/group_BOD_data';
 import federationReducer from './features/federation/federation_BOD_data';
+import themeReducer from './features/theme/theme';
 // import { userDataSlice } from './features/userDataSlice'
 
 const serializableMiddleware = createSerializableStateInvariantMiddleware({
@@ -26,6 +27,7 @@ export const store = configureStore({
     unit: unitReducer,
     group: groupReducer,
     federation: federationReducer,
+    themer: themeReducer
     // fedCouncil: federationCouncilEssentials,
     // middleware: curryGetDefaultMiddleware => curryGetDefaultMiddleware({
     //   serializableCheck: false

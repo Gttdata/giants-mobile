@@ -50,7 +50,7 @@ import FullScreenLoader from '../../components/FullScreenLoader';
 // import { KeyboardAvoidingView } from 'react-native';
 // import HTMLView from "react-native-htmlview";
 
-const ViewCircular = ({data, leftID, DATE, S1, S2, S3, onClose}) => {
+const ViewCircular = ({data, leftID, DATE, S1, S2, S3, SIGNING_AUTHORITY1, SIGNING_AUTHORITY2, SIGNING_AUTHORITY3,  onClose}) => {
   const {DESCRIPTION, SUBJECT} = data;
   console.log('DEScription', DESCRIPTION);
   console.log('SUBJECT', SUBJECT);
@@ -335,7 +335,7 @@ setActivityLoader(true);
   
       <div [innerHTML]="data.DESCRIPTION">
           <!-- {{data.DESCRIPTION}} -->
-          ${DESCRIPTION}
+          ${DESCRIPTION == null || DESCRIPTION == undefined ? "" : DESCRIPTION  }
   
       </div>
       <br>
@@ -343,7 +343,7 @@ setActivityLoader(true);
           <table style="width:100%">
               <td style="width: 32%;">
                   <div style="text-align: center;">
-                      <div *ngIf="SIGNATURE3 != null || SIGNATURE3 != undefined || SIGNATURE3==' '">
+                      ${SIGNING_AUTHORITY3 != null && SIGNING_AUTHORITY3 != undefined ?   `<div *ngIf="SIGNATURE3 != null || SIGNATURE3 != undefined || SIGNATURE3==' '">
                           आपला स्नेहांकित,
                           <br>
                           <img src="${BASE_URL}static/memberSignature/${
@@ -355,12 +355,12 @@ setActivityLoader(true);
                           <br>
                           <!-- {{MEMBER_ROLE3}}, -->
                           (${signeeInfo3.UNIT_NAME})
-                      </div>
+                      </div>` : ''}
                   </div>
               </td>
               <td style="width: 32%;">
                   <div style="text-align: center;">
-                      <div *ngIf="SIGNATURE2 != null || SIGNATURE2 != undefined || SIGNATURE2==' '">
+                      ${ SIGNING_AUTHORITY2 != null && SIGNING_AUTHORITY2 != undefined ?    `<div *ngIf="SIGNATURE2 != null || SIGNATURE2 != undefined || SIGNATURE2==' '">
                           आपला स्नेहांकित,
                           <br>
                           <img src="${BASE_URL}static/memberSignature/${
@@ -372,7 +372,7 @@ setActivityLoader(true);
                           <br>
                           <!-- {{MEMBER_ROLE2}}, -->
                           (${signeeInfo2.UNIT_NAME})
-                      </div>
+                      </div>` : ''  }
                   </div>
               </td>
               <td style="width: 32%;">

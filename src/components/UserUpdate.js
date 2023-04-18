@@ -16,6 +16,7 @@ import Feather from 'react-native-vector-icons/Feather';
 import SimpleLineIcons from 'react-native-vector-icons/SimpleLineIcons';
 import Entypo from 'react-native-vector-icons/Entypo';
 import {
+  BACKGROUND_COLOR,
   BASE_URL,
   BORDER_RADIUS,
   deviceHeight,
@@ -43,6 +44,7 @@ import {Switch} from 'react-native-elements';
 import FullScreenLoader from './FullScreenLoader';
 import { setProfilePhoto } from '../redux/features/userDataSlice';
 import { useDispatch } from 'react-redux';
+import { useTheme } from 'react-native-paper';
 // import { enterScope } from 'immer/dist/internal';
 
 const data = [
@@ -55,7 +57,7 @@ const data = [
 
 const UserUpdate = ({navigation}) => {
 
-
+  const { colors } = useTheme();
   const dispatch = useDispatch();
 
 
@@ -115,8 +117,6 @@ const UserUpdate = ({navigation}) => {
     try {
       let body = {filter: ' AND ID=' + global.userID};
       const res = await apiCallPost('api/member/get', body);
-      console.log('member get res', res);
-      console.log('member get res', res.data[0].BUSSINESS_EMAIL);
       
       // return
       setUser({
@@ -178,7 +178,6 @@ const UserUpdate = ({navigation}) => {
         res.data[0].BUSSINESS_EMAIL.length >= 1 &&
         res.data[0].BUSSINESS_EMAIL.includes(',')
       ) {
-        console.log('\n\n\n\nfffffffffffffffffffffsetBussEmailArray',res.data[0].BUSSINESS_EMAIL);
         let list = res.data[0].BUSSINESS_EMAIL.split(',');
         setBussEmailArray(list);
       } else if (
@@ -188,7 +187,6 @@ const UserUpdate = ({navigation}) => {
         // res.data[0].BUSSINESS_EMAIL.length == 1
       ) {
 
-        console.log('\n\n\n\nffgggggggggggggggfffffffffffffffffffsetBussEmailArray',res.data[0].BUSSINESS_EMAIL);
         setBussEmailArray([res.data[0].BUSSINESS_EMAIL]);
       }
   
@@ -217,8 +215,6 @@ const UserUpdate = ({navigation}) => {
 
   };
 
-  // console.log('all data', commuMobNoArray);
-  // console.log('all data', commuMobNoArray.join());
   const _updateHandler = async () => {
     // if (selectedIndex == null) {
     //   toast('Kindly Select Gender');
@@ -285,8 +281,8 @@ const UserUpdate = ({navigation}) => {
     let commuMTry = commuMobNoArray.join();
     // console.log(' in bodyddydydall data', commuMTry);
 
-    console.log('buss', bussEmailArray.join());
-    console.log('EMAIL_ID', commuEmailArray.join());
+    // console.log('buss', bussEmailArray.join());
+    // console.log('EMAIL_ID', commuEmailArray.join());
     let body = {
       PROFILE_IMAGE: part1.photo == '' ? part1.photoUri : part1.photo,
       SIGNATURE: part1.sign == '' ? part1.signUri : part1.sign,
@@ -347,18 +343,18 @@ const UserUpdate = ({navigation}) => {
     };
 
     // let body = {filter: ' AND ID=' + global.userID};
-    console.log('\n\n\n\nbody', body);
-    console.log('\n\n\n\nbody', body);
+    // console.log('\n\n\n\nbody', body);
+    // console.log('\n\n\n\nbody', body);
     // return;
     const res = await apiCallPut('api/member/update', body);
-    console.log('member update res', res);
+    // console.log('member update res', res);
 
     if (res.code === 200) {
       let body = {
         filter: ` AND ID = ${allData.ID}`
       }
       let memberRes = await apiCallPost('api/member/get',body);
-      console.log('\n\n\n\n for profile memberRes',memberRes);
+      // console.log('\n\n\n\n for profile memberRes',memberRes);
       if (memberRes.code == 200){
         dispatch(setProfilePhoto(memberRes.data[0].PROFILE_IMAGE));
       }
@@ -425,7 +421,6 @@ const UserUpdate = ({navigation}) => {
     }
   };
 
-  // console.log('\n\n\n\npart1 sign state', part1);
 
   const _photoSelectorSignature = async (photoNumber, image) => {
     try {
@@ -507,12 +502,12 @@ const UserUpdate = ({navigation}) => {
     }
   };
 
-  // console.log('showUpdateBtn', showUpdateBtn);
-  // console.log(`${BASE_URL}static/profileImage/${user?.imageName}`);
-  // console.log('user', user);
   return (
     // <Modal visible={true} onRequestClose={onClose} animationType="slide">
-    <View style={{flex: 1, alignItems: 'center'}}>
+    <View style={{flex: 1, alignItems: 'center', 
+    // backgroundColor: BACKGROUND_COLOR
+    backgroundColor: colors && colors?.myOwnColor ? colors.myOwnColor : BACKGROUND_COLOR
+    }}>
       <View style={styles.headerView}>
         <Text
           style={{
@@ -585,7 +580,7 @@ const UserUpdate = ({navigation}) => {
                             ImagePicker.openPicker({
                               mediaType: 'photo',
                             }).then(async image => {
-                              console.log('gallery', image);
+                              // console.log('gallery', image);
                               await _photoSelector(1, image);
                             });
                           },
@@ -596,7 +591,7 @@ const UserUpdate = ({navigation}) => {
                             ImagePicker.openCamera({
                               mediaType: 'photo',
                             }).then(async image => {
-                              console.log('\n\n\n\nimage from camera', image);
+                              // console.log('\n\n\n\nimage from camera', image);
                               await _photoSelector(1, image);
                             });
                           },
@@ -681,7 +676,6 @@ const UserUpdate = ({navigation}) => {
                           ImagePicker.openPicker({
                             mediaType: 'photo',
                           }).then(async image => {
-                            console.log('gallery', image);
                             await _photoSelectorSignature(1, image);
                           });
                         },
@@ -692,7 +686,6 @@ const UserUpdate = ({navigation}) => {
                           ImagePicker.openCamera({
                             mediaType: 'photo',
                           }).then(async image => {
-                            console.log('\n\n\n\nimage from camera', image);
                             await _photoSelectorSignature(1, image);
                           });
                         },
@@ -1224,7 +1217,7 @@ const UserUpdate = ({navigation}) => {
               const currentDate = selectedDate;
               // setShow(false);
               // setDate(currentDate);
-              console.log(event.type);
+              // console.log(event.type);
               if (event.type == 'dismissed') {
                 setDOB({visible: false, date: new Date()});
               }
@@ -1244,7 +1237,7 @@ const UserUpdate = ({navigation}) => {
               const currentDate = selectedDate;
               // setShow(false);
               // setDate(currentDate);
-              console.log(event.type);
+              // console.log(event.type);
               if (event.type == 'dismissed') {
                 setAnni({visible: false, date: new Date()});
               }
@@ -1326,6 +1319,7 @@ const styles = StyleSheet.create({
     paddingVertical: 18,
     borderBottomColor: '#707070',
     borderBottomWidth: 1,
+    backgroundColor: '#fff'
   },
   address1Style: {
     fontWeight: '500',
@@ -1373,6 +1367,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingHorizontal: 22,
+    backgroundColor: '#fff'
   },
   cancelButtonStyle: {
     flex: 1,

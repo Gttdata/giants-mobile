@@ -1264,6 +1264,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingHorizontal: 22,
+    backgroundColor: '#fff'
   },
   cancelButtonStyle: {
     flex: 1,
@@ -1282,7 +1283,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
-    marginLeft: 3.5,
+    marginHorizontal: 3.5,
   },
   dropdown: {
     height: 48,

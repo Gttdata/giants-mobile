@@ -14,6 +14,7 @@ import {
   Alert,
 } from 'react-native';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
+import { useTheme } from 'react-native-paper';
 import Header from '../../components/Header';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
 import {
@@ -77,6 +78,10 @@ const fs = RNFetchBlob.fs;
 const Posts = ({navigation}) => {
   const scaleX = useSharedValue(1);
   // const isFocused = useIsFocused();
+
+  const { colors } = useTheme();
+
+  console.log('colorssssss' , colors && colors?.myOwnColor);
 
   const [drawer, setDrawer] = useState(false);
 
@@ -485,18 +490,20 @@ const Posts = ({navigation}) => {
       console.log('deleted res', res);
 
       if (res.code == 200) {
-      toast('Post Deleted Successfully');
 
         let updatedList = posts.filter((postItem, index) => {
           return postItem.ID != ID;
         });
-        // console.log('old post length',posts.length);
-        // console.log('new post length',updatedList.length);
+        console.log('old post length',posts.length);
+        console.log('new post length',updatedList.length);
+        console.log(posts == updatedList);
         // console.log('new list is setting up'); 
-        setPosts([]);
+        // setPosts([]);
         // setPosts([...updatedList]);
         setPosts(updatedList);
         // setPosts(new Array(...updatedList));
+      toast('Post Deleted Successfully');
+
       }
     },
     [posts],
@@ -1045,13 +1052,14 @@ const Posts = ({navigation}) => {
           selectedPostCreatedBy={selectedPostCreatedBy}
           setSharePopUpModal={setSharePopUpModal}
           setShowDetails={setShowDetails}
+          backgroundColor={colors && colors?.myOwnColor ? colors.myOwnColor : BACKGROUND_COLOR}
         />
       );
     },
     [posts],
   );
 
-  console.log('IDIDIDIDIDIDI', GET_USER_REF?.current?.ID);
+  // console.log('IDIDIDIDIDIDI', GET_USER_REF?.current?.ID);
 
   const ListFooterComponent = useCallback(
     () =>
@@ -1446,7 +1454,11 @@ const Posts = ({navigation}) => {
   );
 
   return (
-    <View style={{flex: 1, backgroundColor: BACKGROUND_COLOR}}>
+    <View style={{flex: 1, 
+    // backgroundColor: BACKGROUND_COLOR
+    backgroundColor: colors && colors?.myOwnColor ? colors.myOwnColor : BACKGROUND_COLOR
+    
+    }}>
       <HeaderPost
         getOut={() => {
           navigation.navigate('Login');

@@ -53,6 +53,7 @@ import ReadText from '../../components/ReadText';
 import RenderItem from './RenderItem';
 import Animated, { Easing, Extrapolate, interpolate, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import Invitee from './Invitee';
+import { useTheme } from 'react-native-paper';
 
 const {width, height} = Dimensions.get('screen');
 // const PAGE_SIZE = 5;
@@ -60,6 +61,10 @@ const {width, height} = Dimensions.get('screen');
 const Meetings = ({navigation}) => {
   const flatRef = useRef();
   const scaleX = useSharedValue(1);
+
+  const { colors } = useTheme();
+
+  console.log('colorssssss' , colors && colors?.myOwnColor);
 
   const [date, setDate] = useState({
     fromDate: null,
@@ -1363,7 +1368,7 @@ const Meetings = ({navigation}) => {
 
   console.log('federeation selected', selectedFed);
   return (
-    <View style={{flex: 1, backgroundColor: BACKGROUND_COLOR}}>
+    <View style={{flex: 1, backgroundColor: colors && colors?.myOwnColor ? colors.myOwnColor : BACKGROUND_COLOR}}>
       <Header
         getOut={() => {
           navigation.navigate('Login');

@@ -6,7 +6,8 @@ import {
     TouchableOpacity,
     View,
     Animated,
-    Modal
+    Modal,
+    ScrollView
   } from 'react-native';
   import React, {useRef, useState} from 'react';
   import Feather from 'react-native-vector-icons/Feather';
@@ -14,7 +15,6 @@ import {
   import Entypo from 'react-native-vector-icons/Entypo';
   import Ionicons from 'react-native-vector-icons/Ionicons';
   import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
-  import ReadText from '../../components/ReadText';
   import {renderPostHashText} from '../../global/GlobalFunctions';
   import {
       BACKGROUND_COLOR,
@@ -27,10 +27,14 @@ import {
     SECONDARY_TEXT_COLOR,
   } from '../../constants/Constants';
   import moment from 'moment';
-import OldReadText from '../../components/OldReadText';
-import { ScrollView } from 'react-native';
+import ImageView1 from '../../components/ImageView1';
+import ImageView2 from '../../components/ImageView2';
+import ImageView3 from '../../components/ImageView3';
+import ImageView4 from '../../components/ImageView4';
+import ImageView5 from '../../components/ImageView5';
 
-import {  ImageView1, ImageView2, ImageView3 } from '../../components';
+import OldReadText from '../../components/OldReadText';
+
 
 const PostDetails = ({
   onClose,

@@ -20,6 +20,7 @@ import Entypo from 'react-native-vector-icons/Entypo';
 import {
   APIKEY,
   APPLICATION_KEY,
+  BACKGROUND_COLOR,
   BASE_URL,
   BORDER_RADIUS,
   BOX_BORDER_COLOR,
@@ -69,6 +70,7 @@ import Animated, {
 import RNFetchBlob from 'rn-fetch-blob';
 import PostSharePopup from '../posts/PostSharePopup';
 import ShareLoader from '../../components/ShareLoader';
+import { useTheme } from 'react-native-paper';
 
 
 const fs = RNFetchBlob.fs;
@@ -77,6 +79,8 @@ const fs = RNFetchBlob.fs;
 const Events = ({navigation}) => {
   const scaleX = useSharedValue(1);
   const flatRef = useRef();
+
+  const { colors } = useTheme();
 
   //below states are for filter
   const [date, setDate] = useState({
@@ -1591,8 +1595,11 @@ const Events = ({navigation}) => {
   );
 
   return (
-    <View style={{flex: 1, backgroundColor: '#fff0f5'}}>
-      <View style={{height: 120, backgroundColor: '#fff0f5'}}>
+    <View style={{flex: 1, 
+    // backgroundColor: '#fff0f5'
+    backgroundColor: colors && colors?.myOwnColor ? colors.myOwnColor : BACKGROUND_COLOR
+    }}>
+      <View style={{height: 120, }}>
         <Header
           getOut={() => {
             // navigation.navigate('Login')

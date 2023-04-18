@@ -346,10 +346,12 @@ const UploadDetailsEvent = ({navigation}) => {
         VENUE: eventData.venue,
       };
 
-      // console.log('\n\nbody', body);
       // return;
-      let result = await apiCallPut('api/groupProjectActivity/update', body);
-      // console.log('result of edit create', result);
+      console.log('\n\ngroup Project Activity',body);
+      let result = await apiCallPut('api/groupProjectActivity/update', body); 
+      console.log('\n\nbody', body);
+
+      console.log('result of edit create', result);
       if (result.code === 200) {
         setLoader(false);
         toast('Event Updated Successfully');
@@ -362,6 +364,8 @@ const UploadDetailsEvent = ({navigation}) => {
       }
     } catch (error) {
       console.log('create event error', error);
+    } finally{
+      setLoader(false);
     }
   };
 

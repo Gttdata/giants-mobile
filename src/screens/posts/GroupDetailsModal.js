@@ -21,7 +21,7 @@ const GroupDetailsModal = ({ID, onClose}) => {
   const getDetailes = async () => {
     setLoader(true);
     let res = await apiCallPost('api/group/getTilesGroupData', {
-      filter: ` AND ID=${ID}`,
+      filter: ` AND GROUP_ID=${ID}`,
     });
 
     console.log('res', res);
@@ -183,7 +183,7 @@ const GroupDetailsModal = ({ID, onClose}) => {
             </View>
             <View>
               <Text style={styles.countsStyle}>
-                {data && data.PROJECTS_COUNT}
+                {data && data.PROJECT_COUNT}
               </Text>
               <Text style={styles.countsDetailsTextStyle}>Projects</Text>
             </View>

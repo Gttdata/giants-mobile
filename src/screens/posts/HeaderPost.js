@@ -8,6 +8,7 @@ import {
     View,
   } from 'react-native';
   import React, {useEffect, useState} from 'react';
+  import { withTheme, useTheme } from 'react-native-paper';
   import Ionicons from 'react-native-vector-icons/Ionicons';
   import AntDesign from 'react-native-vector-icons/AntDesign';
   import {useDispatch} from 'react-redux';
@@ -20,9 +21,12 @@ import { cleanToken } from '../../redux/features/userDataSlice';
 import { BORDER_RADIUS, PRIMARY_TEXT_COLOR } from '../../constants/Constants';
 import FullScreenLoader from '../../components/FullScreenLoader';
 import UserUpdate from '../../components/UserUpdate';
+
   // GiantsLogo.png
   
-  const HeaderPost = ({setPrevent, mainPage, getOut}) => {
+  const HeaderPost = ({ setPrevent, mainPage, getOut}) => {
+    // const { colors } = useTheme();
+    // console.log('\n\n\n\npaper colors',colors);
     const [modalVisible, setModalVisible] = useState(false);
     const [currentPassword, setCurrentPassword] = useState('');
     const [currentPageModal, setCurrentPageModal] = useState(1);
@@ -160,6 +164,7 @@ import UserUpdate from '../../components/UserUpdate';
               marginHorizontal: 10,
               fontFamily: 'Poppins-SemiBold',
               color: PRIMARY_TEXT_COLOR,
+              // color: colors.myOwnColor,
               marginTop: 3,
             }}>
             Giants
@@ -411,7 +416,7 @@ import UserUpdate from '../../components/UserUpdate';
     );
   };
   
-  export default HeaderPost;
+  export default withTheme(HeaderPost);
   
   const styles = StyleSheet.create({
     headerStyle: {

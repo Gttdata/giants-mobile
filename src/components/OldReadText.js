@@ -1,7 +1,5 @@
 import {StyleSheet, Text, View} from 'react-native';
 import React from 'react';
-import {useState} from 'react';
-import {useEffect} from 'react';
 import {SECONDARY_TEXT_COLOR} from '../constants/Constants';
 import {MathJaxSvg} from 'react-native-mathjax-html-to-svg';
 import MathJax from 'react-native-mathjax';

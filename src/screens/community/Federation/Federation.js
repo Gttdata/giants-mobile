@@ -126,9 +126,9 @@ const Federation = ({navigation}) => {
             justifyContent: 'flex-end',
             marginBottom: 10,
           }}>
-          {item.FEDERATION_SHORT_NAME != null ||
-            item.FEDERATION_SHORT_NAME != ' ' ||
-            (item.FEDERATION_SHORT_NAME != '' && (
+          {item.SHORT_NAME != null &&
+            item.SHORT_NAME != ' ' &&
+            item.SHORT_NAME != '' && (
               <View
                 style={{
                   borderWidth: 0.7,
@@ -138,11 +138,12 @@ const Federation = ({navigation}) => {
                 }}>
                 <Text style={styles.shortNameStyle}>
                   {/* FED_SH_NM */}
-                  {item.FEDERATION_SHORT_NAME}
+                  {item.SHORT_NAME}
                 </Text>
               </View>
-            ))}
+            )}
         </View>
+
 
         {/* Center Member Count */}
         <View style={{justifyContent: 'space-around', flexDirection: 'row'}}>
@@ -511,9 +512,9 @@ const Federation = ({navigation}) => {
 
 
   return (
-    <View style={{flex: 1, backgroundColor: '#fff'}}>
+    <View style={{flex: 1, backgroundColor: '#fff',}}>
       <Header2
-        title="Federation"
+        title="Federationwwwww"
         onBack={() => {
           navigation.goBack();
         }}

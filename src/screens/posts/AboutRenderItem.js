@@ -24,7 +24,10 @@ import {
     SECONDARY_COLOR,
   } from '../../constants/Constants';
   import moment from 'moment';
-import {ImageView1, ImageView2, ImageView3} from '../../components';
+// import {  ImageView1, ImageView2, ImageView3 } from '../../components';
+import ImageView3 from '../../components/ImageView3';
+import ImageView2 from '../../components/ImageView2';
+import ImageView1 from '../../components/ImageView1';
   
   const AboutRenderItem = ({
     item,

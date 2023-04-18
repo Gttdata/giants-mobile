@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   Pressable,
   ScrollView,
+  Image
 } from 'react-native';
 import React, {useEffect, useRef, useState} from 'react';
 import {
@@ -17,18 +18,18 @@ import {
   storage,
 } from '../constants/Constants';
 import AntDesign from 'react-native-vector-icons/AntDesign';
-import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
+import Entypo from 'react-native-vector-icons/Entypo';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import {useDispatch, useSelector} from 'react-redux';
-import {Image} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { apiCallPost } from '../services/Services';
 import { cleanToken } from '../redux/features/userDataSlice';
 import { toast } from '../global/GlobalFunctions';
 // import CommunitySVG from '../assets/svg/Community.svg';
 import CommunitySVG from '../assets/svg/Community.svg';
-import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming, } from 'react-native-reanimated';
+import Animated, { Easing, Extrapolate, Extrapolation, interpolate, runOnJS, useAnimatedStyle, useSharedValue, withTiming, } from 'react-native-reanimated';
 import { storagemmkv } from '../..';
+import FullScreenLoader from './FullScreenLoader';
 
 
 const AntDesignDATA = [
@@ -70,6 +71,16 @@ const AntDesignDATA = [
   />
   },
   {
+    name: 'Theme',
+    lable: 'Theme', 
+    icon:   <Entypo
+    name="light-up"
+    color={'#000'}
+    size={22}
+    style={{marginRight: 10}}
+  />
+  },
+  {
     name: 'Change Password',
     lable: 'ChangePassword',
     icon:         <Ionicons
@@ -104,6 +115,17 @@ const Drawer = ({navigation, onClose, setModalVisible}) => {
       transform: [{translateX: animX.value}]
     }
   });
+
+  const sty2 = useAnimatedStyle(() => {
+    const opacity = interpolate(animX.value, [-100, 0], [0.0, 0.5], { extrapolateRight: Extrapolation.CLAMP })
+    return {
+      // opacity: interpolate(animX.value, [-400, 0], [0.0, 0.4],  Extrapolate.CLAMP)
+      opacity: opacity,
+      // transform: [{translateX: animX.value}]
+      // transform: [{opacity: opacity}]
+    }
+  });
+
 
   const [loader, setLoader] = useState(false);
   const [user, setUser] = useState(null);
@@ -237,13 +259,13 @@ const Drawer = ({navigation, onClose, setModalVisible}) => {
             flex: 1,
             flexDirection: 'row',
           },
-          sty
+          sty,
         ]}>
         <View
           style={{
             flex: 1,
             alignSelf: 'flex-start',
-            height: deviceHeight,
+            // height: deviceHeight,
             width: deviceWidth * 0.7,
             backgroundColor: '#fff',
           }}>
@@ -253,17 +275,19 @@ const Drawer = ({navigation, onClose, setModalVisible}) => {
               backgroundColor: SECONDARY_COLOR,
               alignItems: 'center',
               paddingVertical: 25,
-              paddingHorizontal: 6
+              paddingHorizontal: 6,
             }}>
             <Image
               source={
                 par[0].PROFILE_IMAGE
                   ? {
-                      uri: `${BASE_URL}static/profileImage/${storagemmkv.getString('userImgUrl')}`,
+                      uri: `${BASE_URL}static/profileImage/${storagemmkv.getString(
+                        'userImgUrl',
+                      )}`,
                     }
                   : require('../assets/user_avatar.jpg')
               }
-              style={{height: 100, width: 100, borderRadius: 50,  marginTop: 5,}}
+              style={{height: 100, width: 100, borderRadius: 50, marginTop: 5}}
               // resizeMode="contain" designation
             />
             <Text
@@ -276,69 +300,87 @@ const Drawer = ({navigation, onClose, setModalVisible}) => {
               Welcome
             </Text>
             <Text
-              style={{fontFamily: 'Poppins-Bold', fontSize: 18, color: '#fff', textAlign: 'center'}}>
+              style={{
+                fontFamily: 'Poppins-Bold',
+                fontSize: 18,
+                color: '#fff',
+                textAlign: 'center',
+              }}>
               {/* {par[0].NAME} */}
-              {storagemmkv.getString('name')} 
+              {storagemmkv.getString('name')}
             </Text>
             <Text
               style={{
                 fontFamily: 'Poppins-SemiBold',
                 fontSize: 12,
-                color: '#fff'
-                , textAlign: 'center'
+                color: '#fff',
+                textAlign: 'center',
               }}>
-                {storagemmkv.getString('designation')} 
-                {/* {user && user?.NAME} */}
+              {storagemmkv.getString('designation')}
+              {/* {user && user?.NAME} */}
               {/* {global.designation} */}
             </Text>
           </View>
 
+          <View style={{justifyContent: 'space-between', flex: 1}}>
+            <ScrollView showsVerticalScrollIndicator={false}>
+              {AntDesignDATA.map((item, index) => (
+                <TouchableOpacity
+                  onPress={() => {
+                    slideOut();
 
-
-<View style={{justifyContent: 'space-between', flex: 1}}>
-              <ScrollView>
-          {AntDesignDATA.map((item, index) => (
-            <TouchableOpacity
-            
-              onPress={() => {
-                slideOut();
-
-                setTimeout(() => {
-                  if(item.lable === 'Logout'){
-                    _logoutCall();
-                  }else if(item.lable === 'ChangePassword'){
-                    setModalVisible(true);
-                  }
-                  // else if(item.lable === 'Notification'){
-                  //   toast('Available Soon...')
-                  // }
-                  else
-                navigation.navigate(item.lable);
-                },210)
-            }}
-              key={`indexx_${index}`}
-              style={{flexDirection: 'row', height: 48, width: '100%', alignItems: 'center', paddingHorizontal: 10, marginTop: 10,backgroundColor: '#fff'}}>
-              {item.icon}
-              <Text style={{marginLeft: item.name === 'Project' ? 20 : 10, fontFamily: 'Poppins-SemiBold', fontSize:12, color: '#000'}}>{item.name}</Text>
-            </TouchableOpacity>
-          ))}
-          </ScrollView>
-
-
-
+                    setTimeout(() => {
+                      if (item.lable === 'Logout') {
+                        _logoutCall();
+                      } else if (item.lable === 'ChangePassword') {
+                        setModalVisible(true);
+                      }
+                      // else if(item.lable === 'Notification'){
+                      //   toast('Available Soon...')
+                      // }
+                      else navigation.navigate(item.lable);
+                    }, 210);
+                  }}
+                  key={`indexx_${index}`}
+                  style={{
+                    flexDirection: 'row',
+                    height: 48,
+                    width: '100%',
+                    alignItems: 'center',
+                    paddingHorizontal: 20,
+                    marginTop: 20,
+                    backgroundColor: '#fff',
+                  }}>
+                  {item.icon}
+                  <Text
+                    style={{
+                      marginLeft: item.name === 'Project' ? 20 : 10,
+                      fontFamily: 'Poppins-SemiBold',
+                      fontSize: 12,
+                      color: '#000',
+                    }}>
+                    {item.name}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
           </View>
-
-
-
         </View>
-        <Pressable
-          onPress={() => {
-            slideOut();
-            // onClose();
-            // setTimeout(() => {onClose()},300);
-          }}
-          style={{width: deviceWidth * 0.3}}
-        />
+        <Animated.View
+          style={[
+            {width: deviceWidth * 0.3, backgroundColor: '#333333'},
+            sty2,
+          ]}>
+          <Pressable
+            onPress={() => {
+              slideOut();
+              // onClose();
+              // setTimeout(() => {onClose()},300);
+            }}
+            style={{width: '100%', height: '100%'}}
+          />
+        </Animated.View>
+
       </Animated.View>
     </Modal>
   );

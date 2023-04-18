@@ -498,8 +498,8 @@ const Groups = ({navigation, route}) => {
                     justifyContent: 'space-between',
                     marginBottom: 10,
                   }}>
-                  {/* <Text style={styles.groupNameStyle}>{item.GROUP_NAME}</Text> */}
-                  <Text style={styles.groupNameStyle}>{item.NAME}</Text>
+                  <Text style={styles.groupNameStyle}>{item.GROUP_NAME}</Text>
+                  {/* <Text style={styles.groupNameStyle}>{item.NAME}</Text> */}
 
                   <View
                     style={{
@@ -671,7 +671,7 @@ const Groups = ({navigation, route}) => {
                     <Text style={styles.countsDetailsTextStyle}>Circulars</Text>
                   </View>
                   <View>
-                    <Text style={styles.countsStyle}>{item.PROJECT_COUNT}</Text>
+                    <Text style={styles.countsStyle}>{item.PROJECTS_COUNT}</Text>
                     <Text style={styles.countsDetailsTextStyle}>Projects</Text>
                   </View>
                 </View>
@@ -732,6 +732,10 @@ const Groups = ({navigation, route}) => {
                         tempAr.push(item.VPE);
                         param['VPE'] = item.VPE;
                       }
+                      if (item.IPP) {
+                        tempAr.push(item.IPP);
+                        param['IPP'] = item.IPP;
+                      }
                       if (item.VPI) {
                         tempAr.push(item.VPI);
                         param['VPI'] = item.VPI;
@@ -740,26 +744,7 @@ const Groups = ({navigation, route}) => {
                         tempAr.push(item.SECRETORY);
                         param['SECRETORY'] = item.SECRETORY;
                       }
-                      if (item.DIRECTOR1) {
-                        tempAr.push(item.DIRECTOR1);
-                        param['DIRECTOR1'] = item.DIRECTOR1;
-                      }
-                      if (item.DIRECTOR2) {
-                        tempAr.push(item.DIRECTOR2);
-                        param['DIRECTOR2'] = item.DIRECTOR2;
-                      }
-                      if (item.DIRECTOR3) {
-                        tempAr.push(item.DIRECTOR3);
-                        param['DIRECTOR3'] = item.DIRECTOR3;
-                      }
-                      if (item.DIRECTOR4) {
-                        tempAr.push(item.DIRECTOR4);
-                        param['DIRECTOR4'] = item.DIRECTOR4;
-                      }
-                      if (item.DIRECTOR5) {
-                        tempAr.push(item.DIRECTOR5);
-                        param['DIRECTOR5'] = item.DIRECTOR5;
-                      }
+
                       param['groupBODID'] = tempAr;
                       param['GROUP_ID'] = item.ID;
                       param['UNIT_ID'] = item.UNIT_ID;
@@ -808,7 +793,7 @@ const Groups = ({navigation, route}) => {
                       style={{marginRight: 5}}
                     />
                     <Text style={styles.btnTextStyle}>
-                      Members : {item.MEMBER_COUNT}{' '}
+                      Members : {item.MEMBER_COUNT == null ? 0 : item.MEMBER_COUNT }{' '}
                     </Text>
                   </TouchableOpacity>
 
@@ -924,11 +909,11 @@ const Groups = ({navigation, route}) => {
           />
         )}
 
-        <PlusBtn
+{loggedInUserDetails.UNIT_ID !=0  ?        <PlusBtn
           onPress={() => {
             navigation.navigate('Community_Create_Groups');
           }}
-        />
+        /> : null}
 
         {edit.visible && <EditGroup item={edit.item} />}
         {createMemberModal.visible && (

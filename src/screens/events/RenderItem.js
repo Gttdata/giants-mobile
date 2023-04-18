@@ -21,12 +21,11 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import moment from 'moment';
 import ReadText from '../../components/ReadText';
-// import ImageView3 from '../posts/ImageView3';
-// import ImageView2 from '../posts/ImageView2';
-// import ImageView1 from '../../components/ImageView1';
-// import ImageView4 from '../posts/ImageView4';
-// import ImageView5 from '../../components/ImageView5';
-import {  ImageView1, ImageView2, ImageView3, ImageView4, ImageView5 } from '../../components';
+import ImageView1 from '../../components/ImageView1';
+import ImageView2 from '../../components/ImageView2';
+import ImageView3 from '../../components/ImageView3';
+import ImageView4 from '../../components/ImageView4';
+import ImageView5 from '../../components/ImageView5';
 
 const RenderItem = ({
   item,

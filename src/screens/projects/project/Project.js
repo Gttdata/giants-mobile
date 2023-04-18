@@ -43,8 +43,10 @@ import PlusBtn from '../../../components/PlusBtn';
 import CreateProject from '../create_project/CreateProject';
 import EditProject from '../edit_project/EditProject';
 import RenderItem from '../RenderItem';
+import { useTheme } from 'react-native-paper';
 
 const Project = ({navigation}) => {
+  const { colors } = useTheme();
   const flatRef = useRef();
   const pageIndexRef = useRef(1);
   const lastPageIndexRef = useRef(4);
@@ -1047,7 +1049,10 @@ const Project = ({navigation}) => {
 
   // console.log('editModaleditModal',editModal);
   return (
-    <View style={{flex: 1, backgroundColor: BACKGROUND_COLOR}}>
+    <View style={{flex: 1, 
+    // backgroundColor: BACKGROUND_COLOR
+    backgroundColor: colors && colors?.myOwnColor ? colors.myOwnColor : BACKGROUND_COLOR
+    }}>
       {/* <Header
         getOut={() => {
           navigation.navigate('Login');
@@ -1067,6 +1072,9 @@ const Project = ({navigation}) => {
                 placeholderTextColor="#828282"
                 onSubmitEditing={() => {
                   let text = searchState.searchInput;
+                  if(text == undefined || text == null){
+                    return;
+                  }
                   if (!text.replace(/\s/g, '').length) {
                     console.log(
                       'string only contains whitespace (ie. spaces, tabs or line breaks)',

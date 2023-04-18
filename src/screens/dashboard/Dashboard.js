@@ -39,11 +39,10 @@ import Animated, {
 } from 'react-native-reanimated';
 
 const YEARDATA = [
-  {VALUE: '2023-2024'},
-  {VALUE: '2022-2023'},
-  {VALUE: '2021-2022'},
-  {VALUE: '2020-2021'},
-  {VALUE: '2019-2020'},
+  {VALUE: '2023'},
+  {VALUE: '2022'},
+  {VALUE: '2021'},
+  {VALUE:'2020'},
 ];
 
 const Spacer = () => <View style={{height: 20}} />;
@@ -223,14 +222,15 @@ const Dashboard = ({navigation}) => {
       FEDERATION_ID: global.memberRole.toLowerCase().includes('federation')
         ? FEDERATION_ID
         : 0,
-      YEAR: year ? year : YEARDATA[1].VALUE,
+      YEAR: year ? parseInt(year) : parseInt(YEARDATA[1].VALUE),
       UNIT_ID: global.memberRole.toLowerCase().includes('unit') ? UNIT_ID : 0,
       GROUP_ID: global.memberRole.toLowerCase().includes('group')
         ? GROUP_ID
         : 0,
     };
     let res = await apiCallPost('api/federation/getAllDataDashboard', body);
-    // console.log('res post overview', res);
+    console.log('getAllDashboardData body',body);
+    console.log('res getAllDashboardData overview', res);
     res.code === 200 ? setAllDashboadData(res.data[0]) : null;
   },[]);
 
@@ -262,14 +262,15 @@ const Dashboard = ({navigation}) => {
       FEDERATION_ID: global.memberRole.toLowerCase().includes('federation')
         ? FEDERATION_ID
         : 0,
-      YEAR: year ? year : YEARDATA[1].VALUE,
+      YEAR: year ? parseInt(year) : parseInt(YEARDATA[1].VALUE),
       UNIT_ID: global.memberRole.toLowerCase().includes('unit') ? UNIT_ID : 0,
       GROUP_ID: global.memberRole.toLowerCase().includes('group')
         ? GROUP_ID
         : 0,
     };
     let res = await apiCallPost('api/postStatisticsDetails/postOverview', body);
-    // console.log('res post overview', res);
+    console.log('\n\n\n\n\n fffffff ffffff body of post overview',body);
+    console.log('res post overview', res);
     res.code === 200 ? setPostOverview(res.data[0]) : null;
   },[]);
 
@@ -290,7 +291,7 @@ const Dashboard = ({navigation}) => {
       FEDERATION_ID: global.memberRole.toLowerCase().includes('federation')
         ? FEDERATION_ID
         : 0,
-      YEAR: year ? year : YEARDATA[1].VALUE,
+      YEAR: year ? parseInt(year) : parseInt(YEARDATA[1].VALUE),
       UNIT_ID: global.memberRole.toLowerCase().includes('unit') ? UNIT_ID : 0,
       GROUP_ID: global.memberRole.toLowerCase().includes('group')
         ? GROUP_ID
@@ -321,7 +322,7 @@ const Dashboard = ({navigation}) => {
       FEDERATION_ID: global.memberRole.toLowerCase().includes('federation')
         ? FEDERATION_ID
         : 0,
-      YEAR: year ? year : YEARDATA[1].VALUE,
+      YEAR: year ? parseInt(year) : parseInt(YEARDATA[1].VALUE),
       UNIT_ID: global.memberRole.toLowerCase().includes('unit') ? UNIT_ID : 0,
       GROUP_ID: global.memberRole.toLowerCase().includes('group')
         ? GROUP_ID
@@ -355,7 +356,7 @@ const Dashboard = ({navigation}) => {
       FEDERATION_ID: global.memberRole.toLowerCase().includes('federation')
         ? FEDERATION_ID
         : 0,
-      YEAR: year ? year : YEARDATA[1].VALUE,
+      YEAR: year ? parseInt(year) : parseInt(YEARDATA[1].VALUE),
       UNIT_ID: global.memberRole.toLowerCase().includes('unit') ? UNIT_ID : 0,
       GROUP_ID: global.memberRole.toLowerCase().includes('group')
         ? GROUP_ID
@@ -386,7 +387,7 @@ const Dashboard = ({navigation}) => {
       FEDERATION_ID: global.memberRole.toLowerCase().includes('federation')
         ? FEDERATION_ID
         : 0,
-      YEAR: year ? year : YEARDATA[1].VALUE,
+      YEAR: year ? parseInt(year) : parseInt(YEARDATA[1].VALUE),
       UNIT_ID: global.memberRole.toLowerCase().includes('unit') ? UNIT_ID : 0,
       GROUP_ID: global.memberRole.toLowerCase().includes('group')
         ? GROUP_ID
@@ -417,7 +418,7 @@ const Dashboard = ({navigation}) => {
       FEDERATION_ID: global.memberRole.toLowerCase().includes('federation')
         ? FEDERATION_ID
         : 0,
-      YEAR: year ? year : YEARDATA[1].VALUE,
+      YEAR: year ? parseInt(year) : parseInt(YEARDATA[1].VALUE),
       UNIT_ID: global.memberRole.toLowerCase().includes('unit') ? UNIT_ID : 0,
       GROUP_ID: global.memberRole.toLowerCase().includes('group')
         ? GROUP_ID
@@ -474,14 +475,15 @@ const Dashboard = ({navigation}) => {
           maxHeight={300}
           labelField="VALUE"
           valueField="VALUE"
-          placeholder={selectedYear == '' ? '2022-2023' : selectedYear}
+          placeholder={selectedYear == '' ? '2023' : selectedYear}
           searchPlaceholder="Search..."
           value={selectedYear}
           onChange={item => {
             // setValue(item.value);
-            // console.log('hello', item.VALUE);
+            console.log('hello', item.VALUE);
             // setEventData({...eventData, selectedEventsValue: item.ID});
             setSelectedYear(item.VALUE);
+            getAllDashboardData(item.VALUE);
             getPostOverview(item.VALUE);
             getMeetingOverview(item.VALUE);
             getEventsOverview(item.VALUE);
@@ -905,32 +907,32 @@ const Dashboard = ({navigation}) => {
                     <View style={{flexDirection: 'row'}}>
                       <View style={styles.microView}>
                         <Text style={styles.cardBottomCount}>
-                          {topEvents[0].EVENT_COUNT == null
+                          {topEvents[0]?.EVENT_COUNT == null
                             ? 0
-                            : topEvents[0].EVENT_COUNT}
+                            : topEvents[0]?.EVENT_COUNT}
                         </Text>
                         <Text style={styles.cardBottomText}>
-                          {topEvents[0].PROJECT_NAME}
+                          {topEvents[0]?.PROJECT_NAME}
                         </Text>
                       </View>
                       <View style={styles.microView}>
                         <Text style={styles.cardBottomCount}>
-                          {topEvents[1].EVENT_COUNT == null
+                          {topEvents[1]?.EVENT_COUNT == null
                             ? 0
-                            : topEvents[1].EVENT_COUNT}
+                            : topEvents[1]?.EVENT_COUNT}
                         </Text>
                         <Text style={styles.cardBottomText}>
-                          {topEvents[1].PROJECT_NAME}
+                          {topEvents[1]?.PROJECT_NAME}
                         </Text>
                       </View>
                       <View style={styles.microView}>
                         <Text style={styles.cardBottomCount}>
-                          {topEvents[2].EVENT_COUNT == null
+                          {topEvents[2]?.EVENT_COUNT == null
                             ? 0
-                            : topEvents[2].EVENT_COUNT}
+                            : topEvents[2]?.EVENT_COUNT}
                         </Text>
                         <Text style={styles.cardBottomText}>
-                          {topEvents[2].PROJECT_NAME}
+                          {topEvents[2]?.PROJECT_NAME}
                         </Text>
                       </View>
                     </View>

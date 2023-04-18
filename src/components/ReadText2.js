@@ -1,4 +1,4 @@
-import {StyleSheet, Text, View} from 'react-native';
+import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import React from 'react';
 import {useState} from 'react';
 import {useEffect} from 'react';
@@ -8,7 +8,12 @@ import {MathJaxSvg} from 'react-native-mathjax-html-to-svg';
 const ReadText2 = ({text}) => {
   const [readtext, setReadtext] = useState(true);
 
-  let res = text.replace(/\\/g, "");
+
+  let res = '';
+  if(text != undefined && text != null){
+    res = text.replace(/\\/g, "");
+  }
+  
   let res2 = res.replace(/font-size:14px/g,"");
   console.log('back slash',res);
   console.log('back slash res2',res2);
@@ -41,14 +46,16 @@ const ReadText2 = ({text}) => {
       </MathJax>
       )} */}
 
-{ readtext &&  res && <MathJaxSvg 
-  fontSize={16}
-  color="#000000"
-  fontCache={true}
->
-  {/* {`<div>  ${res.substring(0,200)} </div>`} */}
-  {`<div>  ${res2} </div>`}
-</MathJaxSvg>}
+      {readtext && res && (
+        <TouchableOpacity
+          onPress={readMore}
+          style={{height: 40, overflow: 'hidden'}}>
+          <MathJaxSvg fontSize={16} color="#000000" fontCache={true}>
+            {/* {`<div>  ${res.substring(0,200)} </div>`} */}
+            {`<div>  ${res2} </div>`}
+          </MathJaxSvg>
+        </TouchableOpacity>
+      )}
 
       {/* {readtext == false && text && (
         <MathJax
@@ -68,15 +75,13 @@ const ReadText2 = ({text}) => {
       </MathJax>
       )} */}
 
-{ readtext == false && res  && <MathJaxSvg 
-  fontSize={16}
-  color="#000000"
-  fontCache={true}
->
-  {`<div>  ${res2} </div>`}
-</MathJaxSvg>}
-
-
+      {readtext == false && res && (
+        <TouchableOpacity onPress={readLess}>
+          <MathJaxSvg fontSize={16} color="#000000" fontCache={true}>
+            {`<div>  ${res2} </div>`}
+          </MathJaxSvg>
+        </TouchableOpacity>
+      )}
 
       {readtext && text != null ? (
         text.length >= 200 && (

@@ -233,7 +233,7 @@ const Units = ({navigation, route}) => {
             justifyContent: 'space-between',
             marginBottom: 10,
           }}>
-          <Text style={styles.groupNameStyle}>{item.NAME}</Text>
+          <Text style={styles.groupNameStyle}>{item.UNIT_NAME}</Text>
 
         {/* {  ((loggedInUserDetails.FEDERATION_ID > 0 && loggedInUserDetails.FEDERATION_ID == item.FEDERATION_ID)  || loggedInUserDetails.UNIT_ID == item.UNIT_ID) &&  
           <Feather

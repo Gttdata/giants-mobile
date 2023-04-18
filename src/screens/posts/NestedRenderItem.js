@@ -24,7 +24,10 @@ import {
   SECONDARY_COLOR,
 } from '../../constants/Constants';
 import moment from 'moment';
-import {  ImageView1, ImageView2, ImageView3 } from '../../components';
+// import {  ImageView1, ImageView2, ImageView3 } from '../../components';
+import ImageView3 from '../../components/ImageView3';
+import ImageView2 from '../../components/ImageView2';
+import ImageView1 from '../../components/ImageView1';
 
 const NestedRenderItem = ({
   item,
@@ -75,28 +78,21 @@ const NestedRenderItem = ({
     ]).start();
   };
 
-  const deleteAnimation = (item, ID) => {
-    // _deletePostHandler(item, item.ID)
-    Animated.timing(scaleValue, {
-      toValue: 0,
-      duration: 400,
-      useNativeDriver: true,
-    }).start(() => {
-      _deletePostHandler(item, ID);
-    });
-  };
+  // const deleteAnimation = (item, ID) => {
+  //   // _deletePostHandler(item, item.ID)
+  //   Animated.timing(scaleValue, {
+  //     toValue: 0,
+  //     duration: 400,
+  //     useNativeDriver: true,
+  //   }).start(() => {
+  //     _deletePostHandler(item, ID);
+  //   });
+  // };
 
   return (
-    <Animated.View
-    style={[
-      {width: '100%', paddingHorizontal: 10},
-      {
-        transform: [
-          // {scaleX: scaleValue},
-          {scaleY: scaleValue},
-        ],
-      },
-    ]}>
+    <View
+    style={
+      {width: '100%', paddingHorizontal: 10}}>
       <View
         style={{
           marginTop: 10,
@@ -161,8 +157,8 @@ const NestedRenderItem = ({
                   }}>
                   <AntDesign
                     onPress={() => {
-                      deleteAnimation(item, item.ID);
-                      // _deletePostHandler(item, item.ID);
+                      // deleteAnimation(item, item.ID);
+                      _deletePostHandler(item, item.ID);
                     }}
                     name="delete"
                     size={28}
@@ -443,7 +439,7 @@ const NestedRenderItem = ({
           </TouchableOpacity>
         </View>
       </View>
-    </Animated.View>
+    </View>
   );
 };
 

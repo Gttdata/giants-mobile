@@ -59,11 +59,13 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import ImageView from 'react-native-image-viewing';
+import { useTheme } from 'react-native-paper';
 
 // const PAGE_SIZE = 5;
 
 const Circulars = ({navigation}) => {
   const scaleX = useSharedValue(1);
+  const { colors } = useTheme();
   const flatRef = useRef();
   const pageIndexRef = useRef(1);
   const lastPageIndexRef = useRef(4);
@@ -1217,7 +1219,10 @@ const Circulars = ({navigation}) => {
   );
 
   return (
-    <View style={{flex: 1, backgroundColor: BACKGROUND_COLOR}}>
+    <View style={{flex: 1, 
+    // backgroundColor: BACKGROUND_COLOR
+    backgroundColor: colors && colors?.myOwnColor ? colors.myOwnColor : BACKGROUND_COLOR
+    }}>
       <Header
         getOut={() => {
           // navigation.navigate('Login');
@@ -1472,6 +1477,9 @@ const Circulars = ({navigation}) => {
               ? {S3: true, ID: circularViewModal.data.SIGNING_AUTHORITY3}
               : {S3: false, ID: ''}
           }
+          SIGNING_AUTHORITY1={circularViewModal.data.SIGNING_AUTHORITY1}
+          SIGNING_AUTHORITY2={circularViewModal.data.SIGNING_AUTHORITY2}
+          SIGNING_AUTHORITY3={circularViewModal.data.SIGNING_AUTHORITY3}
         />
       )}
 

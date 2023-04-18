@@ -2,14 +2,15 @@
  * @format
  */
 
-import {AppRegistry} from 'react-native';
+import {AppRegistry, useColorScheme } from 'react-native';
 import App from './App';
 import {name as appName} from './app.json';
+import { DefaultTheme, Provider as PaperProvider } from 'react-native-paper';
 import messaging from '@react-native-firebase/messaging';
 // import notifee, { EventType } from '@notifee/react-native';
 // import { store } from './app/store'
 
-import {Provider} from 'react-redux';
+import {Provider, useSelector} from 'react-redux';
 import {store} from './src/redux/store';
 import {
   imageNotification,
@@ -23,6 +24,54 @@ import NavigationService from './src/utils/NavigationService';
 import { MMKV } from 'react-native-mmkv'
 
 export const storagemmkv = new MMKV();
+
+const themeBlue = {
+  ...DefaultTheme,
+  // Specify custom property
+  myOwnProperty: true,
+  // Specify custom property in nested object
+  colors: {
+    myOwnColor: '#1a1aff',
+  }
+};
+
+const themeDark = {
+  ...DefaultTheme,
+  // Specify custom property
+  myOwnProperty: true,
+  // Specify custom property in nested object
+  colors: {
+    myOwnColor: '#2bf060',
+  }
+};
+
+const themeGray = {
+  ...DefaultTheme,
+  // Specify custom property
+  myOwnProperty: true,
+  // Specify custom property in nested object
+  colors: {
+    myOwnColor: '#5c5c8a',
+  }
+};
+const themePurple = {
+  ...DefaultTheme,
+  // Specify custom property
+  myOwnProperty: true,
+  // Specify custom property in nested object
+  colors: {
+    myOwnColor: '#9933ff',
+  }
+};
+const themeGreen = {
+  ...DefaultTheme,
+  // Specify custom property
+  myOwnProperty: true,
+  // Specify custom property in nested object
+  colors: {
+    myOwnColor: '#00ff00',
+  }
+};
 
 notifee.onBackgroundEvent(async ({type, detail}) => {
   console.log('back list', detail);
@@ -105,12 +154,19 @@ messaging().setBackgroundMessageHandler(async remoteMessage => {
 });
 
 const reduxProvider = () => {
+  // const state =   useSelector(state => state.themer);
+  // console.log('index themer state',state);
+  const scheme = useColorScheme();
   return (
-    <Provider store={store}>
-      <App />
-    </Provider>
+    <PaperProvider theme={ scheme == 'dark' ?  themeDark : themeBlue}>
+      <Provider store={store}>
+        <App />
+      </Provider>
+    </PaperProvider>
   );
 };
 // AppRegistry.registerComponent(appName, () => App);
+
+
 
 AppRegistry.registerComponent(appName, () => reduxProvider);

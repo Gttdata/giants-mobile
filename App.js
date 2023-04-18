@@ -1,5 +1,6 @@
-import {LogBox, StyleSheet, } from 'react-native';
+import {LogBox, StyleSheet, useColorScheme, } from 'react-native';
 import React, {useEffect, useState} from 'react';
+import { DefaultTheme, Provider as PaperProvider } from 'react-native-paper';
 import {Login} from './src/screens/login';
 import {useDispatch, useSelector} from 'react-redux';
 import MainTabs from './src/navigation_stacks/MainTabs';
@@ -40,13 +41,90 @@ import { Platform } from 'react-native';
 import { PermissionsAndroid } from 'react-native';
 import NavigationService from './src/utils/NavigationService';
 import UploadMinutes from './src/screens/meetings/UploadMinutes';
+import Theme from './src/screens/theme/Theme';
+import { setBackgroundColor } from './src/redux/features/theme/theme';
+import { storagemmkv } from '.';
 // setToken
 const Stack = createNativeStackNavigator();
+
+const config = {
+  animation: 'spring',
+  config: {
+    stiffness: 1000,
+    damping: 500,
+    mass: 3,
+    overshootClamping: true,
+    restDisplacementThreshold: 0.01,
+    restSpeedThreshold: 0.01,
+  },
+};
+
+const themeBlue = {
+  ...DefaultTheme,
+  // Specify custom property
+  myOwnProperty: true,
+  // Specify custom property in nested object
+  colors: {
+    myOwnColor: '#1a1aff',
+  }
+};
+
+const themeDefault = {
+  ...DefaultTheme,
+  // Specify custom property
+  myOwnProperty: true,
+  // Specify custom property in nested object
+  colors: {
+    myOwnColor: '#fff0f5',
+  }
+};
+
+const themeDark = {
+  ...DefaultTheme,
+  // Specify custom property
+  myOwnProperty: true,
+  // Specify custom property in nested object
+  colors: {
+    myOwnColor: '#2bf060',
+  }
+};
+
+const themeGray = {
+  ...DefaultTheme,
+  // Specify custom property
+  myOwnProperty: true,
+  // Specify custom property in nested object
+  colors: {
+    myOwnColor: '#5c5c8a',
+  }
+};
+const themePurple = {
+  ...DefaultTheme,
+  // Specify custom property
+  myOwnProperty: true,
+  // Specify custom property in nested object
+  colors: {
+    myOwnColor: 'rgb(153, 99, 0,0.2)',
+  }
+};
+// const themeGreen = {
+//   ...DefaultTheme,
+//   // Specify custom property
+//   myOwnProperty: true,
+//   // Specify custom property in nested object
+//   colors: {
+//     myOwnColor: '#00ff00',
+//   }
+// };
 
 const App = () => {
   const state = useSelector(state => state.login.currentStatus);
 
   const state1 = useSelector(state => state.user.token);
+  const scheme = useColorScheme();
+
+  const stateTh =   useSelector(state => state.themer);
+  console.log('themer state stateTh',stateTh);
 
   
 
@@ -56,9 +134,29 @@ const App = () => {
   // const [loader, setLoader] = useState(true);
   const [splachLoader, setSplashLoader] = useState(true);
 
+  const themeGreen = {
+    ...DefaultTheme,
+    // Specify custom property
+    myOwnProperty: true,
+    // Specify custom property in nested object
+    colors: {
+      myOwnColor: (stateTh && stateTh.backgroundColor ? stateTh.backgroundColor : '#fff0f5' ),
+    }
+  };
+
   LogBox.ignoreAllLogs();
 
   useEffect(() => {
+
+    try {
+      let themeColor = storagemmkv.getString('themeColor');
+      if(themeColor != undefined && themeColor != null && themeColor != 'white'){
+        dispatch(setBackgroundColor(themeColor));
+      }
+    } catch (error) {
+      console.error('app.js themeColor error', error);
+    }
+
 
   //   const listener = EventRegister.addEventListener('myCustomEvent', (data) => {
   //     console.log('lister',data);
@@ -294,6 +392,8 @@ const App = () => {
   }
 
   return (
+    // <PaperProvider theme={ stateTh.backgroundColor == 'gray' ? themeGray: stateTh.backgroundColor == 'green' ? themeGreen : stateTh.backgroundColor == 'purple' ? themePurple : stateTh.backgroundColor == 'blue' ? themeBlue : themeDefault}>
+    <PaperProvider theme={ stateTh.backgroundColor.includes('#') ? themeGreen : themeDefault}>
     <NavigationContainer ref={(ref) => NavigationService.setTopLevelNavigator(ref)}>
     <Stack.Navigator screenOptions={{headerShown: false,}}>
       {state1 == null ? (
@@ -331,7 +431,19 @@ const App = () => {
         {/* <Stack.Screen name="CreateCircular_Stack" component={CreateCircular} /> */}
         <Stack.Screen name="EditCircular_Stack" component={EditCircular} />
 
-        <Stack.Screen name="Community_Federation" component={Federation} />
+        <Stack.Screen name="Community_Federation" component={Federation} 
+        options={{          
+          // transitionSpec: {
+          //   open: config,
+          //   close: config,
+          // },
+          //headerShown: false,
+          // presentation: 'modal',
+          // animationTypeForReplace: 'push',
+          // animation:'slide_from_right' ,
+          // presentation: 'transparentModal'
+          // animationDuration:1000
+          }} />
       <Stack.Screen name="Community_Units" component={Units} />
       <Stack.Screen name="Community_Edit_Units" component={EditUnit} />
 
@@ -345,12 +457,14 @@ const App = () => {
       <Stack.Screen name="CommunityEditMember" component={EditMember} /> 
       <Stack.Screen name="UserManuals" component={UserManuals} /> 
       <Stack.Screen name="Notifications" component={Notifications} /> 
+      <Stack.Screen name="Theme" component={Theme} /> 
       {/* <Stack.Screen name="CommunityCreateMember" component={CreateMember}  /> */}
 
         </>
       )}
     </Stack.Navigator>
     </NavigationContainer>
+    </PaperProvider>
   );
 
 
