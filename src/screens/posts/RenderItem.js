@@ -43,6 +43,7 @@ const RenderItem = ({
   setGroupDetailsModal,
   setAboutModal,
   _deletePostHandler,
+  deleteAnimation,
   setEditModal,
   GET_USER_REF,
   getPosts,
@@ -61,6 +62,9 @@ const RenderItem = ({
   const animValue = useRef(new Animated.Value(1)).current;
   const rotateValue = useRef(new Animated.Value(0)).current;
   const scaleValue = useRef(new Animated.Value(1)).current;
+  const trValue = useRef(new Animated.Value(0)).current;
+  const trValue1 = useRef(new Animated.Value(0)).current;
+  const trValue2 = useRef(new Animated.Value(0)).current;
 
   const [t3Dot, setT3Dot] = useState(false);
   const [deleteLoader, setDeleteLoader] = useState(false);
@@ -104,28 +108,33 @@ const RenderItem = ({
     // })
   };
 
-  // const deleteAnimation = async (item, ID) => {
-  //   // _deletePostHandler(item, item.ID)
-  //   Animated.timing(scaleValue, {
-  //     toValue: 0,
-  //     duration: 300,
-  //     useNativeDriver: true,
-  //   }).start(async () => {
-  //     console.log('execu started');
-  //     await _deletePostHandler(item, ID);
-  //   });
-  // };
-
   return (
-    <View
+    <Animated.View
       style={[
-        {width: '100%', paddingHorizontal: 10},
-        // {
-        //   transform: [
-        //     {scaleX: scaleValue},
-        //     // {scaleY: scaleValue},
-        //   ],
-        // },
+        {
+          width: '100%',
+          paddingHorizontal: 10,
+          opacity: trValue2.interpolate({
+            inputRange: [0, 1],
+            outputRange: [1, 0.2],
+          }),
+        },
+        {
+          transform: [
+            {
+              scale: trValue.interpolate({
+                inputRange: [0, 1],
+                outputRange: [1, 0.7],
+              }),
+            },
+            {
+              translateX: trValue1.interpolate({
+                inputRange: [0, 0.6, 0.8, 0.9, 1],
+                outputRange: [0, 440, 540, 620, 690],
+              }),
+            },
+          ],
+        },
       ]}>
       <View
         style={{
@@ -166,7 +175,17 @@ const RenderItem = ({
                 {item.CREATER_MEMBER_NAME}
               </Text>
 
-              {GET_USER_REF?.current.ID == item.MEMBER_ID && (
+              {/* {GET_USER_REF?.current.ID == item.MEMBER_ID && t3Dot ? ( */}
+              {global.userID== item.MEMBER_ID && t3Dot ? (
+                <Entypo
+                  onPress={() => {
+                    setT3Dot(!t3Dot);
+                  }}
+                  name="dots-three-horizontal"
+                  color={'#000'}
+                  size={20}
+                />
+              ) : (
                 <Entypo
                   onPress={() => {
                     setT3Dot(!t3Dot);
@@ -186,8 +205,8 @@ const RenderItem = ({
                       onPress={async () => {
                         try {
                           setDeleteLoader(true);
-                          // await deleteAnimation(item, item.ID);
-                          await _deletePostHandler(item, item.ID);
+                          await deleteAnimation(item, item.ID, trValue, trValue1, trValue2);
+                          // await _deletePostHandler(item, item.ID);
                         } catch (e) {
                           console.error('dele err', e);
                         } finally {
@@ -294,16 +313,30 @@ const RenderItem = ({
             />
           ) : item?.images?.length == 2 ? (
             <ImageView2
-              IMAGE_URL1={item.IMAGE_URL1 == '' || item.IMAGE_URL1 == ' ' ? item.IMAGE_URL3 : item.IMAGE_URL1 }
+              IMAGE_URL1={
+                item.IMAGE_URL1 == '' || item.IMAGE_URL1 == ' '
+                  ? item.IMAGE_URL3
+                  : item.IMAGE_URL1
+              }
               IMAGE_URL2={item.IMAGE_URL2}
             />
           ) : item?.images?.length == 1 ? (
-            <ImageView1 IMAGE_URL1={ item.IMAGE_URL1 != '' && item.IMAGE_URL1 != ' ' ?  item.IMAGE_URL1 : item.IMAGE_URL2 != '' && item.IMAGE_URL2 != ' ' ? item.IMAGE_URL2 : item.IMAGE_URL3 != '' && item.IMAGE_URL3 != ' ' ? item.IMAGE_URL3 : '' } />
+            <ImageView1
+              IMAGE_URL1={
+                item.IMAGE_URL1 != '' && item.IMAGE_URL1 != ' '
+                  ? item.IMAGE_URL1
+                  : item.IMAGE_URL2 != '' && item.IMAGE_URL2 != ' '
+                  ? item.IMAGE_URL2
+                  : item.IMAGE_URL3 != '' && item.IMAGE_URL3 != ' '
+                  ? item.IMAGE_URL3
+                  : ''
+              }
+            />
           ) : null}
         </TouchableOpacity>
         {/* </View> */}
 
-        {/* Hash Tags */}
+        {/* Hash Tags   */}
         <View
           style={{
             flexDirection: 'row',
@@ -338,11 +371,26 @@ const RenderItem = ({
           View Details
         </Text>
 
+
+      { item.POST_STATUS == 'D' &&    <Text
+          onPress={() => {
+            setShowDetails({visible: true, data: item});
+          }}
+          style={{
+            fontFamily: 'Poppins-Regular',
+            fontSize: 12,
+            color: 'green',
+            textAlign: 'right',
+            marginVertical: 2,
+          }}>
+          In Draft Mode
+        </Text>}
+
         {/* Response Icons */}
         <View
-          style={[styles.responseBtnContainerSty,
-          // {backgroundColor: backgroundColor, borderRadius: 10, }
-          
+          style={[
+            styles.responseBtnContainerSty,
+            // {backgroundColor: backgroundColor, borderRadius: 10, }
           ]}>
           {likeLoader ? (
             <View style={{flex: 1, flexDirection: 'row'}}>
@@ -426,15 +474,11 @@ const RenderItem = ({
               return;
             }}
             style={styles.shareTouchableSty}>
-            <Ionicons
-              name="share-social-outline"
-              size={17}
-              color="#a9a9a9"
-            />
+            <Ionicons name="share-social-outline" size={17} color="#a9a9a9" />
           </TouchableOpacity>
         </View>
       </View>
-    </View>
+    </Animated.View>
   );
 };
 

@@ -51,7 +51,7 @@ import DocumentPicker from 'react-native-document-picker';
 // import HTMLView from "react-native-htmlview";
 
 const EditCircular = ({navigation, route}) => {
-  console.log('reoutee', route.params);
+  // console.log('reoutee', route.params);
 
   const leftIDRef = useRef(null);
   const maxTry = useRef(0);
@@ -109,7 +109,6 @@ const EditCircular = ({navigation, route}) => {
 
   const [image, setImage] = useState(null);
   const [defaultImage, setDefaultImage] = useState(' ');
-  console.log('\n\n\n\n\nimage', image);
 
   useEffect(() => {
     leftIDRef.current = route.params.item.LETTER_HEAD_ID;
@@ -176,8 +175,6 @@ const EditCircular = ({navigation, route}) => {
       filter: ' AND ID=' + global.userID,
     });
 
-    console.log('user get', res);
-    console.log('user signature', res.data[0].SIGNATURE);
     if (res.code === 200) {
       setUser(res.data[0]);
     }
@@ -195,7 +192,6 @@ const EditCircular = ({navigation, route}) => {
         sortKey: 'NAME',
         sortValue: 'asc',
       });
-      console.log('sign drop data', res.count);
       if (res.code === 200) {
         setSignDropData(res.data);
       }
@@ -209,7 +205,6 @@ const EditCircular = ({navigation, route}) => {
   const _getCircularType = async () => {
     setCircularListLoader(true);
     try {
-      console.log('\n\n\n\n\nFUNC gets called');
       let body = {
         filter: ' AND STATUS=1',
         sortKey: 'NAME',
@@ -217,7 +212,6 @@ const EditCircular = ({navigation, route}) => {
       };
 
       let res = await apiCallPost('api/circularType/get', body);
-      console.log('get circular type', res);
       if (res.code === 200) {
         setFormData({
           dateVisible: false,
@@ -231,14 +225,13 @@ const EditCircular = ({navigation, route}) => {
         });
       }
     } catch (error) {
-      console.log(('get circular error', error));
+      console.error(('get circular error', error));
     } finally {
       setCircularListLoader(false);
     }
   };
 
   const publishHandler = async () => {
-    console.log('publishHandler method called');
     if (formData.selectedCircularValue == '') {
       toast('Please Select Circular Type');
       return;
@@ -250,8 +243,6 @@ const EditCircular = ({navigation, route}) => {
       return;
     }
 
-    let a = moment(formData.date).format('YYYY-MM-DD');
-    console.log('daatate', a);
     let uploadStatus = '';
     if (global.userID == selectedDropdownValue.signAuth1) {
       uploadStatus = 'S1';
@@ -406,11 +397,8 @@ const EditCircular = ({navigation, route}) => {
         body['SUBMITTED_TO_SIGNING_AUTHORITY3'] = 0;
       }
 
-      console.log('\n\n\n\n Publish form data', body);
-      // return;
 
       let res = await apiCallPut('api/circular/update', body);
-      console.log('approveBySigningAuthority3 circular res', res);
       if (res.code === 200) {
         toast('Circular Published Successfully');
         navigation.goBack();
@@ -424,7 +412,6 @@ const EditCircular = ({navigation, route}) => {
   };
 
   const submitToSigningAuthority2 = async () => {
-    console.log('submitToSigningAuthority2 called');
 
     if (formData.selectedCircularValue == '') {
       toast('Please Select Circular Type');
@@ -448,8 +435,6 @@ const EditCircular = ({navigation, route}) => {
     //   return;
     // }
 
-    let a = moment(formData.date).format('YYYY-MM-DD');
-    console.log('daatate', a);
     let uploadStatus = '';
     if (global.userID == selectedDropdownValue.signAuth1) {
       uploadStatus = 'S1';
@@ -543,13 +528,8 @@ const EditCircular = ({navigation, route}) => {
         UPLOAD_STATUS: uploadStatus,
       };
 
-      console.log('submitToSigningAuthority2 form data', body);
-      console.log('submitToSigningAuthority2 form data', body);
-      console.log('submitToSigningAuthority2 form data', body);
-      return;
 
       let res = await apiCallPut('api/circular/update', body);
-      console.log('submitToSigningAuthority2 circular res', res);
       if (res.code === 200) {
         // _getCirculars();
         toast(' Submitted To SigningAuthority 2 Successfully');
@@ -567,7 +547,6 @@ const EditCircular = ({navigation, route}) => {
   };
 
   const saveAsDraftHandler = async () => {
-    console.log('_updateCircularHandler');
     if (formData.selectedCircularValue == '') {
       toast('Please Select Circular Type');
       return;
@@ -589,9 +568,6 @@ const EditCircular = ({navigation, route}) => {
     //   return;
     // }
 
-    console.log('dkdfjdkfjdkfkdj');
-    let a = moment(formData.date).format('YYYY-MM-DD');
-    console.log('daatate', a);
     let uploadStatus = '';
     if (global.userID == selectedDropdownValue.signAuth1) {
       uploadStatus = 'S1';
@@ -688,11 +664,7 @@ const EditCircular = ({navigation, route}) => {
         UPLOAD_STATUS: uploadStatus,
       };
 
-      console.log('\n\n\n\nedit form data', body);
-      // return;
-
       let res = await apiCallPut('api/circular/update', body);
-      console.log('create circular res', res);
       if (res.code === 200) {
         toast(res.message);
         navigation.goBack();
@@ -706,7 +678,6 @@ const EditCircular = ({navigation, route}) => {
   };
 
   const approveBySigningAuthority3 = async () => {
-    console.log('approveBySigningAuthority3 method called');
     if (formData.selectedCircularValue == '') {
       toast('Please Select Circular Type');
       return;
@@ -718,8 +689,6 @@ const EditCircular = ({navigation, route}) => {
       return;
     }
 
-    let a = moment(formData.date).format('YYYY-MM-DD');
-    console.log('daatate', a);
     let uploadStatus = '';
     if (global.userID == selectedDropdownValue.signAuth1) {
       uploadStatus = 'S1';
@@ -807,11 +776,9 @@ const EditCircular = ({navigation, route}) => {
         UPLOAD_STATUS: uploadStatus,
       };
 
-      console.log('\n\n\n\n approveBySigningAuthority3 form data', body);
-      // return;
+      // console.log('Approve by signing authority 3',body);
 
       let res = await apiCallPut('api/circular/update', body);
-      console.log('approveBySigningAuthority3 circular res', res);
       if (res.code === 200) {
         toast('Circular Approved By Signing Authority 3 Successfully');
         navigation.goBack();
@@ -825,7 +792,6 @@ const EditCircular = ({navigation, route}) => {
   };
 
   const rejectBySigningAuthority3 = async () => {
-    console.log('rejectBySigningAuthority3 method called');
     if (formData.selectedCircularValue == '') {
       toast('Please Select Circular Type');
       return;
@@ -837,8 +803,6 @@ const EditCircular = ({navigation, route}) => {
       return;
     }
 
-    let a = moment(formData.date).format('YYYY-MM-DD');
-    console.log('daatate', a);
     let uploadStatus = '';
     if (global.userID == selectedDropdownValue.signAuth1) {
       uploadStatus = 'S1';
@@ -912,9 +876,6 @@ const EditCircular = ({navigation, route}) => {
         SIGN_AUTHORITY_SIGN2: route.params.item.SIGN_AUTHORITY_SIGN2, //
         SIGN_AUTHORITY_SIGN3: route.params.item.SIGN_AUTHORITY_SIGN3, //
         STATUS: 'D',
-
-        // PDF1: '',
-
         SUBJECT: formData.subject,
         SUBMITTED_TO_SIGNING_AUTHORITY2: false,
         SUBMITTED_TO_SIGNING_AUTHORITY3: false,
@@ -924,11 +885,7 @@ const EditCircular = ({navigation, route}) => {
         UPLOAD_STATUS: uploadStatus,
       };
 
-      console.log('\n\n\n\n rejectBySigningAuthority3 form data', body);
-      // return;
-
       let res = await apiCallPut('api/circular/update', body);
-      console.log('rejectBySigningAuthority3 circular res', res);
       if (res.code === 200) {
         toast('Circular Rejected By Signing Authority 3 Successfully');
         navigation.goBack();
@@ -942,8 +899,7 @@ const EditCircular = ({navigation, route}) => {
     }
   };
 
-  const approveBySigningAuthority2 = async () => {
-    console.log('approveBySigningAuthority2 method called');
+  const submitToSigningAuthority3 = async () => {
 
     if (formData.selectedCircularValue == '') {
       toast('Please Select Circular Type');
@@ -956,8 +912,6 @@ const EditCircular = ({navigation, route}) => {
       return;
     }
 
-    let a = moment(formData.date).format('YYYY-MM-DD');
-    console.log('daatate', a);
     let uploadStatus = '';
     if (global.userID == selectedDropdownValue.signAuth1) {
       uploadStatus = 'S1';
@@ -1032,16 +986,11 @@ const EditCircular = ({navigation, route}) => {
         SIGN_AUTHORITY_SIGN2: route.params.item.SIGN_AUTHORITY_SIGN2, //
         SIGN_AUTHORITY_SIGN3: route.params.item.SIGN_AUTHORITY_SIGN3, //
         STATUS: 'D',
-
-        // PDF1: '',
-
         SUBJECT: formData.subject,
-
         SUBMITTED_TO_SIGNING_AUTHORITY2:
           route.params.item.SUBMITTED_TO_SIGNING_AUTHORITY2,
-        SUBMITTED_TO_SIGNING_AUTHORITY3:
-          route.params.item.SUBMITTED_TO_SIGNING_AUTHORITY3,
-
+        // SUBMITTED_TO_SIGNING_AUTHORITY3: route.params.item.SUBMITTED_TO_SIGNING_AUTHORITY3,
+          SUBMITTED_TO_SIGNING_AUTHORITY3: true,
         UNIT_ID: route.params.item.UNIT_ID, //
         UNIT_NAME: route.params.item.UNIT_NAME, //
         UNIT_SHORT_NAME: route.params.item.UNIT_SHORT_NAME, //
@@ -1051,7 +1000,7 @@ const EditCircular = ({navigation, route}) => {
       //extra added CREATER_FEDERATION_ID
 
       // if (route.params.item.SIGNING_AUTHORITY3 != null) {
-      //   body['SUBMITTED_TO_SIGNING_AUTHORITY2'] = 1;
+      //   body['SUBMITTED_TO_SIGNING_AUTHORITY2'] = 1; 
       //   body['SUBMITTED_TO_SIGNING_AUTHORITY3'] = true;
       // }
       let body2 = {
@@ -1060,14 +1009,11 @@ const EditCircular = ({navigation, route}) => {
         SUBMITTED_TO_SIGNING_AUTHORITY3:
           route.params.item.SUBMITTED_TO_SIGNING_AUTHORITY3,
       };
-      console.log('\n\n\n\n approveBySigningAuthority2 form data', body);
-      console.log('text1', body2);
-      // return;
+
 
       let res = await apiCallPut('api/circular/update', body);
-      console.log('approveBySigningAuthority2 circular res', res);
       if (res.code === 200) {
-        toast('Circular Approved By Signing Authority 2 Successfully');
+        toast('Circular Submitted to Signing Authority 3 Successfully');
         navigation.goBack();
       } else {
         toast('Something Went Wrong');
@@ -1079,7 +1025,6 @@ const EditCircular = ({navigation, route}) => {
   };
 
   const rejectBySigningAuthority2 = async () => {
-    console.log('rejectBySigningAuthority2 method called');
     if (formData.selectedCircularValue == '') {
       toast('Please Select Circular Type');
       return;
@@ -1101,9 +1046,6 @@ const EditCircular = ({navigation, route}) => {
     //   return;
     // }
 
-    console.log('dkdfjdkfjdkfkdj');
-    let a = moment(formData.date).format('YYYY-MM-DD');
-    console.log('daatate', a);
     let uploadStatus = '';
     if (global.userID == selectedDropdownValue.signAuth1) {
       uploadStatus = 'S1';
@@ -1178,11 +1120,7 @@ const EditCircular = ({navigation, route}) => {
         SIGN_AUTHORITY_SIGN2: route.params.item.SIGN_AUTHORITY_SIGN2, //
         SIGN_AUTHORITY_SIGN3: route.params.item.SIGN_AUTHORITY_SIGN3, //
         STATUS: 'D',
-
-        // PDF1: '',
-
         SUBJECT: formData.subject,
-
         SUBMITTED_TO_SIGNING_AUTHORITY2: false,
         SUBMITTED_TO_SIGNING_AUTHORITY3: false,
         UNIT_ID: route.params.item.UNIT_ID, //
@@ -1191,11 +1129,7 @@ const EditCircular = ({navigation, route}) => {
         UPLOAD_STATUS: uploadStatus,
       };
 
-      console.log('\n\n\n\n rejectBySigningAuthority2 form data', body);
-      // return;
-
       let res = await apiCallPut('api/circular/update', body);
-      console.log('rejectBySigningAuthority2 circular res', res);
       if (res.code === 200) {
         toast(res.message);
         navigation.goBack();
@@ -1212,14 +1146,12 @@ const EditCircular = ({navigation, route}) => {
     try {
       setLoader(true);
 
-      console.log('imageUpload result called');
-      console.log('data', image);
       let photoRes = await apiUploadPdfAndImage('upload/circularPdf', image);
-      console.log('photoRes', photoRes);
-      console.log('execution comming here ?');
+      // console.log('photoRes', photoRes);
+      // console.log('execution comming here ?');
       if (photoRes.code === 200) {
         maxTry.current = 0;
-        console.log('photoRes', photoRes);
+        // console.log('photoRes', photoRes);
         return photoRes.name;
       } else {
         // return null;
@@ -1246,7 +1178,6 @@ const EditCircular = ({navigation, route}) => {
       setLoader(true);
       let photoRes = await apiUploadImagination('upload/signature', image);
       if (photoRes.code === 200) {
-        console.log('photoRes', photoRes);
 
         let res = await apiCallPut('api/member/update', {
           ID: global.userID,
@@ -1260,10 +1191,10 @@ const EditCircular = ({navigation, route}) => {
           GROUP_ID: user.GROUP_ID,
           MEMBERSHIP_DATE: user.MEMBERSHIP_DATE ? user.MEMBERSHIP_DATE : null,
         });
-        console.log('signature log', res);
+        // console.log('signature log', res);
 
         if (res.code == 200) {
-          console.log('signature image binded successfully');
+          // console.log('signature image binded successfully');
           getUser();
         }
         return;
@@ -1293,7 +1224,6 @@ const EditCircular = ({navigation, route}) => {
             mediaType: 'photo',
             // cropping: true
           }).then(async image => {
-            console.log('gallery', image);
 
             if (type == 'image') {
               setImage(image);
@@ -1312,7 +1242,6 @@ const EditCircular = ({navigation, route}) => {
             mediaType: 'photo',
             // cropping: true,
           }).then(async image => {
-            console.log('\n\n\n\nimage from camera', image);
             if (type == 'image') {
               setImage(image);
             } else {
@@ -1333,11 +1262,11 @@ const EditCircular = ({navigation, route}) => {
         type: [DocumentPicker.types.pdf],
       });
 
-      console.log('single pick', res);
+      // console.log('single pick', res);
       setLoader(true);
       let pdfRes = await apiUploadPdf('upload/circularPdf', res);
       if (pdfRes.code === 200) {
-        console.log('pdfRes', pdfRes);
+        // console.log('pdfRes', pdfRes);
         pdfNumber === 1
           ? setFormData({...formData, pdf1: pdfRes.name})
           : setFormData({...formData, pdf2: pdfRes.name});
@@ -1378,17 +1307,6 @@ const EditCircular = ({navigation, route}) => {
     newPhotoSelector();
   };
 
-  // route.params.item.SIGNING_AUTHORITY2_STATUS == "NA" && signingAuthority2Button == false && signingAuthority3Button == false
-
-  // console.log('route.params.item.SIGNING_AUTHORITY2_STATUS',route.params.item.SIGNING_AUTHORITY2_STATUS == "NA")
-  console.log(
-    'route.params.item.SIGNING_AUTHORITY2',
-    route.params.item.SIGNING_AUTHORITY2,
-  );
-  console.log(
-    'route.params.item.SIGNING_AUTHORITY2 != null',
-    route.params.item.SIGNING_AUTHORITY2 != null,
-  );
   return (
     <View style={{flex: 1, backgroundColor: '#FAFAFA'}}>
       <Header2 onBack={onBack} title={'Update Circular'} />
@@ -1409,10 +1327,13 @@ const EditCircular = ({navigation, route}) => {
           }}
         />
       )}
-      {showPreview && (
+      {showPreview && ( 
         <Preview
           description={description}
+          is2ndSignee={route.params.item.SIGNING_AUTHORITY2 == global.userID}
+          SUBJECT={formData.subject}
           onClose={() => setShowPreview(false)}
+          data={route.params.item}
           leftID={leftIDRef.current}
           DATE={formData.date}
           S1={
@@ -1493,7 +1414,6 @@ const EditCircular = ({navigation, route}) => {
               value={formData.selectedCircularValue}
               onChange={item => {
                 // setValue(item.value);
-                console.log('hello', item.ID);
                 setFormData({
                   ...formData,
                   selectedCircularValue: item.ID,
@@ -1549,7 +1469,6 @@ const EditCircular = ({navigation, route}) => {
         <Text
           onPress={() => {
             setShowPreview(true);
-            // console.log("showPreview",showPreview.current);
           }}
           style={{
             fontFamily: 'Poppins-Regular',
@@ -1669,7 +1588,6 @@ const EditCircular = ({navigation, route}) => {
               value={selectedDropdownValue.signAuth1}
               onChange={item => {
                 // setValue(item.value);
-                console.log('hello', item.ID);
                 setSelectedDropdownValue({
                   ...selectedDropdownValue,
                   signAuth1: item.ID,
@@ -1779,12 +1697,6 @@ const EditCircular = ({navigation, route}) => {
               //   disable={ () => {
               //     if(route.params.item.SIGNING_AUTHORITY2_STATUS == "NA" && signingAuthority2Button == false && signingAuthority3Button == false){
               //       console.log("\n\n\n\nconditionnnnn sssss");
-              //       console.log("conditionnnnn sssss");
-              //       console.log("conditionnnnn sssss");
-              //       console.log("conditionnnnn sssss");
-              //       console.log("conditionnnnn sssss");
-              //       console.log("conditionnnnn sssss");
-              //       console.log("conditionnnnn sssss");
               //       return false
               //     }
 
@@ -1810,10 +1722,6 @@ const EditCircular = ({navigation, route}) => {
               value={selectedDropdownValue.signAuth2}
               onChange={item => {
                 // setValue(item.value);
-                console.log('object', item);
-                console.log('object', item.NAME);
-                // console.log('object',item);
-                console.log('hello', item.ID);
                 setSelectedDropdownValue({
                   ...selectedDropdownValue,
                   signAuth2: item.ID,
@@ -1938,7 +1846,6 @@ const EditCircular = ({navigation, route}) => {
               value={selectedDropdownValue.signAuth3}
               onChange={item => {
                 // setValue(item.value);
-                console.log('hello', item.ID);
                 setSelectedDropdownValue({
                   ...selectedDropdownValue,
                   signAuth3: item.ID,
@@ -2288,7 +2195,6 @@ const EditCircular = ({navigation, route}) => {
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => {
-              console.log('setting reject modal true');
               setRejectByModal(true);
               // showUpdateBtn ? () =>  setRejectByModal(true): null
             }}
@@ -2311,10 +2217,10 @@ const EditCircular = ({navigation, route}) => {
         <TouchableOpacity
           onPress={() => {
             // if (route.params.item.SIGNING_AUTHORITY3 == null) {
-            approveBySigningAuthority2();
+            // approveBySigningAuthority2();
+            submitToSigningAuthority3();
             // }
             // else {
-            //   console.log("dkdkdkddkdk");
             //   setRejectByModal(true);
             //   // rejectBySigningAuthority2();
             // }
@@ -2326,7 +2232,7 @@ const EditCircular = ({navigation, route}) => {
               fontSize: 14,
               color: PRIMARY_COLOR,
             }}>
-            Approve By Signing Authority 2
+            Submit To Signing Authority 3
           </Text>
         </TouchableOpacity>
       )}
@@ -2344,7 +2250,6 @@ const EditCircular = ({navigation, route}) => {
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => {
-              console.log('setting reject modal true 33333');
               setRejectByModal(true);
               // showUpdateBtn ? () =>  setRejectByModal(true): null
             }}

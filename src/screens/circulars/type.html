@@ -1,0 +1,228 @@
+<div style="height: 450px; overflow: auto;">
+    <div id="modal">
+        <div style="width: 900px; padding: 3px; margin-left: 30px;">
+            <div
+                style="color:red; text-align: center; font-weight: bolder; font-size: 22px; padding-bottom: 5px;">
+                GIANTS WELFARE FOUNDATION,FEDRATION 2C
+            </div>
+
+            <div style="display: flex; border-bottom: 2px solid rgb(117, 117, 117); padding-bottom: 5px;">
+                <div style="width: 30%; padding: 3px;">
+                    <div>
+                        <b
+                            style="color: #009cb8; font-weight: bold; text-transform: uppercase; margin-bottom: 1px; font-size: 14px;">
+                            ${leftSideInfo[0]?.NAME}
+                        </b>
+                    </div>
+
+                    <b style="font-size: 12px;">
+                        ${leftSideInfo[0]?.MEMBER_ROLE}
+                        <br>
+                        HG :  ${leftSideInfo[0]?.GROUP_NAME} 
+                        <br>
+                        ${leftSideInfo[0]?.ADDRESS1} ${leftSideInfo[0]?.ADDRESS2}
+                        <br>
+                        City :  ${leftSideInfo[0]?.CITY} {{(${leftSideInfo[0]?.PINCODE}) ? ('-' +
+                        ${leftSideInfo[0]?.PINCODE}) : ''}}
+                        <br>
+                        <b style="font-weight: bolder;">Mob</b> : ${leftSideInfo[0]?.MOBILE_NUMBER} 
+                        <br>
+                        <b style="font-weight: bolder;">
+                            Email
+                        </b> : {{( ${leftSideInfo[0]?.EMAIL_ID} ) ? (${leftSideInfo[0]?.EMAIL_ID}.split(',')[0]) : ''}}
+                    </b>
+                </div>
+
+                <div style="width: 40%; padding: 3px;">
+                    <div>
+                        <img src="${BASE_URL}static/orientationLetter/main.png" style="width: 100%; height: 140px;">
+                    </div>
+
+                    <div style="text-align: center;">
+                        <b style="color: red; font-weight: bold; font-size: 20px;">
+                            "Do Something Beyond"
+                        </b>
+                    </div>
+                </div>
+
+                <div style="width: 30%; padding: 3px;">
+                    <div>
+                        <b
+                            style="color: #009cb8; font-weight: bold; text-transform: uppercase; margin-bottom: 1px; font-size: 14px;">
+                            {{presidentInfo.NAME}}
+                        </b>
+                    </div>
+
+                    <b style="font-weight: bold; font-size: 12px;">PRESIDENT,
+                        {{presidentInfo.FEDERATION_NAME}}
+                        <br>
+                        {{presidentInfo.ADDRESS1}} {{presidentInfo.ADDRESS2}}
+                        <br>
+                        City : {{presidentInfo.CITY}} {{(presidentInfo.PINCODE) ? ('-' +
+                        presidentInfo.PINCODE) : ''}}
+                        <br>
+                        <b style="font-weight: bolder;">Mob</b> : {{presidentInfo.MOBILE_NUMBER}}
+                        <br>
+                        <b style="font-weight: bolder;">
+                            Email
+                        </b> : {{presidentInfo.EMAIL_ID ? presidentInfo.EMAIL_ID.split(',')[0] : ''}}
+                    </b>
+                </div>
+            </div>
+
+            <div class="row" style="border-top: 1px solid grey; margin-top: 1px; padding-top: 2px;">
+                <div style="text-align: end;">{{dataList[currentIndex]['DATE']| date:'dd-MMM-yyyy'}}</div>
+            </div>
+
+            <div style="text-align: center; font-size: 20px;">
+                <b>{{dataList[currentIndex]['SUBJECT']}}</b>
+            </div>
+
+            <div style="text-align: justify;" [innerHTML]="dataList[currentIndex].DESCRIPTION"></div>
+
+            <br>
+
+            <div>
+                <table style="width: 100%">
+                    <td style="width: 32%;">
+                        <div style="text-align: center;" *ngIf="displaySigningAuth3Sign">
+                            <div *ngIf="GENDER3 != 'F'">
+                                <div
+                                    *ngIf="(SIGNATURE3 != null) && (SIGNATURE3 != undefined) && (SIGNATURE3 != ' ')">
+                                    आपला स्नेहांकित,
+                                    <br>
+                                    <img src="{{RETRIVE_IMAGE_URL}}memberSignature/{{SIGNATURE3}}" alt="img"
+                                        style="width: 100px; height: 45px;">
+                                    <br>
+                                    {{CREATOR_NAME3}}
+                                    <br>
+
+                                    <span *ngIf="ROLE3_FEDERATION_UNIT_GROUP != ''">
+                                        {{ROLE3_FEDERATION_UNIT_GROUP}}
+                                        <br>
+                                    </span>
+
+                                    ({{MEMBER_ROLE3}})
+                                </div>
+                            </div>
+
+                            <div *ngIf="(GENDER3 != '') && (GENDER3 != null) && (GENDER3 != 'M')">
+                                <div
+                                    *ngIf="(SIGNATURE3 != null) && (SIGNATURE3 != undefined) && (SIGNATURE3 != ' ')">
+                                    आपली स्नेहांकित,
+                                    <br>
+                                    <img src="{{RETRIVE_IMAGE_URL}}memberSignature/{{SIGNATURE3}}" alt="img"
+                                        style="width: 100px; height: 45px;">
+                                    <br>
+                                    {{CREATOR_NAME3}}
+                                    <br>
+
+                                    <span *ngIf="ROLE3_FEDERATION_UNIT_GROUP != ''">
+                                        {{ROLE3_FEDERATION_UNIT_GROUP}}
+                                        <br>
+                                    </span>
+
+                                    ({{MEMBER_ROLE3}})
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <td style="width: 32%;">
+                        <div style="text-align: center;" *ngIf="displaySigningAuth2Sign">
+                            <div *ngIf="GENDER2 != 'F'">
+                                <div
+                                    *ngIf="(SIGNATURE2 != null) && (SIGNATURE2 != undefined) && (SIGNATURE2 != ' ')">
+                                    आपला स्नेहांकित,
+                                    <br>
+                                    <img src="{{RETRIVE_IMAGE_URL}}memberSignature/{{SIGNATURE2}}" alt="img"
+                                        style="width: 100px; height: 45px;">
+                                    <br>
+                                    {{CREATOR_NAME2}}
+                                    <br>
+
+                                    <span *ngIf="ROLE2_FEDERATION_UNIT_GROUP != ''">
+                                        {{ROLE2_FEDERATION_UNIT_GROUP}}
+                                        <br>
+                                    </span>
+
+                                    ({{MEMBER_ROLE2}})
+                                </div>
+                            </div>
+
+                            <div *ngIf="(GENDER2 != null) && (GENDER2 != '') && (GENDER2 != 'M')">
+                                ${ SIGNING_AUTHORITY3 != null && SIGNING_AUTHORITY3 != undefined ? <div
+                                    *ngIf="(SIGNATURE2 != null) && (SIGNATURE2 != undefined) && (SIGNATURE2 != ' ')">
+                                    आपली स्नेहांकित,
+                                    <br>
+                                    <img src="${BASE_URL}static/memberSignature/${
+                                        signeeInfo3.SIGNATURE
+                                      }" alt="img"
+                                        style="width: 100px; height: 45px;">
+                                    <br>
+                                    {{${signeeInfo3.NAME}}}
+                                    <br>
+
+                                    <span *ngIf="ROLE2_FEDERATION_UNIT_GROUP != ''">
+                                        {{${signeeInfo3.GROUP_NAME}}}
+                                        <br>
+                                    </span>
+
+                                    ({{${signeeInfo3.MEMBER_ROLE}}})
+                                </div> : ''}
+                            </div>
+                        </div>
+                    </td>
+
+                    <td style="width: 32%;">
+                        <div style="text-align: center;">
+                            ${ SIGNING_AUTHORITY2 != null && SIGNING_AUTHORITY2 != undefined ?      `<div *ngIf="GENDER1 != 'F'">
+                                <div
+                                    *ngIf="(SIGNATURE1 != null) && (SIGNATURE1 != undefined) && (SIGNATURE1 != ' ')">
+                                    आपला स्नेहांकित,
+                                    <br>
+                                    <img src="${BASE_URL}static/memberSignature/${
+                                        signeeInfo2.SIGNATURE
+                                      }" alt="img"
+                                        style="width: 100px; height: 45px;">
+                                    <br>
+                                    {{${signeeInfo2.NAME}}}
+                                    <br>
+
+                                    <span *ngIf="ROLE1_FEDERATION_UNIT_GROUP != ''">
+                                        {{${signeeInfo2.GROUP_NAME}}}
+                                        <br>
+                                    </span>
+
+                                    ({{${signeeInfo2.MEMBER_ROLE}}})
+                                </div>
+                            </div>`  : '' }
+
+                            <div *ngIf="(GENDER1 != null) && (GENDER1 != '') && (GENDER1 != 'M')">
+                                <div
+                                    *ngIf="(SIGNATURE1 != null) && (SIGNATURE1 != undefined) && (SIGNATURE1 != ' ')">
+                                    आपली स्नेहांकित,
+                                    <br>
+                                    <img src="${BASE_URL}static/memberSignature/${
+                                        signeeInfo1.SIGNATURE
+                                      }" alt="img"
+                                        style="width: 100px; height: 45px;">
+                                    <br>
+                                    {{${signeeInfo1.NAME}}}
+                                    <br>
+
+                                    <span *ngIf="ROLE1_FEDERATION_UNIT_GROUP != ''">
+                                        {{${signeeInfo1.GROUP_NAME}}}
+                                        <br>
+                                    </span>
+
+                                    ({{${signeeInfo1.MEMBER_ROLE}}})
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

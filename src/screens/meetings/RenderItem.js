@@ -1,5 +1,5 @@
-import {ActivityIndicator, StyleSheet, Text, View} from 'react-native';
-import React, {useState} from 'react';
+import {ActivityIndicator, StyleSheet, Text, Animated, View} from 'react-native';
+import React, {useState, useRef} from 'react';
 import Entypo from 'react-native-vector-icons/Entypo';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Feather from 'react-native-vector-icons/Feather';
@@ -10,6 +10,7 @@ import {TouchableOpacity} from 'react-native';
 import {
   BASE_URL,
   BORDER_RADIUS,
+  PRIMARY_TEXT_COLOR,
   deviceHeight,
   deviceWidth,
 } from '../../constants/Constants';
@@ -26,12 +27,43 @@ const RenderItem = ({
   setViewAttendance,
   attendanceModal,
   deleteMeet,
-  setInviteeModal
+  deleteAnimation,
+  setInviteeModal,
+  setMeetingDetails
 }) => {
+  const animValue = useRef(new Animated.Value(1)).current;
+  const trValue = useRef(new Animated.Value(0)).current;
+  const trValue1 = useRef(new Animated.Value(0)).current;
+  const trValue2 = useRef(new Animated.Value(0)).current;
   const [t3Dot, setT3Dot] = useState(false);
   const [deleteLoader, setDeleteLoader] = useState(false);
   return (
-    <View style={{width: '100%'}}>
+    <Animated.View
+      style={[
+        {
+          width: '100%',
+          opacity: trValue2.interpolate({
+            inputRange: [0, 1],
+            outputRange: [1, 0.2],
+          }),
+        },
+        {
+          transform: [
+            {
+              scale: trValue.interpolate({
+                inputRange: [0, 1],
+                outputRange: [1, 0.7],
+              }),
+            },
+            {
+              translateX: trValue1.interpolate({
+                inputRange: [0, 0.6, 0.8, 0.9, 1],
+                outputRange: [0, 440, 540, 620, 690],
+              }),
+            },
+          ],
+        },
+      ]}>
       <View style={styles.containerView}>
         {/* Subject Row */}
         {item.STATUS == 'D' ? (
@@ -80,7 +112,9 @@ const RenderItem = ({
                     try {
                       setDeleteLoader(true);
                       // await _deletePostHandler(item, item.ID);
-                      await deleteMeet(item);
+
+                      // await deleteMeet(item);
+                      deleteAnimation(item, trValue, trValue1, trValue2);
                     } catch (e) {
                       console.error('dele err', e);
                     } finally {
@@ -93,9 +127,8 @@ const RenderItem = ({
                   color={'red'}
                 />
               )}
-              {  (item.STATUS == 'D' ||  item.MINUTES == '')
-               && item.CREATOR_ID === global.userID 
-               ? (
+              {(item.STATUS == 'D' || item.MINUTES == '') &&
+              item.CREATOR_ID === global.userID ? (
                 <Feather
                   onPress={() => {
                     navigation.navigate('EditMeet_Stack', {
@@ -148,26 +181,9 @@ const RenderItem = ({
           <Text style={styles.meetingNumberText}>{item.MEETING_NUMBER}</Text>
         </View>
 
-        {/* Post text */}
-        <View
-          style={{
-            paddingHorizontal: 10,
-            paddingVertical: 10,
-          }}>
-          {/* <Text style={styles.postText}>{item.AGENDA}</Text> */}
-
-          {/* <ReadText text={item.AGENDA} /> */}
-
-          <ReadText text={item.AGENDA} />
-
-          {/* <MathJaxSvg fontSize={16} color="#000000" fontCache={true}>
-          {`<div>${item.AGENDA}</div>`}
-        </MathJaxSvg> */}
-        </View>
-
         {/* Image Carousel */}
 
-        <View style={{paddingHorizontal: 10,}}>
+        <View style={{paddingHorizontal: 10}}>
           {item?.PHOTO1 && item.PHOTO1.trim() ? (
             <TouchableOpacity
               style={{width: '100%', height: deviceHeight * 0.4}}
@@ -192,24 +208,38 @@ const RenderItem = ({
           ) : null}
         </View>
 
-        {/* After Meet Description */}
-        { item.MINUTES != "" && item.MINUTES == null && item.MINUTES == ' ' ?  <View
+        {/* Post text */}
+        <View
           style={{
-            paddingVertical: 10,
             paddingHorizontal: 10,
-            paddingBottom: 10,
+            paddingVertical: 10,
           }}>
-          {/* <Text style={styles.minuteTextStyle}>
-          {item.MINUTES}
-          <ReadText text={item.DESCRIPTION} />
-        </Text> */}
+          <Text
+            style={{
+              fontFamily: 'Poppins-SemiBold',
+              fontSize: 12,
+              color: PRIMARY_TEXT_COLOR,
+              textAlign: 'right',
+              marginTop: 10,
+            }}
+            onPress={() => {
+              setMeetingDetails({visible: true, item: item});
+            }}>
+            View Details
+          </Text>
+        </View>
 
-          <ReadText text={item.MINUTES} />
-
-          {/* <MathJaxSvg fontSize={16} color="#000000" fontCache={true}>
-          {`<div>${item.MINUTES}</div>`}
-        </MathJaxSvg> */}
-        </View> : null }
+        {/* After Meet Description */}
+        {/* {item.MINUTES != '' && item.MINUTES == null && item.MINUTES == ' ' ? (
+          <View
+            style={{
+              paddingVertical: 10,
+              paddingHorizontal: 10,
+              paddingBottom: 10,
+            }}>
+            <ReadText text={item.MINUTES} />
+          </View>
+        ) : null} */}
 
         {/* Response Icons */}
 
@@ -375,7 +405,7 @@ const RenderItem = ({
           </View>
         )}
       </View>
-    </View>
+    </Animated.View>
   );
 };
 

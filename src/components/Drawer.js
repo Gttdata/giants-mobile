@@ -188,6 +188,14 @@ const Drawer = ({navigation, onClose, setModalVisible}) => {
         alert('some thing went wrong');
       }
       if (res?.code == 200) {
+        storagemmkv.delete('FEDERATION_ID');
+        storagemmkv.delete('UNIT_ID');
+        storagemmkv.delete('GROUP_ID');
+        storagemmkv.delete('designation');
+        storagemmkv.delete('userImgUrl');
+        storagemmkv.delete('homeUnitID');
+        storagemmkv.delete('homeGroupID');
+        storagemmkv.delete('homeFederationID');
         await AsyncStorage.removeItem('COOKIE',(e) => { console.log('COOKIE removeItem Callback',e) })
         await AsyncStorage.removeItem('GET_USER',(e) => { console.log('GET_USER removeItem Callback',e) })
         await AsyncStorage.removeItem('MEMBER_ROLE',(e) => { console.log(' MEMBER_ROLE removeItem Callback',e) })

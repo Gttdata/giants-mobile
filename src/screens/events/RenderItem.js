@@ -38,9 +38,13 @@ const RenderItem = ({
   setCommentModal,
   setImageView,
   deleteEvent,
+  deleteAnimation,
   setSharePopUpModal
 }) => {
   const animValue = useRef(new Animated.Value(1)).current;
+  const trValue = useRef(new Animated.Value(0)).current;
+  const trValue1 = useRef(new Animated.Value(0)).current;
+  const trValue2 = useRef(new Animated.Value(0)).current;
 
   const [t3Dot, setT3Dot] = useState(false);
   const [deleteLoader, setDeleteLoader] = useState(false);
@@ -62,13 +66,66 @@ const RenderItem = ({
     ]).start();
   };
 
+  // const deleteAnimation = (item) => {
+  //   // _deletePostHandler(item, item.ID)
+  //   Animated.timing(trValue, {
+  //     toValue: 1,
+  //     duration: 300,
+  //     useNativeDriver: true,
+  //   }).start( () => {
+
+  //     Animated.timing(trValue1, {
+  //       toValue: 1,
+  //       duration: 400,
+  //       useNativeDriver: true,
+  //     }).start( () => {
+
+  //       Animated.timing(trValue2, {
+  //         toValue: 1,
+  //         duration: 400,
+  //         useNativeDriver: true,
+  //       }).start(async () => {
+  //         await deleteEvent(item);
+
+  //         trValue.setValue(0);
+  //         trValue1.setValue(0);
+  //         trValue2.setValue(0);
+  //       }
+  //       )
+
+  //     })
+  //   });
+  // };
+
   return (
-    <View
-      style={{
-        padding: 10,
-        backgroundColor: '#FFF',
-        borderRadius: BORDER_RADIUS,
-      }}>
+    <Animated.View
+      style={[
+        {
+          padding: 10,
+          backgroundColor: '#FFF',
+          borderRadius: BORDER_RADIUS,
+          opacity: trValue2.interpolate({
+            inputRange: [0, 1],
+            outputRange: [1, 0.2],
+          }),
+        },
+        {
+          transform: [
+            {
+              scale: trValue.interpolate({
+                inputRange: [0, 1],
+                outputRange: [1, 0.7],
+              }),
+            },
+            {
+              translateX: trValue1.interpolate({
+                inputRange: [0, 0.6, 0.8, 0.9, 1],
+                outputRange: [0, 440, 540, 620, 690],
+              }),
+            },
+          ],
+        },
+      ]}>
       {item.STATUS == 'D' ? (
         <View style={{flexDirection: 'row'}}>
           <MaterialCommunityIcons
@@ -87,11 +144,11 @@ const RenderItem = ({
           </Text>
         </View>
       ) : null}
-      {/* Title Line   */}
+      {/* Title Line    */}
       <View style={styles.titleViewSty}>
         <Text style={styles.eventTitleStyle}>{item.PROJECT_NAME}</Text>
 
-        {global.userID == item.CREATOR_ID && (
+        {global.userID == item.CREATOR_ID  ? (
           <Entypo
             onPress={() => {
               setT3Dot(!t3Dot);
@@ -100,7 +157,7 @@ const RenderItem = ({
             color={'#000'}
             size={20}
           />
-        )}
+        ) : null}
 
         {t3Dot && (
           <View style={styles.t3Dotview}>
@@ -108,16 +165,17 @@ const RenderItem = ({
               <ActivityIndicator size={'small'} color="#1890ff" />
             ) : (
               <AntDesign
-                onPress={async () => {
+                onPress={() => {
                   try {
-                    setDeleteLoader(true);
-                    await deleteEvent(item);
+                    // setDeleteLoader(true);
+                    deleteAnimation(item, trValue, trValue1, trValue2);
+                    // await deleteEvent(item);
                     // await _deletePostHandler(item, item.ID);
                     // await deleteMeet(item);
                   } catch (e) {
                     console.error('dele err', e);
                   } finally {
-                    setDeleteLoader(false);
+                    // setDeleteLoader(false);
                     setT3Dot(false);
                   }
                 }}
@@ -470,7 +528,7 @@ const RenderItem = ({
           </TouchableOpacity>
         </View>
       </View>
-    </View>
+    </Animated.View>
   );
 };
 

@@ -42,6 +42,7 @@ const NestedRenderItem = ({
   setGroupDetailsModal,
   setAboutModal,
   _deletePostHandler,
+  deleteAnimation,
   setEditModal,
   GET_USER_REF,
   getPosts,
@@ -56,8 +57,9 @@ const NestedRenderItem = ({
   setShowDetails
 }) => {
   const animValue = useRef(new Animated.Value(1)).current;
-  const rotateValue = useRef(new Animated.Value(0)).current;
-  const scaleValue = useRef(new Animated.Value(1)).current;
+  const trValue = useRef(new Animated.Value(0)).current;
+  const trValue1 = useRef(new Animated.Value(0)).current;
+  const trValue2 = useRef(new Animated.Value(0)).current;
 
   const [t3Dot, setT3Dot] = useState(false);
 
@@ -78,21 +80,35 @@ const NestedRenderItem = ({
     ]).start();
   };
 
-  // const deleteAnimation = (item, ID) => {
-  //   // _deletePostHandler(item, item.ID)
-  //   Animated.timing(scaleValue, {
-  //     toValue: 0,
-  //     duration: 400,
-  //     useNativeDriver: true,
-  //   }).start(() => {
-  //     _deletePostHandler(item, ID);
-  //   });
-  // };
 
   return (
-    <View
-    style={
-      {width: '100%', paddingHorizontal: 10}}>
+    <Animated.View
+    style={[
+      {
+        width: '100%',
+        paddingHorizontal: 10,
+        opacity: trValue2.interpolate({
+          inputRange: [0, 1],
+          outputRange: [1, 0.2],
+        }),
+      },
+      {
+        transform: [
+          {
+            scale: trValue.interpolate({
+              inputRange: [0, 1],
+              outputRange: [1, 0.7],
+            }),
+          },
+          {
+            translateX: trValue1.interpolate({
+              inputRange: [0, 0.6, 0.8, 0.9, 1],
+              outputRange: [0, 440, 540, 620, 690],
+            }),
+          },
+        ],
+      },
+    ]}>
       <View
         style={{
           marginTop: 10,
@@ -158,7 +174,8 @@ const NestedRenderItem = ({
                   <AntDesign
                     onPress={() => {
                       // deleteAnimation(item, item.ID);
-                      _deletePostHandler(item, item.ID);
+                      // _deletePostHandler(item, item.ID);
+                      deleteAnimation(item, item.ID, trValue, trValue1, trValue2);
                     }}
                     name="delete"
                     size={28}
@@ -439,7 +456,7 @@ const NestedRenderItem = ({
           </TouchableOpacity>
         </View>
       </View>
-    </View>
+    </Animated.View>
   );
 };
 

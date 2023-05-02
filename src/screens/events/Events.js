@@ -8,6 +8,7 @@ import {
   View,
   TextInput,
   ScrollView,
+  Animated as an
 } from 'react-native';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import Header2 from '../../components/Header2';
@@ -70,17 +71,19 @@ import Animated, {
 import RNFetchBlob from 'rn-fetch-blob';
 import PostSharePopup from '../posts/PostSharePopup';
 import ShareLoader from '../../components/ShareLoader';
-import { useTheme } from 'react-native-paper';
+import { withTheme , useTheme } from 'react-native-paper';
+import { LayoutAnimation } from 'react-native';
 
 
 const fs = RNFetchBlob.fs;
 // const PAGE_SIZE = 5;
 
-const Events = ({navigation}) => {
+const Events = ({theme, navigation}) => {
   const scaleX = useSharedValue(1);
   const flatRef = useRef();
 
-  const { colors } = useTheme();
+  // const { colors } = useTheme();
+  const colors = theme.colors;
 
   //below states are for filter
   const [date, setDate] = useState({
@@ -324,6 +327,7 @@ const Events = ({navigation}) => {
 
       if (res.code == 200) {
         toast("Event Deleted Successfully");
+        LayoutAnimation.configureNext(LayoutAnimation.Presets.linear);
         setEventData((prev) => {
           let updatedList = prev.filter((elem, index) => (elem.ID != item.ID));
           return updatedList;
@@ -746,6 +750,37 @@ const Events = ({navigation}) => {
     }
   };
 
+  const deleteAnimation = useCallback( (item, trValue, trValue1, trValue2) => {
+    // _deletePostHandler(item, item.ID)
+    an.timing(trValue, {
+      toValue: 1,
+      duration: 300,
+      useNativeDriver: true,
+    }).start( () => {
+
+      an.timing(trValue1, {
+        toValue: 1,
+        duration: 400,
+        useNativeDriver: true,
+      }).start( () => {
+
+        an.timing(trValue2, {
+          toValue: 1,
+          duration: 400,
+          useNativeDriver: true,
+        }).start(async () => {
+          await deleteEvent(item);
+
+          trValue.setValue(0);
+          trValue1.setValue(0);
+          trValue2.setValue(0);
+        }
+        )
+
+      })
+    });
+  }, []);
+
   const render = useCallback(
     ({item, index}) => (
       <RenderItem
@@ -759,6 +794,7 @@ const Events = ({navigation}) => {
         setCommentModal={setCommentModal}
         setImageView={setImageView}
         deleteEvent={deleteEvent}
+        deleteAnimation={deleteAnimation}
         setSharePopUpModal={setSharePopUpModal}
       />
     ),
@@ -1594,6 +1630,18 @@ const Events = ({navigation}) => {
     [selectedVenues],
   );
 
+  const ItemSeparatorComponent = () => (
+    <View
+      style={{
+        height: 10,
+        backgroundColor: colors && colors?.myOwnColor ? colors.myOwnColor : BACKGROUND_COLOR,
+        // backgroundColor: '#fff0f5',
+
+        width: '100%',
+      }}
+    />
+  )
+
   return (
     <View style={{flex: 1, 
     // backgroundColor: '#fff0f5'
@@ -1781,21 +1829,12 @@ const Events = ({navigation}) => {
           <FlashList
             data={eventData}
             estimatedItemSize={620}
+            initialNumToRender={4}
             bounces={false}
             showsVerticalScrollIndicator={false}
-            ItemSeparatorComponent={() => (
-              <View
-                style={{
-                  height: 10,
-                  // backgroundColor: '#c3cde6',
-                  backgroundColor: '#fff0f5',
-
-                  width: '100%',
-                }}
-              />
-            )}
+            ItemSeparatorComponent={ItemSeparatorComponent}
             ref={flatRef}
-            keyExtractor={(_, index) => `keys_${index}`}
+            keyExtractor={(_, index) => `keys_${_.ID}`}
             ListFooterComponent={ListFooterComponent}
             contentContainerStyle={{paddingBottom: 146}}
             onEndReached={onEndReached}
@@ -1929,7 +1968,7 @@ const Events = ({navigation}) => {
   );
 };
 
-export default Events;
+export default withTheme(Events);
 
 const styles = StyleSheet.create({
   eventTitleStyle: {

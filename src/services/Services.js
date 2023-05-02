@@ -21,9 +21,39 @@ export const apiCallPost = async (apiName, body) => {
     }
 
     const url = BASE_URL + apiName;
-    console.log("url",url);
+    // console.log("url",url);
     // console.log("headers",headers);
-    console.log("body",body);
+    // console.log("body",body);
+
+    const response = await fetch(url , {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(body),
+    }).catch(err => console.log(err, apiName))
+
+    const result = await response.json();
+
+    return result;
+    
+}
+
+export const apiCallPostCustom = async (apiName, body, token) => {
+    const headers = {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        APIKEY: APIKEY,
+        APPLICATION_KEY: APPLICATION_KEY,
+        // 'deviceid': global.deviceId,
+        'deviceid': global.deviceId ? global.deviceId : '',
+        'supportKey': global.support_key == undefined || global.supportKey == null ?   '' : global.support_key,
+        // 'Token': token,
+        'Token': token ? token : '',
+    }
+
+    const url = BASE_URL + apiName;
+    // console.log("url",url);
+    // console.log("headers",headers);
+    // console.log("body",body);
 
     const response = await fetch(url , {
         method: 'POST',

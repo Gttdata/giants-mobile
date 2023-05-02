@@ -97,6 +97,7 @@ const Login = ({navigation}) => {
     // await messaging().getToken();
     let deviceId = await DeviceInfo.getUniqueId().then(uniqueId => {
       global.deviceId = uniqueId;
+      storagemmkv.set('deviceId',uniqueId);
       return uniqueId;
     });
 
@@ -216,7 +217,7 @@ const Login = ({navigation}) => {
               console.log('\n\n\n\n ID BODY COOKIE', obj);
 
 
-              storagemmkv.set('FEDERATION_ID',obj.FEDERATION_ID);
+              storagemmkv.set('FEDERATION_ID',obj.FEDERATION_ID); 
               storagemmkv.set('UNIT_ID',obj.UNIT_ID);
               storagemmkv.set('GROUP_ID',obj.GROUP_ID);
 
@@ -242,7 +243,7 @@ const Login = ({navigation}) => {
                 storagemmkv.set('userImgUrl',resss.data[0].PROFILE_IMAGE);
                 storagemmkv.set('name',resss.data[0].NAME);
                 storagemmkv.set('homeUnitID',resss.data[0].UNIT_ID);
-                storagemmkv.set('homeGroupID',resss.data[0].UNIT_ID);
+                storagemmkv.set('homeGroupID',resss.data[0].GROUP_ID);
                 storagemmkv.set('homeFederationID',resss.data[0].FEDERATION_ID);
                 // global.designation = resss.data[0].MEMBER_ROLE;
                 // global.userImgUrl = resss.data[0].PROFILE_IMAGE;

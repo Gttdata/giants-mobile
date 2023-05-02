@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import React, {useEffect,  useState, useCallback} from 'react';
 import {styles} from './Styles';
+import { withTheme , useTheme } from 'react-native-paper';
 import Feather from 'react-native-vector-icons/Feather';
 import Fontisto from 'react-native-vector-icons/Fontisto';
 import PostSVG from '../../assets/svg/Post.svg';
@@ -47,9 +48,11 @@ const YEARDATA = [
 
 const Spacer = () => <View style={{height: 20}} />;
 
-const Dashboard = ({navigation}) => {
+const Dashboard = ({theme, navigation}) => {
   const opX = useSharedValue(0);
   const soX = useSharedValue(0);
+      // const { colors } = useTheme();
+const colors = theme.colors;
 
   const [webViewModal, setWebViewModal] = useState(false);
   const [selectedYear, setSelectedYear] = useState('');
@@ -161,12 +164,12 @@ const Dashboard = ({navigation}) => {
 
   useEffect(() => {
     getAllDashboardData();
-    // getPostOverview();
-    // getMeetingOverview();
-    // getEventsOverview();
-    // getCircularOverview();
-    // getProjectOverview();
-    // getCollectedFeeOverview();
+    getPostOverview();
+    getMeetingOverview();
+    getEventsOverview();
+    getCircularOverview();
+    getProjectOverview();
+    getCollectedFeeOverview();
   }, []);
 
   const back_Button_Press = () => {
@@ -194,116 +197,138 @@ const Dashboard = ({navigation}) => {
       console.error('getData method error in Dashboard', e);
     }
   };
-  const getAllDashboardData = useCallback( async year => {
-    let FEDERATION_ID = 0;
-    let UNIT_ID = 0;
-    let GROUP_ID = 0;
-    let MEMBER_ROLE = '';
-    let memberData = await getData();
-    if (memberData != null) {
-      // MEMBER_ROLE = memberData.MEMBER_ROLE;
-      // MEMBER_ROLE = MEMBER_ROLE.toLowerCase();
-      FEDERATION_ID = memberData.FEDERATION_ID;
-      UNIT_ID = memberData.UNIT_ID;
-      GROUP_ID = memberData.GROUP_ID;
+  const getAllDashboardData = ( async year => {
+    try {
+      let FEDERATION_ID = 0;
+      let UNIT_ID = 0;
+      let GROUP_ID = 0;
+      let MEMBER_ROLE = '';
+      let memberData = await getData();
+      if (memberData != null) {
+        // MEMBER_ROLE = memberData.MEMBER_ROLE;
+        // MEMBER_ROLE = MEMBER_ROLE.toLowerCase();
+        FEDERATION_ID = memberData.FEDERATION_ID;
+        UNIT_ID = memberData.UNIT_ID;
+        GROUP_ID = memberData.GROUP_ID;
+      }
+  
+      // console.log('memberData', memberData);
+      // console.log('DDDDDDDDD', UNIT_ID);
+      // console.log('DDDDDDDDD', FEDERATION_ID);
+  
+      // console.log('global.memberRole', global.memberRole);
+      // console.log(
+      //   'global.memberRole fede',
+      //   global.memberRole.toLowerCase().includes('federation'),
+      // );
+  
+      let body = {
+        FEDERATION_ID: global.memberRole.toLowerCase().includes('federation')
+          ? FEDERATION_ID
+          : 0,
+        YEAR: year ? parseInt(year) : parseInt(YEARDATA[0].VALUE),
+        UNIT_ID: global.memberRole.toLowerCase().includes('unit') ? UNIT_ID : 0,
+        GROUP_ID: global.memberRole.toLowerCase().includes('group')
+          ? GROUP_ID
+          : 0,
+      };
+      let res = await apiCallPost('api/federation/getAllDataDashboard', body);
+      console.log('getAllDashboardData body',body);
+      console.log('res getAllDashboardData overview', res);
+      if(res.code == 200){
+        setAllDashboadData(res.data[0])
+      }
+    } catch (error) {
+      console.error('getAllDashboardData',error);
     }
 
-    // console.log('memberData', memberData);
-    // console.log('DDDDDDDDD', UNIT_ID);
-    // console.log('DDDDDDDDD', FEDERATION_ID);
 
-    // console.log('global.memberRole', global.memberRole);
-    // console.log(
-    //   'global.memberRole fede',
-    //   global.memberRole.toLowerCase().includes('federation'),
-    // );
+  });
 
-    let body = {
-      FEDERATION_ID: global.memberRole.toLowerCase().includes('federation')
-        ? FEDERATION_ID
-        : 0,
-      YEAR: year ? parseInt(year) : parseInt(YEARDATA[1].VALUE),
-      UNIT_ID: global.memberRole.toLowerCase().includes('unit') ? UNIT_ID : 0,
-      GROUP_ID: global.memberRole.toLowerCase().includes('group')
-        ? GROUP_ID
-        : 0,
-    };
-    let res = await apiCallPost('api/federation/getAllDataDashboard', body);
-    console.log('getAllDashboardData body',body);
-    console.log('res getAllDashboardData overview', res);
-    res.code === 200 ? setAllDashboadData(res.data[0]) : null;
-  },[]);
+  const getPostOverview = ( async year => {
 
-  const getPostOverview = useCallback( async year => {
-    let FEDERATION_ID = 0;
-    let UNIT_ID = 0;
-    let GROUP_ID = 0;
-    let MEMBER_ROLE = '';
-    let memberData = await getData();
-    if (memberData != null) {
-      // MEMBER_ROLE = memberData.MEMBER_ROLE;
-      // MEMBER_ROLE = MEMBER_ROLE.toLowerCase();
-      FEDERATION_ID = memberData.FEDERATION_ID;
-      UNIT_ID = memberData.UNIT_ID;
-      GROUP_ID = memberData.GROUP_ID;
+    try {
+      let FEDERATION_ID = 0;
+      let UNIT_ID = 0;
+      let GROUP_ID = 0;
+      let MEMBER_ROLE = '';
+      let memberData = await getData();
+      if (memberData != null) {
+        // MEMBER_ROLE = memberData.MEMBER_ROLE;
+        // MEMBER_ROLE = MEMBER_ROLE.toLowerCase();
+        FEDERATION_ID = memberData.FEDERATION_ID;
+        UNIT_ID = memberData.UNIT_ID;
+        GROUP_ID = memberData.GROUP_ID;
+      }
+  
+      // console.log('memberData', memberData);
+      // console.log('DDDDDDDDD', UNIT_ID);
+      // console.log('DDDDDDDDD', FEDERATION_ID);
+  
+      // console.log('global.memberRole', global.memberRole);
+      // console.log(
+      //   'global.memberRole fede',
+      //   global.memberRole.toLowerCase().includes('federation'),
+      // );
+  
+      let body = {
+        FEDERATION_ID: global.memberRole.toLowerCase().includes('federation')
+          ? FEDERATION_ID
+          : 0,
+        YEAR: year ? parseInt(year) : parseInt(YEARDATA[0].VALUE),
+        UNIT_ID: global.memberRole.toLowerCase().includes('unit') ? UNIT_ID : 0,
+        GROUP_ID: global.memberRole.toLowerCase().includes('group')
+          ? GROUP_ID
+          : 0,
+      };
+      let res = await apiCallPost('api/postStatisticsDetails/postOverview', body);
+      console.log('\n\n\n\n\n fffffff ffffff body of post overview',body);
+      console.log('res post overview', res);
+      if(res.code == 200){
+        setPostOverview(res.data[0])
+      }
+    } catch (error) {
+      console.error('getPostOverview',error);
+    }
+  });
+
+  const getMeetingOverview = ( async year => {
+    try {
+      let FEDERATION_ID = 0;
+      let UNIT_ID = 0;
+      let GROUP_ID = 0;
+      let MEMBER_ROLE = '';
+      let memberData = await getData();
+      if (memberData != null) {
+        // MEMBER_ROLE = memberData.MEMBER_ROLE;
+        // MEMBER_ROLE = MEMBER_ROLE.toLowerCase();
+        FEDERATION_ID = memberData.FEDERATION_ID;
+        UNIT_ID = memberData.UNIT_ID;
+        GROUP_ID = memberData.GROUP_ID;
+      }
+      let body = {
+        FEDERATION_ID: global.memberRole.toLowerCase().includes('federation')
+          ? FEDERATION_ID
+          : 0,
+        YEAR: year ? parseInt(year) : parseInt(YEARDATA[0].VALUE),
+        UNIT_ID: global.memberRole.toLowerCase().includes('unit') ? UNIT_ID : 0,
+        GROUP_ID: global.memberRole.toLowerCase().includes('group')
+          ? GROUP_ID
+          : 0,
+      };
+      let res = await apiCallPost(
+        'api/meetingStatisticsDetails/meetingOverview',
+        body,
+      );
+      // console.log('res meet overview', res);
+      if(res.code == 200){
+        setMeetOverview(res.data[0])
+      }
+    } catch (error) {
+      console.error('getMeetingOverview',error);
     }
 
-    // console.log('memberData', memberData);
-    // console.log('DDDDDDDDD', UNIT_ID);
-    // console.log('DDDDDDDDD', FEDERATION_ID);
-
-    // console.log('global.memberRole', global.memberRole);
-    // console.log(
-    //   'global.memberRole fede',
-    //   global.memberRole.toLowerCase().includes('federation'),
-    // );
-
-    let body = {
-      FEDERATION_ID: global.memberRole.toLowerCase().includes('federation')
-        ? FEDERATION_ID
-        : 0,
-      YEAR: year ? parseInt(year) : parseInt(YEARDATA[1].VALUE),
-      UNIT_ID: global.memberRole.toLowerCase().includes('unit') ? UNIT_ID : 0,
-      GROUP_ID: global.memberRole.toLowerCase().includes('group')
-        ? GROUP_ID
-        : 0,
-    };
-    let res = await apiCallPost('api/postStatisticsDetails/postOverview', body);
-    console.log('\n\n\n\n\n fffffff ffffff body of post overview',body);
-    console.log('res post overview', res);
-    res.code === 200 ? setPostOverview(res.data[0]) : null;
-  },[]);
-
-  const getMeetingOverview = useCallback( async year => {
-    let FEDERATION_ID = 0;
-    let UNIT_ID = 0;
-    let GROUP_ID = 0;
-    let MEMBER_ROLE = '';
-    let memberData = await getData();
-    if (memberData != null) {
-      // MEMBER_ROLE = memberData.MEMBER_ROLE;
-      // MEMBER_ROLE = MEMBER_ROLE.toLowerCase();
-      FEDERATION_ID = memberData.FEDERATION_ID;
-      UNIT_ID = memberData.UNIT_ID;
-      GROUP_ID = memberData.GROUP_ID;
-    }
-    let body = {
-      FEDERATION_ID: global.memberRole.toLowerCase().includes('federation')
-        ? FEDERATION_ID
-        : 0,
-      YEAR: year ? parseInt(year) : parseInt(YEARDATA[1].VALUE),
-      UNIT_ID: global.memberRole.toLowerCase().includes('unit') ? UNIT_ID : 0,
-      GROUP_ID: global.memberRole.toLowerCase().includes('group')
-        ? GROUP_ID
-        : 0,
-    };
-    let res = await apiCallPost(
-      'api/meetingStatisticsDetails/meetingOverview',
-      body,
-    );
-    // console.log('res meet overview', res);
-    res.code === 200 ? setMeetOverview(res.data[0]) : null;
-  },[]);
+  });
 
   const getEventsOverview = useCallback( async year => {
     let FEDERATION_ID = 0;
@@ -322,7 +347,7 @@ const Dashboard = ({navigation}) => {
       FEDERATION_ID: global.memberRole.toLowerCase().includes('federation')
         ? FEDERATION_ID
         : 0,
-      YEAR: year ? parseInt(year) : parseInt(YEARDATA[1].VALUE),
+      YEAR: year ? parseInt(year) : parseInt(YEARDATA[0].VALUE),
       UNIT_ID: global.memberRole.toLowerCase().includes('unit') ? UNIT_ID : 0,
       GROUP_ID: global.memberRole.toLowerCase().includes('group')
         ? GROUP_ID
@@ -356,7 +381,7 @@ const Dashboard = ({navigation}) => {
       FEDERATION_ID: global.memberRole.toLowerCase().includes('federation')
         ? FEDERATION_ID
         : 0,
-      YEAR: year ? parseInt(year) : parseInt(YEARDATA[1].VALUE),
+      YEAR: year ? parseInt(year) : parseInt(YEARDATA[0].VALUE),
       UNIT_ID: global.memberRole.toLowerCase().includes('unit') ? UNIT_ID : 0,
       GROUP_ID: global.memberRole.toLowerCase().includes('group')
         ? GROUP_ID
@@ -387,7 +412,7 @@ const Dashboard = ({navigation}) => {
       FEDERATION_ID: global.memberRole.toLowerCase().includes('federation')
         ? FEDERATION_ID
         : 0,
-      YEAR: year ? parseInt(year) : parseInt(YEARDATA[1].VALUE),
+      YEAR: year ? parseInt(year) : parseInt(YEARDATA[0].VALUE),
       UNIT_ID: global.memberRole.toLowerCase().includes('unit') ? UNIT_ID : 0,
       GROUP_ID: global.memberRole.toLowerCase().includes('group')
         ? GROUP_ID
@@ -418,7 +443,7 @@ const Dashboard = ({navigation}) => {
       FEDERATION_ID: global.memberRole.toLowerCase().includes('federation')
         ? FEDERATION_ID
         : 0,
-      YEAR: year ? parseInt(year) : parseInt(YEARDATA[1].VALUE),
+      YEAR: year ? parseInt(year) : parseInt(YEARDATA[0].VALUE),
       UNIT_ID: global.memberRole.toLowerCase().includes('unit') ? UNIT_ID : 0,
       GROUP_ID: global.memberRole.toLowerCase().includes('group')
         ? GROUP_ID
@@ -459,7 +484,10 @@ const Dashboard = ({navigation}) => {
   };
 
   return (
-    <View style={{flex: 1, backgroundColor: '#fff'}}>
+    <View style={{flex: 1, 
+    // backgroundColor: '#fff'
+    backgroundColor: (colors && colors?.myOwnColor) ? colors.myOwnColor : BACKGROUND_COLOR
+    }}>
       <View style={styles.headerStyle}>
         <Text style={styles.headerTextStyle}>Dashboard</Text>
 
@@ -503,7 +531,7 @@ const Dashboard = ({navigation}) => {
       )}
 
       <ScrollView
-        style={{flex: 1}}
+        style={{flex: 1,}}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
@@ -514,18 +542,18 @@ const Dashboard = ({navigation}) => {
           horizontal
           showsHorizontalScrollIndicator={false}>
           {/* Units */}
-          {global.memberRole?.toLowerCase().includes('federation') && (
+          {global.memberRole?.toLowerCase().includes('federation') ? (
             <Animated.View
               style={[
                 styles.horizontalScrollItemContainer,opacsty
               ]}>
               <Fontisto
                 onPress={() => {
-                  Animated.timing(opacityRef, {
-                    toValue: 1,
-                    duration: 500,
-                    useNativeDriver: true,
-                  }).start();
+                  // Animated.timing(opacityRef, {
+                  //   toValue: 1,
+                  //   duration: 500,
+                  //   useNativeDriver: true,
+                  // }).start();
                 }}
                 name="unity"
                 size={48}
@@ -544,7 +572,7 @@ const Dashboard = ({navigation}) => {
                 </Text>
               </View>
             </Animated.View>
-          )}
+          ) : null}
 
           {/* Groups */}
           {(global.memberRole?.toLowerCase().includes('federation') ||
@@ -556,11 +584,11 @@ const Dashboard = ({navigation}) => {
               ]}>
               <Feather
                 onPress={() => {
-                  Animated.timing(rotateZRef, {
-                    toValue: 0,
-                    duration: 700,
-                    useNativeDriver: false,
-                  }).start();
+                  // Animated.timing(rotateZRef, {
+                  //   toValue: 0,
+                  //   duration: 700,
+                  //   useNativeDriver: false,
+                  // }).start();
                 }}
                 name="users"
                 size={44}
@@ -593,7 +621,7 @@ const Dashboard = ({navigation}) => {
               <Feather
                 name="user"
                 onPress={() => {
-                  navigation.navigate('AnimationScreen');
+                  // navigation.navigate('AnimationScreen');
                 }}
                 size={44}
                 color="#82defa"
@@ -717,7 +745,8 @@ const Dashboard = ({navigation}) => {
           </Animated.View>
         </View>
 
-        {/* <Spacer /> */}
+
+                {/* <Spacer /> */}
 
         {/* Meeting Card */}
         <View style={{flex: 1, paddingHorizontal: 20, paddingTop: 20}}>
@@ -1225,6 +1254,10 @@ const Dashboard = ({navigation}) => {
           </Animated.View>
         </View>
 
+        
+
+
+
         <Spacer />
         <Spacer />
       </ScrollView>
@@ -1232,4 +1265,4 @@ const Dashboard = ({navigation}) => {
   );
 };
 
-export default Dashboard;
+export default withTheme(Dashboard);

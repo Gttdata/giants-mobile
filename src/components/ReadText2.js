@@ -15,8 +15,6 @@ const ReadText2 = ({text}) => {
   }
   
   let res2 = res.replace(/font-size:14px/g,"");
-  console.log('back slash',res);
-  console.log('back slash res2',res2);
 
   const readMore = () => {
     setReadtext(false);

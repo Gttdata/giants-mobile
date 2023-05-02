@@ -51,9 +51,10 @@ import FullScreenLoader from '../../components/FullScreenLoader';
 // import HTMLView from "react-native-htmlview";
 
 const ViewCircular = ({data, leftID, DATE, S1, S2, S3, SIGNING_AUTHORITY1, SIGNING_AUTHORITY2, SIGNING_AUTHORITY3,  onClose}) => {
-  const {DESCRIPTION, SUBJECT} = data;
-  console.log('DEScription', DESCRIPTION);
-  console.log('SUBJECT', SUBJECT);
+  const {DESCRIPTION, SUBJECT, FEDERATION_ID} = data;
+  console.log('data prop', data);
+  // console.log('DEScription', DESCRIPTION);
+  // console.log('SUBJECT', SUBJECT);
   const leftIDRef = useRef(null);
 
   // const [showUpdateBtn, setShowUpdateBtn] = useState(true);
@@ -61,6 +62,7 @@ const ViewCircular = ({data, leftID, DATE, S1, S2, S3, SIGNING_AUTHORITY1, SIGNI
   const webRef = useRef(null);
   const [leftSideInfo, setLeftSideInfo] = useState({});
   const [filePath, setFilePath] = useState('');
+  const [presidentData, setPresidentData] = useState(null);
 
   const [activityLoader, setActivityLoader] = useState(false);
 
@@ -92,7 +94,12 @@ const ViewCircular = ({data, leftID, DATE, S1, S2, S3, SIGNING_AUTHORITY1, SIGNI
 
   useEffect(() => {
  try {
+
+  getPresidentData();
+  // return
+
   getLeftSideInfo();
+
     if (S3?.S3) {
       getSignS1();
       getSignS2();
@@ -133,6 +140,27 @@ const ViewCircular = ({data, leftID, DATE, S1, S2, S3, SIGNING_AUTHORITY1, SIGNI
       return true;
     }
   };
+
+  const getPresidentData = async () => {
+
+    let fedRes = await (apiCallPost('api/federation/get',{
+      filter: ` AND ID=${FEDERATION_ID}`
+    }))
+
+    // console.log('federation res',fedRes);
+
+    if(fedRes.code == 200){
+
+      let memRes = await apiCallPost('api/member/get',{
+        filter: ` AND ID=${fedRes.data[0].PRESIDENT}`
+      })
+
+      // console.log('memRes',memRes);
+      if(memRes.code == 200){
+        setPresidentData(memRes.data[0]);
+      }
+    }
+  }
 
   const createPDF = async () => {};
 
@@ -251,6 +279,183 @@ setActivityLoader(true);
   };
 
   console.log('\n\n\n\nstatus', activityLoader);
+
+  const myHTML2 = `<div style="height: 450px; overflow: auto;">
+  <div id="modal">
+      <div style="width: 900px; padding: 3px; margin-left: 30px;">
+          <div
+              style="color:red; text-align: center; font-weight: bolder; font-size: 22px; padding-bottom: 5px;">
+              GIANTS WELFARE FOUNDATION,FEDRATION 2C
+          </div>
+
+          <div style="display: flex; border-bottom: 2px solid rgb(117, 117, 117); padding-bottom: 5px;">
+              <div style="width: 30%; padding: 3px;">
+                  <div>
+                      <b
+                          style="color: #009cb8; font-weight: bold; text-transform: uppercase; margin-bottom: 1px; font-size: 14px;">
+                          ${leftSideInfo[0]?.NAME}
+                      </b>
+                  </div>
+
+                  <b style="font-size: 12px;">
+                      ${leftSideInfo[0]?.MEMBER_ROLE}
+                      <br>
+                      HG :  ${leftSideInfo[0]?.GROUP_NAME} 
+                      <br>
+                      ${leftSideInfo[0]?.ADDRESS1} ${leftSideInfo[0]?.ADDRESS2}
+                      <br>
+                      City :  ${leftSideInfo[0]?.CITY} ${leftSideInfo[0]?.PINCODE ? '-' +
+                      leftSideInfo[0]?.PINCODE : ''} 
+                      <br>
+                      <b style="font-weight: bolder;">Mob</b> : ${leftSideInfo[0]?.MOBILE_NUMBER} 
+                      <br>
+                      <b style="font-weight: bolder;">
+                          Email
+                      </b> :  ${leftSideInfo[0]?.EMAIL_ID ? leftSideInfo[0]?.EMAIL_ID.split(',')[0] : ''} 
+                  </b>
+              </div>
+
+              <div style="width: 40%; padding: 3px;">
+                  <div>
+                      <img src="${BASE_URL}static/orientationLetter/main.png" style="width: 100%; height: 140px;">
+                  </div>
+
+                  <div style="text-align: center;">
+                      <b style="color: red; font-weight: bold; font-size: 20px;">
+                          "Do Something Beyond"
+                      </b>
+                  </div>
+              </div>
+
+              <div style="width: 30%; padding: 3px;">
+                  <div>
+                      <b
+                          style="color: #009cb8; font-weight: bold; text-transform: uppercase; margin-bottom: 1px; font-size: 14px;">
+                          ${presidentData &&  presidentData.NAME}
+                      </b>
+                  </div>
+
+                  <b style="font-weight: bold; font-size: 12px;">PRESIDENT,
+                  ${presidentData && presidentData.FEDERATION_NAME}
+                      <br>
+                      ${presidentData &&  presidentData.ADDRESS1} ${presidentData &&  presidentData.ADDRESS2}
+                      <br>
+                      City : ${presidentData && presidentData.CITY} ${presidentData && presidentData.PINCODE ? ('- ' +
+                      presidentData.PINCODE) : ''}
+                      <br>
+                      <b style="font-weight: bolder;">Mob</b> : ${presidentData &&  presidentData.MOBILE_NUMBER} 
+                      <br>
+                      <b style="font-weight: bolder;">
+                          Email
+                      </b> : ${presidentData && presidentData.EMAIL_ID  ? presidentData.EMAIL_ID.split(',')[0] : ''}
+                  </b>
+              </div>
+          </div>
+
+          <div class="row" style="border-top: 1px solid grey; margin-top: 1px; padding-top: 2px;">
+              <div style="text-align: end;">${moment(DATE).format(
+                'DD-MMM-yyyy',
+              )}</div>
+          </div>
+
+          <div style="text-align: center; font-size: 20px;">
+              <b>${SUBJECT}</b>
+          </div>
+
+          <div style="text-align: justify;" [innerHTML]="dataList[currentIndex].DESCRIPTION">
+          ${DESCRIPTION}
+          </div>
+
+          <br>
+
+          <div>
+              <table style="width: 100%">
+                  <td style="width: 32%;">
+                      <div style="text-align: center;" *ngIf="displaySigningAuth3Sign">
+
+                          <div *ngIf="(GENDER3 != '') && (GENDER3 != null) && (GENDER3 != 'M')">
+                          <div *ngIf="(GENDER2 != null) && (GENDER2 != '') && (GENDER2 != 'M')">
+                              ${ SIGNING_AUTHORITY3 != null && SIGNING_AUTHORITY3 != undefined ? `<div
+                                  *ngIf="(SIGNATURE2 != null) && (SIGNATURE2 != undefined) && (SIGNATURE2 != ' ')">
+                                  ${signeeInfo3.GENDER == 'F' ?  `आपली स्नेहांकित` : `आपला स्नेहांकित` },
+                                  <br>
+                                  <img src="${BASE_URL}static/memberSignature/${
+                                    signeeInfo3.SIGNATURE
+                                    }" alt="img"
+                                      style="width: 100px; height: 45px;">
+                                  <br>
+                                  ${signeeInfo3.NAME}
+                                  <br>
+
+                                  <span *ngIf="ROLE2_FEDERATION_UNIT_GROUP != ''">
+                                      ${signeeInfo3.GROUP_NAME}
+                                      <br>
+                                  </span>
+
+                                  ${signeeInfo3.MEMBER_ROLE}
+                              </div>` : ''}
+                          </div>
+                      </div>
+                  </td>
+
+                  <td style="width: 32%;">
+                      <div style="text-align: center;" *ngIf="displaySigningAuth2Sign">
+
+                          <div *ngIf="(GENDER2 != null) && (GENDER2 != '') && (GENDER2 != 'M')">
+                              ${ SIGNING_AUTHORITY2 != null && SIGNING_AUTHORITY2 != undefined ? `<div
+                                  *ngIf="(SIGNATURE2 != null) && (SIGNATURE2 != undefined) && (SIGNATURE2 != ' ')">
+                                  ${signeeInfo2.GENDER == 'F' ?  `आपली स्नेहांकित` : `आपला स्नेहांकित` },
+                                  <br>
+                                  <img src="${BASE_URL}static/memberSignature/${
+                                    signeeInfo2.SIGNATURE
+                                    }" alt="img"
+                                      style="width: 100px; height: 45px;">
+                                  <br>
+                                  ${signeeInfo2.NAME}
+                                  <br>
+
+                                  <span *ngIf="ROLE2_FEDERATION_UNIT_GROUP != ''">
+                                      ${signeeInfo2.GROUP_NAME}
+                                      <br>
+                                  </span>
+
+                                  ${signeeInfo2.MEMBER_ROLE}
+                              </div>` : ''}
+                          </div>
+                      </div>
+                  </td>
+
+                  <td style="width: 32%;">
+
+
+                          <div *ngIf="(GENDER1 != null) && (GENDER1 != '') && (GENDER1 != 'M')">
+                              <div
+                                  *ngIf="(SIGNATURE1 != null) && (SIGNATURE1 != undefined) && (SIGNATURE1 != ' ')">
+                                  ${signeeInfo1.GENDER == 'F' ?  `आपली स्नेहांकित` : `आपला स्नेहांकित` },
+                                  <br>
+                                  <img src="${BASE_URL}static/memberSignature/${
+                                      signeeInfo1.SIGNATURE
+                                    }" alt="img"
+                                      style="width: 100px; height: 45px;">
+                                  <br>
+                                  ${signeeInfo1.NAME}
+                                  <br>
+
+                                  <span *ngIf="ROLE1_FEDERATION_UNIT_GROUP != ''">
+                                      ${signeeInfo1.GROUP_NAME}
+                                      <br>
+                                  </span>
+
+                                  ${signeeInfo1.MEMBER_ROLE}
+                              </div>
+                          </div>
+                      </div>
+                  </td>
+              </table>
+          </div>
+      </div>
+  </div>
+</div>`;
   const myHTML = `<div style="overflow: scroll;">
   <div id="modal" style="width:290mm height:350mm">
       <div style="color:red;text-align: center;font-weight: bolder;font-size: 22px;padding-bottom: 5px;">
@@ -408,7 +613,8 @@ setActivityLoader(true);
           <View style={{flex: 1, backgroundColor: 'blue'}}>
             <WebView
               ref={webRef}
-              source={{html: myHTML}}
+              // source={{html: myHTML}}
+              source={{html: myHTML2}}
               // source={{ uri: 'https://reactnative.dev/' }}
             />
           </View>

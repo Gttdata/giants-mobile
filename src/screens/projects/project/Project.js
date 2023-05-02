@@ -8,6 +8,7 @@ import {
   TextInput,
   TouchableOpacity,
   ScrollView,
+  Animated
 } from 'react-native';
 import React, {useState, useRef, useCallback} from 'react';
 import {styles} from './Styles';
@@ -44,6 +45,8 @@ import CreateProject from '../create_project/CreateProject';
 import EditProject from '../edit_project/EditProject';
 import RenderItem from '../RenderItem';
 import { useTheme } from 'react-native-paper';
+import { LayoutAnimation } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
 
 const Project = ({navigation}) => {
   const { colors } = useTheme();
@@ -88,7 +91,6 @@ const Project = ({navigation}) => {
   }, []);
 
   const onRefresh = () => {
-    // console.log("refreshing called");
     setRefreshing(true);
     setSearchState({searchInput: '', searchText: []});
     setSelectedGroups([]);
@@ -110,11 +112,6 @@ const Project = ({navigation}) => {
     selectedPrt,
     selectedDates,
   ) => {
-    // console.log('date params in get meeting', selectedDates);
-    // if (selectedDates) {
-    // console.log('date states', date);
-    // console.log('toDateeeeeddddddddddddddee', date.toDate);
-    // }
     try {
       setLoader(true);
 
@@ -144,7 +141,6 @@ const Project = ({navigation}) => {
       let selectedGroupsFilter = ' AND ';
       let temp2 = '';
       if (selectedGrp?.length >= 1) {
-        console.log('in selected group condition', selectedGrp);
         for (let i = 0; i < selectedGrp.length; i++) {
           if (i == selectedGrp.length - 1) {
             temp2 = temp2 + ` GROUP_NAME like '%${selectedGrp[i]}%'`;
@@ -160,7 +156,6 @@ const Project = ({navigation}) => {
       let selectedUnitsFilter = ' AND ';
       let temp3 = '';
       if (selectedUnt?.length >= 1) {
-        console.log('in selected group condition', selectedUnt);
         for (let i = 0; i < selectedUnt.length; i++) {
           if (i == selectedUnt.length - 1) {
             temp3 = temp3 + ` UNIT_NAME like '%${selectedUnt[i]}%'`;
@@ -176,7 +171,6 @@ const Project = ({navigation}) => {
       let selectedFedFilter = ' AND ';
       let temp4 = '';
       if (selectedFd?.length >= 1) {
-        console.log('in selected federation condition', selectedFd);
         for (let i = 0; i < selectedFd.length; i++) {
           if (i == selectedFd.length - 1) {
             temp4 = temp4 + ` FEDERATION_NAME like '%${selectedFd[i]}%'`;
@@ -192,7 +186,6 @@ const Project = ({navigation}) => {
       let selectedProjectTypesFilter = ' AND ';
       let temp5 = '';
       if (selectedPrt?.length >= 1) {
-        console.log('in selected PROJECT_TYPE_NAME condition', selectedPrt);
         for (let i = 0; i < selectedPrt.length; i++) {
           if (i == selectedPrt.length - 1) {
             temp5 = temp5 + ` PROJECT_TYPE_NAME like '%${selectedPrt[i]}%'`;
@@ -231,10 +224,7 @@ const Project = ({navigation}) => {
         sortKey: 'DATE_OF_PROJECT',
         sortValue: 'desc',
       });
-      // console.log('search filter', searchFilter);
-      console.log('\n\n\nproject res', res);
       if (res.code === 200) {
-        console.log('\n\n project count', res.count);
 
         let arr = doIt(res.data);
         setProjectsData(arr);
@@ -243,7 +233,6 @@ const Project = ({navigation}) => {
         lastPageIndexRef.current = lastPageNumber;
         return;
       }
-      // console.log("meetings",res);
     } catch (error) {
       console.error('erroe while getting projects fetching', error);
     } finally {
@@ -259,7 +248,6 @@ const Project = ({navigation}) => {
 
       let searchFilter = ' AND';
       let temp = '';
-      // console.log('arrrrr', searchState.searchText);
       if (searchState.searchText.length >= 1) {
         for (let i = 0; i < searchState.searchText.length; i++) {
           if (i == searchState.searchText.length - 1) {
@@ -277,10 +265,7 @@ const Project = ({navigation}) => {
 
       let selectedGroupsFilter = ' AND ';
       let temp2 = '';
-      console.log('selected groups length', selectedGroups.length);
-      console.log('selected groups data', selectedGroups);
       if (selectedGroups.length >= 1) {
-        console.log('in selected group condition', selectedGroups);
         for (let i = 0; i < selectedGroups.length; i++) {
           if (i == selectedGroups.length - 1) {
             temp =
@@ -299,7 +284,6 @@ const Project = ({navigation}) => {
       let selectedUnitsFilter = ' AND ';
       let temp3 = '';
       if (selectedUnits?.length >= 1) {
-        console.log('in selected units condition', selectedUnits);
         for (let i = 0; i < selectedUnits.length; i++) {
           if (i == selectedUnits.length - 1) {
             temp3 = temp3 + ` UNIT_NAME like '%${selectedUnits[i]}%'`;
@@ -315,7 +299,6 @@ const Project = ({navigation}) => {
       let selectedFedFilter = ' AND ';
       let temp4 = '';
       if (selectedFed?.length >= 1) {
-        console.log('in selected federation condition', selectedFed);
         for (let i = 0; i < selectedFed.length; i++) {
           if (i == selectedFed.length - 1) {
             temp4 = temp4 + ` FEDERATION_NAME like '%${selectedFed[i]}%'`;
@@ -331,10 +314,7 @@ const Project = ({navigation}) => {
       let selectedProjectTypesFilter = ' AND ';
       let temp5 = '';
       if (selectedProjectTypes?.length >= 1) {
-        console.log(
-          'in selected PROJECT_TYPE_NAME condition',
-          selectedProjectTypes,
-        );
+
         for (let i = 0; i < selectedProjectTypes.length; i++) {
           if (i == selectedProjectTypes.length - 1) {
             temp5 =
@@ -619,7 +599,6 @@ const Project = ({navigation}) => {
           {global.userID == item.CREATOR_ID && (
             <Feather
               onPress={() => {
-                console.log('kddddddddddd');
                 setEditModal({visible: true, item: item});
                 // navigation.navigate('EditMeet_Stack', {
                 //   item,
@@ -722,6 +701,37 @@ const Project = ({navigation}) => {
     );
   }, []);
 
+  const deleteAnimation = useCallback((item, trValue, trValue1, trValue2, ) => {
+    // _deletePostHandler(item, item.ID)
+    Animated.timing(trValue, {
+      toValue: 1,
+      duration: 300,
+      useNativeDriver: true,
+    }).start( () => {
+
+      Animated.timing(trValue1, {
+        toValue: 1,
+        duration: 400,
+        useNativeDriver: true,
+      }).start( () => {
+
+        Animated.timing(trValue2, {
+          toValue: 1,
+          duration: 400,
+          useNativeDriver: true,
+        }).start(async () => {
+          await deleteProject(item);
+
+          trValue.setValue(0);
+          trValue1.setValue(0);
+          trValue2.setValue(0);
+        }
+        )
+
+      })
+    });
+  },[]);
+
   const _render = useCallback(({item, index}) => {
     return (
       <RenderItem
@@ -730,6 +740,7 @@ const Project = ({navigation}) => {
         setEditModal={setEditModal}
         onImageTouch={onImageTouch}
         deleteProject={deleteProject}
+        deleteAnimation={deleteAnimation}
       />
     );
   }, []);
@@ -762,12 +773,11 @@ const Project = ({navigation}) => {
       UNIT_NAME: item.UNIT_NAME,
       WEB_STATUS: item.WEB_STATUS,
     };
-    console.log('\n\ndelete project body', body);
 
     let res = await apiCallPut('api/groupProjects/update', body);
-    console.log('res of delete project');
     if (res.code == 200) {
       toast('Project Deleted Successfully');
+      LayoutAnimation.configureNext(LayoutAnimation.Presets.linear);
       setProjectsData(prev => {
         let updatedList = prev.filter((elem, index) => {
           return elem.ID != item.ID;
@@ -1047,7 +1057,6 @@ const Project = ({navigation}) => {
     [selectedProjectTypes],
   );
 
-  // console.log('editModaleditModal',editModal);
   return (
     <View style={{flex: 1, 
     // backgroundColor: BACKGROUND_COLOR
@@ -1076,9 +1085,10 @@ const Project = ({navigation}) => {
                     return;
                   }
                   if (!text.replace(/\s/g, '').length) {
-                    console.log(
-                      'string only contains whitespace (ie. spaces, tabs or line breaks)',
-                    );
+                    // xxxx
+                    // console.log(
+                    //   'string only contains whitespace (ie. spaces, tabs or line breaks)',
+                    // );
                     toast('Please Enter Valid Text ');
                     return;
                   }
@@ -1191,9 +1201,12 @@ const Project = ({navigation}) => {
         {loader ? (
           <PostShimmering />
         ) : (
-          <FlatList
+          <FlashList
+          // <FlatList
             data={projectsData}
             ref={flatRef}
+            estimatedItemSize={280}
+            keyExtractor={(item, index) => `${item.ID}`}
             initialNumToRender={5}
             // estimatedItemSize={644}
             showsVerticalScrollIndicator={false}

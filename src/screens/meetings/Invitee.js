@@ -81,8 +81,7 @@ const TopHeader = ({header, handleLeft, handleRight}) => {
   );
 };
 
-const Invitee = ({_getMeetings, data, onClose}) => {
-  // console.log('data',data);
+const Invitee = ({_getMeetings, item, onClose}) => {
   const [header, setHeader] = useState(1);
   const [selectedUnits, setSelectedUnits] = useState([]);
   const [selectedGroups, setSelectedGroups] = useState([]);
@@ -103,7 +102,6 @@ const Invitee = ({_getMeetings, data, onClose}) => {
   const [postLoader, setPostLoader] = useState(false);
   const [applyLoader, setApplyLoader] = useState(false);
 
-  // console.log(global.memberRole);
 
   useEffect(() => {
     getUnits();
@@ -152,7 +150,6 @@ const Invitee = ({_getMeetings, data, onClose}) => {
       let body = {
         filter: ` AND STATUS=1${federationFilter}${unitFilter}${groupFilter}${homeUnitFilter}`,
       };
-      // console.log('unit body', body);
       let res = await apiCallPost('api/unit/get', body);
       if (res.code == 200) {
         setUnitsData(res.data);
@@ -180,7 +177,6 @@ const Invitee = ({_getMeetings, data, onClose}) => {
 
       let unitFilter = '';
 
-      // console.log('storagemmkv.getNumber()', storagemmkv.getNumber('UNIT_ID'));
       if (UNIT_ID != 0) {
         unitFilter = ' AND UNIT_ID=' + UNIT_ID;
       }
@@ -196,7 +192,6 @@ const Invitee = ({_getMeetings, data, onClose}) => {
       if (FEDERATION_ID == 0 && UNIT_ID == 0 && GROUP_ID == 0) {
         homeGroupFilter = ' AND ID=' + homeGroupID;
       }
-      // console.log('\n\n\n\nwhats in unitFilter', unitFilter);
 
       let filter = ` AND STATUS=1${federationFilter}${unitFilter}${groupFilter}${homeGroupFilter}`;
 
@@ -206,9 +201,7 @@ const Invitee = ({_getMeetings, data, onClose}) => {
       let body = {
         filter: filter,
       };
-      // console.log('group body', body);
       let res = await apiCallPost('api/group/get', body);
-      // console.log('getGroups res', res);
       if (res.code == 200) {
         setGroupsData(res.data);
       }
@@ -268,9 +261,6 @@ const Invitee = ({_getMeetings, data, onClose}) => {
         postString = postString + `, '${stringify[i]}'`;
       }
 
-
-      let filter = ``;
-
       // if(FEDERATION_ID != 0 || UNIT_ID != 0){
       //   filter = ` AND STATUS=1 AND FEDERATION_ID=${storagemmkv.getNumber(
       //     'homeFederationID',
@@ -286,8 +276,6 @@ const Invitee = ({_getMeetings, data, onClose}) => {
 
 let unitid = selectedUnits.join() ;
 let groupid = selectedGroups.join()
-console.log('\n\n\n\nfffff',selectedUnits.join());
-console.log('unitid',unitid.length);
 
       let body = {
         // filter: ` AND STATUS=1 AND FEDERATION_ID=${storagemmkv.getNumber(
@@ -321,14 +309,12 @@ console.log('unitid',unitid.length);
   const handleSearch = async e => {
     setSearchText(e);
     let newList = members.filter(item => {
-      console.log('item', item);
       // return item;
       if (item?.NAME.toLowerCase().includes(e.toLowerCase())) {
         return true;
       }
     });
 
-    console.log('new List', newList);
 
     setSearchData(newList);
   };
@@ -357,7 +343,7 @@ console.log('unitid',unitid.length);
 
       let mappedList = rightSideMembers.map((item) => {
 
-        return({MEMBER_ID: item.ID, MEETING_ID: data.ID,P_A: 1})
+        return({MEMBER_ID: item.ID, MEETING_ID: item.ID,P_A: 1})
          })
 
 
@@ -365,12 +351,10 @@ console.log('unitid',unitid.length);
         CLIENT_ID: 1,
         IS_ATTENDANCE_MARKED: false,
         IS_INVITION_SEND: true,
-        MEETING_ID: data.ID,
+        MEETING_ID: item.ID,
         data: mappedList
       };
 
-      console.log('add Buld body',body);
-      // return;
 
       let res = await apiCallPost('api/groupMeetingAttendance/addBulk',body);
       if(res.code == 200){
@@ -426,12 +410,9 @@ console.log('unitid',unitid.length);
                         searchPlaceholder="Search..."
                         value={selectedUnits}
                         onChange={item => {
-                          console.log();
                           // setSelected(item);
                           setSelectedUnits(item);
                           let unitsID = item.join();
-                          console.log('units onChange', item);
-                          console.log('unitsID', unitsID);
 
                           let UNIT_ID = storagemmkv.getNumber('UNIT_ID');
                           if (UNIT_ID != 0) {
@@ -498,7 +479,6 @@ console.log('unitid',unitid.length);
                       value={selectedPosts}
                       onChange={item => {
                         let stringify = item.map(item => item + '');
-                        console.log('stringfy', stringify);
                         setSelectedPosts(stringify);
                       }}
                       selectedStyle={styles.selectedStyle}

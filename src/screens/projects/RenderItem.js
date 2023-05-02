@@ -5,8 +5,9 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   Image,
+  Animated
 } from 'react-native';
-import React, {useState} from 'react';
+import React, {useState, useRef} from 'react';
 
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -29,11 +30,72 @@ const RenderItem = ({
   setEditModal,
   onImageTouch,
   deleteProject,
+  deleteAnimation
 }) => {
+
+  const trValue = useRef(new Animated.Value(0)).current;
+  const trValue1 = useRef(new Animated.Value(0)).current;
+  const trValue2 = useRef(new Animated.Value(0)).current;
   const [t3Dot, setT3Dot] = useState(false);
   const [deleteLoader, setDeleteLoader] = useState(false);
+
+  // const deleteAnimation = (item) => {
+  //   // _deletePostHandler(item, item.ID)
+  //   Animated.timing(trValue, {
+  //     toValue: 1,
+  //     duration: 300, 
+  //     useNativeDriver: true,
+  //   }).start( () => {
+
+  //     Animated.timing(trValue1, {
+  //       toValue: 1,
+  //       duration: 400,
+  //       useNativeDriver: true,
+  //     }).start( () => {
+
+  //       Animated.timing(trValue2, {
+  //         toValue: 1,
+  //         duration: 400,
+  //         useNativeDriver: true,
+  //       }).start(async () => {
+  //         await deleteProject(item);
+
+  //         trValue.setValue(0);
+  //         trValue1.setValue(0);
+  //         trValue2.setValue(0);
+  //       }
+  //       )
+
+  //     })
+  //   });
+  // };
   return (
-    <View style={styles.tileDesin}>
+    <Animated.View
+      style={[
+        styles.tileDesin,
+        {
+          opacity: trValue2.interpolate({
+            inputRange: [0, 1],
+            outputRange: [1, 0.2],
+          }),
+        },
+        {
+          transform: [
+            {
+              scale: trValue.interpolate({
+                inputRange: [0, 1],
+                outputRange: [1, 0.7],
+              }),
+            },
+            {
+              translateX: trValue1.interpolate({
+                inputRange: [0, 0.6, 0.8, 0.9, 1],
+                outputRange: [0, 440, 540, 620, 690],
+              }),
+            },
+          ],
+        },
+      ]}>
       {item.STATUS == 'D' ? (
         <View style={{flexDirection: 'row'}}>
           <MaterialCommunityIcons
@@ -55,7 +117,16 @@ const RenderItem = ({
       <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
         <Text style={styles.projectName}>{item.PROJECT_NAME}</Text>
 
-        {global.userID == item.CREATOR_ID && (
+        {global.userID == item.CREATOR_ID && t3Dot ? (
+          <Entypo
+            onPress={() => {
+              setT3Dot(!t3Dot);
+            }}
+            name="dots-three-horizontal"
+            color={'#000'}
+            size={20}
+          />
+        ) : (
           <Entypo
             onPress={() => {
               setT3Dot(!t3Dot);
@@ -76,7 +147,11 @@ const RenderItem = ({
                   try {
                     setDeleteLoader(true);
                     // await _deletePostHandler(item, item.ID);
-                    await deleteProject(item);
+                    // await deleteProject(item);
+
+                    // deleteAnimation(item);
+                    deleteAnimation(item, trValue, trValue1, trValue2);
+
                   } catch (e) {
                     console.error('dele err', e);
                   } finally {
@@ -165,8 +240,7 @@ const RenderItem = ({
             }}
           />
           {item.images.length - 1 != 0 && (
-            <View
-              style={styles.imgTextView}>
+            <View style={styles.imgTextView}>
               <Text style={{fontWeight: 'bold', color: '#FFF'}}>
                 {'+'} {item.images.length - 1}
               </Text>
@@ -177,9 +251,14 @@ const RenderItem = ({
 
       {/* Award Text */}
       <Text style={[styles.awardText, {fontSize: 10}]}>
-        { item && item.AWARDS_RECEIVED != null && item.AWARDS_RECEIVED != undefined && item.AWARDS_RECEIVED != '' && item.AWARDS_RECEIVED != ' '  && item.AWARDS_RECEIVED.split(',').map(item => '#'+item+ " " )}
+        {item &&
+          item.AWARDS_RECEIVED != null &&
+          item.AWARDS_RECEIVED != undefined &&
+          item.AWARDS_RECEIVED != '' &&
+          item.AWARDS_RECEIVED != ' ' &&
+          item.AWARDS_RECEIVED.split(',').map(item => '#' + item + ' ')}
       </Text>
-    </View>
+    </Animated.View>
   );
 };
 

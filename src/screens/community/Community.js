@@ -1,5 +1,6 @@
 import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import React, { useEffect, useState } from 'react';
+import { withTheme , useTheme } from 'react-native-paper';
 import Header from '../../components/Header';
 import SubHeader2 from '../../components/SubHeader2';
 import Ionicons from 'react-native-vector-icons/Ionicons';
@@ -9,7 +10,12 @@ import {BACKGROUND_COLOR, BORDER_RADIUS, COLORS, PRIMARY_TEXT_COLOR, SECONDARY_C
 import { apiCallPost } from '../../services/Services';
 import { useDispatch } from 'react-redux';
 import { setGroupsCount, setMembersCount, setUnitsCount } from '../../redux/features/communitySlice';
-const Community = ({navigation}) => {
+import { storagemmkv } from '../../..';
+
+
+const Community = ({theme, navigation}) => {
+        // const { colors } = useTheme();
+const colors = theme.colors;
   const [units, setUnits] = useState(null);
   const [fed, setFed] = useState(null);
   const [groups, setGroups] = useState(null);
@@ -18,12 +24,39 @@ const Community = ({navigation}) => {
   const dispatch = useDispatch();
 
   useEffect(() => {
-    getUnits();
-    getFederation();
-    getMembers();
-    getGroups();
+    getCounts();
+    // getUnits();
+    // getFederation();
+    // getMembers();
+    // getGroups();
   }
   ,[]);
+
+  const getCounts = async () => {
+    try {
+
+      let homeFedID = storagemmkv.getNumber('homeFederationID');
+
+      let body = {
+        FEDERATION_ID: homeFedID,
+      }
+
+      let res = await apiCallPost('api/federation/getAllDataCommunity', body);
+
+      console.log('getCount res',res);
+      if(res.code == 200){
+        // setFed(res.dk)
+        setFed(res.data[0].FEDERATION_COUNT);
+        setUnits(res.data[0].UNIT_COUNT);
+        setGroups(res.data[0].GROUP_COUNT);
+        setMember(res.data[0].MEMBER_COUNT);
+      }
+      
+    } catch (error) {
+      console.error('getCounts error',error);
+      
+    }
+  }
 
 
   const getUnits = async () => {
@@ -76,7 +109,10 @@ try {
 
 
   return (
-    <View style={{flex: 1, backgroundColor: BACKGROUND_COLOR}}>
+    <View style={{flex: 1, 
+    // backgroundColor: BACKGROUND_COLOR
+    backgroundColor: colors && colors?.myOwnColor ? colors.myOwnColor : BACKGROUND_COLOR
+    }}>
       <Header getOut={() => {
         // navigation.navigate('Login')
         }} />
@@ -168,7 +204,7 @@ try {
   );
 };
 
-export default Community;
+export default withTheme(Community);
 
 const styles = StyleSheet.create({
   rowViewStyle: {

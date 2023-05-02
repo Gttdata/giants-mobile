@@ -7,11 +7,12 @@ import {
   PermissionsAndroid,
   ActivityIndicator,
   TouchableOpacity,
+    Animated,
   Image,
   ScrollView,
   TextInput,
 } from 'react-native';
-import React, {useState} from 'react';
+import React, {useState, useRef} from 'react';
 import {
   BASE_URL,
   BORDER_RADIUS,
@@ -25,6 +26,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import Entypo from 'react-native-vector-icons/Entypo';
 import EvilIcons from 'react-native-vector-icons/EvilIcons';
+import Fontisto from 'react-native-vector-icons/Fontisto';
 
 const RenderItem = ({
   item,
@@ -35,19 +37,48 @@ const RenderItem = ({
   viewFile2,
   setCircularViewModal,
   setViewImage,
+  setSendMailModal,
+  deleteCircular,
+  deleteAnimation
 }) => {
+
+    const trValue = useRef(new Animated.Value(0)).current;
+  const trValue1 = useRef(new Animated.Value(0)).current;
+  const trValue2 = useRef(new Animated.Value(0)).current;
   const [showRejectRemark2, setShowRejectRemark2] = useState(false);
   const [showRejectRemark3, setShowRejectRemark3] = useState(false);
 
   const [t3Dot, setT3Dot] = useState(false);
   const [deleteLoader, setDeleteLoader] = useState(false);
   return (
-    <View
-      style={{
-        padding: 10,
-        backgroundColor: '#FFF',
-        borderRadius: BORDER_RADIUS,
-      }}>
+    <Animated.View
+      style={[
+        {
+          padding: 10,
+          backgroundColor: '#FFF',
+          borderRadius: BORDER_RADIUS,
+          opacity: trValue2.interpolate({
+            inputRange: [0, 1],
+            outputRange: [1, 0.2],
+          }),
+        },
+        {
+          transform: [
+            {
+              scale: trValue.interpolate({
+                inputRange: [0, 1],
+                outputRange: [1, 0.7],
+              }),
+            },
+            {
+              translateX: trValue1.interpolate({
+                inputRange: [0, 0.6, 0.8, 0.9, 1],
+                outputRange: [0, 440, 540, 620, 690],
+              }),
+            },
+          ],
+        },
+      ]}>
       {item.STATUS == 'D' ? (
         <View style={{flexDirection: 'row'}}>
           <MaterialCommunityIcons
@@ -95,7 +126,71 @@ const RenderItem = ({
             }}>
             <Text style={styles.nameStyle}>{item.CREATOR_NAME}</Text>
 
-            {(item.SIGNING_AUTHORITY1 == global.userID && item.STATUS == 'D') ||
+            {global.userID == item.CREATER_ID || (item.SIGNING_AUTHORITY1 == global.userID &&
+                  item.STATUS == 'D') ||
+                (item.SIGNING_AUTHORITY2 == global.userID &&
+                  item.STATUS == 'D') ||
+                (item.SIGNING_AUTHORITY3 == global.userID &&
+                  item.STATUS == 'D')   ? (
+              // <Text>HIIIIII</Text>
+              <Entypo
+                onPress={() => {
+                  // console.log('DDDDDDDDD');
+                  setT3Dot(!t3Dot);
+                }}
+                name="dots-three-vertical"
+                color={'#000'}
+                size={20}
+              />
+            ) : null}
+
+            {t3Dot && (
+              <View style={styles.t3Dotview}>
+                {deleteLoader ? (
+                  <ActivityIndicator size={'small'} color="#1890ff" />
+                ) : (
+
+                  global.userID == item.CREATER_ID &&
+                  <AntDesign
+                    onPress={() => {
+                      try {
+                        deleteAnimation(item, trValue, trValue1, trValue2);
+                      } catch (e) {
+                        console.error('dele err', e);
+                      } finally {
+                        // setDeleteLoader(false);
+                        setT3Dot(false);
+                      }
+                    }}
+                    name="delete"
+                    size={28}
+                    color={'red'}
+                  />
+                )}
+
+                {(item.SIGNING_AUTHORITY1 == global.userID &&
+                  item.STATUS == 'D') ||
+                (item.SIGNING_AUTHORITY2 == global.userID &&
+                  item.STATUS == 'D') ||
+                (item.SIGNING_AUTHORITY3 == global.userID &&
+                  item.STATUS == 'D') ? (
+                  <Feather
+                    onPress={() => {
+                      navigation.navigate('EditCircular_Stack', {
+                        item,
+                        from: 'editCircular',
+                      });
+                    }}
+                    style={{marginTop: 16}}
+                    name="edit"
+                    size={28}
+                    color={'#1890ff'}
+                  />
+                ) : null}
+              </View>
+            )}
+
+            {/* {(item.SIGNING_AUTHORITY1 == global.userID && item.STATUS == 'D') ||
             (item.SIGNING_AUTHORITY2 == global.userID && item.STATUS == 'D') ||
             (item.SIGNING_AUTHORITY3 == global.userID && item.STATUS == 'D') ? (
               <Feather
@@ -110,7 +205,7 @@ const RenderItem = ({
                 size={24}
                 color="#707070"
               />
-            ) : null}
+            ) : null} */}
           </View>
 
           <Text style={styles.roleStyle}>{item.MEMBER_ROLE}</Text>
@@ -260,7 +355,6 @@ const RenderItem = ({
               color: '#d43333',
               marginLeft: 4,
             }}>
-    
             Rejected By Signing Authority 2
           </Text>
         </View>
@@ -295,32 +389,31 @@ const RenderItem = ({
           Circular
         </Text>
 
-
         {item.ATTACHED_PDF1 &&
         item.ATTACHED_PDF1 != '' &&
         item.ATTACHED_PDF1 != ' ' &&
         item.ATTACHED_PDF1 != null ? (
           <>
-        <AntDesign
-          onPress={() => {
-            viewFile1(item);
-            // setCircularViewModal({visible: true, data: item})
-          }}
-          name="pdffile1"
-          size={14}
-          color="#000000A6"
-          style={{paddingHorizontal: 4}}
-        />
-        <Text
-          onPress={() => {
-            downloadViewFile(item.ATTACHED_PDF1);
-            // viewFile1(item);
-            // setCircularViewModal({visible: true, data: item});
-          }}
-          style={styles.detailTextStyle}>
-          PDF 1
-        </Text>
-        </>
+            <AntDesign
+              onPress={() => {
+                viewFile1(item);
+                // setCircularViewModal({visible: true, data: item})
+              }}
+              name="pdffile1"
+              size={14}
+              color="#000000A6"
+              style={{paddingHorizontal: 4}}
+            />
+            <Text
+              onPress={() => {
+                downloadViewFile(item.ATTACHED_PDF1);
+                // viewFile1(item);
+                // setCircularViewModal({visible: true, data: item});
+              }}
+              style={styles.detailTextStyle}>
+              PDF 1
+            </Text>
+          </>
         ) : null}
 
         {item.ATTACHED_PDF2 &&
@@ -350,7 +443,6 @@ const RenderItem = ({
           </>
         ) : null}
 
-
         {item.ATTACHED_PDF3 &&
         item.ATTACHED_PDF3 != '' &&
         item.ATTACHED_PDF3 != ' ' &&
@@ -358,7 +450,15 @@ const RenderItem = ({
           <>
             <EvilIcons
               onPress={() => {
-                viewFile2(item);
+                setViewImage({
+                  visible: true,
+                  data: [
+                    {
+                      uri: `${BASE_URL}static/circularPdf/${item.ATTACHED_PDF3}`,
+                    },
+                  ],
+                });
+                // viewFile2(item);
                 // setCircularViewModal({visible: true, data: item})
               }}
               name="image"
@@ -385,14 +485,48 @@ const RenderItem = ({
             </Text>
           </>
         ) : null}
+
+        {item.CREATER_ID == global.userID && item.STATUS == 'P' ? (
+          <>
+            <Fontisto
+              onPress={() => {
+                setSendMailModal({visible: true, data: item});
+              }}
+              name="email"
+              size={16}
+              color="#000000A6"
+              style={{paddingHorizontal: 4}}
+            />
+            <Text
+              onPress={() => {
+                setSendMailModal({visible: true, data: item});
+              }}
+              style={styles.detailTextStyle}>
+              Send Mail
+            </Text>
+          </>
+        ) : null}
       </View>
-    </View>
+    </Animated.View>
   );
 };
 
 export default RenderItem;
 
 const styles = StyleSheet.create({
+  t3Dotview: {
+    position: 'absolute',
+    right: 20,
+    // top: 10,
+    marginRight: 6,
+    backgroundColor: '#fff',
+    elevation: 7,
+    borderRadius: BORDER_RADIUS,
+    paddingVertical: 16,
+    paddingHorizontal: 16,
+    overflow: 'hidden',
+    zIndex: 22,
+  },
   nameStyle: {
     fontFamily: 'Poppins-SemiBold',
     fontSize: 14,

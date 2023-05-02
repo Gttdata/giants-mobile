@@ -9,7 +9,7 @@ import {
   RefreshControl,
   Dimensions,
   TextInput,
-  
+  Animated as an
 } from 'react-native';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import Header from '../../components/Header';
@@ -53,18 +53,20 @@ import ReadText from '../../components/ReadText';
 import RenderItem from './RenderItem';
 import Animated, { Easing, Extrapolate, interpolate, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import Invitee from './Invitee';
-import { useTheme } from 'react-native-paper';
+import { withTheme , useTheme } from 'react-native-paper';
+import { LayoutAnimation } from 'react-native';
+import MeetingDetails from './MeetingDetails';
 
 const {width, height} = Dimensions.get('screen');
 // const PAGE_SIZE = 5;
 
-const Meetings = ({navigation}) => {
+const Meetings = ({theme, navigation}) => {
   const flatRef = useRef();
   const scaleX = useSharedValue(1);
 
-  const { colors } = useTheme();
+    // const { colors } = useTheme();
+const colors = theme.colors;
 
-  console.log('colorssssss' , colors && colors?.myOwnColor);
 
   const [date, setDate] = useState({
     fromDate: null,
@@ -113,6 +115,10 @@ const Meetings = ({navigation}) => {
     GROUP_ID: null,
   });
 
+  const [meetingDetails, setMeetingDetails] = useState({
+    visible : false, item: null
+  })
+
   const [inviteeModal, setInviteeModal] = useState({visible: false, data: null});
 
   const [createMeetingModal, setCreateMeetingModal] = useState(false);
@@ -121,7 +127,6 @@ const Meetings = ({navigation}) => {
 
   const state = useSelector(state => state.user);
   useEffect(() => {
-    console.log('in effect');
     getFedList();
     const unsubscribe = navigation.addListener('blur', () => {
       _getMeetings([]);
@@ -130,7 +135,6 @@ const Meetings = ({navigation}) => {
       setSelectedUnits([]);
       setSelectedFed([]);
       setSelectedVenues([]);
-      console.log('blur gets called');
     });
 
     return unsubscribe;
@@ -138,7 +142,6 @@ const Meetings = ({navigation}) => {
 
   useFocusEffect(
     useCallback(() => {
-      console.log('\n\n\n\nin focus');
       _getMeetings();
     }, []),
   );
@@ -175,14 +178,12 @@ const Meetings = ({navigation}) => {
       },
       e => {
         runOnJS(_createMeetHandler)();
-        console.log('animation complete', e);
         // scaleX.value = 1;
       },
     );
   };
 
   const onRefresh = () => {
-    // console.log("refreshing called");
     setRefreshing(true);
     setSearchState({searchInput: '', searchText: []});
     setSelectedGroups([]);
@@ -207,8 +208,38 @@ const Meetings = ({navigation}) => {
     }
   };
 
+  const deleteAnimation = useCallback( (item, trValue, trValue1, trValue2) => {
+    // _deletePostHandler(item, item.ID)
+    an.timing(trValue, {
+      toValue: 1,
+      duration: 300,
+      useNativeDriver: true,
+    }).start( () => {
+
+      an.timing(trValue1, {
+        toValue: 1,
+        duration: 400,
+        useNativeDriver: true,
+      }).start( () => {
+
+        an.timing(trValue2, {
+          toValue: 1,
+          duration: 400,
+          useNativeDriver: true,
+        }).start(async () => {
+          await deleteMeet(item);
+
+          trValue.setValue(0);
+          trValue1.setValue(0);
+          trValue2.setValue(0);
+        }
+        )
+
+      })
+    });
+  }, []);
+
   const _createMeetHandler = useCallback(() => {
-    console.log('create meet callback');
     setCreateMeetingModal(true);
     // navigation.navigate('CreateMeet_Stack');
   }, []);
@@ -320,10 +351,9 @@ const Meetings = ({navigation}) => {
         WEB_MEETING_STATUS: item.WEB_MEETING_STATUS,
       };
       let res = await apiCallPut('api/groupMeeting/update', body);
-      console.log('api/groupMeeting/update', res);
       if (res.code == 200) {
         toast('Meeting Deleted Successfully');
-
+        LayoutAnimation.configureNext(LayoutAnimation.Presets.linear);
         setMeetingsData(prev => {
           let updatedList = prev.filter((elem, index) => {
             return elem.ID != item.ID;
@@ -346,10 +376,7 @@ const Meetings = ({navigation}) => {
       selectedVns,
       selectedDates,
     ) => {
-      console.log('date params in get meeting', selectedDates);
       if (selectedDates) {
-        console.log('date states', date);
-        console.log('toDateeeeeddddddddddddddee', date.toDate);
       }
       try {
         setLoader(true);
@@ -380,7 +407,6 @@ const Meetings = ({navigation}) => {
         let selectedGroupsFilter = ' AND ';
         let temp2 = '';
         if (selectedGrp?.length >= 1) {
-          console.log('in selected group condition', selectedGrp);
           for (let i = 0; i < selectedGrp.length; i++) {
             if (i == selectedGrp.length - 1) {
               temp2 = temp2 + ` GROUP_NAME like '%${selectedGrp[i]}%'`;
@@ -396,7 +422,6 @@ const Meetings = ({navigation}) => {
         let selectedUnitsFilter = ' AND ';
         let temp3 = '';
         if (selectedUnt?.length >= 1) {
-          console.log('in selected group condition', selectedUnt);
           for (let i = 0; i < selectedUnt.length; i++) {
             if (i == selectedUnt.length - 1) {
               temp3 = temp3 + ` UNIT_NAME like '%${selectedUnt[i]}%'`;
@@ -412,7 +437,6 @@ const Meetings = ({navigation}) => {
         let selectedFedFilter = ' AND ';
         let temp4 = '';
         if (selectedFd?.length >= 1) {
-          console.log('in selected federation condition', selectedFd);
           for (let i = 0; i < selectedFd.length; i++) {
             if (i == selectedFd.length - 1) {
               temp4 = temp4 + ` FEDERATION_NAME like '%${selectedFd[i]}%'`;
@@ -428,7 +452,6 @@ const Meetings = ({navigation}) => {
         let selectedVenuesFilter = ' AND ';
         let temp5 = '';
         if (selectedVns?.length >= 1) {
-          console.log('in selected VENUE condition', selectedVns);
           for (let i = 0; i < selectedVns.length; i++) {
             if (i == selectedVns.length - 1) {
               temp5 = temp5 + ` VENUE like '%${selectedVns[i]}%'`;
@@ -466,10 +489,7 @@ const Meetings = ({navigation}) => {
           sortKey: 'DATE',
           sortValue: 'desc',
         });
-        console.log('search filter', searchFilter);
-        // console.log('\n\n\n\nmeet res', res);
         if (res.code === 200) {
-          console.log('\n\nmeeting count', res.count);
 
           let arr = doIt(res.data);
           setMeetingsData(arr);
@@ -478,7 +498,6 @@ const Meetings = ({navigation}) => {
           lastPageIndexRef.current = lastPageNumber;
           return;
         }
-        // console.log("meetings",res);
       } catch (error) {
         console.error('erroe while getting meeting', error);
       } finally {
@@ -496,7 +515,6 @@ const Meetings = ({navigation}) => {
 
       let searchFilter = ' AND';
       let temp = '';
-      // console.log('arrrrr', searchState.searchText);
       if (searchState.searchText.length >= 1) {
         for (let i = 0; i < searchState.searchText.length; i++) {
           if (i == searchState.searchText.length - 1) {
@@ -514,10 +532,7 @@ const Meetings = ({navigation}) => {
 
       let selectedGroupsFilter = ' AND ';
       let temp2 = '';
-      console.log('selected groups length', selectedGroups.length);
-      console.log('selected groups data', selectedGroups);
       if (selectedGroups.length >= 1) {
-        console.log('in selected group condition', selectedGroups);
         for (let i = 0; i < selectedGroups.length; i++) {
           if (i == selectedGroups.length - 1) {
             temp =
@@ -536,7 +551,6 @@ const Meetings = ({navigation}) => {
       let selectedUnitsFilter = ' AND ';
       let temp3 = '';
       if (selectedUnits?.length >= 1) {
-        console.log('in selected units condition', selectedUnits);
         for (let i = 0; i < selectedUnits.length; i++) {
           if (i == selectedUnits.length - 1) {
             temp3 = temp3 + ` UNIT_NAME like '%${selectedUnits[i]}%'`;
@@ -552,7 +566,6 @@ const Meetings = ({navigation}) => {
       let selectedFedFilter = ' AND ';
       let temp4 = '';
       if (selectedFed?.length >= 1) {
-        console.log('in selected federation condition', selectedFed);
         for (let i = 0; i < selectedFed.length; i++) {
           if (i == selectedFed.length - 1) {
             temp4 = temp4 + ` FEDERATION_NAME like '%${selectedFed[i]}%'`;
@@ -568,7 +581,6 @@ const Meetings = ({navigation}) => {
       let selectedVenuesFilter = ' AND ';
       let temp5 = '';
       if (selectedVenues?.length >= 1) {
-        console.log('in selected VENUE condition', selectedVenues);
         for (let i = 0; i < selectedVenues.length; i++) {
           if (i == selectedVenues.length - 1) {
             temp5 = temp5 + ` VENUE like '%${selectedVenues[i]}%'`;
@@ -652,21 +664,16 @@ const Meetings = ({navigation}) => {
           Token: global.token,
         },
       };
-      console.log('\n\nurl of file:', url);
-      console.log('options object:', options);
-      console.log('options object:', options.headers);
-      console.log('localfile', localFile);
-      // console.log("localfile2",localFile2);
       RNFS.downloadFile(options)
         .promise.then(() => {
           // setLoaderAct(false);
-          console.log('file downloaded successfully');
+          // console.log('file downloaded successfully');
           FileViewer.open(localFile);
         })
         .then(() => {
           // () => FileViewer.open(localFile)
           setLoaderAct(false);
-          console.log('file downloaded and showed successfully');
+          // console.log('file downloaded and showed successfully');
         })
         .catch(error => {
           setLoaderAct(false);
@@ -758,8 +765,6 @@ const Meetings = ({navigation}) => {
     [footerLoader],
   );
 
-  // console.log('hi',meetingsData);
-  console.log('userid', global.userID);
   const _renderItem = useCallback(
     ({item, index}) => {
       return (
@@ -944,7 +949,6 @@ const Meetings = ({navigation}) => {
                   <TouchableOpacity
                     meetID={attendanceModal.meetID}
                     onPress={() => {
-                      console.log('\n\n\n\nHHHHHHHHHHHHHHHHHH', item);
                       setAttendanceModal({
                         visible: true,
                         meetID: item.ID,
@@ -1033,13 +1037,11 @@ const Meetings = ({navigation}) => {
                       color="#000000A6"
                       style={{paddingRight: 4}}
                       onPress={() => {
-                        console.log('my pdf');
                         downloadViewFile(item.PDF1);
                       }}
                     />
                     <Text
                       onPress={() => {
-                        console.log('my pdf');
                         downloadViewFile(item.PDF1);
                       }}
                       style={[styles.detailTextStyle, {marginRight: 5}]}>
@@ -1056,13 +1058,11 @@ const Meetings = ({navigation}) => {
                       color="#000000A6"
                       style={{paddingRight: 4}}
                       onPress={() => {
-                        console.log('my pdf');
                         downloadViewFile(item.PDF2);
                       }}
                     />
                     <Text
                       onPress={() => {
-                        console.log('my pdf');
                         downloadViewFile(item.PDF2);
                       }}
                       style={styles.detailTextStyle}>
@@ -1078,7 +1078,6 @@ const Meetings = ({navigation}) => {
     },
     [meetingsData],
   );
-  // console.log('searchState', searchState.searchInput);
 
   const searchTextViewRenderer = useCallback(
     arr => {
@@ -1359,14 +1358,18 @@ const Meetings = ({navigation}) => {
           downloadViewFile={downloadViewFile}
           attendanceModal={attendanceModal}
           deleteMeet={deleteMeet}
+          deleteAnimation={deleteAnimation}
           setInviteeModal={setInviteeModal}
+          // viewDetails={viewDetails}
+          setMeetingDetails={setMeetingDetails}
         />
       );
     },
     [meetingsData],
   );
 
-  console.log('federeation selected', selectedFed);
+  const onClose = useCallback(() =>{setMeetingDetails({visible: false, item: null})},[])
+
   return (
     <View style={{flex: 1, backgroundColor: colors && colors?.myOwnColor ? colors.myOwnColor : BACKGROUND_COLOR}}>
       <Header
@@ -1506,6 +1509,7 @@ const Meetings = ({navigation}) => {
         <Attendance
           meetID={attendanceModal.meetID}
           groupID={attendanceModal.groupID}
+          _getMeetings={_getMeetings}
           onClose={() =>
             setAttendanceModal({visible: false, meetID: null, groupID: null})
           }
@@ -1552,7 +1556,7 @@ const Meetings = ({navigation}) => {
         )}
       </View>
 
-      {inviteeModal.visible && (<Invitee _getMeetings={_getMeetings} data={inviteeModal.data} onClose={() => {setInviteeModal({visible: false, data: null})}} />)}
+      {inviteeModal.visible && (<Invitee _getMeetings={_getMeetings} item={inviteeModal.data} onClose={() => {setInviteeModal({visible: false, data: null})}} />)}
 
       {viewFile.visible && (
         <ViewFile
@@ -1595,6 +1599,8 @@ const Meetings = ({navigation}) => {
         </Animated.View>
       ) : null}
 
+      {meetingDetails.visible && (<MeetingDetails imagePressHandler={imagePressHandler} item={meetingDetails.item} onClose={onClose} />)}
+
       {imageView.visible && (
         <ImageShower
           data={imageView.data}
@@ -1631,7 +1637,7 @@ const Meetings = ({navigation}) => {
   );
 };
 
-export default Meetings;
+export default withTheme(Meetings);
 
 const styles = StyleSheet.create({
   containerView: {

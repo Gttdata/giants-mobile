@@ -1,6 +1,101 @@
-import { Text, Animated, ToastAndroid } from "react-native";
+import { Text, ToastAndroid, Alert, BackHandler, Linking } from "react-native";
 import notifee, { EventType, AndroidStyle } from '@notifee/react-native';
-import moment from 'moment';
+
+const compare = (apiVer, localVer) => {
+
+  try {
+    let aVA = apiVer.split('.');
+    let lVA = localVer.split('.');
+    
+     aVA = aVA.map((item) => {
+        item = parseInt(item);
+        return item;
+    })
+    
+     lVA = lVA.map((item) => {
+        item = parseInt(item);
+        return item;
+    })
+    
+    console.log("aVA",aVA);
+    console.log("lVA",lVA);
+    
+    let stage1 = false;
+    let stage2 = false;
+    let stage3 = false;
+    
+    if(aVA[0] <= lVA[0] ){
+         console.log('condi 1')
+        stage1 = true;
+    }
+    if(aVA[1] <= lVA[1]){
+         console.log('condi 2')
+        stage2 = true;
+    }
+    if(aVA[2] <= lVA[2]){
+        console.log('condi 3')
+        stage3 = true;
+    }
+    
+    if(stage1 && stage2 && stage3){
+        return true;
+    }else {
+        return false;
+    }
+  } catch (error) {
+    console.error('compare error',error);
+  }
+
+}
+
+
+export function checkUpdate(res, version, goAhead) {
+  console.log('res.data[0].CUR_VERSION <= version',res.data[0].CUR_VERSION,version);
+  let packageName = res.data[0].PACKAGE_NAME
+    ? res.data[0].PACKAGE_NAME
+    : "com.uvtechsoft.giants";
+  // if (res.data[0].CUR_VERSION <= version) {
+  // if ("1.1.11" <= "1.1.10") {
+  if (compare(res.data[0].CUR_VERSION, version)) {
+    goAhead();
+  // } else if (res.data[0].MIN_VERSION <= version) {
+  // } else if ("1.1.10" <= "1.1.10") {
+  // } else if ("1.1.14" <= "1.1.13") { false
+  // } else if ("1.1.11" <= "1.1.13") { true
+  // } else if (compare("1.1.8","1.1.10")) {
+  } else if (compare(res.data[0].MIN_VERSION,version)) {
+    Alert.alert(
+      "Update Available",
+      "New version is available please update",
+      [
+        { text: "Skip", onPress: goAhead },
+        {
+          text: "Update",
+          onPress: () => {
+            BackHandler.exitApp();
+            Linking.openURL("market://details?id=" + packageName);
+          },
+        },
+      ],
+      { cancelable: false }
+    );
+  } else {
+    Alert.alert(
+      "Update Available",
+      "New version is available please update",
+      [
+        {
+          text: "Update",
+          onPress: () => {
+            BackHandler.exitApp();
+            Linking.openURL("market://details?id=" + packageName);
+          },
+        },
+      ],
+      { cancelable: false }
+    );
+  }
+}
 
 export const toast = (message) => {
     ToastAndroid.showWithGravityAndOffset(

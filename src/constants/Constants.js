@@ -7,6 +7,16 @@ const BORDER_RADIUS = 8;
 const BASE_URL = 'https://memberportal.giantsinternational.org:8929/';  // new Domain live
 const STATIC_URL = 'https://memberportal.giantsinternational.org/'; //static live
 
+// const BASE_URL = 'http://192.168.29.148:8930/';  //app
+// const STATIC_URL = 'http://192.168.29.148'; //static app
+
+
+// const APIKEY = 'pkrLPJOEb8jm1s8BugCa7B5DVaslvTUM' //App
+// const APPLICATION_KEY = 'EdodCfyQwy11XCDd' //App
+
+
+
+
 const PRIMARY_COLOR = '#FF4B4B';
 const SECONDARY_COLOR = '#FF7A7A';
 const BOX_BORDER_COLOR= '#D9D9D9';

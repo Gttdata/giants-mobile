@@ -81,6 +81,7 @@ const UserManuals = ({navigation}) => {
       <ScrollView style={{padding: 20}}>
         {DATA.map((item, index) => (
                     <Text
+                    key={`key_${index}`}
                     onPress={() => {
                         openYT(item);
                     }}

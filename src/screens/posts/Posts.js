@@ -12,9 +12,10 @@ import {
   BackHandler,
   TextInput,
   Alert,
+  Animated as an
 } from 'react-native';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import { useTheme } from 'react-native-paper';
+import { withTheme , useTheme } from 'react-native-paper';
 import Header from '../../components/Header';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
 import {
@@ -70,18 +71,18 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import PostDetails from './PostDetails';
+import { LayoutAnimation } from 'react-native';
 
 const {width, height} = Dimensions.get('screen');
 // const PAGE_SIZE = 5;
 const fs = RNFetchBlob.fs;
 
-const Posts = ({navigation}) => {
+const Posts = ({ theme, navigation}) => {
   const scaleX = useSharedValue(1);
   // const isFocused = useIsFocused();
 
-  const { colors } = useTheme();
-
-  console.log('colorssssss' , colors && colors?.myOwnColor);
+  // const { colors } = useTheme();
+const colors = theme.colors;
 
   const [drawer, setDrawer] = useState(false);
 
@@ -151,13 +152,8 @@ const Posts = ({navigation}) => {
     data: null,
   });
 
-  // const state = useSelector(state => state.user);
-  // console.log("\n\nuser data in redux", state.userData);
-  // console.log("token",state.token);
-  // console.log("\n\n\n\nuserID:",state.userData.USER_ID);
 
   useEffect(() => {
-    console.log('in BLUR effect');
     const unsubscribe = navigation.addListener('blur', () => {
       setPrevent(false);
       setPageIndex(1);
@@ -168,7 +164,6 @@ const Posts = ({navigation}) => {
       setSelectedUnits([]);
       setSelectedFed([]);
       setSelectedPostCreatedBy([]);
-      // console.log('blur gets called');
     });
 
     return () => {
@@ -178,10 +173,8 @@ const Posts = ({navigation}) => {
 
   useFocusEffect(
     useCallback(() => {
-      // console.log('\n\n\n\nin focus');
       redirect();
       setPrevent(true);
-      // console.log('pageIndex', pageIndex);
       getPosts();
 
       // Add Event Listener for hardwareBackPress
@@ -246,7 +239,6 @@ const Posts = ({navigation}) => {
       },
       e => {
         runOnJS(_createPostHandler)();
-        console.log('animation complete', e);
         // scaleX.value = 1;
       },
     );
@@ -255,7 +247,6 @@ const Posts = ({navigation}) => {
   const redirect = async () => {
     let af = await AsyncStorage.getItem('fromNoti');
     let cnt = await AsyncStorage.getItem('unreadNotiCount');
-    console.log('af', af);
     if (af == 'yes' && cnt) {
       navigation.navigate('Notifications');
     }
@@ -277,7 +268,6 @@ const Posts = ({navigation}) => {
     let imageUrl2 = null;
     let imageUrl3 = null;
 
-    console.log('\n\n\n\nDESCRIPTION', DESCRIPTION);
 
     let hashtags = '';
     hashtags = HASHTAGS != '' ? renderHashTags(HASHTAGS) : '';
@@ -305,7 +295,6 @@ const Posts = ({navigation}) => {
           .then(base64Data => {
             imageUrl1 = 'data:image/png;base64,' + base64Data;
             imgs.push(imageUrl1);
-            // console.log('in then ',imageUrl1);
             if (i2 == '' && i3 == '') {
               setShareLoader(false);
             }
@@ -374,7 +363,6 @@ const Posts = ({navigation}) => {
 
       Share.open(shareImage)
         .then(res => {
-          console.log(res);
           if (res && res.success == true) {
             toast('Shared Successfully');
             setSharePopUpModal({visible: false, data: null});
@@ -420,7 +408,7 @@ const Posts = ({navigation}) => {
 
         Share.open(shareImage)
           .then(res => {
-            console.log(res);
+            // console.log(res);
           })
           .catch(err => {
             err && console.log(err);
@@ -441,7 +429,6 @@ const Posts = ({navigation}) => {
 
   const _deletePostHandler = useCallback(
     async (item, ID) => {
-      console.log('delete pressed');
       // let body = {...item, IS_DELETED: true};
       let body = {
         CLIENT_ID: 1,
@@ -484,33 +471,32 @@ const Posts = ({navigation}) => {
         UNIT_NAME: item.UNIT_NAME,
         WEB_POST_STATUS: item.WEB_POST_STATUS,
       };
-      console.log('body', body);
 
       let res = await apiCallPost('api/post/updatePost', body);
-      console.log('deleted res', res);
 
       if (res.code == 200) {
 
         let updatedList = posts.filter((postItem, index) => {
           return postItem.ID != ID;
         });
-        console.log('old post length',posts.length);
-        console.log('new post length',updatedList.length);
-        console.log(posts == updatedList);
-        // console.log('new list is setting up'); 
-        // setPosts([]);
-        // setPosts([...updatedList]);
-        setPosts(updatedList);
-        // setPosts(new Array(...updatedList));
+        // setPosts(updatedList);
+
+        LayoutAnimation.configureNext(LayoutAnimation.Presets.linear);
+        setPosts((prev) => {
+          let updatedList = prev.filter((postItem, index) => {
+            return postItem.ID != ID;
+          });
+
+          return updatedList;
+        })
       toast('Post Deleted Successfully');
 
       }
     },
-    [posts],
+    [],
   );
 
   const onRefresh = () => {
-    // console.log("refreshing called");
     setRefreshing(true);
     setSearchState({searchInput: '', searchText: []});
     setSelectedPostCreatedBy([]);
@@ -568,7 +554,6 @@ const Posts = ({navigation}) => {
     return postArray;
   };
 
-  // console.log('flatlist count of', posts.length);
   const getPosts = async (
     searchTextArray,
     selectedFd,
@@ -611,7 +596,6 @@ const Posts = ({navigation}) => {
       let selectedGroupsFilter = ' AND ';
       let temp2 = '';
       if (selectedGrp?.length >= 1) {
-        // console.log('in selected group condition', selectedGrp);
         for (let i = 0; i < selectedGrp.length; i++) {
           if (i == selectedGrp.length - 1) {
             temp2 = temp2 + ` HOME_GROUP_NAME like '%${selectedGrp[i]}%'`;
@@ -627,7 +611,6 @@ const Posts = ({navigation}) => {
       let selectedUnitsFilter = ' AND ';
       let temp3 = '';
       if (selectedUnt?.length >= 1) {
-        console.log('in selected group condition', selectedUnt);
         for (let i = 0; i < selectedUnt.length; i++) {
           if (i == selectedUnt.length - 1) {
             temp3 = temp3 + ` UNIT_NAME like '%${selectedUnt[i]}%'`;
@@ -643,7 +626,6 @@ const Posts = ({navigation}) => {
       let selectedFedFilter = ' AND ';
       let temp4 = '';
       if (selectedFd?.length >= 1) {
-        console.log('in selected federation condition', selectedFd);
         for (let i = 0; i < selectedFd.length; i++) {
           if (i == selectedFd.length - 1) {
             temp4 = temp4 + ` FEDERATION_NAME like '%${selectedFd[i]}%'`;
@@ -659,7 +641,6 @@ const Posts = ({navigation}) => {
       let selectedPostCreatedByFilter = ' AND ';
       let temp5 = '';
       if (selectedPcb?.length >= 1) {
-        console.log('in selected selectedPcb condition', selectedPcb);
         for (let i = 0; i < selectedPcb.length; i++) {
           if (i == selectedPcb.length - 1) {
             temp5 = temp5 + ` CREATER_MEMBER_NAME like '%${selectedPcb[i]}%'`;
@@ -676,7 +657,6 @@ const Posts = ({navigation}) => {
       let selectedHashtagsFilter = ' AND ';
       let temp6 = '';
       if (selectedHts?.length >= 1) {
-        console.log('in selected group condition', selectedHts);
         for (let i = 0; i < selectedHts.length; i++) {
           if (i == selectedHts.length - 1) {
             temp6 = temp6 + ` HASHTAGS like '%${selectedHts[i]}%'`;
@@ -706,7 +686,6 @@ const Posts = ({navigation}) => {
           memberGetUser = parsed;
           GET_USER_REF.current = parsed;
         }
-        console.log('resMemAsy', memberGetUser);
       }
 
       let body = {
@@ -741,15 +720,10 @@ const Posts = ({navigation}) => {
 
       if (res.code === 200) {
         let postArray = doIt(res.data);
-        // console.log('after doIt res posttttttttttttttttttttt', postArray);
         setPosts(postArray);
         isLoadingRef.current = false;
         let lastPageNumber = Math.ceil(res.count / PAGE_SIZE);
         lastPageIndexRef.current = lastPageNumber;
-        // console.log('count', res.count);
-        // console.log('PAGE_SIZE', PAGE_SIZE);
-        // console.log('lastPageNumber', lastPageNumber);s
-        // console.log('lastPageIndexRef.current', lastPageIndexRef.current);
         // return;
       }
     } catch (error) {
@@ -787,7 +761,6 @@ const Posts = ({navigation}) => {
     let selectedGroupsFilter = ' AND ';
     let temp2 = '';
     if (selectedGroups?.length >= 1) {
-      console.log('in selected group condition', selectedGroups);
       for (let i = 0; i < selectedGroups.length; i++) {
         if (i == selectedGroups.length - 1) {
           temp2 = temp2 + ` GROUP_NAME like '%${selectedGroups[i]}%'`;
@@ -803,7 +776,6 @@ const Posts = ({navigation}) => {
     let selectedUnitsFilter = ' AND ';
     let temp3 = '';
     if (selectedUnits?.length >= 1) {
-      console.log('in selected group condition', selectedUnits);
       for (let i = 0; i < selectedUnits.length; i++) {
         if (i == selectedUnits.length - 1) {
           temp3 = temp3 + ` UNIT_NAME like '%${selectedUnits[i]}%'`;
@@ -819,7 +791,6 @@ const Posts = ({navigation}) => {
     let selectedFedFilter = ' AND ';
     let temp4 = '';
     if (selectedFed?.length >= 1) {
-      console.log('in selected federation condition', selectedFed);
       for (let i = 0; i < selectedFed.length; i++) {
         if (i == selectedFed.length - 1) {
           temp4 = temp4 + ` FEDERATION_NAME like '%${selectedFed[i]}%'`;
@@ -835,7 +806,6 @@ const Posts = ({navigation}) => {
     let selectedPostCreatedByFilter = ' AND ';
     let temp5 = '';
     if (selectedPostCreatedBy?.length >= 1) {
-      console.log('in selected selectedPcb condition', selectedPostCreatedBy);
       for (let i = 0; i < selectedPostCreatedBy.length; i++) {
         if (i == selectedPostCreatedBy.length - 1) {
           temp5 =
@@ -855,7 +825,6 @@ const Posts = ({navigation}) => {
     let selectedHashtagsFilter = ' AND ';
     let temp6 = '';
     if (selectedHashtags?.length >= 1) {
-      console.log('in selected group condition', selectedHashtags);
       for (let i = 0; i < selectedHashtags.length; i++) {
         if (i == selectedHashtags.length - 1) {
           temp6 = temp6 + ` HASHTAGS like '%${selectedHashtags[i]}%'`;
@@ -885,7 +854,6 @@ const Posts = ({navigation}) => {
         memberGetUser = parsed;
         GET_USER_REF.current = parsed;
       }
-      console.log('resMemAsy', memberGetUser);
     }
 
     let res = await apiCallPost('api/post/getUser', {
@@ -936,7 +904,6 @@ const Posts = ({navigation}) => {
     async post => {
       try {
         setLikeLoader(true);
-        console.log('post item', post);
 
         let res = await apiCallPost('api/likemapping/likePost', {
           MEMBER_ID: global.userID,
@@ -945,7 +912,6 @@ const Posts = ({navigation}) => {
           CLIENT_ID: 1,
         });
 
-        // console.log('\n\n\n\nlike result', res);
 
         if (res.code === 200) {
           setLikeLoader(false);
@@ -969,7 +935,6 @@ const Posts = ({navigation}) => {
       } catch (error) {
         console.error('error while liking the post');
       } finally {
-        // console.log('in finally');
         setLikeLoader(false);
       }
     },
@@ -985,11 +950,40 @@ const Posts = ({navigation}) => {
       );
 
       // for (let i = 0; i < posts.length; i++) {
-      // console.log('Cmt%d CNT:::', posts[i].COMMENT_COUNT);
       // }
       setPosts(updatedList);
     }
   }, []);
+
+  const deleteAnimation = useCallback ((item, ID, trValue, trValue1, trValue2) => {
+    // _deletePostHandler(item, item.ID)
+    an.timing(trValue, {
+      toValue: 1,
+      duration: 300,
+      useNativeDriver: true,
+    }).start( () => {
+
+      an.timing(trValue1, {
+        toValue: 1,
+        duration: 400,
+        useNativeDriver: true,
+      }).start( () => {
+
+        an.timing(trValue2, {
+          toValue: 1,
+          duration: 400,
+          useNativeDriver: true,
+        }).start(async () => {
+          await _deletePostHandler(item, ID);
+
+          trValue.setValue(0);
+          trValue1.setValue(0);
+          trValue2.setValue(0);
+        }
+        )
+      })
+    });
+  },[]);
 
   const _render = useCallback(
     ({item, index}) => {
@@ -1011,6 +1005,7 @@ const Posts = ({navigation}) => {
             setGroupDetailsModal={setGroupDetailsModal}
             setAboutModal={setAboutModal}
             _deletePostHandler={_deletePostHandler}
+            deleteAnimation={deleteAnimation}
             setEditModal={setEditModal}
             GET_USER_REF={GET_USER_REF}
             getPosts={getPosts}
@@ -1040,6 +1035,7 @@ const Posts = ({navigation}) => {
           setGroupDetailsModal={setGroupDetailsModal}
           setAboutModal={setAboutModal}
           _deletePostHandler={_deletePostHandler}
+          deleteAnimation={deleteAnimation}
           setEditModal={setEditModal}
           GET_USER_REF={GET_USER_REF}
           getPosts={getPosts}
@@ -1059,7 +1055,6 @@ const Posts = ({navigation}) => {
     [posts],
   );
 
-  // console.log('IDIDIDIDIDIDI', GET_USER_REF?.current?.ID);
 
   const ListFooterComponent = useCallback(
     () =>
@@ -1073,12 +1068,14 @@ const Posts = ({navigation}) => {
             width: '100%',
             alignItems: 'flex-end',
             padding: 20,
+            // backgroundColor: 'red'
           }}>
+            <View style={{borderRadius: 30, borderWidth: 1, borderColor: PRIMARY_COLOR, padding: 10}}>
           <FontAwesome5
             name="arrow-up"
             size={26}
             color={PRIMARY_COLOR}
-            style={styles.goToUpBtnStyle}
+            // style={styles.goToUpBtnStyle}
             onPress={() =>
               flatRef.current.scrollToOffset({
                 x: 0,
@@ -1087,6 +1084,7 @@ const Posts = ({navigation}) => {
               })
             }
           />
+          </View>
         </View>
       ),
     [footerLoader],
@@ -1101,7 +1099,7 @@ const Posts = ({navigation}) => {
       }
     } catch (e) {
       // error reading value
-      console.log('error while getting isLoggedIn', e);
+      console.error('error while getting isLoggedIn', e);
     }
   };
 
@@ -1643,7 +1641,8 @@ const Posts = ({navigation}) => {
             //   length: 563, offset: (563*index)+10, index
             // })}
             showsVerticalScrollIndicator={false}
-            keyExtractor={(_, index) => `keys_${index}`}
+            // keyExtractor={(_, index) => `keys_${index}`}
+            keyExtractor={(_, index) => `keys_${_.ID}`}
             initialNumToRender={7}
             ListFooterComponent={ListFooterComponent}
             contentContainerStyle={{paddingBottom: 60}}
@@ -1828,7 +1827,7 @@ const Posts = ({navigation}) => {
   );
 };
 
-export default Posts;
+export default   withTheme(Posts);
 
 const styles = StyleSheet.create({
   postTextStyle: {

@@ -1,4 +1,4 @@
-import {LogBox, StyleSheet, useColorScheme, } from 'react-native';
+import {LogBox, StyleSheet, useColorScheme, Platform, UIManager } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import { DefaultTheme, Provider as PaperProvider } from 'react-native-paper';
 import {Login} from './src/screens/login';
@@ -34,18 +34,26 @@ import { CreateGroup, EditGroup, Groups } from './src/screens/community/groups';
 import { CreateMember, EditMember, Members } from './src/screens/community/members';
 import notifee, { EventType, AndroidStyle } from '@notifee/react-native';
 import UserManuals from './src/screens/manuals/UserManuals';
-import { imageNotification, textNotification } from './src/global/GlobalFunctions';
+import { checkUpdate, imageNotification, textNotification } from './src/global/GlobalFunctions';
 import Notifications from './src/screens/notifications/Notifications';
 import { EventRegister } from 'react-native-event-listeners'
-import { Platform } from 'react-native';
 import { PermissionsAndroid } from 'react-native';
 import NavigationService from './src/utils/NavigationService';
 import UploadMinutes from './src/screens/meetings/UploadMinutes';
 import Theme from './src/screens/theme/Theme';
 import { setBackgroundColor } from './src/redux/features/theme/theme';
 import { storagemmkv } from '.';
+import { apiCallPost, apiCallPostCustom, apiCallPut } from './src/services/Services';
+import MeetingDetails from './src/screens/meetings/MeetingDetails';
 // setToken
 const Stack = createNativeStackNavigator();
+
+if (
+  Platform.OS === 'android' &&
+  UIManager.setLayoutAnimationEnabledExperimental
+) {
+  UIManager.setLayoutAnimationEnabledExperimental(true);
+}
 
 const config = {
   animation: 'spring',
@@ -276,12 +284,14 @@ const App = () => {
           }
         };
 
-        
+        global.deviceId = storagemmkv.getString('deviceId');
         global.designation = await getData1('designation');
         global.userImgUrl = await getData1('userImgUrl');
         let temp = await getData1('userID');
         global.userID = parseInt(temp);
         global.token = await getData1('token');
+        console.log('tokennnnnnnn',global.token);
+        console.log('tokennnnnnnn',global.token);
         global.userPassword = await getData1('userPassword');
         global.support_key = await getData1('support_key');
         let homeID = await getData1('homeGroupID');
@@ -302,11 +312,43 @@ const App = () => {
         console.log('\n\n\n\na', a);
   
         if (a == 'YES') {
+          console.log('yepppppppppppppppppp',a);
+          console.log('yepppppppppppppppppp',a);
+          console.log('yepppppppppppppppppp',a);
+          console.log('yepppppppppppppppppp',a);
+          console.log('yepppppppppppppppppp',a);
           dispatch(login());
           dispatch(setToken(global.token));
         }
-  
-        setAuthIsLoading(false);
+    
+
+        try {
+                  // Do here the app version check call
+        let version = DeviceInfo.getVersion();
+        // if(global.token == undefined){
+        //   setAuthIsLoading(false);
+        //   return;
+        // }
+        let verRes = await apiCallPostCustom('api/globalSettings/getVersion', {
+          VERSION: version
+        }, global.token, );
+        console.log('\n\n\n\nVersion Check Call',verRes);
+        console.log('Version Check Call',verRes);
+        if(verRes.code == 200){
+          checkUpdate(verRes, version, goAhead);
+        }else{
+          setAuthIsLoading(false);
+
+        }
+        } catch (error) {
+          console.error('version error',error);
+        }
+
+
+        // checkUpdate(verRes, version, goAhead);
+        // checkUpdate(verRes, "1.1.8", goAhead);
+        // checkUpdate(res, version, goAhead)
+        // setAuthIsLoading(false);
   
       }
   
@@ -324,6 +366,10 @@ const App = () => {
     };
 
   }, []);
+
+  const goAhead = () => {
+    setAuthIsLoading(false);
+  }
 
   const getSupportKeyCall = async () => {
     await DeviceInfo.getUniqueId().then(uniqueId => {
@@ -458,6 +504,19 @@ const App = () => {
       <Stack.Screen name="UserManuals" component={UserManuals} /> 
       <Stack.Screen name="Notifications" component={Notifications} /> 
       <Stack.Screen name="Theme" component={Theme} /> 
+      {/* <Stack.Screen name="MeetingDetails" component={MeetingDetails} 
+        options={{          
+          // transitionSpec: {
+          //   open: config,
+          //   close: config,
+          // },
+          //headerShown: false,
+          // presentation: 'modal',
+          // animationTypeForReplace: 'push',
+          animation:'slide_from_bottom' ,
+          presentation: 'transparentModal'
+          // animationDuration:1000
+          }} /> */}
       {/* <Stack.Screen name="CommunityCreateMember" component={CreateMember}  /> */}
 
         </>

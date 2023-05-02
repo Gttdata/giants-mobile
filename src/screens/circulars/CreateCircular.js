@@ -51,6 +51,7 @@ import ImagePicker from 'react-native-image-crop-picker';
 import AddCircularType from './AddCircularType';
 import DocumentPicker from 'react-native-document-picker';
 import FullScreenLoader from '../../components/FullScreenLoader';
+import PreviewForCreateCircularPage from './PreviewForCreateCircularPage';
 // import { KeyboardAvoidingView } from 'react-native';
 // import HTMLView from "react-native-htmlview";
 
@@ -714,7 +715,8 @@ const CreateCircular = ({scaleX, navigation, _getCirculars, onClose}) => {
           />
         )}
         {showPreview && (
-          <Preview
+          // <Preview
+          <PreviewForCreateCircularPage
             SUBJECT={formData.subject}
             leftID={leftIDRef.current}
             description={description}

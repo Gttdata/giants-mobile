@@ -961,10 +961,11 @@ const CreatePosts = ({navigation, getPosts, onClose, scaleX}) => {
                 value={hashText}
                 onChangeText={e => {
                   setHashText(e);
+                  if(e == undefined || e == null) return
                   let arr = e.split(' ');
                   let lastWord = arr[arr.length - 1];
                   lastWord = lastWord.trim();
-                  console.log('lastWord', lastWord);
+                  // console.log('lastWord', lastWord);
                   global.SEARCH_TEXT = lastWord;
                   getRelatedHashTags(lastWord);
                 }}
@@ -980,7 +981,7 @@ const CreatePosts = ({navigation, getPosts, onClose, scaleX}) => {
               />
 
               <View style={{padding: 10}}>
-                {hashRef.current?.isFocused() && hashData.length >= 1 && (
+                {hashRef.current?.isFocused() && hashData && hashData.length >= 1 && (
                   <ScrollView
                     nestedScrollEnabled={true}
                     contentContainerStyle={{paddingVertical: 15}}

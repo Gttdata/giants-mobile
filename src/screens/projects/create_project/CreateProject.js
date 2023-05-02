@@ -377,11 +377,16 @@ const CreateProject = ({_getProjects, onClose}) => {
               placeholderTextColor={'#828282'}
               style={styles.textInputStyle}
               value={awardTextinput}
-              onSubmitEditing={() => {
+              onBlur={() => {
                 let updatedList = [...enteredAward, awardTextinput];
                 setEnteredAward(updatedList);
                 setAwardTextinput('');
               }}
+              // onSubmitEditing={() => {
+              //   let updatedList = [...enteredAward, awardTextinput];
+              //   setEnteredAward(updatedList);
+              //   setAwardTextinput('');
+              // }}
               onChangeText={e => {
                 setAwardTextinput(e);
               }}

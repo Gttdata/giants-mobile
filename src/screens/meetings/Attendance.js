@@ -11,7 +11,7 @@ import { TextInput } from 'react-native';
 
 const width = Dimensions.get('screen').width;
 let dummyData = [0,0,0,0,0,0,0,0,0,0,0];
-const Attendance = ({ groupID,meetID, onClose}) => {
+const Attendance = ({ groupID,meetID, _getMeetings, onClose}) => {
   const [data, setData] = useState([]);
   const [showUpdateBtn, setShowUpdateBtn] = useState(true);
   const [loader, setLoader] = useState(false);
@@ -78,6 +78,7 @@ const Attendance = ({ groupID,meetID, onClose}) => {
       console.log("result of mark Attendance",result);
       if(result.code === 200){
         toast("Attendance Saved Successfully");
+        _getMeetings();
       }else toast("Something Went Wrong");
     } catch (error) {
       console.log("error while mark attendance",error);
@@ -94,8 +95,9 @@ const Attendance = ({ groupID,meetID, onClose}) => {
 
   const handleSearch = (e) => {
     setSearchText(e);
+    console.log('dataaaaa',data);  
     let newList = data.filter((elem, index) => {
-      if(elem.MEMBER_NAME.includes(e)){
+      if(elem.MEMBER_NAME.toLowerCase().includes(e.toLowerCase())){
         return (true)
       }
     })

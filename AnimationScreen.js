@@ -16,6 +16,7 @@ import {toast} from './src/global/GlobalFunctions';
 import {useState} from 'react';
 import {storagemmkv} from '.';
 import ImageView5 from './src/components/ImageView5';
+import DeviceInfo from 'react-native-device-info';
 // import { storagemmkv } from '.';
 // import { MMKV } from 'react-native-mmkv';
 
@@ -86,6 +87,14 @@ const AnimationScreen = ({navigation}) => {
   return (
     <View style={{flex: 1}}>
       <ImageView5/>
+
+      <Button 
+      title="Test" 
+      onPress={async() => {
+        let version = await DeviceInfo.getVersion();
+        console.log('version check:::::',version);
+      }} 
+      />
     </View>
   );
 };

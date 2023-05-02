@@ -8,6 +8,8 @@ import {
   ActivityIndicator,
   TouchableOpacity,
   TextInput,
+  Animated as an,
+  LayoutAnimation,
 } from 'react-native';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import Header from '../../components/Header';
@@ -32,7 +34,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import Entypo from 'react-native-vector-icons/Entypo';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
-import {apiCallPost} from '../../services/Services';
+import {apiCallPost, apiCallPut} from '../../services/Services';
 import PostShimmering from '../../components/PostShimmering';
 import FullScreenLoader from '../../components/FullScreenLoader';
 import {useFocusEffect} from '@react-navigation/native';
@@ -59,13 +61,15 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import ImageView from 'react-native-image-viewing';
-import { useTheme } from 'react-native-paper';
+import { withTheme , useTheme } from 'react-native-paper';
+import SendMailModal from './SendMailModal';
 
 // const PAGE_SIZE = 5;
 
-const Circulars = ({navigation}) => {
+const Circulars = ({theme, navigation}) => {
   const scaleX = useSharedValue(1);
-  const { colors } = useTheme();
+      // const { colors } = useTheme();
+const colors = theme.colors;
   const flatRef = useRef();
   const pageIndexRef = useRef(1);
   const lastPageIndexRef = useRef(4);
@@ -99,6 +103,12 @@ const Circulars = ({navigation}) => {
     visible: false,
     data: '',
   });
+
+  const [sendMailModal, setSendMailModal] = useState({
+    visible: false,
+    data: null,
+  });
+
   const [circularData, setCircularData] = useState([]);
 
   const [createCircularModal, setCreateCircularModal] = useState(false);
@@ -172,14 +182,12 @@ const Circulars = ({navigation}) => {
       },
       e => {
         runOnJS(_createCircularHandler)();
-        console.log('animation complete', e);
         // scaleX.value = 1;
       },
     );
   };
 
   const onRefresh = () => {
-    // console.log("refreshing called");
     setRefreshing(true);
     setSearchState({searchInput: '', searchText: []});
     setSelectedGroups([]);
@@ -199,7 +207,6 @@ const Circulars = ({navigation}) => {
     setCreateCircularModal(true);
   }, []);
 
-  // console.log('flatlist count', circularData.length);
   const _getCirculars = async (
     searchTextArray,
     selectedFd,
@@ -242,7 +249,6 @@ const Circulars = ({navigation}) => {
       let selectedGroupsFilter = ' AND ';
       let temp2 = '';
       if (selectedGrp?.length >= 1) {
-        console.log('in selected group condition', selectedGrp);
         for (let i = 0; i < selectedGrp.length; i++) {
           if (i == selectedGrp.length - 1) {
             temp2 = temp2 + ` GROUP_NAME like '%${selectedGrp[i]}%'`;
@@ -258,7 +264,6 @@ const Circulars = ({navigation}) => {
       let selectedUnitsFilter = ' AND ';
       let temp3 = '';
       if (selectedUnt?.length >= 1) {
-        console.log('in selected group condition', selectedUnt);
         for (let i = 0; i < selectedUnt.length; i++) {
           if (i == selectedUnt.length - 1) {
             temp3 = temp3 + ` UNIT_NAME like '%${selectedUnt[i]}%'`;
@@ -274,7 +279,6 @@ const Circulars = ({navigation}) => {
       let selectedFedFilter = ' AND ';
       let temp4 = '';
       if (selectedFd?.length >= 1) {
-        console.log('in selected federation condition', selectedFd);
         for (let i = 0; i < selectedFd.length; i++) {
           if (i == selectedFd.length - 1) {
             temp4 = temp4 + ` FEDERATION_NAME like '%${selectedFd[i]}%'`;
@@ -290,7 +294,6 @@ const Circulars = ({navigation}) => {
       let selectedCircularsFilter = ' AND ';
       let temp6 = '';
       if (selectedCrs?.length >= 1) {
-        console.log('in selected group condition', selectedCrs);
         for (let i = 0; i < selectedCrs.length; i++) {
           if (i == selectedCrs.length - 1) {
             temp6 = temp6 + ` CIRCULAR_TYPE_NAME like '%${selectedCrs[i]}%'`;
@@ -315,7 +318,7 @@ const Circulars = ({navigation}) => {
       let body = {
         // filter: '',
         filter:
-          ` AND ((SIGNING_AUTHORITY3=${global.userID} AND SUBMITTED_TO_SIGNING_AUTHORITY3=1 AND SIGNING_AUTHORITY3_STATUS NOT IN ('A','R')) OR (SIGNING_AUTHORITY2=${global.userID} AND SUBMITTED_TO_SIGNING_AUTHORITY2=1 AND SIGNING_AUTHORITY2_STATUS NOT IN ('A','R')) OR CREATER_ID=${global.userID} OR STATUS='P')` +
+` AND ((SIGNING_AUTHORITY3=${global.userID} AND SUBMITTED_TO_SIGNING_AUTHORITY3=1 AND SIGNING_AUTHORITY3_STATUS NOT IN ('A','R') AND IS_DELETED=0 ) OR (SIGNING_AUTHORITY2=${global.userID} AND SUBMITTED_TO_SIGNING_AUTHORITY2=1 AND SIGNING_AUTHORITY2_STATUS NOT IN ('A','R') AND IS_DELETED=0 ) OR (CREATER_ID=${global.userID} AND IS_DELETED=0) OR (STATUS='P' AND IS_DELETED=0) )` +
           (searchTextArray?.length == 0 ? '' : searchFilter) +
           (selectedGrp?.length >= 1 ? selectedGroupsFilter : '') +
           (selectedUnt?.length >= 1 ? selectedUnitsFilter : '') +
@@ -330,8 +333,6 @@ const Circulars = ({navigation}) => {
 
       let res = await apiCallPost('api/circular/get', body);
 
-      console.log('res getCirculars', res.count);
-      console.log('res getCirculars code', res.code);
       if (res.code === 200) {
         if (pageIndex === 1) {
           setCircularData(res.data);
@@ -354,6 +355,107 @@ const Circulars = ({navigation}) => {
     }
   };
 
+  const deleteAnimation = useCallback( (item, trValue, trValue1, trValue2) => {
+    // _deletePostHandler(item, item.ID)
+    an.timing(trValue, {
+      toValue: 1,
+      duration: 300,
+      useNativeDriver: true,
+    }).start( () => {
+
+      an.timing(trValue1, {
+        toValue: 1,
+        duration: 400,
+        useNativeDriver: true,
+      }).start( () => {
+
+        an.timing(trValue2, {
+          toValue: 1,
+          duration: 400,
+          useNativeDriver: true,
+        }).start(async () => {
+          await deleteCircular(item);
+
+          trValue.setValue(0);
+          trValue1.setValue(0);
+          trValue2.setValue(0);
+        }
+        )
+
+      })
+    });
+  }, []);
+
+  const deleteCircular = useCallback(async (item) => {
+    try {
+      let body = {
+        APPROVAL_DATETIME: item.APPROVAL_DATETIME,
+        APPROVER_ID: item.APPROVER_ID,
+        ATTACHED_PDF1: item.ATTACHED_PDF1,
+        ATTACHED_PDF2: item.ATTACHED_PDF2,
+        ATTACHED_PDF3: item.ATTACHED_PDF3,
+        ATTACHMENT: item.ATTACHMENT,
+        CIRCULAR_NO: item.CIRCULAR_NO,
+        CIRCULAR_TYPE_ID: item.CIRCULAR_TYPE_ID,
+        CIRCULAR_TYPE_NAME: item.CIRCULAR_TYPE_NAME,
+        CLIENT_ID: 1,
+        CREATER_FEDERATION_ID: item.CREATER_FEDERATION_ID,
+        CREATER_ID: item.CREATER_ID,
+        CREATOR_NAME: item.CREATOR_NAME,
+        CREATOR_PROFILE_IMAGE: item.CREATOR_PROFILE_IMAGE,
+        DATE: item.DATE,
+        DESCRIPTION: item.DESCRIPTION,
+        FEDERATION_ID: item.FEDERATION_ID,
+        FEDERATION_NAME: item.FEDERATION_NAME,
+        FEDERATION_SHORT_NAME: item.FEDERATION_SHORT_NAME,
+        GROUP_ID: item.GROUP_ID,
+        GROUP_NAME: item.GROUP_NAME,
+        GROUP_SHORT_NAME: item.GROUP_SHORT_NAME,
+        ID: item.ID,
+        IS_DELETED: true,
+        LETTER_HEAD: item.LETTER_HEAD,
+        LETTER_HEAD_ID: item.LETTER_HEAD_ID,
+        MEMBER_ROLE: item.MEMBER_ROLE,
+        REMARK: item.REMARK,
+        ROLE_ID: item.ROLE_ID,
+        SIGNING_AUTHORITY1: item.SIGNING_AUTHORITY1,
+        SIGNING_AUTHORITY2: item.SIGNING_AUTHORITY2,
+        SIGNING_AUTHORITY2_REMARK: item.SIGNING_AUTHORITY2_REMARK,
+        SIGNING_AUTHORITY2_STATUS: item.SIGNING_AUTHORITY2_STATUS,
+        SIGNING_AUTHORITY3: item.SIGNING_AUTHORITY3,
+        SIGNING_AUTHORITY3_REMARK: item.SIGNING_AUTHORITY3_REMARK,
+        SIGNING_AUTHORITY3_STATUS: item.SIGNING_AUTHORITY3_STATUS,
+        SIGN_AUTHORITY_NAME2: item.SIGN_AUTHORITY_NAME2,
+        SIGN_AUTHORITY_NAME3: item.SIGN_AUTHORITY_NAME3,
+        SIGN_AUTHORITY_SIGN1: item.SIGN_AUTHORITY_SIGN1,
+        SIGN_AUTHORITY_SIGN2: item.SIGN_AUTHORITY_SIGN2,
+        SIGN_AUTHORITY_SIGN3: item.SIGN_AUTHORITY_SIGN3,
+        SIGN_AUTORITY_NAME1: item.SIGN_AUTORITY_NAME1,
+        STATUS: item.STATUS,
+        SUBJECT: item.SUBJECT,
+        SUBMITTED_TO_SIGNING_AUTHORITY2: item.SUBMITTED_TO_SIGNING_AUTHORITY2,
+        SUBMITTED_TO_SIGNING_AUTHORITY3: item.SUBMITTED_TO_SIGNING_AUTHORITY3,
+        UNIT_ID: item.UNIT_ID,
+        UNIT_NAME: item.UNIT_NAME,
+        UNIT_SHORT_NAME: item.UNIT_SHORT_NAME,
+        UPLOAD_STATUS: item.UPLOAD_STATUS,
+      };
+
+      let res = await apiCallPut('api/circular/update', body);
+
+      if (res.code == 200) {
+        toast("Circular Deleted Successfully");
+        LayoutAnimation.configureNext(LayoutAnimation.Presets.linear);
+        setCircularData((prev) => {
+          let updatedList = prev.filter((elem, index) => (elem.ID != item.ID));
+          return updatedList;
+        });
+      }
+    } catch (error) {
+      console.error('deleteCircular error', error);
+    }
+  }, []);
+
   const loadMoreCirculars = async pageIndex => {
     setFooterLoader(true);
     isLoadingRef.current = true;
@@ -361,7 +463,6 @@ const Circulars = ({navigation}) => {
     try {
       let searchFilter = ' AND';
       let temp = '';
-      // console.log('arrrrr', searchState.searchText);
       if (searchState.searchText.length >= 1) {
         for (let i = 0; i < searchState.searchText.length; i++) {
           if (i == searchState.searchText.length - 1) {
@@ -372,15 +473,11 @@ const Circulars = ({navigation}) => {
             temp + ` CREATOR_NAME like '%${searchState.searchText[i]}%' OR`;
         }
       }
-      console.log('searchState', searchState);
       searchFilter = searchFilter + temp;
 
       let selectedGroupsFilter = ' AND ';
       let temp2 = '';
-      console.log('selected groups length', selectedGroups.length);
-      console.log('selected groups data', selectedGroups);
       if (selectedGroups.length >= 1) {
-        console.log('in selected group condition', selectedGroups);
         for (let i = 0; i < selectedGroups.length; i++) {
           if (i == selectedGroups.length - 1) {
             temp2 = temp2 + ` GROUP_NAME like '%${selectedGroups[i]}%'`;
@@ -396,7 +493,6 @@ const Circulars = ({navigation}) => {
       let selectedUnitsFilter = ' AND ';
       let temp3 = '';
       if (selectedUnits?.length >= 1) {
-        console.log('in selected units condition', selectedUnits);
         for (let i = 0; i < selectedUnits.length; i++) {
           if (i == selectedUnits.length - 1) {
             temp3 = temp3 + ` UNIT_NAME like '%${selectedUnits[i]}%'`;
@@ -412,7 +508,6 @@ const Circulars = ({navigation}) => {
       let selectedFedFilter = ' AND ';
       let temp4 = '';
       if (selectedFed?.length >= 1) {
-        console.log('in selected federation condition', selectedFed);
         for (let i = 0; i < selectedFed.length; i++) {
           if (i == selectedFed.length - 1) {
             temp4 = temp4 + ` FEDERATION_NAME like '%${selectedFed[i]}%'`;
@@ -428,7 +523,6 @@ const Circulars = ({navigation}) => {
       let selectedCircularsFilter = ' AND ';
       let temp6 = '';
       if (selectedCirculars?.length >= 1) {
-        // console.log('in selected group condition', selecteselectedHashtagsdHts);
         for (let i = 0; i < selectedCirculars.length; i++) {
           if (i == selectedCirculars.length - 1) {
             temp6 = temp6 + ` HASHTAGS like '%${selectedCirculars[i]}%'`;
@@ -453,7 +547,7 @@ const Circulars = ({navigation}) => {
       let res = await apiCallPost('api/circular/get', {
         // filter: '',
         filter:
-          ` AND ((SIGNING_AUTHORITY3=${global.userID} AND SUBMITTED_TO_SIGNING_AUTHORITY3=1 AND SIGNING_AUTHORITY3_STATUS NOT IN ('A','R')) OR (SIGNING_AUTHORITY2=${global.userID} AND SUBMITTED_TO_SIGNING_AUTHORITY2=1 AND SIGNING_AUTHORITY2_STATUS NOT IN ('A','R')) OR CREATER_ID=${global.userID} OR STATUS='P')` +
+        ` AND ((SIGNING_AUTHORITY3=${global.userID} AND SUBMITTED_TO_SIGNING_AUTHORITY3=1 AND SIGNING_AUTHORITY3_STATUS NOT IN ('A','R') AND IS_DELETED=0 ) OR (SIGNING_AUTHORITY2=${global.userID} AND SUBMITTED_TO_SIGNING_AUTHORITY2=1 AND SIGNING_AUTHORITY2_STATUS NOT IN ('A','R') AND IS_DELETED=0 ) OR (CREATER_ID=${global.userID} AND IS_DELETED=0) OR (STATUS='P' AND IS_DELETED=0) )` +
           (searchState.searchText.length == 0 ? '' : searchFilter) +
           (selectedGroups.length >= 1 ? selectedGroupsFilter : '') +
           (selectedUnits.length >= 1 ? selectedUnitsFilter : '') +
@@ -476,7 +570,7 @@ const Circulars = ({navigation}) => {
 
   const ItemSeparatorComponent = () => (
     <View
-      style={{height: 10, backgroundColor: BACKGROUND_COLOR, width: '100%'}}
+      style={{height: 10, backgroundColor: colors && colors?.myOwnColor ? colors.myOwnColor : BACKGROUND_COLOR, width: '100%'}}
     />
   );
 
@@ -548,7 +642,6 @@ const Circulars = ({navigation}) => {
       const url = `${BASE_URL}static/circularPdf/${fileName}`;
       let ind = fileName.lastIndexOf('.');
       let justName = fileName.slice(0, ind);
-      console.log('jsutName', justName);
 
       const extension = getUrlExtension(url);
       // const {config, fs} = RNFetchBlob;
@@ -568,21 +661,16 @@ const Circulars = ({navigation}) => {
           Token: global.token,
         },
       };
-      console.log('\n\nurl of file:', url);
-      console.log('options object:', options);
-      console.log('options object:', options.headers);
-      console.log('localfile', localFile);
-      // console.log('localfile2', localFile2);
       RNFS.downloadFile(options)
         .promise.then(() => {
           // setLoaderAct(false);
-          console.log('file downloaded successfully');
+          // console.log('file downloaded successfully');
           FileViewer.open(localFile);
         })
         .then(() => {
           // () => FileViewer.open(localFile)
           setLoaderAct(false);
-          console.log('file downloaded and showed successfully');
+          // console.log('file downloaded and showed successfully');
         })
         .catch(error => {
           setLoaderAct(false);
@@ -590,7 +678,7 @@ const Circulars = ({navigation}) => {
         });
     } catch (error) {
       setLoaderAct(false);
-      console.log('directory error', error);
+      // console.log('directory error', error);
     }
   };
 
@@ -613,8 +701,6 @@ const Circulars = ({navigation}) => {
 
       try {
         let file = await RNHTMLtoPDF.convert(options);
-        console.log('filePath', file.filePath);
-        console.log('localFile', localFile);
 
         FileViewer.open(file.filePath) // absolute-path-to-my-local-file.
           .then(() => {
@@ -632,7 +718,6 @@ const Circulars = ({navigation}) => {
   };
 
   const viewFile2 = async link => {
-    console.log('viewFile 2', link);
 
     const path = `${DocumentDirectoryPath}/C964047.pdf`;
 
@@ -652,11 +737,10 @@ const Circulars = ({navigation}) => {
 
     response.promise.then(async res => {
       if (res && res.statusCode == 200 && res.bytesWritten > 0) {
-        console.log('logging res', res);
         FileViewer.open(path)
           .then(() => {
             //Can do anything you want after opening the file successfully
-            console.log('Success');
+            // console.log('Success');
           })
           .catch(_err => {
             //Handle failure here
@@ -667,7 +751,6 @@ const Circulars = ({navigation}) => {
   };
 
   const viewFile1 = async link => {
-    console.log('viewFile 1', link);
   };
 
   const render = ({item, index}) => {
@@ -681,6 +764,9 @@ const Circulars = ({navigation}) => {
         viewFile2={viewFile2}
         setCircularViewModal={setCircularViewModal}
         setViewImage={setViewImage}
+        setSendMailModal={setSendMailModal}
+        deleteCircular={deleteCircular}
+        deleteAnimation={deleteAnimation}
       />
     );
   };
@@ -1386,7 +1472,7 @@ const Circulars = ({navigation}) => {
             showsVerticalScrollIndicator={false}
             ItemSeparatorComponent={ItemSeparatorComponent}
             ref={flatRef}
-            keyExtractor={(_, index) => `keys_${index}`}
+            keyExtractor={(item, index) => `keys_${item.ID}`}
             ListFooterComponent={ListFooterComponent}
             contentContainerStyle={{paddingBottom: 246}}
             onEndReached={onEndReached}
@@ -1438,6 +1524,8 @@ const Circulars = ({navigation}) => {
           onClose={() => setCreateCircularModal(false)}
         />
       )}
+
+      {sendMailModal.visible && (<SendMailModal item={sendMailModal.data} onClose={() => {setSendMailModal({visible: false, data: null})}} />)}
 
       <ImageView
         images={viewImage.data}
@@ -1506,6 +1594,6 @@ const Circulars = ({navigation}) => {
   );
 };
 
-export default Circulars;
+export default withTheme(Circulars);
 
 // const styles = StyleSheet.create({});
