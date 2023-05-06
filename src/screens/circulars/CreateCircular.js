@@ -121,8 +121,6 @@ const CreateCircular = ({scaleX, navigation, _getCirculars, onClose}) => {
       filter: ' AND ID=' + global.userID,
     });
 
-    console.log('user get', res);
-    console.log('user signature', res.data[0].SIGNATURE);
     if (res.code === 200) {
       leftIDRef.current = res.data[0].ID;
       setUser(res.data[0]);
@@ -140,11 +138,8 @@ const CreateCircular = ({scaleX, navigation, _getCirculars, onClose}) => {
         sortKey: 'NAME',
         sortValue: 'asc',
       });
-      console.log('sign drop data', res.count);
-      console.log('sign drop data', res.count);
 
       if (res.code === 200) {
-        console.log('sign drop data', res.count);
         setSignDropData(res.data);
       }
     } catch (error) {
@@ -157,7 +152,6 @@ const CreateCircular = ({scaleX, navigation, _getCirculars, onClose}) => {
   const _getCircularType = async () => {
     setCircularListLoader(true);
     try {
-      console.log('\n\n\n\n\nFUNC gets called');
       let body = {
         filter: ' AND STATUS=1',
         sortKey: 'NAME',
@@ -165,12 +159,11 @@ const CreateCircular = ({scaleX, navigation, _getCirculars, onClose}) => {
       };
 
       let res = await apiCallPost('api/circularType/get', body);
-      console.log('get circular type', res);
       if (res.code === 200) {
         setFormData({...formData, circularTypeData: res.data});
       }
     } catch (error) {
-      console.log(('get circular error', error));
+      console.error(('get circular error', error));
     } finally {
       setCircularListLoader(false);
     }
@@ -199,7 +192,6 @@ const CreateCircular = ({scaleX, navigation, _getCirculars, onClose}) => {
     // }
 
     let a = moment(formData.date).format('YYYY-MM-DD');
-    console.log('daatate', a);
     let uploadStatus = '';
     if (global.userID == selectedDropdownValue.signAuth1) {
       uploadStatus = 'S1';
@@ -225,7 +217,6 @@ const CreateCircular = ({scaleX, navigation, _getCirculars, onClose}) => {
     let imageName = '';
 
     try {
-      console.log('image image',image);
       if (image != '' && image != null ) {
         let imgRes = await imageUpload(image);
         if(imgRes){
@@ -273,11 +264,9 @@ const CreateCircular = ({scaleX, navigation, _getCirculars, onClose}) => {
         UPLOAD_STATUS: uploadStatus,
       };
 
-      console.log('form data', body);
       // return;
 
       let res = await apiCallPost('api/circular/createCircular', body);
-      console.log('Saved As Draft circular res', res);
       if (res.code === 200) {
         _getCirculars();
         toast('Circulars Saved As Draft Successfully');
@@ -297,7 +286,6 @@ const CreateCircular = ({scaleX, navigation, _getCirculars, onClose}) => {
       setLoader(true);
       let photoRes = await apiUploadImagination('upload/signature', image);
       if (photoRes.code === 200) {
-        console.log('photoRes', photoRes);
 
         let res = await apiCallPut('api/member/update', {
           ID: global.userID,
@@ -311,10 +299,8 @@ const CreateCircular = ({scaleX, navigation, _getCirculars, onClose}) => {
           GROUP_ID: user.GROUP_ID,
           MEMBERSHIP_DATE: user.MEMBERSHIP_DATE ? user.MEMBERSHIP_DATE : null,
         });
-        console.log('signature log', res);
 
         if (res.code == 200) {
-          console.log('signature image binded successfully');
           getUser();
         }
         return;
@@ -344,7 +330,6 @@ const CreateCircular = ({scaleX, navigation, _getCirculars, onClose}) => {
             mediaType: 'photo',
             // cropping: true
           }).then(async image => {
-            console.log('gallery', image);
             if (type == 'image') {
               setImage(image);
             } else {
@@ -362,7 +347,6 @@ const CreateCircular = ({scaleX, navigation, _getCirculars, onClose}) => {
             mediaType: 'photo',
             // cropping: true,
           }).then(async image => {
-            console.log('\n\n\n\nimage from camera', image);
             if (type == 'image') {
               setImage(image);
             } else {
@@ -379,7 +363,7 @@ const CreateCircular = ({scaleX, navigation, _getCirculars, onClose}) => {
   };
 
   const submitToSigningAuthority2 = async () => {
-    console.log('submitToSigningAuthority2');
+    // console.log('submitToSigningAuthority2');
 
     if (formData.selectedCircularValue == '') {
       toast('Please Select Circular Type');

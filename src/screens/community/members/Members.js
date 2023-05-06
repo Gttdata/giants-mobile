@@ -10,6 +10,7 @@ import {
   Linking,
   RefreshControl
 } from 'react-native';
+import { withTheme , useTheme } from 'react-native-paper';
 import email from 'react-native-email'
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import Header2 from '../../../components/Header2';
@@ -40,12 +41,14 @@ import CreateMember from './CreateMember';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useFocusEffect} from '@react-navigation/native';
 import PaymentDetails from './PaymentDetails';
+import { FlashList } from '@shopify/flash-list';
 
 const PAGE_SIZE = 10;
 
-const Members = ({navigation, route}) => {
+const Members = ({ theme, navigation, route}) => {
+
+  const colors = theme.colors;
   const [loader, setLoader] = useState(false);
-  console.log('route g id', route.params);
   const [member, setMember] = useState([]);
   const [searchText, setSearchText] = useState('');
 
@@ -68,7 +71,6 @@ const Members = ({navigation, route}) => {
   });
 
   const count = useSelector(state => state.community);
-  console.log('\n\ncount in members', count);
 
   // useEffect(() => {
   //   getUserDetails();
@@ -86,8 +88,6 @@ const Members = ({navigation, route}) => {
   const getUserDetails = async () => {
     const res = await AsyncStorage.getItem('COOKIE');
     // console.log("\n\n\n\n\n\nresssss",res);
-    // console.log("resssss",res);
-    // console.log("resssss",res);
 
     if (res) {
       let details = await JSON.parse(res);
@@ -96,6 +96,8 @@ const Members = ({navigation, route}) => {
     // ("GET_USER", value);
   };
 
+  console.log('route.params?.fromWhichScreen',route.params?.fromWhichScreen);
+  console.log('route',route.params?.item?.GROUP_ID);
   const getMembers = async searchText => {
     try {
       if (!searchText) {
@@ -105,32 +107,40 @@ const Members = ({navigation, route}) => {
       pageIndexRef.current = 1;
       let filter = " AND STATUS=1 AND ACTIVE_STATUS='A'";
 
-      if (route.params?.item?.ID && route.params?.fromWhichScreen == 'group') {
-        filter = ` AND GROUP_ID=${route.params?.item.ID}`;
+      if (route.params?.item?.GROUP_ID && route.params?.fromWhichScreen == 'group') {
+        console.log('groups condition satisfied');
+        console.log('groups condition satisfied');
+        console.log('groups condition satisfied');
+        console.log('groups condition satisfied');
+        filter = ` AND GROUP_ID=${route.params?.item.GROUP_ID}`;
       }
 
-      if (route.params?.item?.ID && route.params?.fromWhichScreen == 'unit') {
-        filter = ` AND UNIT_ID=${route.params?.item.ID}`;
+      if (route.params?.item?.UNIT_ID && route.params?.fromWhichScreen == 'unit') {
+        filter = ` AND UNIT_ID=${route.params?.item.UNIT_ID}`;
       }
 
       if (
-        route.params?.item?.ID &&
+        route.params?.item?.FEDERATION_ID &&
         route.params?.fromWhichScreen == 'federation'
       ) {
-        filter = ` AND FEDERATION_ID=${route.params?.item.ID}`;
+        filter = ` AND FEDERATION_ID=${route.params?.item.FEDERATION_ID}`;
       }
 
+      let searchFilter = '';
       if (searchText) {
-        filter = ` AND (NAME like '%${searchText}%' OR MOBILE_NUMBER like '%${searchText}%' OR GENDER like '%${searchText}%' OR MARITAL_STATUS like '%${searchText}%' OR MEMBERSHIP_DATE like '%${searchText}%' OR FEDERATION_NAME like '%${searchText}%' OR UNIT_NAME like '%${searchText}%' OR GROUP_NAME like '%${searchText}%')`;
+        searchFilter = ` AND (NAME like '%${searchText}%' OR MOBILE_NUMBER like '%${searchText}%' OR GENDER like '%${searchText}%' OR MARITAL_STATUS like '%${searchText}%' OR MEMBERSHIP_DATE like '%${searchText}%' OR FEDERATION_NAME like '%${searchText}%' OR UNIT_NAME like '%${searchText}%' OR GROUP_NAME like '%${searchText}%')` + filter ;
       }
-      let res = await apiCallPost('api/member/get', {
-        filter: filter,
+
+      let body = {
+        filter: searchText ? searchFilter : filter,
         pageIndex: 1,
         pageSize: PAGE_SIZE,
         sortKey: 'NAME',
         sortValue: 'asc',
-      });
-      console.log('ressss ', res);
+      }
+      let res = await apiCallPost('api/member/get', body);
+      console.log('body', body);
+      // console.log('ressss ', res);
       console.log('ressss code', res.count);
       console.log(' resss size', res.data.length);
       setMember(res.data);
@@ -150,12 +160,12 @@ const Members = ({navigation, route}) => {
     isLoadingRef.current = true;
     let filter = " AND STATUS=1 AND ACTIVE_STATUS='A'";
 
-    if (route.params?.item?.ID && route.params?.fromWhichScreen == 'group') {
-      filter = ` AND GROUP_ID=${route.params?.item.ID}`;
+    if (route.params?.item?.GROUP_ID && route.params?.fromWhichScreen == 'group') {
+      filter = ` AND GROUP_ID=${route.params?.item.GROUP_ID}`;
     }
 
-    if (route.params?.item?.ID && route.params?.fromWhichScreen == 'unit') {
-      filter = ` AND UNIT_ID=${route.params?.item.ID}`;
+    if (route.params?.item?.UNIT_ID && route.params?.fromWhichScreen == 'unit') {
+      filter = ` AND UNIT_ID=${route.params?.item.UNIT_ID}`;
     }
 
     if (
@@ -165,11 +175,12 @@ const Members = ({navigation, route}) => {
       filter = ` AND FEDERATION_ID=${route.params?.item.ID}`;
     }
 
+    let searchFilter = '';
     if (searchText != '') {
-      filter = ` AND (NAME like '%${searchText}%' OR MOBILE_NUMBER like '%${searchText}%' OR GENDER like '%${searchText}%' OR MARITAL_STATUS like '%${searchText}%' OR MEMBERSHIP_DATE like '%${searchText}%' OR FEDERATION_NAME like '%${searchText}%' OR UNIT_NAME like '%${searchText}%' OR GROUP_NAME like '%${searchText}%')`;
+      searchFilter = ` AND (NAME like '%${searchText}%' OR MOBILE_NUMBER like '%${searchText}%' OR GENDER like '%${searchText}%' OR MARITAL_STATUS like '%${searchText}%' OR MEMBERSHIP_DATE like '%${searchText}%' OR FEDERATION_NAME like '%${searchText}%' OR UNIT_NAME like '%${searchText}%' OR GROUP_NAME like '%${searchText}%')` + filter ;
     }
     let res = await apiCallPost('api/member/get', {
-      filter: filter,
+      filter: searchText != '' ? searchFilter : filter,
       pageIndex: pageIndex,
       pageSize: 10,
       sortKey: 'NAME',
@@ -256,17 +267,10 @@ const Members = ({navigation, route}) => {
     // let res = await apiCallPost('api/member/get',{
     //   filter: ` AND (NAME like '%${text}%' OR MOBILE_NUMBER like '%${text}%' OR GENDER like '%${text}%' OR MARITAL_STATUS like '%${text}%' OR MEMBERSHIP_DATE like '%${text}%' OR FEDERATION_NAME like '%${text}%' OR UNIT_NAME like '%${text}%' OR GROUP_NAME like '%${text}%')`
     // });
-    // console.log('search result',res);
     // setMember(res.data);
   };
 
-  console.log('pageIndexRef.current', pageIndexRef.current);
-  console.log('lastPageIndexRef.current', lastPageIndexRef.current);
-  console.log('loggedInUserDetails', loggedInUserDetails);
-  console.log(
-    'loggedInUserDetails.FEDERATION_ID > 0',
-    loggedInUserDetails.FEDERATION_ID > 0,
-  );
+
 
   const onEndReached = () => {
     if (pageIndexRef.current >= lastPageIndexRef.current) return;
@@ -277,7 +281,6 @@ const Members = ({navigation, route}) => {
   };
 
   const sendEmail = async () => {
-    // console.log('email', item);
     let to = 'sahil@uvtechsoft.com';
     let subject = 'Subject';
     let body = 'Body';
@@ -592,7 +595,11 @@ const Members = ({navigation, route}) => {
 }
 
   return (
-    <View style={{flex: 1, backgroundColor: '#FAFAFA'}}>
+    <View style={{flex: 1, 
+    
+      backgroundColor: colors && colors?.myOwnColor ? colors.myOwnColor : BACKGROUND_COLOR
+    
+    }}>
       <Header2
         title="Members"
         onBack={() => {
@@ -669,9 +676,11 @@ const Members = ({navigation, route}) => {
             <ActivityIndicator size={'large'} color={SECONDARY_COLOR} />
           </View>
         ) : (
-          <FlatList
+          <FlashList
+          // <FlatList
             data={member}
             ref={flatRef}
+            estimatedItemSize={193}
             contentContainerStyle={{
               paddingBottom: 70,
               paddingHorizontal: 10,
@@ -698,17 +707,17 @@ const Members = ({navigation, route}) => {
           <ActivityIndicator size={'large'} color="blue" />
         ) : null} */}
       </View>
-      <PlusBtn
+      {/* <PlusBtn
         onPress={() => {
           setCreateMemberModal(true);
           // navigation.push('CommunityCreateMember')
         }}
-      />
+      /> */}
     </View>
   );
 };
 
-export default Members;
+export default withTheme(Members);
 
 const styles = StyleSheet.create({
   footerStyle: {

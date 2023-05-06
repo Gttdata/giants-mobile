@@ -7,7 +7,7 @@ import {
   View,
   Animated,
 } from 'react-native';
-import React, {useRef, useState} from 'react';
+import React, {useCallback, useRef, useState} from 'react';
 import Feather from 'react-native-vector-icons/Feather';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Entypo from 'react-native-vector-icons/Entypo';
@@ -60,8 +60,6 @@ const RenderItem = ({
 
 }) => {
   const animValue = useRef(new Animated.Value(1)).current;
-  const rotateValue = useRef(new Animated.Value(0)).current;
-  const scaleValue = useRef(new Animated.Value(1)).current;
   const trValue = useRef(new Animated.Value(0)).current;
   const trValue1 = useRef(new Animated.Value(0)).current;
   const trValue2 = useRef(new Animated.Value(0)).current;
@@ -77,16 +75,6 @@ const RenderItem = ({
         tension: 30,
         useNativeDriver: true,
       }),
-      // Animated.timing(rotateValue,{
-      //   toValue: 1,
-      //   duration: 300,
-      //   useNativeDriver: true
-      // }),
-      // Animated.timing(rotateValue,{
-      //   toValue: 0,
-      //   duration: 300,
-      //   useNativeDriver: true
-      // }),
       Animated.spring(animValue, {
         toValue: 1,
         friction: 2.4,
@@ -95,18 +83,11 @@ const RenderItem = ({
       }),
     ]).start();
 
-    // Animated.timing(animValue,{
-    //     toValue: 3,
-    //     duration: 300,
-    //     useNativeDriver: true
-    // }).start();
-
-    // Animated.timing(animValue,{
-    //   toValue: 1,
-    //   duration: 300,
-    //   useNativeDriver: true
-    // })
   };
+
+  const threeDotHandler = useCallback(() => {
+    setT3Dot(prev => !prev);
+  },[]);
 
   return (
     <Animated.View
@@ -138,7 +119,6 @@ const RenderItem = ({
       ]}>
       <View
         style={{
-          // marginHorizontal: 10,
           marginTop: 10,
           backgroundColor: '#FFF',
           borderRadius: BORDER_RADIUS,
@@ -176,25 +156,14 @@ const RenderItem = ({
               </Text>
 
               {/* {GET_USER_REF?.current.ID == item.MEMBER_ID && t3Dot ? ( */}
-              {global.userID== item.MEMBER_ID && t3Dot ? (
-                <Entypo
-                  onPress={() => {
-                    setT3Dot(!t3Dot);
-                  }}
-                  name="dots-three-horizontal"
-                  color={'#000'}
-                  size={20}
-                />
-              ) : (
-                <Entypo
-                  onPress={() => {
-                    setT3Dot(!t3Dot);
-                  }}
+              {global.userID == item.MEMBER_ID ? (
+                  <Entypo
+                  onPress={threeDotHandler}
                   name="dots-three-vertical"
                   color={'#000'}
                   size={20}
                 />
-              )}
+              ) : null}
 
               {t3Dot && (
                 <View style={styles.t3Dotview}>
@@ -301,7 +270,7 @@ const RenderItem = ({
                   descrip: item.DESCRIPTION3,
                 })
               : null;
-            // setImageData(item.images);
+            // setImageData(item.images); 
             setImageData(temp);
             setImageView(true);
           }}>
@@ -359,6 +328,7 @@ const RenderItem = ({
 
         <Text
           onPress={() => {
+            console.log('setting show details/ view details modal on');
             setShowDetails({visible: true, data: item});
           }}
           style={{
@@ -374,7 +344,7 @@ const RenderItem = ({
 
       { item.POST_STATUS == 'D' &&    <Text
           onPress={() => {
-            setShowDetails({visible: true, data: item});
+            // setShowDetails({visible: true, data: item});
           }}
           style={{
             fontFamily: 'Poppins-Regular',

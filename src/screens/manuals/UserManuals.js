@@ -1,6 +1,5 @@
 import {Linking, ScrollView, StyleSheet, Text, View} from 'react-native';
-import React, {useCallback} from 'react';
-import Header from '../../components/Header';
+import React from 'react';
 import Header2 from '../../components/Header2';
 import { BACKGROUND_COLOR } from '../../constants/Constants';
 

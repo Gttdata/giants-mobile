@@ -113,7 +113,6 @@ const CircularFilter = ({
         filter: ` AND STATUS=1 AND NAME LIKE '%${text}%'`,
       };
       let res = await apiCallPost('api/circularType/get', body);
-console.log("circular type",res);
       if (res.code === 200) {
         setCircularList(res.data);
       }
@@ -122,7 +121,6 @@ console.log("circular type",res);
     }
   };
 
-  console.log('group list length', groupList.length);
   return (
     <Modal visible={true} onRequestClose={onClose} transparent>
       <View style={{flex: 1, justifyContent: 'center', alignItems: 'center',backgroundColor: '#33333395'}}>
@@ -206,7 +204,6 @@ console.log("circular type",res);
               searchPlaceholder="Search..."
               value={selectedFed}
               onChange={item => {
-                console.log('selected units', item);
                 setSelectedFed(item);
                 // setSelectedUnits(item);
                 // getGroups(item);

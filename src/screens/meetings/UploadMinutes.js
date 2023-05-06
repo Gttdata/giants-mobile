@@ -32,7 +32,7 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import Entypo from 'react-native-vector-icons/Entypo';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import ImagePicker from 'react-native-image-crop-picker';
-import { Editor2 } from '../circulars';
+import  Editor2  from '../circulars/Editor2';
 import ReactNativeCalendarEvents from 'react-native-calendar-events';
 import CalendarModal from './CalendarModal';
 

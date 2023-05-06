@@ -26,7 +26,6 @@ import UserUpdate from '../../components/UserUpdate';
   
   const HeaderPost = ({ setPrevent, mainPage, getOut}) => {
     // const { colors } = useTheme();
-    // console.log('\n\n\n\npaper colors',colors);
     const [modalVisible, setModalVisible] = useState(false);
     const [currentPassword, setCurrentPassword] = useState('');
     const [currentPageModal, setCurrentPageModal] = useState(1);
@@ -49,7 +48,6 @@ import UserUpdate from '../../components/UserUpdate';
         });
   
         res.then(param => {
-          console.log('param', param);
         });
       }
   
@@ -57,7 +55,6 @@ import UserUpdate from '../../components/UserUpdate';
         setLoader(true);
         const body = {EMPLOYEE_ID: global.userID};
         const res = await apiCallPost('api/employee/clearToken', body);
-        console.log('ek', res);
         if (!res) {
           alert('some thing went wrong');
         }
@@ -116,7 +113,6 @@ import UserUpdate from '../../components/UserUpdate';
       // setCount();
   
       // const listener = EventRegister.addEventListener('myCustomEventM5', data => {
-      //   console.log('listered in Header myCustomEventM5 ', data);
       //   setBadgeCount(data);
       //   navigation.navigate('Notifications');
       //   // this.setState({ this is for badge count
@@ -124,7 +120,6 @@ import UserUpdate from '../../components/UserUpdate';
       //   // })
       // });
       // const listenermyCustomEvent = EventRegister.addEventListener('myCustomEvent', data => {
-      //   console.log('listered in Header myCustomEventM5 ', data);
       //   // setBadgeCount(data); this is for navigation redirect
       //   navigation.navigate('Notifications');
       //   // this.setState({
@@ -140,13 +135,11 @@ import UserUpdate from '../../components/UserUpdate';
   
     // const setCount = async () => {
     //   let cnt = await AsyncStorage.getItem('unreadNotiCount', e => {
-    //     console.log('in header getItem callback', e);
     //   });
     //   if (cnt) {
     //     let num = parseInt(cnt);
     //     setBadgeCount(num);
     //   } else {
-    //     console.log('in header cnt cnt', cnt);
     //   }
     // };
   
@@ -338,8 +331,6 @@ import UserUpdate from '../../components/UserUpdate';
                   <TouchableOpacity
                     onPress={() => {
                       try {
-                        console.log('globale pass', global.userPassword);
-                        console.log('cuure pass', currentPassword);
                         if (
                           global.userPassword == currentPassword &&
                           currentPassword != ''
@@ -385,9 +376,6 @@ import UserUpdate from '../../components/UserUpdate';
                             'api/member/changepassword',
                             body,
                           );
-                          console.log('\n\n\n\nres of change pass', res);
-                          console.log('body', body);
-                          console.log('new pass', newPassword);
                           if (res.code == 200) {
                             setCurrentPassword('');
                             setNewPassword('');

@@ -40,13 +40,16 @@ import {apiCallPost} from '../../services/Services';
 import messaging from '@react-native-firebase/messaging';
 import { MMKV } from 'react-native-mmkv';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import { storagemmkv } from '../../..';
+// import { storagemmkv } from '../../..';
+// import { storagemmkv } from '../../../index';
+import { storagemmkv } from '../../constants/Constants';
 // import hello from '../../assets/'
 
 const Login = ({navigation}) => {
 
   const scaleX = useSharedValue(1);
   const scaleY = useSharedValue(1);
+  const widthX = useSharedValue(0);
   const userNameFocus = useSharedValue(false);
   const userPassFocus = useSharedValue(false);
 
@@ -121,9 +124,8 @@ const Login = ({navigation}) => {
       .then(response => response.json())
       .then(async json => {
         console.log('\n\n login res', json);
-        // console.log('\n\nres.data[0].UserData.ROLE_DETAILS', json.data[0].UserData.ROLE_DETAILS);
         if (json.code == 200) {
-          
+          widthX.value = withTiming(0.3, {duration: 100});
           await AsyncStorage.setItem('cloudid', cloudid);
 
           let submitTokenBody = {
@@ -197,11 +199,11 @@ const Login = ({navigation}) => {
             filter: ` AND ROLE_ID=${ROLE_ID} AND EMPLOYEE_ID=${json.data[0].UserData[0].ROLE_DETAILS[0].EMPLOYEE_ID}`,
           });
 
-          console.log('\n\n\n\nemployeeRoleMapping', res);
-          console.log('employeeRoleMapping', res);
+          // console.log('\n\n\n\nemployeeRoleMapping', res);
 
           if (res.code === 200) {
             try {
+              widthX.value = withTiming(0.6, {duration: 100});
               global.memberRole = res.data[0].ROLE_NAME;
               let obj = {
                 UNIT_ID: res.data[0]['UNIT_ID'] ? res.data[0].UNIT_ID : 0,
@@ -214,7 +216,7 @@ const Login = ({navigation}) => {
                   : '',
                 ROLE_ID: ROLE_ID ? ROLE_ID : -11,
               };
-              console.log('\n\n\n\n ID BODY COOKIE', obj);
+              // console.log('\n\n\n\n ID BODY COOKIE', obj);
 
 
               storagemmkv.set('FEDERATION_ID',obj.FEDERATION_ID); 
@@ -229,15 +231,9 @@ const Login = ({navigation}) => {
                 filter: ` AND ID=${global.userID}`,
               });
 
-              console.log('member data fetch', resss);
+              // console.log('member data fetch', resss);
               if (resss.code == 200) {
-                try {
-                // MMKV.set('userDetails',JSON.stringify(resss.data[0]))
-                  
-                } catch (error) {
-                  console.error('\n\n\n\nMMKV error',error);
-                }
-
+                widthX.value = withTiming(0.8, {duration: 100});
                 // storage.set('simpleUserMemberGet', JSON.stringify(resss[0]));
                 storagemmkv.set('designation',resss.data[0].MEMBER_ROLE);
                 storagemmkv.set('userImgUrl',resss.data[0].PROFILE_IMAGE);
@@ -265,13 +261,14 @@ const Login = ({navigation}) => {
                 .subscribeToTopic('all_mem' 
                 // + global.userID
                 )
-                .then(value =>
+                .then(value =>{
+                  widthX.value = withTiming(0.9, {duration: 100});
                   console.log(
                     'Successfully subscribed ' +
                       'all_mem_' 
                       // +
                       // global.userID,
-                  ),
+                  )},
                   reason => {
                     console.log(reason)
                   },
@@ -283,12 +280,13 @@ const Login = ({navigation}) => {
                 .subscribeToTopic(
                   'all_federation_' 
                   + resss.data[0].FEDERATION_ID )
-                .then(value =>
+                .then(value => {
+                  widthX.value = withTiming(0.93, {duration: 100});
                   console.log(value +
                     'Successfully subscribed ' +
                       resss.data[0].FEDERATION_ID + 
                       'all_federation_'  ,
-                  ),
+                  )},
                   reason => console.log(reason),
                 );
 
@@ -297,11 +295,12 @@ const Login = ({navigation}) => {
                 await messaging()
                 .subscribeToTopic(
                   'all_unit_' + resss.data[0].UNIT_ID )
-                .then(value =>
+                .then(value =>{
+                  widthX.value = withTiming(0.96, {duration: 100});
                   console.log(value +
                     'Successfully subscribed ' + "\n" +
                       'all_unit_' + resss.data[0].UNIT_ID ,
-                  ),
+                  )},
                   reason => console.log(reason),
                 );
                 console.log("HOME_UNIT_ID",resss.data[0].UNIT_ID);
@@ -312,13 +311,14 @@ const Login = ({navigation}) => {
                 .subscribeToTopic( 
                   // 'all_mem_' + global.userID + 
                   'all_group_' + resss.data[0].GROUP_ID )
-                .then(value =>
+                .then(value => {
+                  widthX.value = withTiming(0.99, {duration: 100});
                   console.log( value +
                     'Successfully subscribed ' +
                       // 'all_mem_' +
                       // global.userID + 
                       'all_group_' + resss.data[0].GROUP_ID,
-                  ),
+                  )},
                   reason => console.log(reason),
                 );
 
@@ -331,9 +331,7 @@ const Login = ({navigation}) => {
             }
           }
 
-          // console.log('userID', json.data[0].UserData[0].USER_ID);
-          // console.log('userID global', global.userID);
-
+          widthX.value = 0
           let temp = json.data[0].UserData[0].USER_ID;
           let temp2 = temp.toString();
 
@@ -439,6 +437,15 @@ const Login = ({navigation}) => {
       transform: [{scale: scaleY.value}]
     }
   })
+
+  const animatedLoginPercentage = useAnimatedStyle(() => {
+
+    return {
+      // width: `${widthX.value}%`, backgroundColor: 'yellow',
+      width: `100%`, backgroundColor: PRIMARY_COLOR,
+      transform: [{ scaleX: widthX.value}]
+    }
+  })
   
 
   return (
@@ -446,26 +453,9 @@ const Login = ({navigation}) => {
       <ScrollView showsVerticalScrollIndicator={false}>
         <View>
           <View
-            style={{
-              backgroundColor: '#fff',
-              height: '65%',
-              width: '87%',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              alignSelf: 'center',
-              marginTop: 150,
-            }}>
+            style={styles.subContainer}>
             <View
-              style={{
-                padding: 60,
-                backgroundColor: '#fff',
-                marginTop: -70,
-                borderRadius: 170,
-                borderWidth: 1,
-                borderColor: PRIMARY_COLOR,
-                elevation: 10,
-                shadowColor: SECONDARY_COLOR,
-              }}>
+              style={styles.imgWrapper}>
               <Image
                 source={require('../../assets/LOGO.jpg')}
                 style={{width: 220, height: 220, borderRadius: 40}}
@@ -473,14 +463,7 @@ const Login = ({navigation}) => {
             </View>
             <View style={{alignItems: 'center'}}>
               <Text
-                style={{
-                  fontFamily: 'Poppins-Bold',
-                  // fontWeight: '700',
-                  fontSize: 16,
-                  // letterSpacing: 0.5,
-                  marginTop: 30,
-                  color: '#2E2E2E',
-                }}>
+                style={styles.mainTextSty}>
                 GIANTS WELFARE FOUNDATION
               </Text>
               
@@ -562,23 +545,17 @@ const Login = ({navigation}) => {
               </Animated.View>
             </View>
 
+            <Animated.View style={{height: 40, width: '90%', justifyContent: 'center'}}>
+
+            { loader ? <Animated.View style={[{height: 6, },animatedLoginPercentage]}></Animated.View> : null}
+
+            </Animated.View>
+
             <TouchableOpacity
               onPress={() => {
                 loader == false ? _loginCall() : null;
               }}
-              style={{
-                height: 48,
-                width: '90%',
-                // backgroundColor: '#1890ff',
-                backgroundColor: '#FF4B4B',
-                justifyContent: 'center',
-                alignItems: 'center',
-                borderRadius: 24,
-                // position: 'relative',
-                // bottom: 20,
-                marginTop: 40,
-                // backgroundColor: 'blue',
-              }}>
+              style={styles.loginTouchableSty}>
               {loader ? (
                 <ActivityIndicator size="small" color="#FFF" />
               ) : (

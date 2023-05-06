@@ -21,9 +21,7 @@ import {EventRegister} from 'react-native-event-listeners';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import NavigationService from './src/utils/NavigationService';
 
-import { MMKV } from 'react-native-mmkv'
 
-export const storagemmkv = new MMKV();
 
 const themeBlue = {
   ...DefaultTheme,

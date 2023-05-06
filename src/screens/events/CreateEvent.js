@@ -31,7 +31,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import FullScreenLoader from '../../components/FullScreenLoader';
 import {Switch} from 'react-native-elements';
 import {useRef} from 'react';
-import { Editor2 } from '../circulars';
+import  Editor2  from '../circulars/Editor2';
 
 const Spacer = () => <View style={{height: 14}} />;
 
@@ -445,7 +445,7 @@ const CreateEvent = ({scaleX, onClose, getEV}) => {
           <Spacer/>
 
           <Text style={styles.textLableStyle}>Event Type</Text>
-          <View style={[styles.container, {flexDirection: 'row'}]}>
+          <View style={[styles.container, {flexDirection: 'row'}]}> 
             <Dropdown
               style={[styles.dropdown, {flex: 1}]}
               placeholderStyle={styles.placeholderStyle}

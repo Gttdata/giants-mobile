@@ -1,9 +1,8 @@
 import {Dimensions, StyleSheet, Text, View, Image} from 'react-native';
 import React from 'react';
-import { BASE_URL } from '../constants/Constants';
+import { BASE_URL, BORDER_RADIUS } from '../constants/Constants';
 
-const {width, height} = Dimensions.get('window');
-const deviceWidth = width;
+const {height} = Dimensions.get('window');
 const deviceHeight = height;
 
 const ImageView2 = ({from , IMAGE_URL1, IMAGE_URL2}) => {
@@ -12,25 +11,30 @@ const ImageView2 = ({from , IMAGE_URL1, IMAGE_URL2}) => {
   if(from == 'Events'){
     uri1 = `${BASE_URL}static/groupActivity/${IMAGE_URL1}`;
     uri2 = `${BASE_URL}static/groupActivity/${IMAGE_URL2}`;
+  }else if(from == 'Meetings'){
+    uri1 = `${BASE_URL}static/groupMeeting/${IMAGE_URL1}`;
+    uri2 = `${BASE_URL}static/groupMeeting/${IMAGE_URL2}`;
   }else {
     uri1 = `${BASE_URL}static/postImages/${IMAGE_URL1}`;
     uri2 = `${BASE_URL}static/postImages/${IMAGE_URL2}`;
   }
   return (
-    <View style={{height: deviceHeight * 0.3, width: '100%'}}>
-      <View style={{flexDirection: 'row', flex: 1, }}>
-        <View style={{flex: 1, paddingRight:4 }}>
+    <View style={styles.container}>
+      <View style={styles.subContainer}>
+        <View style={styles.viewLeftSty}>
           <Image
             source={{uri: uri1}}
-            style={{height: '100%', width: '100%', borderWidth: 1, borderColor: '#000', borderRadius: 4}}
-            resizeMode="stretch"
+            style={styles.imgSty}
+            // resizeMode="stretch"
+            resizeMode="contain"
           />
         </View>
-        <View style={{flex: 1, paddingLeft: 4 }}>
+        <View style={styles.viewRightSty}>
           <Image
             source={{uri: uri2}}
-            style={{height: '100%', width: '100%', borderWidth: 1, borderColor: '#000', borderRadius: 4}}
-            resizeMode="stretch"
+            style={styles.imgSty}
+            // resizeMode="stretch"
+            resizeMode="contain"
           />
         </View>
       </View>
@@ -40,4 +44,13 @@ const ImageView2 = ({from , IMAGE_URL1, IMAGE_URL2}) => {
 
 export default ImageView2;
 
-const styles = StyleSheet.create({});
+const styles = StyleSheet.create({
+  container: {height: deviceHeight * 0.35, width: '100%'},
+  subContainer: {flexDirection: 'row', flex: 1, },
+  imgSty: {height: '100%', width: '100%' },
+  viewLeftSty: {flex: 1, marginRight:4, borderWidth: 1, borderColor: '#000', borderRadius: BORDER_RADIUS},
+  viewRightSty: {flex: 1, marginLeft: 4, borderWidth: 1, borderColor: '#000',
+borderRadius: BORDER_RADIUS
+}
+});
+ 

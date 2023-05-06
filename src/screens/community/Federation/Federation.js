@@ -5,6 +5,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { withTheme , useTheme } from 'react-native-paper';
 import React, {useCallback, useState} from 'react';
 import Header2 from '../../../components/Header2';
 import Feather from 'react-native-vector-icons/Feather';
@@ -32,9 +33,11 @@ import EditFederation from './EditFederation';
 import { setFederationArray } from '../../../redux/features/federation/federation_BOD_data';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
+import { FlashList } from '@shopify/flash-list';
 
 const ICON_SIZE = 20;
-const Federation = ({navigation}) => {
+const Federation = ({ theme, navigation}) => {
+  const colors = theme.colors;
   const dispatch = useDispatch();
   const data = useSelector(state => state.federation.federationArray);
   // const reduxState = useSelector(state => state.user.shouldFedCouncilListUpdate);
@@ -149,7 +152,7 @@ const Federation = ({navigation}) => {
         <View style={{justifyContent: 'space-around', flexDirection: 'row'}}>
           <TouchableOpacity
             onPress={() => {
-              // console.log("in grou itm",item);
+              // console.log("in grou itm",item); 
               // setEditUnitModal({visible: true, item: item});
               navigation.navigate('Community_Units', {
                 item,
@@ -512,9 +515,12 @@ const Federation = ({navigation}) => {
 
 
   return (
-    <View style={{flex: 1, backgroundColor: '#fff',}}>
+    <View style={{flex: 1, 
+    // backgroundColor: '#fff',
+    backgroundColor: colors && colors?.myOwnColor ? colors.myOwnColor : BACKGROUND_COLOR
+    }}>
       <Header2
-        title="Federationwwwww"
+        title="Federation"
         onBack={() => {
           navigation.goBack();
         }}
@@ -556,9 +562,11 @@ const Federation = ({navigation}) => {
             <ActivityIndicator size="small" color={PRIMARY_COLOR} />
           </View>
         ) : (
-          <FlatList
+          <FlashList
+          // <FlatList
             data={data}
             contentContainerStyle={{padding: 10}}
+            estimatedItemSize={257}
             ItemSeparatorComponent={() => (
               <View style={{height: 10, width: '100%'}} />
             )}
@@ -572,7 +580,7 @@ const Federation = ({navigation}) => {
   );
 };
 
-export default Federation;
+export default withTheme(Federation);
 
 const styles = StyleSheet.create({
   searchViewStyle: {

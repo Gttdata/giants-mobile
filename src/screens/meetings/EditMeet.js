@@ -32,14 +32,16 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import Entypo from 'react-native-vector-icons/Entypo';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import ImagePicker from 'react-native-image-crop-picker';
-import { Editor2 } from '../circulars';
+import  Editor2  from '../circulars/Editor2';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { CheckBox, Switch } from 'react-native-elements';
-import { MultiSelect } from 'react-native-element-dropdown';
+import { Dropdown, MultiSelect } from 'react-native-element-dropdown';
 import ReactNativeCalendarEvents from 'react-native-calendar-events';
 import CalendarModal from './CalendarModal';
 
 const Spacer = () => <View style={{height: 14}} />;
+
+const MEETING_TYPE_DROP_DATA = [{NAME: 'BOD', ID: 'B'}, {NAME: 'General', ID: 'G'}, {NAME: 'Other', ID: 'O'}];
 
 const EditMeet = ({navigation}) => {
   let route = useRoute();
@@ -72,6 +74,7 @@ const EditMeet = ({navigation}) => {
     description3: '',
     description4: '',
     description5: '',
+    selectedMeetingType: 'G'
   });
 
   const [showUpdateBtn, setShowUpdateBtn] = useState(true);
@@ -114,6 +117,7 @@ const EditMeet = ({navigation}) => {
       agenda: route.params.item.AGENDA,
       minutes: route.params.item.MINUTES ==  "-" ? "" : route.params.item.MINUTES,
       date: route.params.item.DATE,
+      selectedMeetingType:  (route.params.item.TYPE_OF_MEET != null && route.params.item.TYPE_OF_MEET != undefined ) ? route.params.item.TYPE_OF_MEET : "G",
       // fromTime: new Date(moment('2000-11-07 ' + route.params.item.FROM_TIME).format('YYYY-MM-DD hh:mm:ss')),
       // toTime:  new Date(moment('2000-11-07 ' + route.params.item.TO_TIME).format('YYYY-MM-DD hh:mm:ss')),
 
@@ -387,6 +391,8 @@ const EditMeet = ({navigation}) => {
         READ_ONLY: route.params.item.READ_ONLY,
         STATUS: forWhich == 'D' ? 'D' : 'P' ,
         TO_TIME:moment(meetData.toTime).format('HH:mm:ss'),
+        TYPE_ID: "0",
+        TYPE_OF_MEET: meetData.selectedMeetingType,
         UNIT_ID: route.params.item.UNIT_ID,
         UNIT_NAME: route.params.item.UNIT_NAME,
         UNIT_SHORT_NAME: route.params.item.UNIT_SHORT_NAME,
@@ -737,6 +743,30 @@ const EditMeet = ({navigation}) => {
 
         <Spacer />
 
+        <Text style={styles.textLableStyle}>Meeting Type</Text>
+          <View style={[{borderWidth: 1,borderColor: '#D9D9D9',borderRadius: BORDER_RADIUS,}]}> 
+          <Dropdown
+              style={[styles.dropdown, {flex: 1}]}
+              placeholderStyle={styles.placeholderStyle}
+              selectedTextStyle={styles.selectedTextStyle}
+              inputSearchStyle={styles.inputSearchStyle}
+              iconStyle={styles.iconStyle}
+              itemTextStyle={styles.itemTextStyle}
+              data={MEETING_TYPE_DROP_DATA}
+              maxHeight={300}
+              labelField="NAME"
+              valueField="ID"
+              placeholder="Select Event Type"
+              searchPlaceholder="Search..."
+              value={meetData.selectedMeetingType}
+              onChange={item => {
+                console.log('meeting type dropdown', item.ID);
+                setMeetData({...meetData, selectedMeetingType: item.ID});
+              }}
+            />
+            </View>
+          <Spacer />
+
         <View>
           <Text style={styles.textLableStyle}> Subject</Text>
           <TextInput
@@ -803,7 +833,7 @@ const EditMeet = ({navigation}) => {
         <Spacer />
 
 
-        <View>
+        {/* <View>
             <Text style={styles.textLableStyle}>Sharing Type</Text>
 
             <View
@@ -903,7 +933,7 @@ const EditMeet = ({navigation}) => {
                 </View>
               )}
 
-          </View>
+          </View> */}
 
           <Spacer/>
 
@@ -1249,5 +1279,44 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginHorizontal: 3.5,
+  },
+  dropdown: {
+    height: 48,
+    borderRadius: BORDER_RADIUS,
+    paddingHorizontal: 10,
+    backgroundColor: '#FFF',
+    color: '#000',
+  },
+  placeholderStyle: {
+    fontSize: 14,
+    color: PLACEHOLDER_TEXT_COLOR,
+    fontFamily: 'Poppins-Regular'
+  },
+  selectedTextStyle: {
+    fontSize: 14,
+    fontFamily: 'Poppins-Regular',
+    color: '#000',
+  },
+  itemTextStyle: {
+    fontFamily: 'Poppins-Regular',
+    fontSize: 12,
+    color: '#000',
+  },
+  iconStyle: {
+    width: 20,
+    height: 20,
+    color: '#000',
+  },
+  inputSearchStyle: {
+    height: 40,
+    fontSize: 16,
+  },
+  icon: {
+    marginRight: 5,
+  },
+  selectedStyle: {
+    borderRadius: 12,
+    fontFamily: 'Poppins-Regular',
+    color: PRIMARY_TEXT_COLOR
   },
 });

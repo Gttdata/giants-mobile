@@ -28,7 +28,7 @@ import { toast } from '../global/GlobalFunctions';
 // import CommunitySVG from '../assets/svg/Community.svg';
 import CommunitySVG from '../assets/svg/Community.svg';
 import Animated, { Easing, Extrapolate, Extrapolation, interpolate, runOnJS, useAnimatedStyle, useSharedValue, withTiming, } from 'react-native-reanimated';
-import { storagemmkv } from '../..';
+import { storagemmkv } from '../constants/Constants';
 import FullScreenLoader from './FullScreenLoader';
 
 
@@ -119,24 +119,15 @@ const Drawer = ({navigation, onClose, setModalVisible}) => {
   const sty2 = useAnimatedStyle(() => {
     const opacity = interpolate(animX.value, [-100, 0], [0.0, 0.5], { extrapolateRight: Extrapolation.CLAMP })
     return {
-      // opacity: interpolate(animX.value, [-400, 0], [0.0, 0.4],  Extrapolate.CLAMP)
       opacity: opacity,
-      // transform: [{translateX: animX.value}]
-      // transform: [{opacity: opacity}]
     }
   });
 
-
   const [loader, setLoader] = useState(false);
-  const [user, setUser] = useState(null);
   const dispatch = useDispatch();
 
   const state1 = useSelector(state => state.user.drawerDetails);
-  const reduxProfilePhoto = useSelector(state => state.user.profilePhoto);
   let par = JSON.parse(state1);
-  console.log('profilePhoto',reduxProfilePhoto);
-  console.log('redux drawerdetails0000', par[0]);
-  console.log('redux drawerdetails0000', typeof par);
 
   const [roleName, setRoleName] = useState('');
 
@@ -155,7 +146,6 @@ const Drawer = ({navigation, onClose, setModalVisible}) => {
     }
   }
 
-  console.log('roleName',roleName);
 
   const storeData = async (value) => {
     try {
@@ -183,7 +173,6 @@ const Drawer = ({navigation, onClose, setModalVisible}) => {
       setLoader(true);
       const body = {EMPLOYEE_ID: global.userID};
       const res = await apiCallPost('api/employee/clearToken', body);
-      console.log('ek', res);
       if (!res) {
         alert('some thing went wrong');
       }
@@ -215,76 +204,20 @@ const Drawer = ({navigation, onClose, setModalVisible}) => {
     }
   };
   const slideIn = () => {
-
-    let s =storagemmkv.getString('designation')
-      console.log('getString',s);
-      const username = storagemmkv.getString('user.name'); // 'Marc'
-      console.log('username',username);
-    
-
-    // let jsonObj = storage.getString('userDetails');
-    // let userObj = JSON.parse(jsonObj);
-    // console.log('userObje',userObj);
-    // setUser(userObj);
     animX.value = withTiming(0, {duration: 300, easing: Easing.bezier(0.25, 0.1, 0.25, 1),});
-
-
-
-
-    // Animated.timing(animValue, {
-    //   toValue: 0,
-    //   duration: 300,
-    //   useNativeDriver: true,
-    // }).start();
   };
 
   const slideOut = () => {
-
     animX.value = withTiming(-400, {duration: 200, easing: Easing.bezier(0.25, 0.1, 0.25, 1)}, (e) => {
-      console.log('slideOut',e);
       runOnJS(onClose)();
     });
-
-
-
-    // Animated.timing(animValue, {
-    //   toValue: -400,
-    //   duration: 200,
-    //   useNativeDriver: true,
-    // }).start(({finished}) => {
-    //   /* completion callback */
-    //   if (finished) {
-    //     onClose();
-    //   }
-    // });
   };
 
   return (
     <Modal visible={true} onRequestClose={onClose} transparent>
-      <Animated.View
-        style={[
-          {
-            flex: 1,
-            flexDirection: 'row',
-          },
-          sty,
-        ]}>
-        <View
-          style={{
-            flex: 1,
-            alignSelf: 'flex-start',
-            // height: deviceHeight,
-            width: deviceWidth * 0.7,
-            backgroundColor: '#fff',
-          }}>
-          <View
-            style={{
-              // height: deviceHeight * 0.25,
-              backgroundColor: SECONDARY_COLOR,
-              alignItems: 'center',
-              paddingVertical: 25,
-              paddingHorizontal: 6,
-            }}>
+      <Animated.View style={[styles.container, sty]}>
+        <View style={styles.leftView}>
+          <View style={styles.imageViewContainer}>
             <Image
               source={
                 par[0].PROFILE_IMAGE
@@ -295,38 +228,18 @@ const Drawer = ({navigation, onClose, setModalVisible}) => {
                     }
                   : require('../assets/user_avatar.jpg')
               }
-              style={{height: 100, width: 100, borderRadius: 50, marginTop: 5}}
+              style={styles.imgSty}
               // resizeMode="contain" designation
             />
-            <Text
-              style={{
-                fontFamily: 'Poppins-Regular',
-                fontSize: 16,
-                color: '#fff',
-                marginTop: 5,
-              }}>
-              Welcome
-            </Text>
-            <Text
-              style={{
-                fontFamily: 'Poppins-Bold',
-                fontSize: 18,
-                color: '#fff',
-                textAlign: 'center',
-              }}>
-              {/* {par[0].NAME} */}
+            <Text style={styles.welcomeStyle}>Welcome</Text>
+            <Text style={styles.nameStyle}>
               {storagemmkv.getString('name')}
             </Text>
-            <Text
-              style={{
-                fontFamily: 'Poppins-SemiBold',
-                fontSize: 12,
-                color: '#fff',
-                textAlign: 'center',
-              }}>
+            <Text style={styles.desigStyle}>
               {storagemmkv.getString('designation')}
-              {/* {user && user?.NAME} */}
-              {/* {global.designation} */}
+            </Text>
+            <Text style={styles.appVersionSty}>
+              App Version : {storagemmkv.getString('appVersion')}
             </Text>
           </View>
 
@@ -343,22 +256,11 @@ const Drawer = ({navigation, onClose, setModalVisible}) => {
                       } else if (item.lable === 'ChangePassword') {
                         setModalVisible(true);
                       }
-                      // else if(item.lable === 'Notification'){
-                      //   toast('Available Soon...')
-                      // }
                       else navigation.navigate(item.lable);
                     }, 210);
                   }}
                   key={`indexx_${index}`}
-                  style={{
-                    flexDirection: 'row',
-                    height: 48,
-                    width: '100%',
-                    alignItems: 'center',
-                    paddingHorizontal: 20,
-                    marginTop: 20,
-                    backgroundColor: '#fff',
-                  }}>
+                  style={styles.touchableStyle}>
                   {item.icon}
                   <Text
                     style={{
@@ -374,21 +276,14 @@ const Drawer = ({navigation, onClose, setModalVisible}) => {
             </ScrollView>
           </View>
         </View>
-        <Animated.View
-          style={[
-            {width: deviceWidth * 0.3, backgroundColor: '#333333'},
-            sty2,
-          ]}>
+        <Animated.View style={[styles.rightView, sty2]}>
           <Pressable
             onPress={() => {
               slideOut();
-              // onClose();
-              // setTimeout(() => {onClose()},300);
             }}
-            style={{width: '100%', height: '100%'}}
+            style={styles.pressableStyle}
           />
         </Animated.View>
-
       </Animated.View>
     </Modal>
   );
@@ -396,4 +291,52 @@ const Drawer = ({navigation, onClose, setModalVisible}) => {
 
 export default Drawer;
 
-const styles = StyleSheet.create({});
+const styles = StyleSheet.create({
+  container:           {
+    flex: 1,
+    flexDirection: 'row',
+  },
+  pressableStyle: {width: '100%', height: '100%'},
+  leftView: {
+    flex: 1,
+    alignSelf: 'flex-start',
+    width: deviceWidth * 0.7,
+    backgroundColor: '#fff',
+  },
+  rightView: {width: deviceWidth * 0.3, backgroundColor: '#333333'},
+  imageViewContainer: {
+    backgroundColor: SECONDARY_COLOR,
+    alignItems: 'center',
+    paddingVertical: 25,
+    paddingHorizontal: 6,
+  },
+  imgSty:{height: 100, width: 100, borderRadius: 50, marginTop: 5},
+  welcomeStyle:{
+    fontFamily: 'Poppins-Regular',
+    fontSize: 16,
+    color: '#fff',
+    marginTop: 5,
+  },
+  nameStyle: {
+    fontFamily: 'Poppins-Bold',
+    fontSize: 18,
+    color: '#fff',
+    textAlign: 'center',
+  },
+  desigStyle: {
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 12,
+    color: '#fff',
+    textAlign: 'center',
+  },
+  appVersionSty: {fontFamily: 'Poppins-Regular', fontSize: 10, color: '#fff' },
+  touchableStyle: {
+    flexDirection: 'row',
+    height: 48,
+    width: '100%',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    marginTop: 20,
+    backgroundColor: '#fff',
+  }
+});

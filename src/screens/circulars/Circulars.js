@@ -564,7 +564,7 @@ const colors = theme.colors;
       isLoadingRef.current = false;
       setFooterLoader(false);
     } catch (error) {
-      console.error('load more ', error);
+      console.error('load more error', error);
     }
   };
 
@@ -1474,7 +1474,7 @@ const colors = theme.colors;
             ref={flatRef}
             keyExtractor={(item, index) => `keys_${item.ID}`}
             ListFooterComponent={ListFooterComponent}
-            contentContainerStyle={{paddingBottom: 246}}
+            contentContainerStyle={{paddingBottom: 300}} 
             onEndReached={onEndReached}
             onEndReachedThreshold={0.05}
             refreshControl={

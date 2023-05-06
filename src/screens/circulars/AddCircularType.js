@@ -24,7 +24,6 @@ const AddCircularType = ({circularCount, _getCircularType, onClose}) => {
         
         try {
             setShowUpdateBtn(false);
-        console.log("formData",formData); 
         let body = {
             CLIENT_ID: 1,
             // ID: 0,
@@ -32,9 +31,7 @@ const AddCircularType = ({circularCount, _getCircularType, onClose}) => {
             SEQ_NO: circularCount+1,
             STATUS: formData.status,
         }
-        console.log('body',body);
         let res = await apiCallPost('api/circularType/create',body);
-        console.log('circular type res',res);
         if(res.code == 200)   {
             toast('Circular Type Created Successfully');
             _getCircularType();

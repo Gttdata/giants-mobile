@@ -42,7 +42,7 @@ import {Switch} from 'react-native-elements';
 import {useRef} from 'react';
 import {Image as IMG} from 'react-native-compressor';
 import {RichEditor, actions, RichToolbar} from 'react-native-pell-rich-editor';
-import {Editor2} from '../circulars';
+import Editor2 from '../circulars/Editor2';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 // import { err } from 'react-native-svg/lib/typescript/xml';
 

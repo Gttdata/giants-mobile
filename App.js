@@ -1,7 +1,7 @@
 import {LogBox, StyleSheet, useColorScheme, Platform, UIManager } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import { DefaultTheme, Provider as PaperProvider } from 'react-native-paper';
-import {Login} from './src/screens/login';
+import Login from './src/screens/login/Login';
 import {useDispatch, useSelector} from 'react-redux';
 import MainTabs from './src/navigation_stacks/MainTabs';
 import DeviceInfo from 'react-native-device-info';
@@ -26,8 +26,8 @@ import AnimationScreen from './AnimationScreen';
 import CreateMeet from './src/screens/meetings/CreateMeet';
 import EditMeet from './src/screens/meetings/EditMeet';
 import UploadDetailsEvent from './src/screens/events/UploadDetailsEvent';
-import { EditEvent } from './src/screens/events';
-import { EditCircular } from './src/screens/circulars';
+import  EditEvent  from './src/screens/events/EditEvent';
+import EditCircular from './src/screens/circulars/EditCircular';
 import { Federation } from './src/screens/community/Federation';
 import { EditUnit, Units } from './src/screens/community/Units';
 import { CreateGroup, EditGroup, Groups } from './src/screens/community/groups';
@@ -42,9 +42,11 @@ import NavigationService from './src/utils/NavigationService';
 import UploadMinutes from './src/screens/meetings/UploadMinutes';
 import Theme from './src/screens/theme/Theme';
 import { setBackgroundColor } from './src/redux/features/theme/theme';
-import { storagemmkv } from '.';
+// import { storagemmkv } from '.';
+import { storagemmkv } from './src/constants/Constants';
 import { apiCallPost, apiCallPostCustom, apiCallPut } from './src/services/Services';
 import MeetingDetails from './src/screens/meetings/MeetingDetails';
+
 // setToken
 const Stack = createNativeStackNavigator();
 
@@ -132,11 +134,12 @@ const App = () => {
   const scheme = useColorScheme();
 
   const stateTh =   useSelector(state => state.themer);
-  console.log('themer state stateTh',stateTh);
 
-  
+
 
   const [authIsLoading, setAuthIsLoading] = useState(true);
+  const [verCheckLoader, setVerCheckLoader] = useState(false);
+  const [ver, setVer] = useState("");
 
   const dispatch = useDispatch();
   // const [loader, setLoader] = useState(true);
@@ -188,14 +191,14 @@ const App = () => {
     
 
     const unsubscribeNotifeeForegroundListener = notifee.onForegroundEvent(({ type, detail }) => {
-      console.log("notifee.onForegroundEvent",detail);
-      console.log("notifee.onForegroundEvent type",type);
+      // console.log("notifee.onForegroundEvent",detail);
+      // console.log("notifee.onForegroundEvent type",type);
       switch (type) {
         case EventType.DISMISSED:
-          console.log('User dismissed notification', detail.notification);
+          // console.log('User dismissed notification', detail.notification);
           break;
         case EventType.PRESS:
-          console.log('User pressed notification', detail.notification);
+          // console.log('User pressed notification', detail.notification);
           break;
       }
     });
@@ -205,28 +208,6 @@ const App = () => {
       // Alert.alert('A new FCM message arrived!', JSON.stringify(remoteMessage));
       console.log('\n\nforground notifications',remoteMessage);
 
-      // await AsyncStorage.setItem('isForeground', 'yes'); 
-
-      // let previousCount = await AsyncStorage.getItem('unreadNotiCount', e => {
-      //   console.log(' getItem unreadNotiCount callback', e);
-      // });
-      // let num = 0;
-      // if (previousCount) {
-      //   num = parseInt(previousCount);
-      //   num = num + 1;
-      // } else {
-      //   console.log('previousCount', previousCount);
-      // }
-  
-      // await AsyncStorage.setItem('unreadNotiCount', num + '', e => {
-      //   console.log('setItem in index.js unreadNotiCount callback', e);
-      // });
-  
-      // await AsyncStorage.setItem('fromNoti', 'yes');
-  
-      // console.log('badge count',num);
-      // EventRegister.emit('myCustomEventM5', num);
-  
 
       if(remoteMessage.data.data2 == "T"){
         await textNotification(remoteMessage);
@@ -290,8 +271,7 @@ const App = () => {
         let temp = await getData1('userID');
         global.userID = parseInt(temp);
         global.token = await getData1('token');
-        console.log('tokennnnnnnn',global.token);
-        console.log('tokennnnnnnn',global.token);
+        // console.log('tokennnnnnnn',global.token);
         global.userPassword = await getData1('userPassword');
         global.support_key = await getData1('support_key');
         let homeID = await getData1('homeGroupID');
@@ -312,36 +292,37 @@ const App = () => {
         console.log('\n\n\n\na', a);
   
         if (a == 'YES') {
-          console.log('yepppppppppppppppppp',a);
-          console.log('yepppppppppppppppppp',a);
-          console.log('yepppppppppppppppppp',a);
-          console.log('yepppppppppppppppppp',a);
-          console.log('yepppppppppppppppppp',a);
+          // console.log('yepppppppppppppppppp',a);
           dispatch(login());
           dispatch(setToken(global.token));
         }
     
 
         try {
-                  // Do here the app version check call
+        // Do here the app version check call
         let version = DeviceInfo.getVersion();
-        // if(global.token == undefined){
-        //   setAuthIsLoading(false);
-        //   return;
-        // }
+         setVer(version);
+         if(version != undefined && version != null ){
+          storagemmkv.set('appVersion', version);
+         }
+        setVerCheckLoader(true);
         let verRes = await apiCallPostCustom('api/globalSettings/getVersion', {
           VERSION: version
         }, global.token, );
-        console.log('\n\n\n\nVersion Check Call',verRes);
-        console.log('Version Check Call',verRes);
+        // console.log('\n\n\n\nVersion Check Call',verRes);
+        // console.log('Version Check Call',verRes);
         if(verRes.code == 200){
+          setVerCheckLoader(false);
           checkUpdate(verRes, version, goAhead);
         }else{
+          setVerCheckLoader(false);
           setAuthIsLoading(false);
 
         }
         } catch (error) {
           console.error('version error',error);
+          setVerCheckLoader(false);
+          setAuthIsLoading(false);
         }
 
 
@@ -392,7 +373,7 @@ const App = () => {
       })
         .then(response => response.json())
         .then(json => {
-          console.log('json of device init', json);
+          // console.log('json of device init', json);
           global.support_key = json.data[0].supportkey;
           storeData1('support_key', json.data[0].supportkey);
 
@@ -428,13 +409,9 @@ const App = () => {
     }
   };
 
-  // return(
-  //   <View style={{flex:1}}> <Text>GIANTS</Text></View>
-  // )
-
   if (authIsLoading) {
     // We haven't finished checking for the token yet
-    return <Splash />;
+    return <Splash ver={ver} verCheckLoader={verCheckLoader} setVerCheckLoader={setVerCheckLoader} />;
   }
 
   return (
@@ -492,12 +469,10 @@ const App = () => {
           }} />
       <Stack.Screen name="Community_Units" component={Units} />
       <Stack.Screen name="Community_Edit_Units" component={EditUnit} />
-
       <Stack.Screen name="Community_Groups" component={Groups} />
       <Stack.Screen name="Community_Create_Groups" component={CreateGroup} />
       <Stack.Screen name="Community_Edit_Groups" component={EditGroup} />
       {/* <Stack.Screen name="Community_BOD_Groups" component={BODGroup} /> */}
-
       <Stack.Screen name="CommunityMember" component={Members} />
       <Stack.Screen name="CommunityCreateMember" component={CreateMember} />
       <Stack.Screen name="CommunityEditMember" component={EditMember} /> 
@@ -525,30 +500,6 @@ const App = () => {
     </NavigationContainer>
     </PaperProvider>
   );
-
-
-  // return(
-  //   <NavigationContainer>
-  //   <Stack.Navigator screenOptions={{headerShown: false,}} >
-  //     <Stack.Screen name="Splash" component={Splash} />
-  //     <Stack.Screen name="MainTabs" component={MainTabs} />
-  //     <Stack.Screen name="Login" component={Login} />
-  //   </Stack.Navigator>
-  // </NavigationContainer>  
-  // )
-
-
-    // if (splachLoader) {
-    //   return (
-    //     <View style={{flex: 1}}>
-    //       {/* <Text>App</Text> */}
-    //       {/* <Login /> */}
-    //       <Text>Default Splash</Text>
-    //     </View>
-    //   );
-    // } else {
-    //   return   state ? <MainTabs /> : <Login/>
-    // }
   
 };
 

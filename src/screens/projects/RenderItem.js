@@ -23,6 +23,7 @@ import {
 } from '../../constants/Constants';
 import ReadText2 from '../../components/ReadText2';
 import moment from 'moment';
+import ProjectNameRead from './ProjectNameRead';
 
 const RenderItem = ({
   item,
@@ -115,18 +116,10 @@ const RenderItem = ({
         </View>
       ) : null}
       <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
-        <Text style={styles.projectName}>{item.PROJECT_NAME}</Text>
+        <ProjectNameRead text={item.PROJECT_NAME} />
+        {/* <Text style={styles.projectName}>{item.PROJECT_NAME}</Text> */}
 
-        {global.userID == item.CREATOR_ID && t3Dot ? (
-          <Entypo
-            onPress={() => {
-              setT3Dot(!t3Dot);
-            }}
-            name="dots-three-horizontal"
-            color={'#000'}
-            size={20}
-          />
-        ) : (
+        {global.userID == item.CREATOR_ID ? (
           <Entypo
             onPress={() => {
               setT3Dot(!t3Dot);
@@ -135,7 +128,7 @@ const RenderItem = ({
             color={'#000'}
             size={20}
           />
-        )}
+        ) : null}
 
         {t3Dot && (
           <View style={styles.t3Dotview}>

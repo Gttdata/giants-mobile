@@ -206,7 +206,6 @@ const Events = ({theme, navigation}) => {
     let res = await apiCallPost('api/member/get', {
       filter: ` AND ID=${global.userID}`,
     });
-    console.log('getUserInfooooooo', res);
   };
 
   const _createEventHandler = () => {
@@ -525,8 +524,6 @@ const Events = ({theme, navigation}) => {
 
       let selectedGroupsFilter = ' AND ';
       let temp2 = '';
-      console.log('selected groups length', selectedGroups.length);
-      console.log('selected groups data', selectedGroups);
       if (selectedGroups.length >= 1) {
         console.log('in selected group condition', selectedGroups);
         for (let i = 0; i < selectedGroups.length; i++) {
@@ -635,11 +632,7 @@ const Events = ({theme, navigation}) => {
         sortValue: 'desc',
       });
 
-      console.log('load more', res);
-
       if (res.code === 200) {
-        console.log('hello', res.data.length);
-
         let eventArray = doIt(res.data);
         let arr = [...eventData, ...eventArray];
         setEventData(arr);

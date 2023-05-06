@@ -47,7 +47,6 @@ const Header = ({setPrevent, mainPage, getOut}) => {
       });
 
       res.then(param => {
-        console.log('param', param);
       });
     }
 
@@ -55,7 +54,6 @@ const Header = ({setPrevent, mainPage, getOut}) => {
       setLoader(true);
       const body = {EMPLOYEE_ID: global.userID};
       const res = await apiCallPost('api/employee/clearToken', body);
-      console.log('ek', res);
       if (!res) {
         alert('some thing went wrong');
       }

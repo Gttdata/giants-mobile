@@ -211,16 +211,7 @@ const colors = theme.colors;
         UNIT_ID = memberData.UNIT_ID;
         GROUP_ID = memberData.GROUP_ID;
       }
-  
-      // console.log('memberData', memberData);
-      // console.log('DDDDDDDDD', UNIT_ID);
-      // console.log('DDDDDDDDD', FEDERATION_ID);
-  
-      // console.log('global.memberRole', global.memberRole);
-      // console.log(
-      //   'global.memberRole fede',
-      //   global.memberRole.toLowerCase().includes('federation'),
-      // );
+
   
       let body = {
         FEDERATION_ID: global.memberRole.toLowerCase().includes('federation')
@@ -233,8 +224,6 @@ const colors = theme.colors;
           : 0,
       };
       let res = await apiCallPost('api/federation/getAllDataDashboard', body);
-      console.log('getAllDashboardData body',body);
-      console.log('res getAllDashboardData overview', res);
       if(res.code == 200){
         setAllDashboadData(res.data[0])
       }
@@ -261,16 +250,6 @@ const colors = theme.colors;
         GROUP_ID = memberData.GROUP_ID;
       }
   
-      // console.log('memberData', memberData);
-      // console.log('DDDDDDDDD', UNIT_ID);
-      // console.log('DDDDDDDDD', FEDERATION_ID);
-  
-      // console.log('global.memberRole', global.memberRole);
-      // console.log(
-      //   'global.memberRole fede',
-      //   global.memberRole.toLowerCase().includes('federation'),
-      // );
-  
       let body = {
         FEDERATION_ID: global.memberRole.toLowerCase().includes('federation')
           ? FEDERATION_ID
@@ -282,8 +261,6 @@ const colors = theme.colors;
           : 0,
       };
       let res = await apiCallPost('api/postStatisticsDetails/postOverview', body);
-      console.log('\n\n\n\n\n fffffff ffffff body of post overview',body);
-      console.log('res post overview', res);
       if(res.code == 200){
         setPostOverview(res.data[0])
       }
@@ -320,7 +297,6 @@ const colors = theme.colors;
         'api/meetingStatisticsDetails/meetingOverview',
         body,
       );
-      // console.log('res meet overview', res);
       if(res.code == 200){
         setMeetOverview(res.data[0])
       }
@@ -357,7 +333,6 @@ const colors = theme.colors;
       'api/eventStatisticsDetails/eventOverview',
       body,
     );
-    // console.log('res circular overview', res);
     if (res.code === 200) {
       setEventOverview(res.data[0]);
       setTopEvents(res.TopEvents);
@@ -391,7 +366,6 @@ const colors = theme.colors;
       'api/circularStatisticsDetails/circularOverview',
       body,
     );
-    // console.log('res meet overview', res);
     res.code === 200 ? setCircularview(res.data[0]) : null;
   },[]);
 
@@ -422,7 +396,6 @@ const colors = theme.colors;
       'api/projectStatisticsDetails/projectOverview',
       body,
     );
-    // console.log('res meet overview', res);
     res.code === 200 ? setProjectview(res.data[0]) : null;
   },[]);
 
@@ -453,7 +426,6 @@ const colors = theme.colors;
       'api/paymentStatisticsDetails/paymentOverview',
       body,
     );
-    // console.log('res meet overview', res);
     res.code === 200 ? setCollectedFeeview(res.data[0]) : null;
   },[]);
 
@@ -507,9 +479,6 @@ const colors = theme.colors;
           searchPlaceholder="Search..."
           value={selectedYear}
           onChange={item => {
-            // setValue(item.value);
-            console.log('hello', item.VALUE);
-            // setEventData({...eventData, selectedEventsValue: item.ID});
             setSelectedYear(item.VALUE);
             getAllDashboardData(item.VALUE);
             getPostOverview(item.VALUE);
@@ -548,13 +517,6 @@ const colors = theme.colors;
                 styles.horizontalScrollItemContainer,opacsty
               ]}>
               <Fontisto
-                onPress={() => {
-                  // Animated.timing(opacityRef, {
-                  //   toValue: 1,
-                  //   duration: 500,
-                  //   useNativeDriver: true,
-                  // }).start();
-                }}
                 name="unity"
                 size={48}
                 color={SECONDARY_COLOR}
@@ -583,13 +545,6 @@ const colors = theme.colors;
                 opacsty
               ]}>
               <Feather
-                onPress={() => {
-                  // Animated.timing(rotateZRef, {
-                  //   toValue: 0,
-                  //   duration: 700,
-                  //   useNativeDriver: false,
-                  // }).start();
-                }}
                 name="users"
                 size={44}
                 color="#82defa"
@@ -621,7 +576,7 @@ const colors = theme.colors;
               <Feather
                 name="user"
                 onPress={() => {
-                  // navigation.navigate('AnimationScreen');
+                  navigation.navigate('AnimationScreen');
                 }}
                 size={44}
                 color="#82defa"

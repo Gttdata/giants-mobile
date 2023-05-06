@@ -10,6 +10,7 @@ import {
   TouchableOpacity,
   PermissionsAndroid
 } from 'react-native';
+import { withTheme , useTheme } from 'react-native-paper';
 import React, {useEffect, useRef, useState, useCallback} from 'react';
 import Header2 from '../../../components/Header2';
 import Feather from 'react-native-vector-icons/Feather';
@@ -38,17 +39,17 @@ import {
 } from '../../../redux/features/group/group_BOD_data';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import RNFetchBlob from 'rn-fetch-blob';
+import { FlashList } from '@shopify/flash-list';
 
 const PAGE_SIZE = 10;
 
 const REMOTE_IMAGE_PATH =
 'https://raw.githubusercontent.com/AboutReact/sampleresource/master/gift.png'
 
-const Groups = ({navigation, route}) => {
+const Groups = ({theme, navigation, route}) => {
+  const colors = theme.colors;
   const [edit, setEdit] = useState({visible: false, item: {}});
   const dispatch = useDispatch();
-
-  console.log('\n\nrouteeeee', route.params);
 
   const [searchText, setSearchText] = useState('');
   const [data, setData] = useState([]);
@@ -114,28 +115,31 @@ const Groups = ({navigation, route}) => {
         setLoader(true);
       }
 
+      console.log('route.params',route.params);
+
       let filter = '';
       // " AND STATUS=1 AND ACTIVE_STATUS='A'";
 
       if (
-        route.params?.item?.ID &&
-        route.params?.fromWhichScreen != 'community' &&
-        route.params?.fromWhichScreen == 'unit'
+        route.params?.item?.UNIT_ID && route.params?.fromWhichScreen != 'community' && route.params?.fromWhichScreen == 'unit'
       ) {
-        filter = ` AND UNIT_ID=${route.params?.item.ID}`;
+        filter = ` AND UNIT_ID=${route.params?.item.UNIT_ID}`;
       }
 
       if (
-        route.params?.item?.ID &&
-        route.params?.fromWhichScreen != 'community' &&
-        route.params?.fromWhichScreen == 'federation'
+        route.params?.item?.FEDERATION_ID && route.params?.fromWhichScreen != 'community' && route.params?.fromWhichScreen == 'federation'
       ) {
         console.log('fed con satisfied');
-        filter = ` AND FEDERATION_ID=${route.params?.item.ID}`;
+        filter = ` AND FEDERATION_ID=${route.params?.item.FEDERATION_ID}`;
       }
 
       if (searchText) {
-        filter = ` AND (NAME like '%${searchText}%') `;
+        if(route.params?.item?.FEDERATION_ID){
+          filter = ` AND (GROUP_NAME like '%${searchText}%') ` + ` AND FEDERATION_ID=${route.params?.item.FEDERATION_ID}`;
+        }else {
+          filter = ` AND (GROUP_NAME like '%${searchText}%') `
+        }
+        
       }
 
       console.log('applied filters', filter);
@@ -176,11 +180,10 @@ const Groups = ({navigation, route}) => {
     }
 
     if (
-      route.params?.item?.ID &&
-      route.params?.fromWhichScreen == 'federation'
+      route.params?.item?.FEDERATION_ID && route.params?.fromWhichScreen != 'community' && route.params?.fromWhichScreen == 'federation'
     ) {
       console.log('fed con satisfied');
-      filter = ` AND FEDERATION_ID=${route.params?.item.ID}`;
+      filter = ` AND FEDERATION_ID=${route.params?.item.FEDERATION_ID}`;
     }
 
     if (searchText != '') {
@@ -413,8 +416,6 @@ const Groups = ({navigation, route}) => {
   const getUserDetails = async () => {
     const res = await AsyncStorage.getItem('COOKIE');
     // console.log("\n\n\n\n\n\nresssss",res);
-    // console.log("resssss",res);
-    // console.log("resssss",res);
 
     if (res) {
       let details = await JSON.parse(res);
@@ -423,10 +424,13 @@ const Groups = ({navigation, route}) => {
     // ("GET_USER", value);
   };
 
-
+console.log('data', data); 
   const Spacer = () => <View style={{height: 10}} />;
   return (
-    <View style={{flex: 1, backgroundColor: '#fff'}}>
+    <View style={{flex: 1, 
+    // backgroundColor: '#fff'
+    backgroundColor: colors && colors?.myOwnColor ? colors.myOwnColor : BACKGROUND_COLOR
+    }}>
       <Header2
         title="Groups"
         onBack={() => {
@@ -475,9 +479,11 @@ const Groups = ({navigation, route}) => {
             <ActivityIndicator size={'large'} color={SECONDARY_COLOR} />
           </View>
         ) : (
-          <FlatList
+          <FlashList
+          // <FlatList
             data={data}
             ref={flatRef}
+            estimatedItemSize={254}
             ItemSeparatorComponent={() => <View style={{height: 10}} />}
             ListFooterComponent={myList}
             contentContainerStyle={{
@@ -793,7 +799,7 @@ const Groups = ({navigation, route}) => {
                       style={{marginRight: 5}}
                     />
                     <Text style={styles.btnTextStyle}>
-                      Members : {item.MEMBER_COUNT == null ? 0 : item.MEMBER_COUNT }{' '}
+                      Members : {item.MEMBER_COUNT == null ? 0 : item.MEMBER_COUNT }
                     </Text>
                   </TouchableOpacity>
 
@@ -930,7 +936,7 @@ const Groups = ({navigation, route}) => {
   );
 };
 
-export default Groups;
+export default withTheme(Groups);
 
 const styles = StyleSheet.create({
   searchViewStyle: {

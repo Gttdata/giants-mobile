@@ -1,5 +1,7 @@
-import { Text, ToastAndroid, Alert, BackHandler, Linking } from "react-native";
+import { Text, ToastAndroid, Alert, BackHandler, Linking, View } from "react-native";
 import notifee, { EventType, AndroidStyle } from '@notifee/react-native';
+import Entypo from 'react-native-vector-icons/Entypo';
+import { BORDER_RADIUS } from "../constants/Constants";
 
 const compare = (apiVer, localVer) => {
 
@@ -17,23 +19,23 @@ const compare = (apiVer, localVer) => {
         return item;
     })
     
-    console.log("aVA",aVA);
-    console.log("lVA",lVA);
+    // console.log("aVA",aVA);
+    // console.log("lVA",lVA);
     
     let stage1 = false;
     let stage2 = false;
     let stage3 = false;
     
     if(aVA[0] <= lVA[0] ){
-         console.log('condi 1')
+        //  console.log('condi 1')
         stage1 = true;
     }
     if(aVA[1] <= lVA[1]){
-         console.log('condi 2')
+        //  console.log('condi 2')
         stage2 = true;
     }
     if(aVA[2] <= lVA[2]){
-        console.log('condi 3')
+        // console.log('condi 3')
         stage3 = true;
     }
     
@@ -50,7 +52,7 @@ const compare = (apiVer, localVer) => {
 
 
 export function checkUpdate(res, version, goAhead) {
-  console.log('res.data[0].CUR_VERSION <= version',res.data[0].CUR_VERSION,version);
+  // console.log('res.data[0].CUR_VERSION <= version',res.data[0].CUR_VERSION,version);
   let packageName = res.data[0].PACKAGE_NAME
     ? res.data[0].PACKAGE_NAME
     : "com.uvtechsoft.giants";
@@ -240,3 +242,54 @@ android: {
 },
 });
 }
+
+export const filterVenueTextViewRenderer = 
+  (arr, selectedVenues, setSelectedVenues, _getMeetings, searchText, selectedFed, selectedUnits, selectedGroups, ) => {
+    return arr.map((item, index) => {
+      return (
+        <View
+          key={ item?.ID ? `${item.ID}` : `key_${index}`}
+          style={{
+            flexDirection: 'row',
+            backgroundColor: '#FFADD2',
+            borderWidth: 1,
+            borderColor: '#EB2F96',
+            marginHorizontal: 4,
+            paddingVertical: 4,
+            paddingHorizontal: 7,
+            borderRadius: BORDER_RADIUS - 3,
+            marginBottom: 4,
+          }}>
+          <Text
+            key={`_${index}`}
+            style={{
+              fontFamily: 'Poppins-Regular',
+              fontSize: 12,
+              color: '#EB2F96',
+            }}>
+            {item}
+          </Text>
+
+          <Entypo
+            onPress={() => {
+              let updatedList = selectedVenues.filter(elem => elem != item);
+              setSelectedVenues(updatedList);
+              _getMeetings(
+                searchText,
+                selectedFed,
+                selectedUnits,
+                selectedGroups,
+                updatedList,
+                true,
+              );
+              // setSearchState({...searchState, searchInput: ''});
+            }}
+            name="cross"
+            size={18}
+            style={{paddingLeft: 7}}
+            color="#828282"
+          />
+        </View>
+      );
+    });
+  }

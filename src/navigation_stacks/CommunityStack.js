@@ -1,16 +1,5 @@
-import {View, Text} from 'react-native';
 import React from 'react';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
-import {CreatePosts, Posts, PostsComments} from '../screens/posts';
-import Sample from '../screens/posts/Sample';
-import {Circulars, CreateCircular, EditCircular} from '../screens/circulars';
-import {CreateMember, EditMember, Members} from '../screens/community/members';
-import {Federation} from '../screens/community/Federation';
-import {BODGroup, CreateGroup, EditGroup, Groups} from '../screens/community/groups';
-import {EditUnit, Units} from '../screens/community/Units';
-import {Community} from '../screens/community';
-import MemberStack from './MemberStack';
-import GroupStack from './group_stack/GroupStack';
 
 const Stack = createNativeStackNavigator();
  

@@ -26,9 +26,12 @@ import moment from 'moment';
 import {Image} from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import OldReadText from '../../components/OldReadText';
+import ImageView3 from '../../components/ImageView3';
+import ImageView2 from '../../components/ImageView2';
+import ImageView1 from '../../components/ImageView1';
 
 const MeetingDetails = ({item, onClose, imagePressHandler}) => {
-  console.log('meet dets', item);
+  console.log('meet dets', item); 
 
   const navigation = useNavigation();
   return (
@@ -124,33 +127,47 @@ const MeetingDetails = ({item, onClose, imagePressHandler}) => {
         </MathJaxSvg> */}
             </View>
 
-            {/* Image Carousel */}
-
-            <View style={{paddingHorizontal: 10}}>
-              {item?.PHOTO1 && item.PHOTO1.trim() ? (
-                <TouchableOpacity
-                  style={{width: '100%', height: deviceHeight * 0.4}}
-                    onPress={() => imagePressHandler(item)}
-                >
-                  <Image
-                    source={{
-                      uri: `${BASE_URL}static/groupMeeting/` + item.PHOTO1,
-                    }}
-                    style={[
-                      styles.imageSliderStyle,
-                      {height: '100%', width: '100%'},
-                    ]}
-                  />
-                  {item.images.length - 1 != 0 && (
-                    <View style={styles.imageCountView}>
-                      <Text style={{fontWeight: 'bold', color: '#FFF'}}>
-                        {'+'} {item.images.length - 1}
-                      </Text>
-                    </View>
-                  )}
-                </TouchableOpacity>
-              ) : null}
-            </View>
+        {/* Image Carousel */}
+        {item?.PHOTO1 && item.PHOTO1.trim() ? (
+            <TouchableOpacity
+              style={styles.imgTouchableStyle}
+              onPress={() => imagePressHandler(item)}
+              // onPress={imagePressHandler}
+              
+              >
+          {item?.images?.length == 3 ? (
+            <ImageView3
+              from='Meetings'
+              IMAGE_URL1={item.PHOTO1}
+              IMAGE_URL2={item.PHOTO2}
+              IMAGE_URL3={item.PHOTO3}
+            />
+          ) : item?.images?.length == 2 ? (
+            <ImageView2
+            from='Meetings'
+              IMAGE_URL1={
+                item.PHOTO1 == '' || item.PHOTO1 == ' '
+                  ? item.PHOTO3
+                  : item.PHOTO1
+              }
+              IMAGE_URL2={item.PHOTO2}
+            />
+          ) : item?.images?.length == 1 ? (
+            <ImageView1
+            from='Meetings'
+              IMAGE_URL1={
+                item.PHOTO1 != '' && item.PHOTO1 != ' '
+                  ? item.PHOTO1
+                  : item.PHOTO2 != '' && item.PHOTO2 != ' '
+                  ? item.PHOTO2
+                  : item.PHOTO3 != '' && item.PHOTO3 != ' '
+                  ? item.PHOTO3
+                  : ''
+              }
+            />
+          ) : null}
+            </TouchableOpacity>
+          ) : null}
 
             {/* After Meet Description */}
             {item.MINUTES != '' &&
@@ -190,7 +207,7 @@ const MeetingDetails = ({item, onClose, imagePressHandler}) => {
 export default MeetingDetails;
 
 const styles = StyleSheet.create({
-
+  imgTouchableStyle: {paddingHorizontal: 10,},
     lowerTxtSty: {
       color: 'rgba(0,0,0,0.65)',
       fontFamily: 'Poppins-Regular',

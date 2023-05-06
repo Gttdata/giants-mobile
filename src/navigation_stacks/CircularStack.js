@@ -1,9 +1,9 @@
 import { View, Text } from 'react-native'
 import React from 'react'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
-import { CreatePosts, Posts, PostsComments } from '../screens/posts';
-import Sample from '../screens/posts/Sample';
-import { Circulars, CreateCircular, EditCircular } from '../screens/circulars';
+import  CreateCircular  from '../screens/circulars/CreateCircular';
+import  Circulars  from '../screens/circulars/Circulars';
+import  EditCircular  from '../screens/circulars/EditCircular';
 
 const Stack = createNativeStackNavigator();
 

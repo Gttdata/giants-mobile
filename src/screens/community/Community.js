@@ -10,7 +10,7 @@ import {BACKGROUND_COLOR, BORDER_RADIUS, COLORS, PRIMARY_TEXT_COLOR, SECONDARY_C
 import { apiCallPost } from '../../services/Services';
 import { useDispatch } from 'react-redux';
 import { setGroupsCount, setMembersCount, setUnitsCount } from '../../redux/features/communitySlice';
-import { storagemmkv } from '../../..';
+import { storagemmkv } from '../../constants/Constants';
 
 
 const Community = ({theme, navigation}) => {

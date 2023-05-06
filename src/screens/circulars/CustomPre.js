@@ -34,10 +34,10 @@ const CustomPre = ({leftID, description, uploadStatusPre, SUBJECT, S1, S2, S3, o
 
 
 
-  console.log('leftID', leftID);
-  console.log('\n\nS1',S1);
-  console.log('\n\nS2',S2);
-  console.log('\n\nS3',S3);
+//   console.log('leftID', leftID);
+//   console.log('\n\nS1',S1);
+//   console.log('\n\nS2',S2);
+//   console.log('\n\nS3',S3);
   useEffect(() => {
     getLeftSideInfo();
     if(S3?.S3){

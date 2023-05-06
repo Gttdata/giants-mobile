@@ -19,17 +19,6 @@ const ViewFile = ({onClose, fileUri}) => {
     return () => clearTimeout(clear);
   }, [])
 
-  console.log("FFFFFFFFFFFFFFFFFFFF");
-  console.log("FFFFFFFFFFFFFFFFFFFF");
-  console.log("FFFFFFFFFFFFFFFFFFFF");
-  console.log("FFFFFFFFFFFFFFFFFFFF");
-  console.log("FFFFFFFFFFFFFFFFFFFF");
-  console.log("FFFFFFFFFFFFFFFFFFFF");
-  console.log("FFFFFFFFFFFFFFFFFFFF");
-  console.log("FFFFFFFFFFFFFFFFFFFF");
-  console.log("FFFFFFFFFFFFFFFFFFFF");
-  console.log("FFFFFFFFFFFFFFFFFFFF");
-
   return (
     <Modal visible={true} onRequestClose={onClose}>
     { loader ? (<FullScreenLoader/>) :  <View style={{flex:1}}>

@@ -12,6 +12,7 @@ import {
   BackHandler,
   TextInput,
   Alert,
+  LayoutAnimation,
   Animated as an
 } from 'react-native';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
@@ -71,7 +72,6 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import PostDetails from './PostDetails';
-import { LayoutAnimation } from 'react-native';
 
 const {width, height} = Dimensions.get('screen');
 // const PAGE_SIZE = 5;
@@ -1636,7 +1636,7 @@ const colors = theme.colors;
           <FlashList
             data={posts}
             ref={flatRef}
-            estimatedItemSize={500}
+            estimatedItemSize={492}
             // getItemLayout={(data, index) => ({
             //   length: 563, offset: (563*index)+10, index
             // })}

@@ -22,7 +22,9 @@ import {
 } from '../../constants/Constants';
 import {Button} from 'react-native-elements';
 import {apiCallPost} from '../../services/Services';
-import {storagemmkv} from '../../..';
+// import {storagemmkv} from '../../..';
+// import {storagemmkv} from '../../../index';
+import {storagemmkv} from '../../constants/Constants';
 import Octicons from 'react-native-vector-icons/Octicons';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import Entypo from 'react-native-vector-icons/Entypo';
@@ -357,6 +359,8 @@ let groupid = selectedGroups.join()
 
 
       let res = await apiCallPost('api/groupMeetingAttendance/addBulk',body);
+      console.log('body of addBull',body);
+      console.log('res',res);
       if(res.code == 200){
         toast('Invite Mapped Successfully');
         _getMeetings();

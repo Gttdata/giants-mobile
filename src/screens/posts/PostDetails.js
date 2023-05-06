@@ -63,7 +63,7 @@ const PostDetails = ({
   setSharePopUpModal,
   setShowDetails,
 }) => {
-
+ 
     const animValue = useRef(new Animated.Value(1)).current;
   
   
@@ -570,13 +570,32 @@ const PostDetails = ({
         )
     }
   return (
-    <Modal visible={true} onRequestClose={onClose}>
-        <ScrollView style={{flex:1,  backgroundColor: BACKGROUND_COLOR}}
-        contentContainerStyle={{justifyContent: 'center', alignItems: 'center',}}
-        >
+    <Modal animationType='slide' visible={true} onRequestClose={onClose} transparent >
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: '#33333370',
+          justifyContent: 'center',
+          alignItems: 'center',
+          padding: 10,
+        }}>
+        <View
+          style={{
+            backgroundColor: '#fff',
+            width: '100%',
+            padding: 10,
+            borderRadius: BORDER_RADIUS,
+          }}>
+          <ScrollView>
             {item.POST_CREATED_MEMBER_ID != null &&
-        item.POST_CREATED_MEMBER_ID != 0 ? <NestedPost/>  :   <NormalPost/>  }
-      </ScrollView>
+            item.POST_CREATED_MEMBER_ID != 0 ? (
+              <NestedPost />
+            ) : (
+              <NormalPost />
+            )}
+          </ScrollView>
+        </View>
+      </View>
     </Modal>
   );
 };

@@ -8,7 +8,9 @@ import {
   View,
   RefreshControl,
   Dimensions,
+  ScrollView,
   TextInput,
+  LayoutAnimation,
   Animated as an
 } from 'react-native';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
@@ -46,15 +48,13 @@ import ViewAttendance from './ViewAttendance';
 import AnimatedPlusBtn from '../../components/AnimatedPlusBtn';
 import {toast} from '../../global/GlobalFunctions';
 import MeetFilter from './MeetFilter';
-import {ScrollView} from 'react-native';
 import {MathJaxSvg} from 'react-native-mathjax-html-to-svg';
 import {FlashList} from '@shopify/flash-list';
 import ReadText from '../../components/ReadText';
 import RenderItem from './RenderItem';
 import Animated, { Easing, Extrapolate, interpolate, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import Invitee from './Invitee';
-import { withTheme , useTheme } from 'react-native-paper';
-import { LayoutAnimation } from 'react-native';
+import { withTheme } from 'react-native-paper';
 import MeetingDetails from './MeetingDetails';
 
 const {width, height} = Dimensions.get('screen');
@@ -491,7 +491,7 @@ const colors = theme.colors;
         });
         if (res.code === 200) {
 
-          let arr = doIt(res.data);
+          let arr = doIt(res.data); 
           setMeetingsData(arr);
           isLoadingRef.current = false;
           let lastPageNumber = Math.ceil(res.count / PAGE_SIZE);
@@ -628,7 +628,7 @@ const colors = theme.colors;
         setFooterLoader(false);
       }
     } catch (error) {
-      console.error('load more ', error);
+      console.error('load more error', error);
     } finally {
       setFooterLoader(false);
     }
@@ -765,337 +765,13 @@ const colors = theme.colors;
     [footerLoader],
   );
 
-  const _renderItem = useCallback(
-    ({item, index}) => {
-      return (
-        <View style={{width: '100%'}}>
-          <View style={styles.containerView}>
-            {/* Subject Row */}
-            <View style={styles.subjectRowView}>
-              {/* <Text style={styles.meetingSubText}>{item.MEETING_SUB}</Text> */}
-              <MathJaxSvg fontSize={16} color="#000000" fontCache={true}>
-                {`<div>${item.MEETING_SUB}</div>`}
-              </MathJaxSvg>
-              {/* 3 Dot code started */}
-              {GET_USER_REF?.current.ID == item.MEMBER_ID && (
-                <Entypo
-                  onPress={() => {
-                    setT3Dot(!t3Dot);
-                  }}
-                  name="dots-three-vertical"
-                  color={'#000'}
-                  size={20}
-                />
-              )}
-
-              {t3Dot && (
-                <View style={styles.t3Dotview}>
-                  {deleteLoader ? (
-                    <ActivityIndicator size={'small'} color="#1890ff" />
-                  ) : (
-                    <AntDesign
-                      onPress={async () => {
-                        try {
-                          setDeleteLoader(true);
-                          // await _deletePostHandler(item, item.ID);
-                        } catch (e) {
-                          console.error('dele err', e);
-                        } finally {
-                          setDeleteLoader(false);
-                          setT3Dot(false);
-                        }
-                      }}
-                      name="delete"
-                      size={28}
-                      color={'red'}
-                    />
-                  )}
-                  {item.MINUTES == '' && item.CREATOR_ID === global.userID ? (
-                    <Feather
-                      onPress={() => {
-                        navigation.navigate('EditMeet_Stack', {
-                          item,
-                          from: 'editMeet',
-                        });
-                      }}
-                      style={{alignSelf: 'center'}}
-                      name="edit"
-                      size={22}
-                      color="#707070"
-                    />
-                  ) : null}
-                </View>
-              )}
-
-              {/* 3 Dot code finished */}
-
-              {item.MINUTES == '' && item.CREATOR_ID === global.userID ? (
-                <Feather
-                  onPress={() => {
-                    navigation.navigate('EditMeet_Stack', {
-                      item,
-                      from: 'editMeet',
-                    });
-                  }}
-                  style={{alignSelf: 'center'}}
-                  name="edit"
-                  size={22}
-                  color="#707070"
-                />
-              ) : null}
-            </View>
-
-            {/* Time Row */}
-            <View
-              style={{
-                paddingHorizontal: 10,
-              }}>
-              <View style={styles.timeRowView}>
-                <View style={styles.timeViewLeftSide}>
-                  <Feather name="calendar" size={13} color="#FF7A7A" />
-                  <Text style={styles.timeTextStyle}>
-                    {moment(item.DATE).format('DD MMM YYYY')}
-                  </Text>
-                </View>
-                <View style={styles.timeViewRightSide}>
-                  <Feather name="clock" size={13} color="#FF7A7A" />
-                  <Text style={styles.timeTextStyle}>
-                    {moment('2000-11-01' + ' ' + item.FROM_TIME).format(
-                      'h:mm A',
-                    )}{' '}
-                    To{' '}
-                    {moment('2000-11-01' + ' ' + item.TO_TIME).format('h:mm A')}
-                  </Text>
-                </View>
-              </View>
-              <View style={styles.venueView}>
-                <Ionicons name="location-outline" size={13} color="#FF7A7A" />
-                <Text style={styles.venueText}>{item.VENUE}</Text>
-              </View>
-            </View>
-
-            <View style={styles.grpView}>
-              <Text style={styles.grpNameStyle}>{item.GROUP_NAME}</Text>
-
-              <Text style={styles.meetingNumberText}>
-                {item.MEETING_NUMBER}
-              </Text>
-            </View>
-
-            {/* Post text */}
-            <View
-              style={{
-                paddingHorizontal: 10,
-                paddingVertical: 10,
-              }}>
-              {/* <Text style={styles.postText}>{item.AGENDA}</Text> */}
-
-              <ReadText text={item.AGENDA} />
-
-              {/* <MathJaxSvg fontSize={16} color="#000000" fontCache={true}>
-                {`<div>${item.AGENDA}</div>`}
-              </MathJaxSvg> */}
-            </View>
-
-            {/* Image Carousel */}
-
-            <View style={{paddingHorizontal: 10}}>
-              {item?.PHOTO1 && item.PHOTO1.trim() ? (
-                <TouchableOpacity
-                  style={{width: '100%', height: deviceHeight * 0.4}}
-                  onPress={() => imagePressHandler(item)}>
-                  <Image
-                    source={{
-                      uri: `${BASE_URL}static/groupMeeting/` + item.PHOTO1,
-                    }}
-                    style={[
-                      styles.imageSliderStyle,
-                      {height: '100%', width: '100%'},
-                    ]}
-                  />
-                  {item.images.length - 1 != 0 && (
-                    <View style={styles.imageCountView}>
-                      <Text style={{fontWeight: 'bold', color: '#FFF'}}>
-                        {'+'} {item.images.length - 1}
-                      </Text>
-                    </View>
-                  )}
-                </TouchableOpacity>
-              ) : null}
-            </View>
-
-            {/* After Meet Description */}
-            <View
-              style={{
-                paddingVertical: 10,
-                paddingHorizontal: 10,
-                paddingBottom: 10,
-              }}>
-              {/* <Text style={styles.minuteTextStyle}>
-                {item.MINUTES}
-              </Text> */}
-
-              <ReadText text={item.MINUTES} />
-
-              {/* <MathJaxSvg fontSize={16} color="#000000" fontCache={true}>
-                {`<div>${item.MINUTES}</div>`}
-              </MathJaxSvg> */}
-            </View>
-
-            {/* Response Icons */}
-            {(item.MINUTES == null || item.MINUTES == '') &&
-              global.userID == item.CREATOR_ID && (
-                <View style={styles.responseIconView}>
-                  <TouchableOpacity
-                    meetID={attendanceModal.meetID}
-                    onPress={() => {
-                      setAttendanceModal({
-                        visible: true,
-                        meetID: item.ID,
-                        groupID: item.GROUP_ID,
-                      });
-                    }}
-                    style={{
-                      flexDirection: 'row',
-                    }}>
-                    <AntDesign
-                      name="checkcircleo"
-                      size={16}
-                      color="rgba(0,0,0,0.65)"
-                      style={{paddingRight: 5}}
-                    />
-                    <Text
-                      style={{
-                        color: 'rgba(0,0,0,0.65)',
-                        fontFamily: 'Poppins-Regular',
-                        fontSize: 12,
-                      }}>
-                      Mark Attendance
-                    </Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    onPress={() => {
-                      navigation.navigate('EditMeet_Stack', {
-                        item,
-                        from: 'uploadMinutes',
-                      });
-                    }}
-                    style={{
-                      flexDirection: 'row',
-                    }}>
-                    <AntDesign
-                      name="upload"
-                      size={16}
-                      color="rgba(0,0,0,0.65)"
-                      style={{paddingRight: 5}}
-                    />
-                    <Text
-                      style={{
-                        color: 'rgba(0,0,0,0.65)',
-                        fontFamily: 'Poppins-Regular',
-                        fontSize: 12,
-                      }}>
-                      Upload Minutes
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-              )}
-
-            {/* {View Attendance} */}
-            {item.MINUTES != '' && global.memberRole != 'Member' && (
-              <Text
-                style={{
-                  color: '#1890ff',
-                  fontSize: 12,
-                  paddingHorizontal: 10,
-                }}
-                onPress={() =>
-                  setViewAttendance({
-                    visible: true,
-                    MEETING_ID: item.ID,
-                    GROUP_ID: item.GROUP_ID,
-                  })
-                }>
-                View Attendace
-              </Text>
-            )}
-
-            {/* PDF Attachments */}
-            {item.MINUTES != '' && (
-              <View
-                style={{
-                  flexDirection: 'row',
-                  alignSelf: 'flex-end',
-                  marginBottom: 10,
-                }}>
-                {item?.PDF1?.trim() ? (
-                  <>
-                    <Entypo
-                      name="attachment"
-                      size={17}
-                      color="#000000A6"
-                      style={{paddingRight: 4}}
-                      onPress={() => {
-                        downloadViewFile(item.PDF1);
-                      }}
-                    />
-                    <Text
-                      onPress={() => {
-                        downloadViewFile(item.PDF1);
-                      }}
-                      style={[styles.detailTextStyle, {marginRight: 5}]}>
-                      View File 1
-                    </Text>
-                  </>
-                ) : null}
-
-                {item?.PDF2?.trim() ? (
-                  <>
-                    <Entypo
-                      name="attachment"
-                      size={17}
-                      color="#000000A6"
-                      style={{paddingRight: 4}}
-                      onPress={() => {
-                        downloadViewFile(item.PDF2);
-                      }}
-                    />
-                    <Text
-                      onPress={() => {
-                        downloadViewFile(item.PDF2);
-                      }}
-                      style={styles.detailTextStyle}>
-                      View File 2
-                    </Text>
-                  </>
-                ) : null}
-              </View>
-            )}
-          </View>
-        </View>
-      );
-    },
-    [meetingsData],
-  );
-
   const searchTextViewRenderer = useCallback(
     arr => {
       return arr.map((item, index) => {
         return (
           <View
             key={`key_${index}`}
-            style={{
-              flexDirection: 'row',
-              backgroundColor: '#FFADD2',
-              borderWidth: 1,
-              borderColor: '#EB2F96',
-              marginHorizontal: 4,
-              paddingVertical: 4,
-              paddingHorizontal: 7,
-              borderRadius: BORDER_RADIUS - 3,
-              marginBottom: 4,
-            }}>
+            style={styles.filterTextRender}>
             <Text
               key={`_${index}`}
               style={{
@@ -1140,17 +816,7 @@ const colors = theme.colors;
         return (
           <View
             key={`key_${index}`}
-            style={{
-              flexDirection: 'row',
-              backgroundColor: '#FFADD2',
-              borderWidth: 1,
-              borderColor: '#EB2F96',
-              marginHorizontal: 4,
-              paddingVertical: 4,
-              paddingHorizontal: 7,
-              borderRadius: BORDER_RADIUS - 3,
-              marginBottom: 4,
-            }}>
+            style={styles.filterTextRender}>
             <Text
               key={`_${index}`}
               style={{
@@ -1193,17 +859,7 @@ const colors = theme.colors;
         return (
           <View
             key={`key_${index}`}
-            style={{
-              flexDirection: 'row',
-              backgroundColor: '#FFADD2',
-              borderWidth: 1,
-              borderColor: '#EB2F96',
-              marginHorizontal: 4,
-              paddingVertical: 4,
-              paddingHorizontal: 7,
-              borderRadius: BORDER_RADIUS - 3,
-              marginBottom: 4,
-            }}>
+            style={styles.filterTextRender}>
             <Text
               key={`_${index}`}
               style={{
@@ -1246,17 +902,7 @@ const colors = theme.colors;
         return (
           <View
             key={`key_${index}`}
-            style={{
-              flexDirection: 'row',
-              backgroundColor: '#FFADD2',
-              borderWidth: 1,
-              borderColor: '#EB2F96',
-              marginHorizontal: 4,
-              paddingVertical: 4,
-              paddingHorizontal: 7,
-              borderRadius: BORDER_RADIUS - 3,
-              marginBottom: 4,
-            }}>
+            style={styles.filterTextRender}>
             <Text
               key={`_${index}`}
               style={{
@@ -1299,17 +945,7 @@ const colors = theme.colors;
         return (
           <View
             key={`key_${index}`}
-            style={{
-              flexDirection: 'row',
-              backgroundColor: '#FFADD2',
-              borderWidth: 1,
-              borderColor: '#EB2F96',
-              marginHorizontal: 4,
-              paddingVertical: 4,
-              paddingHorizontal: 7,
-              borderRadius: BORDER_RADIUS - 3,
-              marginBottom: 4,
-            }}>
+            style={styles.filterTextRender}>
             <Text
               key={`_${index}`}
               style={{
@@ -1377,11 +1013,6 @@ const colors = theme.colors;
           navigation.navigate('Login');
         }}
       />
-      {/* { loader == false && global.roleName == 'Federation President' ||
-      global.roleName == 'Group President' ||
-      global.roleName == 'Unit Director' ? (
-        <SubHeader title="Meetings" onPress={_createMeetHandler} />
-      ) : null} */}
 
       <View style={{paddingHorizontal: 10, paddingTop: 10}}>
         <View style={styles.containerViewStyle}>
@@ -1541,7 +1172,7 @@ const colors = theme.colors;
             data={meetingsData}
             ref={flatRef}
             initialNumToRender={5}
-            estimatedItemSize={770}
+            estimatedItemSize={494}
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{paddingBottom: 180}}
             onEndReached={onEndReached}
@@ -1576,23 +1207,8 @@ const colors = theme.colors;
       {global.memberRole != 'Member' ? (
         <Animated.View
           style={[
-            {
-              zIndex: 270,
-              position: 'absolute',
-              bottom: 20,
-              right: 20,
-              justifyContent: 'center',
-              alignItems: 'center',
-              height: 60,
-              width: 60,
-              borderRadius: 30,
-              backgroundColor: SECONDARY_COLOR,
-              elevation: 10,
-              // shadowColor: '#52006A',
-              // shadowColor: '#03fc49'
-              // shadowColor: '#000',
-              shadowColor: '#FF7A7A',
-            },
+            styles.animatedViewSty
+            ,
             sty,
           ]}>
           <AnimatedPlusBtn onPress={animate}  />
@@ -1645,6 +1261,31 @@ const styles = StyleSheet.create({
     marginTop: 10,
     backgroundColor: '#FFF',
     borderRadius: BORDER_RADIUS,
+  },
+  filterTextRender: {
+    flexDirection: 'row',
+    backgroundColor: '#FFADD2',
+    borderWidth: 1,
+    borderColor: '#EB2F96',
+    marginHorizontal: 4,
+    paddingVertical: 4,
+    paddingHorizontal: 7,
+    borderRadius: BORDER_RADIUS - 3,
+    marginBottom: 4,
+  },
+  animatedViewSty: {
+    zIndex: 270,
+    position: 'absolute',
+    bottom: 20,
+    right: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: 60,
+    width: 60,
+    borderRadius: 30,
+    backgroundColor: SECONDARY_COLOR,
+    elevation: 10,
+    shadowColor: '#FF7A7A',
   },
   searchViewStyle: {
     flexDirection: 'row',

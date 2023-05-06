@@ -7,7 +7,7 @@ import {
   View,
   Animated,
 } from 'react-native';
-import React, {useRef, useState} from 'react';
+import React, {useCallback, useRef, useState} from 'react';
 import Feather from 'react-native-vector-icons/Feather';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Entypo from 'react-native-vector-icons/Entypo';
@@ -80,6 +80,10 @@ const NestedRenderItem = ({
     ]).start();
   };
 
+  const threeDotHandler = useCallback(() => {
+    setT3Dot(prev => !prev);
+  },[]);
+
 
   return (
     <Animated.View
@@ -146,31 +150,19 @@ const NestedRenderItem = ({
                 {item.CREATER_MEMBER_NAME}
               </Text>
 
-              {GET_USER_REF?.current.ID == item.MEMBER_ID && (
-                <Entypo
-                  onPress={() => {
-                    setT3Dot(!t3Dot);
-                  }}
+              {/* {GET_USER_REF?.current.ID == item.MEMBER_ID  ? ( */}
+              {global.userID == item.MEMBER_ID ? (
+                  <Entypo
+                  onPress={threeDotHandler}
                   name="dots-three-vertical"
                   color={'#000'}
                   size={20}
                 />
-              )}
+              ) : null}
 
               {t3Dot && (
                 <View
-                  style={{
-                    position: 'absolute',
-                    right: 20,
-                    marginRight: 6,
-                    backgroundColor: '#fff',
-                    elevation: 7,
-                    borderRadius: BORDER_RADIUS,
-                    paddingVertical: 16,
-                    paddingHorizontal: 16,
-                    overflow: 'hidden',
-                    zIndex: 22,
-                  }}>
+                style={styles.t3Dotview}>
                   <AntDesign
                     onPress={() => {
                       // deleteAnimation(item, item.ID);
@@ -507,6 +499,18 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#707070',
     marginRight: 10,
+  },
+  t3Dotview: {
+    position: 'absolute',
+    right: 20,
+    marginRight: 6,
+    backgroundColor: '#fff',
+    elevation: 7,
+    borderRadius: BORDER_RADIUS,
+    paddingVertical: 16,
+    paddingHorizontal: 16,
+    overflow: 'hidden',
+    zIndex: 22,
   },
   userNameStyle: {
     fontFamily: 'Poppins-Medium',

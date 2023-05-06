@@ -17,15 +17,17 @@ import {toast} from '../../global/GlobalFunctions';
 import {apiCallPost} from '../../services/Services';
 import ImagePicker from 'react-native-image-crop-picker';
 import {Modal} from 'react-native';
-import {Editor2} from '../circulars';
+import Editor2 from '../circulars/Editor2';
 import {CheckBox} from 'react-native-elements';
-import { MultiSelect } from 'react-native-element-dropdown';
+import { Dropdown, MultiSelect } from 'react-native-element-dropdown';
 import {Switch} from 'react-native-elements';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import RNCalendarEvents from "react-native-calendar-events";
 import CalendarModal from './CalendarModal';
 
 const Spacer = () => <View style={{height: 14}} />;
+
+const MEETING_TYPE_DROP_DATA = [{NAME: 'BOD', ID: 'B'}, {NAME: 'General', ID: 'G'}, {NAME: 'Other', ID: 'O'}];
 
 const CreateMeet = ({onClose, _getMeetings, scaleX}) => {
   const [meetData, setMeetData] = useState({
@@ -35,6 +37,7 @@ const CreateMeet = ({onClose, _getMeetings, scaleX}) => {
     toTime: '',
     subjet: '',
     agenda: '',
+    selectedMeetingType: 'G'
   });
 
   const [showUpdateBtn, setShowUpdateBtn] = useState(true);
@@ -336,33 +339,33 @@ const CreateMeet = ({onClose, _getMeetings, scaleX}) => {
       }
       
 
-      if (
-        shareWithin == false &&
-        radioIndicator != 'P' &&
-        radioIndicator == 'G' &&
-        multiSelected.length == 0
-      ) {
-        toast('Please Select Groups');
-        return;
-      }
-      if (
-        shareWithin == false &&
-        radioIndicator != 'P' &&
-        radioIndicator == 'U' &&
-        multiSelected.length == 0
-      ) {
-        toast('Please Select Units');
-        return;
-      }
-      if (
-        shareWithin == false &&
-        radioIndicator != 'P' &&
-        radioIndicator == 'F' &&
-        multiSelected.length == 0
-      ) {
-        toast('Please Select Federations');
-        return;
-      }
+      // if (
+      //   shareWithin == false &&
+      //   radioIndicator != 'P' &&
+      //   radioIndicator == 'G' &&
+      //   multiSelected.length == 0
+      // ) {
+      //   toast('Please Select Groups');
+      //   return;
+      // }
+      // if (
+      //   shareWithin == false &&
+      //   radioIndicator != 'P' &&
+      //   radioIndicator == 'U' &&
+      //   multiSelected.length == 0
+      // ) {
+      //   toast('Please Select Units');
+      //   return;
+      // }
+      // if (
+      //   shareWithin == false &&
+      //   radioIndicator != 'P' &&
+      //   radioIndicator == 'F' &&
+      //   multiSelected.length == 0
+      // ) {
+      //   toast('Please Select Federations');
+      //   return;
+      // }
 
       // const date = new Date();
 
@@ -384,17 +387,17 @@ const CreateMeet = ({onClose, _getMeetings, scaleX}) => {
       // const fromTime = convertTime12To24(meetData.fromTime);
       // console.log('fromTime', fromTime);
 
-      let allTypeId = null;
-      if (shareWithin && radioIndicator == 'G') {
-        allTypeId = groupsData.map((item, index) => item.ID);
-        console.log('allTypeId', allTypeId);
-      } else if (shareWithin && radioIndicator == 'U') {
-        allTypeId = unitsData.map((item, index) => item.ID);
-        console.log('unit allTypeId', allTypeId);
-      } else if (shareWithin && radioIndicator == 'F') {
-        allTypeId = federationsData.map((item, index) => item.ID);
-        console.log('federation allTypeId', allTypeId);
-      }
+      // let allTypeId = null;
+      // if (shareWithin && radioIndicator == 'G') {
+      //   allTypeId = groupsData.map((item, index) => item.ID);
+      //   console.log('allTypeId', allTypeId);
+      // } else if (shareWithin && radioIndicator == 'U') {
+      //   allTypeId = unitsData.map((item, index) => item.ID);
+      //   console.log('unit allTypeId', allTypeId);
+      // } else if (shareWithin && radioIndicator == 'F') {
+      //   allTypeId = federationsData.map((item, index) => item.ID);
+      //   console.log('federation allTypeId', allTypeId);
+      // }
 
       console.log('cehck 1');
 
@@ -402,7 +405,6 @@ const CreateMeet = ({onClose, _getMeetings, scaleX}) => {
         AGENDA: agenda,
         CLIENT_ID: 1,
         CREATOR_ID: global.userID,
-
         DATE: moment(meetData.date).format('YYYY-MM-DD'),
         FROM_TIME: meetData.fromTime.toLocaleString('en-IN', {
           hour12: false,
@@ -412,13 +414,14 @@ const CreateMeet = ({onClose, _getMeetings, scaleX}) => {
         }),
         IS_DELETED: false,
         MEETING_SUB: meetData.subjet,
-        MEETING_TYPE: radioIndicator == 'P'
-        ? 'P'
-        : radioIndicator == 'G'
-        ? 'G'
-        : radioIndicator == 'U'
-        ? 'U'
-        : 'F',  //new field
+        MEETING_TYPE: "P",
+        // MEETING_TYPE: radioIndicator == 'P'
+        // ? 'P'
+        // : radioIndicator == 'G'
+        // ? 'G'
+        // : radioIndicator == 'U'
+        // ? 'U'
+        // : 'F',  //new field
         MINUTES: '',
         PDF1: ' ',
         PDF2: ' ',
@@ -434,11 +437,14 @@ const CreateMeet = ({onClose, _getMeetings, scaleX}) => {
           minute: '2-digit',
           second: '2-digit',
         }),
-        TYPE_ID: radioIndicator == 'P'
-        ? '0'
-        : shareWithin
-        ? allTypeId.join()
-        : multiSelected.join(), //new field
+        // TYPE_ID: radioIndicator == 'P'
+        // ? '0'
+        // : shareWithin
+        // ? allTypeId.join()
+        // : multiSelected.join(), //new field
+
+
+        TYPE_OF_MEET : meetData.selectedMeetingType,
         VENUE: meetData.venue,  
       };
 
@@ -581,6 +587,31 @@ const CreateMeet = ({onClose, _getMeetings, scaleX}) => {
 
           <Spacer />
 
+          <Text style={styles.textLableStyle}>Meeting Type</Text>
+          <View style={[{borderWidth: 1,borderColor: '#D9D9D9',borderRadius: BORDER_RADIUS,}]}> 
+          <Dropdown
+              style={[styles.dropdown, {flex: 1}]}
+              placeholderStyle={styles.placeholderStyle}
+              selectedTextStyle={styles.selectedTextStyle}
+              inputSearchStyle={styles.inputSearchStyle}
+              iconStyle={styles.iconStyle}
+              itemTextStyle={styles.itemTextStyle}
+              data={MEETING_TYPE_DROP_DATA}
+              maxHeight={300}
+              labelField="NAME"
+              valueField="ID"
+              placeholder="Select Event Type"
+              searchPlaceholder="Search..."
+              value={meetData.selectedMeetingType}
+
+              onChange={item => {
+                console.log('meeting type dropdown', item.ID);
+                setMeetData({...meetData, selectedMeetingType: item.ID});
+              }}
+            />
+            </View>
+          <Spacer />
+
           <View>
             <Text style={styles.textLableStyle}>Subject</Text>
             <TextInput
@@ -691,7 +722,7 @@ const CreateMeet = ({onClose, _getMeetings, scaleX}) => {
 
           <Spacer />
 
-          <View>
+          {/* <View>
             <Text style={styles.textLableStyle}>Sharing Type</Text>
 
             <View
@@ -790,7 +821,7 @@ const CreateMeet = ({onClose, _getMeetings, scaleX}) => {
                 </Text>
               </View>
             )}
-          </View>
+          </View> */}
 
           <Spacer />
 
@@ -1040,5 +1071,47 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 3.5,
+  },
+  dropdown: {
+    height: 48,
+    // backgroundColor: 'transparent',
+    borderRadius: BORDER_RADIUS,
+    paddingHorizontal: 10,
+    backgroundColor: '#FFF',
+    // borderBottomColor: 'gray',  
+    // borderBottomWidth: 0.5,
+    color: '#000',
+  },
+  placeholderStyle: {
+    fontSize: 14,
+    color: PLACEHOLDER_TEXT_COLOR,
+    fontFamily: 'Poppins-Regular'
+  },
+  selectedTextStyle: {
+    fontSize: 14,
+    fontFamily: 'Poppins-Regular',
+    color: '#000',
+  },
+  itemTextStyle: {
+    fontFamily: 'Poppins-Regular',
+    fontSize: 12,
+    color: '#000',
+  },
+  iconStyle: {
+    width: 20,
+    height: 20,
+    color: '#000',
+  },
+  inputSearchStyle: {
+    height: 40,
+    fontSize: 16,
+  },
+  icon: {
+    marginRight: 5,
+  },
+  selectedStyle: {
+    borderRadius: 12,
+    fontFamily: 'Poppins-Regular',
+    color: PRIMARY_TEXT_COLOR
   },
 });

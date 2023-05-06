@@ -1,11 +1,6 @@
-import { View, Text } from 'react-native'
 import React from 'react'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
-import { CreatePosts, Posts, PostsComments } from '../screens/posts';
-import Sample from '../screens/posts/Sample';
 import Meetings from '../screens/meetings/Meetings';
-import CreateMeet from '../screens/meetings/CreateMeet';
-import EditMeet from '../screens/meetings/EditMeet';
 
 const Stack = createNativeStackNavigator();
 

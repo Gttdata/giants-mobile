@@ -14,7 +14,7 @@ import Clipboard from '@react-native-clipboard/clipboard';
 import {toast} from './src/global/GlobalFunctions';
 // import { MMKV } from 'react-native-mmkv';
 import {useState} from 'react';
-import {storagemmkv} from '.';
+import {storagemmkv} from './src/constants/Constants';
 import ImageView5 from './src/components/ImageView5';
 import DeviceInfo from 'react-native-device-info';
 // import { storagemmkv } from '.';

@@ -2,17 +2,11 @@ import {
   StyleSheet,
   Text,
   View,
-  FlatList,
-  RefreshControl,
-  PermissionsAndroid,
   ActivityIndicator,
-  TouchableOpacity,
     Animated,
   Image,
-  ScrollView,
-  TextInput,
 } from 'react-native';
-import React, {useState, useRef} from 'react';
+import React, {useState, useRef, useCallback} from 'react';
 import {
   BASE_URL,
   BORDER_RADIUS,
@@ -50,6 +44,12 @@ const RenderItem = ({
 
   const [t3Dot, setT3Dot] = useState(false);
   const [deleteLoader, setDeleteLoader] = useState(false);
+
+
+  const handle3Dots = useCallback(() => {
+    setT3Dot(prev => !prev);
+  },[]);
+
   return (
     <Animated.View
       style={[
@@ -87,13 +87,7 @@ const RenderItem = ({
             color="#34eb34"
           />
           <Text
-            style={{
-              fontFamily: 'Poppins-Regular',
-              fontSize: 10,
-              color: '#34eb34',
-              marginLeft: 10,
-              marginBottom: 10,
-            }}>
+            style={styles.draftTextStyle}>
             In Draft Mode
           </Text>
         </View>
@@ -109,7 +103,6 @@ const RenderItem = ({
           />
         ) : (
           <Image
-            // source={require('../../assets/Avataar.png')}
             source={{
               uri: `${BASE_URL}static/profileImage/${item.CREATOR_PROFILE_IMAGE}`,
             }}
@@ -132,12 +125,8 @@ const RenderItem = ({
                   item.STATUS == 'D') ||
                 (item.SIGNING_AUTHORITY3 == global.userID &&
                   item.STATUS == 'D')   ? (
-              // <Text>HIIIIII</Text>
               <Entypo
-                onPress={() => {
-                  // console.log('DDDDDDDDD');
-                  setT3Dot(!t3Dot);
-                }}
+                onPress={handle3Dots}
                 name="dots-three-vertical"
                 color={'#000'}
                 size={20}
@@ -189,23 +178,6 @@ const RenderItem = ({
                 ) : null}
               </View>
             )}
-
-            {/* {(item.SIGNING_AUTHORITY1 == global.userID && item.STATUS == 'D') ||
-            (item.SIGNING_AUTHORITY2 == global.userID && item.STATUS == 'D') ||
-            (item.SIGNING_AUTHORITY3 == global.userID && item.STATUS == 'D') ? (
-              <Feather
-                onPress={() => {
-                  navigation.navigate('EditCircular_Stack', {
-                    item,
-                    from: 'editCircular',
-                  });
-                }}
-                // style={{alignSelf: 'center'}}
-                name="edit"
-                size={24}
-                color="#707070"
-              />
-            ) : null} */}
           </View>
 
           <Text style={styles.roleStyle}>{item.MEMBER_ROLE}</Text>
@@ -303,12 +275,7 @@ const RenderItem = ({
             />
           )}
           <Text
-            style={{
-              fontFamily: 'Poppins-SemiBold',
-              fontSize: 11,
-              color: '#d43333',
-              marginLeft: 4,
-            }}>
+            style={styles.rejectyByTextStyle}>
             Rejected By Signing Authority 3
           </Text>
         </View>
@@ -349,12 +316,7 @@ const RenderItem = ({
             />
           )}
           <Text
-            style={{
-              fontFamily: 'Poppins-SemiBold',
-              fontSize: 11,
-              color: '#d43333',
-              marginLeft: 4,
-            }}>
+            style={styles.rejectyByTextStyle}>
             Rejected By Signing Authority 2
           </Text>
         </View>
@@ -397,7 +359,6 @@ const RenderItem = ({
             <AntDesign
               onPress={() => {
                 viewFile1(item);
-                // setCircularViewModal({visible: true, data: item})
               }}
               name="pdffile1"
               size={14}
@@ -407,8 +368,6 @@ const RenderItem = ({
             <Text
               onPress={() => {
                 downloadViewFile(item.ATTACHED_PDF1);
-                // viewFile1(item);
-                // setCircularViewModal({visible: true, data: item});
               }}
               style={styles.detailTextStyle}>
               PDF 1
@@ -424,7 +383,6 @@ const RenderItem = ({
             <AntDesign
               onPress={() => {
                 viewFile2(item);
-                // setCircularViewModal({visible: true, data: item})
               }}
               name="pdffile1"
               size={14}
@@ -434,8 +392,6 @@ const RenderItem = ({
             <Text
               onPress={() => {
                 downloadViewFile(item.ATTACHED_PDF2);
-                // viewFile2(item);
-                // setCircularViewModal({visible: true, data: item});
               }}
               style={styles.detailTextStyle}>
               PDF 2
@@ -458,8 +414,6 @@ const RenderItem = ({
                     },
                   ],
                 });
-                // viewFile2(item);
-                // setCircularViewModal({visible: true, data: item})
               }}
               name="image"
               size={20}
@@ -476,9 +430,6 @@ const RenderItem = ({
                     },
                   ],
                 });
-                // downloadViewFile(item.ATTACHED_PDF2);
-                // viewFile2(item);
-                // setCircularViewModal({visible: true, data: item});
               }}
               style={styles.detailTextStyle}>
               Image
@@ -514,6 +465,19 @@ const RenderItem = ({
 export default RenderItem;
 
 const styles = StyleSheet.create({
+  rejectyByTextStyle: {
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 11,
+    color: '#d43333',
+    marginLeft: 4,
+  },
+  draftTextStyle:{
+    fontFamily: 'Poppins-Regular',
+    fontSize: 10,
+    color: '#34eb34',
+    marginLeft: 10,
+    marginBottom: 10,
+  },
   t3Dotview: {
     position: 'absolute',
     right: 20,

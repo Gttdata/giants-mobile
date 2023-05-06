@@ -56,11 +56,8 @@ const ReadText = ({text, paddingHorizontal}) => {
     setReadtext(true);
   };
 
-  // console.log(readtext);
-  console.log('new component');
 
   const animateSpread = () => {
-    console.log('spread animate stated',heightX.value);
     heightX.value = withTiming(
       300,
       {
@@ -68,9 +65,7 @@ const ReadText = ({text, paddingHorizontal}) => {
         easing: Easing.bezier(0.25, 0.1, 0.25, 1),
       },
       e => {
-        console.log('ReadText animateSpread complete', e);
         runOnJS(readMore)();
-        console.log('spread animate ended',heightX.value);
       },
     );
   };
@@ -83,7 +78,6 @@ const ReadText = ({text, paddingHorizontal}) => {
         easing: Easing.bezier(0.25, 0.1, 0.25, 1),
       },
       e => {
-        console.log('ReadText animateShrink complete', e);
         runOnJS(readLess)();
       },
     );

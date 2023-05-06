@@ -17,6 +17,12 @@ import {
 import {MathJaxSvg} from 'react-native-mathjax-html-to-svg';
 import moment from 'moment';
 import {Image} from 'react-native';
+import ImageView3 from '../../components/ImageView3';
+import ImageView2 from '../../components/ImageView2';
+import ImageView1 from '../../components/ImageView1';
+import ImageView4 from '../../components/ImageView4';
+import ImageView5 from '../../components/ImageView5';
+import MeetReadSubject from './MeetReadSubject';
 
 const RenderItem = ({
   item,
@@ -67,7 +73,7 @@ const RenderItem = ({
       <View style={styles.containerView}>
         {/* Subject Row */}
         {item.STATUS == 'D' ? (
-          <View style={{flexDirection: 'row', padding: 10}}>
+          <View style={styles.inDraftModeContainer}>
             <MaterialCommunityIcons
               name="note-outline"
               size={16}
@@ -86,7 +92,11 @@ const RenderItem = ({
         ) : null}
 
         <View style={styles.subjectRowView}>
-          <Text style={styles.meetingSubText}>{item.MEETING_SUB}</Text>
+
+              <MeetReadSubject text={item.MEETING_SUB}/>
+          {/* <Text style={styles.meetingSubText}>{item.MEETING_SUB}</Text> */}
+
+
           {/* <MathJaxSvg fontSize={16} color="#000000" fontCache={true}>
             {`<div>${item.MEETING_SUB}</div>`}
           </MathJaxSvg> */}
@@ -151,9 +161,7 @@ const RenderItem = ({
 
         {/* Time Row */}
         <View
-          style={{
-            paddingHorizontal: 10,
-          }}>
+          style={styles.timeRowContainer}>
           <View style={styles.timeRowView}>
             <View style={styles.timeViewLeftSide}>
               <Feather name="calendar" size={13} color="#FF7A7A" />
@@ -182,52 +190,77 @@ const RenderItem = ({
         </View>
 
         {/* Image Carousel */}
-
-        <View style={{paddingHorizontal: 10}}>
           {item?.PHOTO1 && item.PHOTO1.trim() ? (
             <TouchableOpacity
-              style={{width: '100%', height: deviceHeight * 0.4}}
-              onPress={() => imagePressHandler(item)}>
-              <Image
-                source={{
-                  uri: `${BASE_URL}static/groupMeeting/` + item.PHOTO1,
-                }}
-                style={[
-                  styles.imageSliderStyle,
-                  {height: '100%', width: '100%'},
-                ]}
-              />
-              {item.images.length - 1 != 0 && (
-                <View style={styles.imageCountView}>
-                  <Text style={{fontWeight: 'bold', color: '#FFF'}}>
-                    {'+'} {item.images.length - 1}
-                  </Text>
-                </View>
-              )}
+              style={styles.imgTouchableStyle}
+              onPress={() => imagePressHandler(item)}
+              // onPress={imagePressHandler}
+              
+              >
+          {
+          item?.images?.length == 5 ? (
+            <ImageView5
+              from='Meetings'
+              IMAGE_URL1={item.PHOTO1}
+              IMAGE_URL2={item.PHOTO2}
+              IMAGE_URL3={item.PHOTO3}
+              IMAGE_URL4={item.PHOTO4}
+              IMAGE_URL5={item.PHOTO5}
+            />
+          ) :
+          
+          item?.images?.length == 4 ? (
+            <ImageView4
+              from='Meetings'
+              IMAGE_URL1={item.PHOTO1}
+              IMAGE_URL2={item.PHOTO2}
+              IMAGE_URL3={item.PHOTO3}
+              IMAGE_URL4={item.PHOTO4}
+            />
+          ) :
+          item?.images?.length == 3 ? (
+            <ImageView3
+              from='Meetings'
+              IMAGE_URL1={item.PHOTO1}
+              IMAGE_URL2={item.PHOTO2}
+              IMAGE_URL3={item.PHOTO3}
+            />
+          ) : item?.images?.length == 2 ? (
+            <ImageView2
+            from='Meetings'
+              IMAGE_URL1={
+                item.PHOTO1 == '' || item.PHOTO1 == ' '
+                  ? item.PHOTO3
+                  : item.PHOTO1
+              }
+              IMAGE_URL2={item.PHOTO2}
+            />
+          ) : item?.images?.length == 1 ? (
+            <ImageView1
+            from='Meetings'
+              IMAGE_URL1={
+                item.PHOTO1 != '' && item.PHOTO1 != ' '
+                  ? item.PHOTO1
+                  : item.PHOTO2 != '' && item.PHOTO2 != ' '
+                  ? item.PHOTO2
+                  : item.PHOTO3 != '' && item.PHOTO3 != ' '
+                  ? item.PHOTO3
+                  : ''
+              }
+            />
+          ) : null}
             </TouchableOpacity>
           ) : null}
-        </View>
 
-        {/* Post text */}
-        <View
-          style={{
-            paddingHorizontal: 10,
-            paddingVertical: 10,
-          }}>
+        {/* Meeting text */}
+
           <Text
-            style={{
-              fontFamily: 'Poppins-SemiBold',
-              fontSize: 12,
-              color: PRIMARY_TEXT_COLOR,
-              textAlign: 'right',
-              marginTop: 10,
-            }}
+            style={styles.viewDetailsStyle}
             onPress={() => {
               setMeetingDetails({visible: true, item: item});
             }}>
             View Details
           </Text>
-        </View>
 
         {/* After Meet Description */}
         {/* {item.MINUTES != '' && item.MINUTES == null && item.MINUTES == ' ' ? (
@@ -257,9 +290,7 @@ const RenderItem = ({
                   groupID: item.GROUP_ID,
                 });
               }}
-              style={{
-                flexDirection: 'row',
-              }}>
+              style={styles.markAttendaceTouchSty}>
               <AntDesign
                 name="checkcircleo"
                 size={16}
@@ -267,11 +298,7 @@ const RenderItem = ({
                 style={{paddingRight: 5}}
               />
               <Text
-                style={{
-                  color: 'rgba(0,0,0,0.65)',
-                  fontFamily: 'Poppins-Regular',
-                  fontSize: 12,
-                }}>
+                style={styles.markAttendaceSty}>
                 Mark Attendance
               </Text>
             </TouchableOpacity>
@@ -312,11 +339,7 @@ const RenderItem = ({
         {/* {View Attendance} */}
         {item.IS_INVITION_SEND == 1 && item.IS_ATTENDANCE_MARKED == 1 && (
           <Text
-            style={{
-              color: '#1890ff',
-              fontSize: 12,
-              paddingHorizontal: 10,
-            }}
+            style={styles.viewAttendanceTextSty}
             onPress={() =>
               setViewAttendance({
                 visible: true,
@@ -324,12 +347,12 @@ const RenderItem = ({
                 GROUP_ID: item.GROUP_ID,
               })
             }>
-            View Attendace
+            View Attendance
           </Text>
         )}
 
         {global.userID == item.CREATOR_ID && item.IS_INVITION_SEND == 0 ? (
-          <View style={{flexDirection: 'row'}}>
+          <View style={styles.mapInviteesContainer}>
             <AntDesign
               onPress={() => {
                 setInviteeModal({visible: true, data: null});
@@ -343,7 +366,7 @@ const RenderItem = ({
               onPress={() => {
                 setInviteeModal({visible: true, data: item});
               }}
-              style={[styles.lowerTxtSty, {marginVertical: 6}]}>
+              style={styles.mapInviteesTextStyle}>
               Map Invities
             </Text>
           </View>
@@ -352,11 +375,7 @@ const RenderItem = ({
         {/* PDF Attachments */}
         {item.MINUTES != '' && (
           <View
-            style={{
-              flexDirection: 'row',
-              alignSelf: 'flex-end',
-              marginBottom: 10,
-            }}>
+            style={styles.viewFile1Container}>
             {item?.PDF1?.trim() ? (
               <>
                 <Entypo
@@ -374,7 +393,7 @@ const RenderItem = ({
                     console.log('my pdf');
                     downloadViewFile(item.PDF1);
                   }}
-                  style={[styles.detailTextStyle, {marginRight: 5}]}>
+                  style={styles.viewFile1Text}>
                   View File 1
                 </Text>
               </>
@@ -412,6 +431,53 @@ const RenderItem = ({
 export default RenderItem;
 
 const styles = StyleSheet.create({
+  mapInviteesContainer: {flexDirection: 'row'},
+  inDraftModeContainer:{flexDirection: 'row', padding: 10},
+  mapInviteesTextStyle: {
+    color: 'rgba(0,0,0,0.65)',
+    fontFamily: 'Poppins-Regular',
+    fontSize: 12,
+    marginVertical: 6
+  },
+  timeRowContainer: {
+    paddingHorizontal: 10,
+  },
+  viewAttendanceTextSty: {
+    color: '#1890ff',
+    fontSize: 12,
+    paddingHorizontal: 10,
+  },
+  markAttendaceTouchSty: {
+    flexDirection: 'row',
+    paddingBottom: 14,
+
+  },
+  markAttendaceSty:{
+    color: 'rgba(0,0,0,0.65)',
+    fontFamily: 'Poppins-Regular',
+    fontSize: 12,
+  },
+  viewFile1Text: {
+    fontFamily: 'Poppins-Regular',
+    fontSize: 12,
+    color: '#000000A6',
+    marginRight: 5
+  },
+  viewFile1Container: {
+    flexDirection: 'row',
+    alignSelf: 'flex-end',
+    marginBottom: 10,
+  },
+  imgTouchableStyle: {paddingHorizontal: 10,},
+  viewDetailsStyle: {
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 12,
+    color: PRIMARY_TEXT_COLOR,
+    textAlign: 'right',
+    marginTop: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 10,
+  },
   t3Dotview: {
     position: 'absolute',
     right: 35,
@@ -431,7 +497,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   containerView: {
-    // marginHorizontal: 10,
     marginTop: 10,
     backgroundColor: '#FFF',
     borderRadius: BORDER_RADIUS,
@@ -459,7 +524,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 10,
-    paddingBottom: 14,
   },
   timeRowView: {
     flexDirection: 'row',
@@ -471,7 +535,6 @@ const styles = StyleSheet.create({
     paddingVertical: 9,
     justifyContent: 'space-between',
     alignItems: 'center',
-    // backgroundColor: "#F3f"
   },
   venueView: {
     flexDirection: 'row',
@@ -568,8 +631,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    // borderWidth: 1,
-    // borderColor: "#47A7FF",
     borderRadius: BORDER_RADIUS,
     height: 38,
     paddingHorizontal: 14,

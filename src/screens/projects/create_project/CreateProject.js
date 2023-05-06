@@ -24,7 +24,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import moment from 'moment';
 import {toast} from '../../../global/GlobalFunctions';
 import AddProjectType from '../AddProjectType';
-import {Editor2} from '../../circulars';
+import Editor2 from '../../circulars/Editor2';
 import BeneficieryEditor from './BeneficieryEditor';
 
 const Spacer = () => <View style={{height: 14}} />;

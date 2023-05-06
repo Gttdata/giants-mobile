@@ -5,31 +5,18 @@ import {
   NavigationContainer,
 } from '@react-navigation/native';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
-// import {Posts} from '../screens/posts';
-// import {Meetings} from '../screens/meetings';
 import LinearGradient from 'react-native-linear-gradient';
 import PostSVG from '../assets/svg/Post';
 import MeetingsSVG from '../assets/svg/Meetings.svg';
 import EventsSVG from '../assets/svg/Events.svg';
 import CircularsSVG from '../assets/svg/Circulars.svg';
 import CommunitySVG from '../assets/svg/Community.svg';
-// import {Events} from '../screens/events';
-// import {Circulars} from '../screens/circulars';
-// import {Community} from '../screens/community';
-import PostStack from './PostStack';
-import HelloJS from './HelloJS';
-import MeetingStack from './MeetingStack';
-import EventStack from './EventStack';
-import CircularStack from './CircularStack';
-import CommunityStack from './CommunityStack';
-import {Posts} from '../screens/posts';
-import {Dashboard} from '../screens/dashboard';
-import AntDesign from 'react-native-vector-icons/AntDesign';
+import Posts from '../screens/posts/Posts';
+import Dashboard from '../screens/dashboard/Dashboard';
 import Meetings from '../screens/meetings/Meetings';
-import { Events } from '../screens/events';
-import { Circulars } from '../screens/circulars';
+import  Events  from '../screens/events/Events';
+import  Circulars  from '../screens/circulars/Circulars';
 import { Community } from '../screens/community';
-// import NewHashTags from '../components/NewHashTags';
 
 const Tab = createBottomTabNavigator();
 const MainTabs = () => {

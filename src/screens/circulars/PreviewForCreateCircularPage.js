@@ -3,11 +3,9 @@ import React, {useEffect, useState} from 'react';
 import WebView from 'react-native-webview';
 import {apiCallPost} from '../../services/Services';
 import {BASE_URL, BORDER_RADIUS} from '../../constants/Constants';
-const myName = 'SAHIL SHAIKH';
 import {useWindowDimensions} from 'react-native';
 import moment from 'moment';
-import { Button } from 'react-native-elements';
-import { storagemmkv } from '../../..';
+import { storagemmkv } from '../../constants/Constants';
 
 const PreviewForCreateCircularPage = ({ is2ndSignee ,leftID, description,  DATE, uploadStatusPre, SUBJECT, S1, S2, S3, onClose}) => {
   // const [descrip, setDescrip] = useState(''); do here changes

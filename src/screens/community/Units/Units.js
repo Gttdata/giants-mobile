@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { withTheme , useTheme } from 'react-native-paper';
 import React, {useCallback, useEffect} from 'react';
 import Feather from 'react-native-vector-icons/Feather';
 import AntDesign from 'react-native-vector-icons/AntDesign';
@@ -32,14 +33,15 @@ import { useDispatch, useSelector } from 'react-redux';
 import { setLoadMoreUnitArray, setUnitArray } from '../../../redux/features/unit/unit_BOD_data';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
+import { FlashList } from '@shopify/flash-list';
 
 const Spacer = () => <View style={{height: 10}} />;
 
 const ICON_SIZE = 20;
 const PAGE_SIZE = 10;
 
-const Units = ({navigation, route}) => {
-
+const Units = ({theme, navigation, route}) => {
+  const colors = theme.colors;
   const dispatch = useDispatch();
   const data = useSelector(state => state.unit.unitArray);
 
@@ -81,9 +83,6 @@ const Units = ({navigation, route}) => {
   const getUserDetails = async () => {
     const res = await AsyncStorage.getItem('GET_USER');
     console.log("\n\n\n\nresssss",res);
-    console.log("resssss",res);
-    console.log("resssss",res);
-    console.log("resssss",res);
     if(res){
       let details = await JSON.parse(res);
       setLoggedInUserDetails(details);
@@ -92,8 +91,8 @@ const Units = ({navigation, route}) => {
 
   }
 
-  console.log("UNIT_IDDDD",loggedInUserDetails.UNIT_ID);
-  console.log("FEDERATION_ID",loggedInUserDetails.FEDERATION_ID);
+  // console.log("UNIT_IDDDD",loggedInUserDetails.UNIT_ID);
+  // console.log("FEDERATION_ID",loggedInUserDetails.FEDERATION_ID);
 
   const getUnits = async text => {
     try {
@@ -108,24 +107,33 @@ const Units = ({navigation, route}) => {
       //   filter = ` AND GROUP_ID=${route.params?.item.ID}`;
       // }
 
+      let searchfilter = '';
       if (text) {
-        filter = ` AND ( FEDERATION_NAME like '%${text}%' OR NAME like '%${text}%' OR STATUS like '%${text}%' )`;
+        searchfilter = ` AND ( UNIT_NAME like '%${text}%'  )` + ` AND FEDERATION_ID=${route.params?.item.FEDERATION_ID}`;
       }
 
-      if(route.params?.item?.ID && route.params?.fromWhichScreen == 'federation'){
+
+      // if(route.params?.item?.ID && route.params?.fromWhichScreen == 'federation'){
+      if(route.params?.item?.FEDERATION_ID && route.params?.fromWhichScreen == 'federation'){
         console.log('fed con satisfied');
-        filter = ` AND FEDERATION_ID=${route.params?.item.ID}`;
+        console.log('fed con satisfied');
+        // filter = ` AND FEDERATION_ID=${route.params?.item.ID}`;
+        filter = ` AND FEDERATION_ID=${route.params?.item.FEDERATION_ID}`;
       }
 
-      let res = await apiCallPost('api/unit/getTilesUnitCount', {
-        filter: filter,
+
+      let body = {
+        filter: text ? searchfilter : filter,
         pageIndex: 1,
         pageSize: PAGE_SIZE,
         sortKey: 'ID',
         sortValue: 'desc',
-      });
+      }
+      let res = await apiCallPost('api/unit/getTilesUnitCount', body);
 
-      // console.log('unit get res', res);
+      console.log('body',body);
+
+      console.log('unit get res', res);
       if (res.code == 200) {
         dispatch(setUnitArray(res.data));
         // setData(res.data);
@@ -149,11 +157,25 @@ const Units = ({navigation, route}) => {
     //   filter = ` AND GROUP_ID=${route.params?.item.ID}`;
     // }
 
+    let searchfilter = '';
     if (searchText != '') {
-      filter = ` AND (FEDERATION_NAME like '%${searchText}%' OR NAME like '%${searchText}%')`;
+      searchfilter =
+        ` AND (UNIT_NAME like '%${searchText}%')` +
+        ` AND FEDERATION_ID=${route.params?.item.FEDERATION_ID}`;
     }
+
+    // if(route.params?.item?.ID && route.params?.fromWhichScreen == 'federation'){
+    if (
+      route.params?.item?.FEDERATION_ID && route.params?.fromWhichScreen == 'federation'
+    ) {
+      console.log('fed con satisfied');
+      console.log('fed con satisfied');
+      // filter = ` AND FEDERATION_ID=${route.params?.item.ID}`;
+      filter = ` AND FEDERATION_ID=${route.params?.item.FEDERATION_ID}`;
+    }
+
     let res = await apiCallPost('api/unit/getTilesUnitCount', {
-      filter: filter,
+      filter: searchText != '' ? searchfilter : filter,
       pageIndex: pageIndex,
       pageSize: PAGE_SIZE,
       sortKey: 'ID',
@@ -280,7 +302,7 @@ const Units = ({navigation, route}) => {
           <TouchableOpacity
           onPress={() => {
 
-            console.log('on Press item',item);
+            // console.log('on Press item',item);
             let param = {};
             let tempAr = [];
             if(item.DIRECTOR){
@@ -425,7 +447,10 @@ const Units = ({navigation, route}) => {
   );
 
   return (
-    <View style={{flex: 1, backgroundColor: '#fff'}}>
+    <View style={{flex: 1, 
+    // backgroundColor: '#fff'
+    backgroundColor: colors && colors?.myOwnColor ? colors.myOwnColor : BACKGROUND_COLOR
+    }}>
       <Header2
         title="Units"
         onBack={() => {
@@ -481,8 +506,10 @@ const Units = ({navigation, route}) => {
             <ActivityIndicator size={'large'} color={SECONDARY_COLOR} />
           </View>
         ) : (
-          <FlatList
+          <FlashList
+          // <FlatList
             data={data}
+            estimatedItemSize={216}
             ItemSeparatorComponent={() => <View style={{height: 10}} />}
             ListFooterComponent={myList}
             onEndReached={onEndReached}
@@ -520,7 +547,7 @@ const Units = ({navigation, route}) => {
   );
 };
 
-export default Units;
+export default withTheme(Units);
 
 const styles = StyleSheet.create({
   searchViewStyle: {

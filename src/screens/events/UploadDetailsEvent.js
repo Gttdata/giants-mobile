@@ -41,7 +41,7 @@ import {useRoute} from '@react-navigation/native';
 import DocumentPicker from 'react-native-document-picker';
 import ImagePicker from 'react-native-image-crop-picker';
 import {useRef} from 'react';
-import {Editor2} from '../circulars';
+import Editor2 from '../circulars/Editor2';
 
 const Spacer = () => <View style={{height: 14}} />;
 

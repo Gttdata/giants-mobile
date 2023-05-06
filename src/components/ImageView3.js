@@ -1,9 +1,8 @@
 import {Dimensions, Image, StyleSheet, Text, View} from 'react-native';
 import React from 'react';
-import { BASE_URL } from '../constants/Constants';
+import { BASE_URL, BORDER_RADIUS } from '../constants/Constants';
 
-const {width, height} = Dimensions.get('window');
-const deviceWidth = width;
+const {height} = Dimensions.get('window');
 const deviceHeight = height;
 
 console.log('height', deviceHeight);
@@ -16,32 +15,35 @@ const ImageView3 = ({from, IMAGE_URL1, IMAGE_URL2, IMAGE_URL3}) => {
     uri1 = `${BASE_URL}static/groupActivity/${IMAGE_URL1}`;
     uri2 = `${BASE_URL}static/groupActivity/${IMAGE_URL2}`;
     uri3 = `${BASE_URL}static/groupActivity/${IMAGE_URL3}`;
-  }else {
+  }else if(from == 'Meetings'){
+    uri1 = `${BASE_URL}static/groupMeeting/${IMAGE_URL1}`;
+    uri2 = `${BASE_URL}static/groupMeeting/${IMAGE_URL2}`;
+    uri3 = `${BASE_URL}static/groupMeeting/${IMAGE_URL3}`;
+  }
+  else {
     uri1 = `${BASE_URL}static/postImages/${IMAGE_URL1}`;
     uri2 = `${BASE_URL}static/postImages/${IMAGE_URL2}`;
     uri3 = `${BASE_URL}static/postImages/${IMAGE_URL3}`;
   }
   return (
-    <View style={{height: deviceHeight * 0.4, width: '100%',  }}>
-      {/* <Image source={require('./Car1.jpg')} style={{height: '100%', width: '100%'}} /> */}
-
-      <View style={{flex: 2, marginBottom:4, }}>
+    <View style={styles.container}>
+      <View style={styles.leftViewContainer}>
         <Image
           source={{uri: uri1}}
-          style={{height: '100%', width: '100%', borderWidth: 0.7, borderColor: '#000', borderRadius: 4}}
+          style={styles.imgSty}
         />
       </View>
-      <View style={{flexDirection: 'row', flex: 1.3}}>
-        <View style={{flex: 1, paddingRight: 4, paddingTop: 4 }}>
+      <View style={styles.rightViewContainer}>
+        <View style={styles.rightViewLSty}>
           <Image
             source={{uri: uri2}}
-            style={{height: '100%', width: '100%',  borderWidth: 0.7, borderColor: '#000', borderRadius: 4}}
+            style={styles.imgSty}
           />
         </View>
-        <View style={{flex: 1,paddingLeft: 4, paddingTop: 4}}>
+        <View style={styles.rightViewRSty}>
           <Image
             source={{uri: uri3}}
-            style={{height: '100%', width: '100%', borderWidth: 0.7, borderColor: '#000', borderRadius: 4}}
+            style={styles.imgSty}
           />
         </View>
       </View>
@@ -51,4 +53,12 @@ const ImageView3 = ({from, IMAGE_URL1, IMAGE_URL2, IMAGE_URL3}) => {
 
 export default ImageView3;
 
-const styles = StyleSheet.create({});
+const styles = StyleSheet.create({
+  imgSty: {height: '100%', width: '100%', borderWidth: 0.35, borderColor: '#000', borderRadius: BORDER_RADIUS},
+  rightViewContainer: {flexDirection: 'row', flex: 1.3},
+  rightViewRSty:{flex: 1,paddingLeft: 4, paddingTop: 4},
+  rightViewLSty:{flex: 1, paddingRight: 4, paddingTop: 4 },
+  leftViewContainer: {flex: 2, marginBottom:4, },
+  container: {height: deviceHeight * 0.35, width: '100%',  }
+});
+ 

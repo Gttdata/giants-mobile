@@ -20,7 +20,7 @@ import {
 } from '../../../../constants/Constants';
 import {apiCallPost} from '../../../../services/Services';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-import {Editor, Editor2 } from '../../../circulars';
+import  Editor2  from '../../../circulars/Editor2';
 import {Spacer} from '../../../../components/Spacer';
 import {Switch} from 'react-native-elements';
 import {MultiSelect} from 'react-native-element-dropdown';
