@@ -29,6 +29,7 @@ import { toast } from '../global/GlobalFunctions';
 import CommunitySVG from '../assets/svg/Community.svg';
 import Animated, { Easing, Extrapolate, Extrapolation, interpolate, runOnJS, useAnimatedStyle, useSharedValue, withTiming, } from 'react-native-reanimated';
 import { storagemmkv } from '../constants/Constants';
+import FastImage from 'react-native-fast-image'
 import FullScreenLoader from './FullScreenLoader';
 
 
@@ -218,13 +219,24 @@ const Drawer = ({navigation, onClose, setModalVisible}) => {
       <Animated.View style={[styles.container, sty]}>
         <View style={styles.leftView}>
           <View style={styles.imageViewContainer}>
-            <Image
+            {/* <Image */}
+            <FastImage
+              // source={
+              //   par[0].PROFILE_IMAGE
+              //     ? {
+              //         uri: `${BASE_URL}static/profileImage/${storagemmkv.getString(
+              //           'userImgUrl',
+              //         )}`,
+              //       }
+              //     : require('../assets/user_avatar.jpg')
+              // }
               source={
                 par[0].PROFILE_IMAGE
                   ? {
                       uri: `${BASE_URL}static/profileImage/${storagemmkv.getString(
                         'userImgUrl',
-                      )}`,
+                      
+                      )}`,priority: FastImage.priority.high,
                     }
                   : require('../assets/user_avatar.jpg')
               }

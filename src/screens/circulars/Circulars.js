@@ -316,7 +316,6 @@ const colors = theme.colors;
       }
 
       let body = {
-        // filter: '',
         filter:
 ` AND ((SIGNING_AUTHORITY3=${global.userID} AND SUBMITTED_TO_SIGNING_AUTHORITY3=1 AND SIGNING_AUTHORITY3_STATUS NOT IN ('A','R') AND IS_DELETED=0 ) OR (SIGNING_AUTHORITY2=${global.userID} AND SUBMITTED_TO_SIGNING_AUTHORITY2=1 AND SIGNING_AUTHORITY2_STATUS NOT IN ('A','R') AND IS_DELETED=0 ) OR (CREATER_ID=${global.userID} AND IS_DELETED=0) OR (STATUS='P' AND IS_DELETED=0) )` +
           (searchTextArray?.length == 0 ? '' : searchFilter) +
@@ -342,10 +341,6 @@ const colors = theme.colors;
           return;
         }
 
-        // setCircularData([...circularData, ...res.data]);
-        // moreLoadRef.current = false;
-        // let lastIDX = Math.ceil(res.count / 10);
-        // setLastIndex(lastIDX);
       }
     } catch (error) {
       console.error('get Circulars :', error);
@@ -525,11 +520,11 @@ const colors = theme.colors;
       if (selectedCirculars?.length >= 1) {
         for (let i = 0; i < selectedCirculars.length; i++) {
           if (i == selectedCirculars.length - 1) {
-            temp6 = temp6 + ` HASHTAGS like '%${selectedCirculars[i]}%'`;
+            temp6 = temp6 + ` CIRCULAR_TYPE_NAME like '%${selectedCirculars[i]}%'`;
             break;
           }
 
-          temp6 = temp6 + ` HASHTAGS like '%${selectedCirculars[i]}%' OR`;
+          temp6 = temp6 + ` CIRCULAR_TYPE_NAME like '%${selectedCirculars[i]}%' OR`;
         }
 
         selectedCircularsFilter = selectedCircularsFilter + '(' + temp6 + ')';
@@ -768,211 +763,6 @@ const colors = theme.colors;
         deleteCircular={deleteCircular}
         deleteAnimation={deleteAnimation}
       />
-    );
-  };
-  const renderItem = ({item, index}) => {
-    return (
-      <View
-        style={{
-          padding: 10,
-          backgroundColor: '#FFF',
-          borderRadius: BORDER_RADIUS,
-        }}>
-        {/* Top View (image section) */}
-        <View style={{flexDirection: 'row'}}>
-          {/* Image View */}
-          {item.CREATOR_PROFILE_IMAGE == null ||
-          item.CREATOR_PROFILE_IMAGE.trim() == '' ? (
-            <Image
-              source={require('../../assets/user_avatar.jpg')}
-              style={{height: 70, width: 70, borderRadius: 35}}
-            />
-          ) : (
-            <Image
-              // source={require('../../assets/Avataar.png')}
-              source={{
-                uri: `${BASE_URL}static/profileImage/${item.CREATOR_PROFILE_IMAGE}`,
-              }}
-              style={{height: 70, width: 70, borderRadius: 35}}
-            />
-          )}
-
-          {/* Right side of image view */}
-          <View style={{flex: 1, marginLeft: 7}}>
-            <View
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-              }}>
-              <Text style={styles.nameStyle}>{item.CREATOR_NAME}</Text>
-              {(item.SIGNING_AUTHORITY1 == global.userID &&
-                item.STATUS != 'P') ||
-              (item.SIGNING_AUTHORITY2 == global.userID &&
-                item.STATUS != 'P') ||
-              (item.SIGNING_AUTHORITY3 == global.userID &&
-                item.STATUS != 'P') ? (
-                <Feather
-                  onPress={() => {
-                    navigation.navigate('EditCircular_Stack', {
-                      item,
-                      from: 'editCircular',
-                    });
-                  }}
-                  // style={{alignSelf: 'center'}}
-                  name="edit"
-                  size={24}
-                  color="#707070"
-                />
-              ) : null}
-            </View>
-
-            <Text style={styles.roleStyle}>{item.MEMBER_ROLE}</Text>
-
-            <View style={{flexDirection: 'row', alignItems: 'center'}}>
-              <Feather
-                name="calendar"
-                size={13}
-                color="#FF7A7A"
-                style={{marginRight: 5}}
-              />
-              <Text style={styles.dateStyle}>
-                {' '}
-                {moment(item.DATE).format('DD MMM YYYY')}{' '}
-              </Text>
-            </View>
-          </View>
-        </View>
-
-        {/* Unique Number */}
-        <Text style={styles.uniqueStyle}>{item.CIRCULAR_NO}</Text>
-
-        {/* Announcement */}
-        <Text style={styles.annoucementStyle}>{item.CIRCULAR_TYPE_NAME}</Text>
-
-        {/* Subject */}
-        <Text style={styles.subject}>{item.SUBJECT}</Text>
-
-        {item.SIGNING_AUTHORITY2 != null &&
-          !(item.SIGNING_AUTHORITY2 == global.userID) &&
-          item.SUBMITTED_TO_SIGNING_AUTHORITY2 == 1 &&
-          item.SIGNING_AUTHORITY2_STATUS == 'NA' &&
-          item.STATUS == 'D' && (
-            <Text style={[styles.subject, {color: '#008000'}]}>
-              Submited To Signing Authority 2
-            </Text>
-          )}
-
-        {item.SIGNING_AUTHORITY2 != null &&
-          item.SIGNING_AUTHORITY2 == global.userID &&
-          item.SUBMITTED_TO_SIGNING_AUTHORITY2 == 1 &&
-          item.SIGNING_AUTHORITY2_STATUS == 'NA' &&
-          item.STATUS == 'D' && (
-            <Text style={[styles.subject, {color: '#3443eb'}]}>
-              Submitted To You
-            </Text>
-          )}
-
-        {item.SIGNING_AUTHORITY3 != null &&
-          item.SIGNING_AUTHORITY3 == global.userID &&
-          item.SUBMITTED_TO_SIGNING_AUTHORITY3 == 1 &&
-          item.SIGNING_AUTHORITY3_STATUS == 'NA' &&
-          item.STATUS == 'D' && (
-            <Text style={[styles.subject, {color: '#3443eb'}]}>
-              Submitted To You
-            </Text>
-          )}
-
-        {item.SIGNING_AUTHORITY2 != null &&
-          item.SUBMITTED_TO_SIGNING_AUTHORITY2 == 1 &&
-          item.SIGNING_AUTHORITY2_STATUS == 'A' &&
-          item.STATUS == 'D' && (
-            <Text style={[styles.subject, {color: '#008000'}]}>
-              Approved By Signing Authority 2
-            </Text>
-          )}
-
-        {item.SIGNING_AUTHORITY3 != null &&
-          item.SUBMITTED_TO_SIGNING_AUTHORITY3 == 1 &&
-          item.SIGNING_AUTHORITY3_STATUS == 'A' &&
-          item.STATUS == 'D' && (
-            <Text style={[styles.subject, {color: '#008000'}]}>
-              Approved By Signing Authority 3
-            </Text>
-          )}
-
-        {item.SIGNING_AUTHORITY3_REMARK != '' && item.STATUS == 'D' && (
-          <View style={{flexDirection: 'row'}}>
-            <AntDesign
-              name="right"
-              size={20}
-              color="#000"
-              onPress={() => {
-                setShowRejectRemark3(true);
-              }}
-            />
-            <Text> Rejected By Signing Authority 3 </Text>
-          </View>
-        )}
-
-        {showRejectRemark3 && (
-          <View style={{flexDirection: 'row'}}>
-            <AntDesign
-              name="down"
-              size={20}
-              color="#000"
-              onPress={() => {
-                setShowRejectRemark2(false);
-              }}
-            />
-            <Text>{item.SIGNING_AUTHORITY3_REMARK}</Text>
-          </View>
-        )}
-
-        {item.SIGNING_AUTHORITY2_REMARK != '' && item.STATUS == 'D' && (
-          <View style={{flexDirection: 'row'}}>
-            <AntDesign
-              name="right"
-              size={20}
-              color="#000"
-              onPress={() => {
-                setShowRejectRemark2(true);
-              }}
-            />
-            <Text> Rejected By Signing Authority 2 </Text>
-          </View>
-        )}
-
-        {showRejectRemark2 && (
-          <View style={{flexDirection: 'row'}}>
-            <AntDesign
-              name="down"
-              size={20}
-              color="#000"
-              onPress={() => {
-                setShowRejectRemark2(false);
-              }}
-            />
-            <Text>{item.SIGNING_AUTHORITY2_REMARK}</Text>
-          </View>
-        )}
-
-        <View style={{flexDirection: 'row', justifyContent: 'flex-end'}}>
-          <Entypo
-            onPress={() => setCircularViewModal({visible: true, data: item})}
-            name="attachment"
-            size={17}
-            color="#000000A6"
-            style={{paddingRight: 4}}
-          />
-          <Text
-            onPress={() => {
-              setCircularViewModal({visible: true, data: item});
-            }}
-            style={styles.detailTextStyle}>
-            View Circular
-          </Text>
-        </View>
-      </View>
     );
   };
 

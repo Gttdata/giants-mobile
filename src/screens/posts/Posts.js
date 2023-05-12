@@ -476,14 +476,14 @@ const colors = theme.colors;
 
       if (res.code == 200) {
 
-        let updatedList = posts.filter((postItem, index) => {
-          return postItem.ID != ID;
-        });
+        // let updatedList = posts.filter((postItem, index) => {
+        //   return postItem.ID != ID;
+        // });
         // setPosts(updatedList);
 
         LayoutAnimation.configureNext(LayoutAnimation.Presets.linear);
         setPosts((prev) => {
-          let updatedList = prev.filter((postItem, index) => {
+          let updatedList = prev.filter((postItem) => {
             return postItem.ID != ID;
           });
 
@@ -718,6 +718,8 @@ const colors = theme.colors;
 
       let res = await apiCallPost('api/post/getUser', body);
 
+      console.log('body of get posts',body);
+      console.log('code of call',res.code);
       if (res.code === 200) {
         let postArray = doIt(res.data);
         setPosts(postArray);
@@ -735,6 +737,10 @@ const colors = theme.colors;
   };
 
   const loadMorePosts = async pageIndex => {
+
+    try {
+      
+    
     setFooterLoader(true);
     isLoadingRef.current = true;
 
@@ -760,18 +766,22 @@ const colors = theme.colors;
 
     let selectedGroupsFilter = ' AND ';
     let temp2 = '';
+
     if (selectedGroups?.length >= 1) {
       for (let i = 0; i < selectedGroups.length; i++) {
         if (i == selectedGroups.length - 1) {
-          temp2 = temp2 + ` GROUP_NAME like '%${selectedGroups[i]}%'`;
+          temp2 = temp2 + ` HOME_GROUP_NAME like '%${selectedGroups[i]}%'`;
           break;
         }
 
-        temp2 = temp2 + ` GROUP_NAME like '%${selectedGroups[i]}%' OR`;
+        temp2 = temp2 + ` HOME_GROUP_NAME like '%${selectedGroups[i]}%' OR`;
       }
 
       selectedGroupsFilter = selectedGroupsFilter + '(' + temp2 + ')';
     }
+    console.log('selectedGroups',selectedGroups);
+    console.log('selectedGroups.length',selectedGroups.length);
+    console.log('selectedGroupsFilter',selectedGroupsFilter);
 
     let selectedUnitsFilter = ' AND ';
     let temp3 = '';
@@ -856,8 +866,17 @@ const colors = theme.colors;
       }
     }
 
-    let res = await apiCallPost('api/post/getUser', {
+    let body = {
       filter:
+      (searchState.searchText.length == 0 ? '' : searchFilter) +
+      (selectedGroups?.length >= 1 ? selectedGroupsFilter : '') +
+      (selectedUnits?.length >= 1 ? selectedUnitsFilter : '') +
+      (selectedFed?.length >= 1 ? selectedFedFilter : '') +
+      (selectedPostCreatedBy?.length >= 1
+        ? selectedPostCreatedByFilter
+        : '') +
+      (selectedHashtags?.length >= 1 ? selectedHashtagsFilter : '') +
+      (date.toDate != null ? dateFilter : '') +
         ` AND ((IS_DELETED=0 AND MEMBER_ID=${
           global.userID
         }) OR (IS_DELETED=0 AND POST_STATUS='P' AND POST_TYPE='P') OR (IS_DELETED=0 AND POST_STATUS='P' AND POST_TYPE='G' AND find_in_set('${
@@ -866,16 +885,8 @@ const colors = theme.colors;
           GET_USER_REF?.current && GET_USER_REF?.current.UNIT_ID
         }',TYPE_ID)) OR (IS_DELETED=0 AND POST_STATUS='P' AND POST_TYPE='F' AND find_in_set('${
           GET_USER_REF?.current && GET_USER_REF?.current.FEDERATION_ID
-        }',TYPE_ID)))` +
-        (searchState.searchText.length == 0 ? '' : searchFilter) +
-        (selectedGroups?.length >= 1 ? selectedGroupsFilter : '') +
-        (selectedUnits?.length >= 1 ? selectedUnitsFilter : '') +
-        (selectedFed?.length >= 1 ? selectedFedFilter : '') +
-        (selectedPostCreatedBy?.length >= 1
-          ? selectedPostCreatedByFilter
-          : '') +
-        (selectedHashtags?.length >= 1 ? selectedHashtagsFilter : '') +
-        (date.toDate != null ? dateFilter : ''),
+        }',TYPE_ID)))` 
+,
 
       // filter: " AND ( (POST_CREATED_DATETIME BETWEEN '2023-01-01 00:00:00' AND '2023-01-26 23:59:59') )",
       pageIndex: pageIndex,
@@ -883,13 +894,27 @@ const colors = theme.colors;
       memberId: global.userID,
       sortKey: 'POST_CREATED_DATETIME',
       sortValue: 'desc',
-    });
+    }
 
-    let postArray = doIt(res.data);
-    let arr = [...posts, ...postArray];
-    setPosts(arr);
-    isLoadingRef.current = false;
-    setFooterLoader(false);
+    let res = await apiCallPost('api/post/getUser',body );
+
+
+    if(res.code == 200){
+      let postArray = doIt(res.data);
+      let arr = [...posts, ...postArray];
+      setPosts(arr);
+      isLoadingRef.current = false;
+      setFooterLoader(false);
+    }else {
+      console.log('some thing went wrong');
+    }
+
+
+
+  } catch (error) {
+    console.error('load more posts method error',error);
+  }
+
   };
 
   const onEndReached = () => {

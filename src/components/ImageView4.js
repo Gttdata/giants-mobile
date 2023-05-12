@@ -1,6 +1,7 @@
 import {Dimensions, Image, StyleSheet, Text, View} from 'react-native';
 import React from 'react';
 import { BASE_URL } from '../constants/Constants';
+import FastImage from 'react-native-fast-image'
 
 const {height} = Dimensions.get('window');
 const deviceHeight = height;
@@ -30,27 +31,35 @@ const ImageView4 = ({from, IMAGE_URL1, IMAGE_URL2, IMAGE_URL3, IMAGE_URL4}) => {
     <View style={styles.container}>
 
       <View style={styles.leftViewContainer}>
-        <Image
-          source={{uri: uri1}}
+        {/* <Image */}
+        <FastImage
+          // source={{uri: uri1}}
+          source={{uri: uri1, priority: FastImage.priority.high,}}
           style={styles.imgSty}
         />
       </View>
       <View style={styles.rightViewContainer}>
         <View style={styles.rightViewLeftSty}>
-          <Image
-            source={{uri: uri2}}
+          {/* <Image */}
+          <FastImage
+            // source={{uri: uri2}}
+            source={{uri: uri2, priority: FastImage.priority.high,}}
             style={styles.imgSty}
           />
         </View>
         <View style={styles.rightViewMiddleSty}>
-          <Image
-            source={{uri: uri3}}
+          {/* <Image */}
+          <FastImage
+            // source={{uri: uri3}}
+            source={{uri: uri3, priority: FastImage.priority.high,}}
             style={styles.imgSty}
           />
         </View>
         <View style={styles.rightViewRightSty}>
-          <Image
-            source={{uri: uri4}}
+          {/* <Image */}
+          <FastImage
+            // source={{uri: uri4}}
+            source={{uri: uri4, priority: FastImage.priority.high,}}
             style={styles.imgSty}
           />
         </View>

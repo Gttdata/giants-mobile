@@ -159,7 +159,6 @@ const Events = ({theme, navigation}) => {
     useCallback(() => {
       console.log('in focus');
       console.log('pageIndex', pageIndex);
-      getUserInfooooooo();
       _getEvents();
     }, []),
   );
@@ -202,11 +201,6 @@ const Events = ({theme, navigation}) => {
     );
   };
 
-  const getUserInfooooooo = async () => {
-    let res = await apiCallPost('api/member/get', {
-      filter: ` AND ID=${global.userID}`,
-    });
-  };
 
   const _createEventHandler = () => {
     // navigation.navigate('CreateEvent_Stack');

@@ -17,84 +17,47 @@ import {useState} from 'react';
 import {storagemmkv} from './src/constants/Constants';
 import ImageView5 from './src/components/ImageView5';
 import DeviceInfo from 'react-native-device-info';
+import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
+import moment from 'moment';
+import Slider from './src/Try/Slider';
 // import { storagemmkv } from '.';
 // import { MMKV } from 'react-native-mmkv';
 
 const AnimationScreen = ({navigation}) => {
-  // const storage = new MMKV()
-  const [state, setState] = useState(null);
 
-  const opX = useSharedValue(0);
+  const [date, setDate] = useState(new Date('2023-07-05 14:58:00'));
 
-  const roX = useSharedValue('0deg');
-
-  const soX = useSharedValue(0);
-
-  const scX = useSharedValue(5);
-
-  const trX = useSharedValue(400);
-
-  const sty = useAnimatedStyle(() => {
-    // const opac = interpolate(opX.value, [0, 2], [0.2, 1], {
-    //   extrapolateLeft: Extrapolate.CLAMP,
-    //   extrapolateRight: Extrapolate.CLAMP,
-    // });
-
-    // const rota = interpolate(opX.value, [0, 2], [0, 45], {
-    //   extrapolateLeft: Extrapolate.CLAMP,
-    //   extrapolateRight: Extrapolate.CLAMP,
-    // });
-    return {
-      
-      transform: [
-        {scale: scX.value},
-        // {rotate: '40deg'},
-        // {rotateX: `${rota}deg`},
-        // {rotateY: interpolate(soX.value, [0, 4], ['0deg', '80deg'], {extrapolateLeft: Extrapolate.CLAMP, extrapolateRight: Extrapolate.CLAMP})}
-      ],
-      // transform: [{rotate: rota}]
-    };
-  });
-
-  const sty2 = useAnimatedStyle(() => {
-
-    return ({
-      transform: [{translateX: trX.value}]
-    })
-  })
-
-  const animateIn = () => {
-    scX.value = withTiming(1, {
-      duration: 2000,
-      // easing: Easing.bezier(0.25, 0.1, 0.25, 1),
-    }, 
-    () => { 
-      trX.value = withTiming(0, {duration: 400, easing: Easing.bezier(0.25, 0.1, 0.25, 1),})
-    }
-    );
+  const onChange = (event, selectedDate) => {
+    console.log('onChange Date',selectedDate);
+    const currentDate = selectedDate;
+    setDate(currentDate);
   };
 
-  const animateOut = () => {
-    scX.value = withTiming(5, {
-      duration: 2000,
-      // easing: Easing.bezier(0.25, 0.1, 0.25, 1),
-    }, 
-    () => { 
-      trX.value = withTiming(400, {duration: 400, easing: Easing.bezier(0.25, 0.1, 0.25, 1),})
+  const showMode = (currentMode) => {
+    DateTimePickerAndroid.open({
+      value: date,
+      onChange,
+      mode: currentMode,
+      is24Hour: false,
     });
   };
 
-  return (
-    <View style={{flex: 1}}>
-      <ImageView5/>
+  const showDatepicker = () => {
+    showMode('date');
+  };
 
-      <Button 
-      title="Test" 
-      onPress={async() => {
-        let version = await DeviceInfo.getVersion();
-        console.log('version check:::::',version);
-      }} 
-      />
+  const showTimepicker = () => {
+    showMode('time');
+  };
+
+  return (
+    <View>
+
+      <Slider/> 
+      {/* <Button onPress={showDatepicker} title="Show date picker!" />
+      <Button onPress={showTimepicker} title="Show time picker!" />
+      <Text>selected: {date.toLocaleString()}</Text>
+      <Text>selected: {moment(date).format('DD-MM-YYYY HH:mm:ss')}</Text> */}
     </View>
   );
 };

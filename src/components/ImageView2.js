@@ -1,6 +1,7 @@
 import {Dimensions, StyleSheet, Text, View, Image} from 'react-native';
 import React from 'react';
 import { BASE_URL, BORDER_RADIUS } from '../constants/Constants';
+import FastImage from 'react-native-fast-image'
 
 const {height} = Dimensions.get('window');
 const deviceHeight = height;
@@ -22,19 +23,25 @@ const ImageView2 = ({from , IMAGE_URL1, IMAGE_URL2}) => {
     <View style={styles.container}>
       <View style={styles.subContainer}>
         <View style={styles.viewLeftSty}>
-          <Image
-            source={{uri: uri1}}
+          {/* <Image */} 
+          <FastImage
+            // source={{uri: uri1}}
+            source={{uri: uri1, priority: FastImage.priority.high,}}
             style={styles.imgSty}
             // resizeMode="stretch"
-            resizeMode="contain"
+            // resizeMode="contain"
+            resizeMode={FastImage.resizeMode.contain}
           />
         </View>
         <View style={styles.viewRightSty}>
-          <Image
-            source={{uri: uri2}}
+          {/* <Image */}
+          <FastImage
+            // source={{uri: uri2}}
+            source={{uri: uri2, priority: FastImage.priority.high,}}
             style={styles.imgSty}
             // resizeMode="stretch"
-            resizeMode="contain"
+            // resizeMode="contain"
+            resizeMode={FastImage.resizeMode.contain}
           />
         </View>
       </View>

@@ -27,6 +27,7 @@ import moment from 'moment';
 import ImageView3 from '../../components/ImageView3';
 import ImageView2 from '../../components/ImageView2';
 import ImageView1 from '../../components/ImageView1';
+import Helper from './Helper';
 
 
 
@@ -236,6 +237,8 @@ const RenderItem = ({
         {/* <OldReadText text={item.DESCRIPTION} /> */}
         {/* <ReadText text={item.DESCRIPTION} /> */}
         {/* <ReadText2 text={item.DESCRIPTION} /> */}
+
+        {/* <Helper desc={item.DESCRIPTION} /> */}
 
         {/* Image Carousel   */}
         {/* <View style={{height: deviceHeight * 0.4, width: '100%'}}> */}

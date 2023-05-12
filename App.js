@@ -309,7 +309,7 @@ const App = () => {
         let verRes = await apiCallPostCustom('api/globalSettings/getVersion', {
           VERSION: version
         }, global.token, );
-        // console.log('\n\n\n\nVersion Check Call',verRes);
+        console.log('\n\n\n\nVersion Check Call',verRes);
         // console.log('Version Check Call',verRes);
         if(verRes.code == 200){
           setVerCheckLoader(false);

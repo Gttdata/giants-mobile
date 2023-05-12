@@ -257,7 +257,6 @@ const UserUpdate = ({navigation}) => {
     // }
     // setShowUpdateBtn(false);
     // setTimeout(() => {
-    //   console.log("my friend")
     //   setShowUpdateBtn(true);
     // },1400);
     // let temp = 0;
@@ -276,13 +275,7 @@ const UserUpdate = ({navigation}) => {
       imageName = allData.PROFILE_IMAGE;
     }
 
-    // console.log('all data', commuMobNoArray);
-    // console.log(' in bodyddydydall data', commuMobNoArray.join());
     let commuMTry = commuMobNoArray.join();
-    // console.log(' in bodyddydydall data', commuMTry);
-
-    // console.log('buss', bussEmailArray.join());
-    // console.log('EMAIL_ID', commuEmailArray.join());
     let body = {
       PROFILE_IMAGE: part1.photo == '' ? part1.photoUri : part1.photo,
       SIGNATURE: part1.sign == '' ? part1.signUri : part1.sign,
@@ -343,18 +336,14 @@ const UserUpdate = ({navigation}) => {
     };
 
     // let body = {filter: ' AND ID=' + global.userID};
-    // console.log('\n\n\n\nbody', body);
-    // console.log('\n\n\n\nbody', body);
     // return;
     const res = await apiCallPut('api/member/update', body);
-    // console.log('member update res', res);
 
     if (res.code === 200) {
       let body = {
         filter: ` AND ID = ${allData.ID}`
       }
       let memberRes = await apiCallPost('api/member/get',body);
-      // console.log('\n\n\n\n for profile memberRes',memberRes);
       if (memberRes.code == 200){
         dispatch(setProfilePhoto(memberRes.data[0].PROFILE_IMAGE));
       }
@@ -377,7 +366,6 @@ const UserUpdate = ({navigation}) => {
         mediaType: 'photo',
         compressImageQuality: 0.7,
       }).then(image => {
-        console.log(image);
         if (image) {
           setUser({...user, selectedImageObj: image});
 
@@ -386,7 +374,6 @@ const UserUpdate = ({navigation}) => {
               text: 'Cancel',
               onPress: () => {
                 setUser({...user, imageName: ''});
-                console.log('Cancel Pressed');
               },
               style: 'cancel',
             },
@@ -395,9 +382,7 @@ const UserUpdate = ({navigation}) => {
               onPress: async () => {
                 const res = await apiUpload('upload/profileImage', image);
 
-                console.log('OK Pressed', res);
                 if (res.code === 200) {
-                  console.log('setting the image name', res.name);
                   setUser({...user, imageName: res.name});
                 }
               },
@@ -431,7 +416,6 @@ const UserUpdate = ({navigation}) => {
       );
       if (photoRes.code === 200) {
         maxTry.current = 0;
-        console.log('photoRes', photoRes);
         if (photoNumber === 1) {
           setPart1({
             ...part1,
@@ -470,7 +454,6 @@ const UserUpdate = ({navigation}) => {
       let photoRes = await apiUploadImagination('upload/profileImage', image);
       if (photoRes.code === 200) {
         maxTry.current = 0;
-        console.log('photoRes', photoRes);
         if (photoNumber === 1) {
           setPart1({
             ...part1,
@@ -580,7 +563,6 @@ const UserUpdate = ({navigation}) => {
                             ImagePicker.openPicker({
                               mediaType: 'photo',
                             }).then(async image => {
-                              // console.log('gallery', image);
                               await _photoSelector(1, image);
                             });
                           },
@@ -591,7 +573,6 @@ const UserUpdate = ({navigation}) => {
                             ImagePicker.openCamera({
                               mediaType: 'photo',
                             }).then(async image => {
-                              // console.log('\n\n\n\nimage from camera', image);
                               await _photoSelector(1, image);
                             });
                           },
@@ -1217,7 +1198,6 @@ const UserUpdate = ({navigation}) => {
               const currentDate = selectedDate;
               // setShow(false);
               // setDate(currentDate);
-              // console.log(event.type);
               if (event.type == 'dismissed') {
                 setDOB({visible: false, date: new Date()});
               }
@@ -1237,7 +1217,6 @@ const UserUpdate = ({navigation}) => {
               const currentDate = selectedDate;
               // setShow(false);
               // setDate(currentDate);
-              // console.log(event.type);
               if (event.type == 'dismissed') {
                 setAnni({visible: false, date: new Date()});
               }

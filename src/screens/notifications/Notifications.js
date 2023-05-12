@@ -49,7 +49,7 @@ const Notifications = ({navigation}) => {
   );
 
   useEffect(() => {
-    console.log('in BLUR effect');
+    // console.log('in BLUR effect');
     const unsubscribe = navigation.addListener('blur', () => {
       setData([]);
       lastIndex.current = 10;
@@ -86,7 +86,6 @@ const Notifications = ({navigation}) => {
 
       let res = await apiCallPost('api/notification/getNotifications', body);
 
-      // console.log('res of notifi', res);
       if (res.code == 200) {
         lastIndex.current = Math.ceil(res.count / PAGE_SIZE);
         setData(res.data);
@@ -114,7 +113,7 @@ const Notifications = ({navigation}) => {
 
       let res = await apiCallPost('api/notification/getNotifications', body);
 
-      console.log('loadMoreNotifications pageIndex', pageIndex);
+      // console.log('loadMoreNotifications pageIndex', pageIndex);
       if (res.code == 200) {
         setData([...data, ...res.data]);
       } else {
@@ -126,8 +125,6 @@ const Notifications = ({navigation}) => {
       setFooterLoader(false);
     }
   };
-
-  console.log('data length', data.length);
 
   const _onEndReached = () => {
     if (currentIndex.current >= lastIndex.current) return;
@@ -192,48 +189,6 @@ const Notifications = ({navigation}) => {
     setRefreshing(false);
   }
 
-  const _rendeItem = ({item, index}) => {
-    return (
-      <View
-        style={{
-          elevation: 9,
-        //   shadowColor: '#1890ff',
-          shadowColor: '#000',
-          width: '100%',
-          backgroundColor: '#fff',
-          padding: 20,
-          borderRadius: BORDER_RADIUS,
-        }}>
-        <Text style={styles.title}>{item.TITLE}</Text>
-        <Text style={styles.desc}>{item.DESCRIPTION}</Text>
-
-        {item.ATTACHMENT != '' ? (
-            <TouchableOpacity 
-            onPress={() => {
-                setImgIsVisible({visible: true, data: [{uri: item.ATTACHMENT}]})
-            }}
-            >
-          <Image
-            source={{uri: item.ATTACHMENT}}
-            style={{
-              width: '100%',
-              height: windowHeight * 0.35,
-              marginVertical: 10,
-              borderRadius: BORDER_RADIUS,
-            }}
-            resizeMode="contain"
-          />
-          </TouchableOpacity>
-        ) : null}
-
-        <Text style={styles.sender}>Sender: {item.NOTIFY_SENDER_NAME}</Text>
-        <Text style={styles.time}>
-          {moment(item.CREATED_MODIFIED_DATE).format('DD MMM YYYY, h:mm A')}
-        </Text>
-      </View>
-    );
-  };
-
   const _render = ({item, index}) => {
     return(
         <RenderItem item={item} setImgIsVisible={setImgIsVisible} />
@@ -273,7 +228,8 @@ const Notifications = ({navigation}) => {
           <FlashList
             data={data}
             ref={flatRef}
-            contentContainerStyle={{padding: 20}}
+            keyExtractor={(item, index) => `${item.ID}`}
+            contentContainerStyle={styles.contentContainerStyle}
             estimatedItemSize={270}
             ItemSeparatorComponent={Spacer}
             onEndReachedThreshold={0.1}
@@ -301,6 +257,7 @@ const Notifications = ({navigation}) => {
 export default Notifications;
 
 const styles = StyleSheet.create({
+  contentContainerStyle:{padding: 20},
   title: {fontFamily: 'Poppins-Bold', color: PRIMARY_TEXT_COLOR, fontSize: 12},
   desc: {
     fontFamily: 'Poppins-SemiBold',

@@ -1,6 +1,7 @@
 import { StyleSheet, View, Image, Dimensions } from 'react-native'
 import React from 'react'
 import { BASE_URL } from '../constants/Constants';
+import FastImage from 'react-native-fast-image'
 
 const {height} = Dimensions.get('window');
 const deviceHeight = height;
@@ -36,8 +37,10 @@ const ImageView5 = ({from, IMAGE_URL1, IMAGE_URL2, IMAGE_URL3, IMAGE_URL4, IMAGE
         <View style={styles.topViewLeftSty}>
           <View
             style={styles.imgWrapperView}>
-            <Image
-              source={{uri: uri1}}
+            {/* <Image */}
+            <FastImage
+              // source={{uri: uri1}}
+              source={{uri: uri1, priority: FastImage.priority.high,}}
               style={styles.imgSty}
               resizeMode="contain"
             />
@@ -47,8 +50,10 @@ const ImageView5 = ({from, IMAGE_URL1, IMAGE_URL2, IMAGE_URL3, IMAGE_URL4, IMAGE
           <View style={styles.topViewTopSty}>
             <View
               style={styles.imgWrapperView}>
-              <Image
-                source={{uri: uri2}}
+              {/* <Image */}
+              <FastImage
+                // source={{uri: uri2}}
+                source={{uri: uri2, priority: FastImage.priority.high,}}
                 style={styles.imgSty}
                 resizeMode="contain"
               />
@@ -57,8 +62,10 @@ const ImageView5 = ({from, IMAGE_URL1, IMAGE_URL2, IMAGE_URL3, IMAGE_URL4, IMAGE
           <View style={styles.topViewBottomSty}>
           <View
               style={styles.imgWrapperView}>
-              <Image
-                source={{uri: uri3}}
+              {/* <Image */}
+              <FastImage
+                // source={{uri: uri3}}
+                source={{uri: uri3, priority: FastImage.priority.high,}}
                 style={styles.imgSty}
                 resizeMode="contain"
               />
@@ -71,8 +78,10 @@ const ImageView5 = ({from, IMAGE_URL1, IMAGE_URL2, IMAGE_URL3, IMAGE_URL4, IMAGE
         <View style={styles.bottomViewLeftSty}>
         <View
               style={styles.imgWrapperView}>
-              <Image
-                source={{uri: uri4}}
+              {/* <Image */}
+              <FastImage
+                // source={{uri: uri4}}
+                source={{uri: uri4, priority: FastImage.priority.high,}}
                 style={styles.imgSty}
                 resizeMode="contain"
               />
@@ -81,8 +90,10 @@ const ImageView5 = ({from, IMAGE_URL1, IMAGE_URL2, IMAGE_URL3, IMAGE_URL4, IMAGE
         <View style={styles.bottomViewRightSty}>
         <View
               style={styles.imgWrapperView}>
-              <Image
-                source={{uri: uri5}}
+              {/* <Image */}
+              <FastImage
+                // source={{uri: uri5}}
+                source={{uri: uri5, priority: FastImage.priority.high,}}
                 style={styles.imgSty}
                 resizeMode="contain"
               />

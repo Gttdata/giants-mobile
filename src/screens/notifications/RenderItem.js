@@ -38,15 +38,8 @@ const RenderItem = ({item, setImgIsVisible}) => {
   return (
     <Animated.View
       style={[
-        {
-          elevation: 9,
-          //   shadowColor: '#1890ff',
-          shadowColor: '#000',
-          width: '100%',
-          backgroundColor: '#fff',
-          padding: 20,
-          borderRadius: BORDER_RADIUS,
-        },
+        styles.containerSty
+        ,
         sty,
       ]}>
       <Text style={styles.title}>{item.TITLE}</Text>
@@ -59,12 +52,7 @@ const RenderItem = ({item, setImgIsVisible}) => {
           }}>
           <Image
             source={{uri: item.ATTACHMENT}}
-            style={{
-              width: '100%',
-              height: windowHeight * 0.35,
-              marginVertical: 10,
-              borderRadius: BORDER_RADIUS,
-            }}
+            style={styles.imgSty}
             resizeMode="contain"
           />
         </TouchableOpacity>
@@ -81,6 +69,14 @@ const RenderItem = ({item, setImgIsVisible}) => {
 export default RenderItem;
 
 const styles = StyleSheet.create({
+  containerSty: {
+    elevation: 9,
+    shadowColor: '#000',
+    width: '100%',
+    backgroundColor: '#fff',
+    padding: 20,
+    borderRadius: BORDER_RADIUS,
+  },
   title: {fontFamily: 'Poppins-Bold', color: PRIMARY_TEXT_COLOR, fontSize: 12},
   desc: {
     fontFamily: 'Poppins-SemiBold',
@@ -112,4 +108,10 @@ const styles = StyleSheet.create({
     elevation: 20,
     shadowColor: '#52006A',
   },
+  imgSty: {
+    width: '100%',
+    height: windowHeight * 0.35,
+    marginVertical: 10,
+    borderRadius: BORDER_RADIUS,
+  }
 });
