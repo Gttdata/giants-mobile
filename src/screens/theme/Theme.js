@@ -42,7 +42,7 @@ const Theme = () => {
             //   dispatch(setBackgroundColor(color));
             //   storagemmkv.set('themeColor', color);
             } catch (error) {
-              console.error('theme selector method error', error);
+              console.warn('theme selector method error', error);
             }
           }}
           //   onColorChangeComplete={color => alert(`Color selected: ${color}`)}
@@ -69,7 +69,7 @@ const Theme = () => {
                 storagemmkv.set('themeColor', 'white');
                 toast('Default Theme Applied');
               } catch (error) {
-                console.error('set Default theme selector method error', error);
+                console.warn('set Default theme selector method error', error);
               }
             }}
             style={{
@@ -102,7 +102,7 @@ const Theme = () => {
                   storagemmkv.set('themeColor', color);
                   toast('Applied Successfully');
                 } catch (error) {
-                  console.error('theme selector method error', error);
+                  console.warn('theme selector method error', error);
                 }
             }}
             style={{

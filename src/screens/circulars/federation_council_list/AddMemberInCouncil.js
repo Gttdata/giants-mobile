@@ -90,7 +90,7 @@ const AddMemberInCouncil = ({navigation, route}) => {
       dispatch(setDPM(res.data));
     }
     } catch (error) {
-      console.error('getDropdownMemberDataForAddMember', error);
+      console.warn('getDropdownMemberDataForAddMember', error);
     }
     
   }
@@ -107,7 +107,7 @@ const AddMemberInCouncil = ({navigation, route}) => {
         setBOD(res.data);
       }
     } catch (error) {
-      console.error('in getFedBod method of AddMemberInCouncil page', error);
+      console.warn('in getFedBod method of AddMemberInCouncil page', error);
     } finally {
       setScreenLoader(false);
     }
@@ -127,7 +127,7 @@ const AddMemberInCouncil = ({navigation, route}) => {
         console.log("heeeeeeeeeeeee");
       }
     } catch (error) {
-      console.error("getUnitBOD",error);
+      console.warn("getUnitBOD",error);
     } 
     
   };
@@ -342,7 +342,7 @@ const AddMemberInCouncil = ({navigation, route}) => {
       }
       return;
     } catch (error) {
-      console.error('change error', error);
+      console.warn('change error', error);
     }
   };
 
@@ -392,7 +392,7 @@ const AddMemberInCouncil = ({navigation, route}) => {
       }
       return;
     } catch (error) {
-      console.error('change error', error);
+      console.warn('change error', error);
     }
   };
 

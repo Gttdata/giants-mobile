@@ -66,7 +66,7 @@ const ProjectFilter = ({
         setGroupList(res.data);
       }
     } catch (error) {
-      console.error('get groups ', error);
+      console.warn('get groups ', error);
     }
   };
 
@@ -81,7 +81,7 @@ const ProjectFilter = ({
         setUnitList(res.data);
       }
     } catch (error) {
-      console.error('get groups ', error);
+      console.warn('get groups ', error);
     }
   };
 
@@ -96,7 +96,7 @@ const ProjectFilter = ({
         setFederList(res.data);
       }
     } catch (error) {
-      console.error('get federation ', error);
+      console.warn('get federation ', error);
     }
   };
 
@@ -112,7 +112,7 @@ const ProjectFilter = ({
         setProjectTypeList(res.data);
       }
     } catch (error) {
-      console.error('get groups ', error);
+      console.warn('get groups ', error);
     }
   };
 

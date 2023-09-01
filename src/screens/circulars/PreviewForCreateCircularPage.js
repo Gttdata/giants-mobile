@@ -2,7 +2,7 @@ import {Modal, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import React, {useEffect, useState} from 'react';
 import WebView from 'react-native-webview';
 import {apiCallPost} from '../../services/Services';
-import {BASE_URL, BORDER_RADIUS} from '../../constants/Constants';
+import {BASE_URL, BORDER_RADIUS, STATIC_URL} from '../../constants/Constants';
 import {useWindowDimensions} from 'react-native';
 import moment from 'moment';
 import { storagemmkv } from '../../constants/Constants';
@@ -96,7 +96,7 @@ const PreviewForCreateCircularPage = ({ is2ndSignee ,leftID, description,  DATE,
             setSigneeInfo1(res.data[0])
         }
     } catch (error) {
-        console.error('getSignS1 error',error);
+        console.warn('getSignS1 error',error);
     }
     
   }
@@ -114,7 +114,7 @@ const PreviewForCreateCircularPage = ({ is2ndSignee ,leftID, description,  DATE,
             setSigneeInfo2(res.data[0])
         }
     } catch (error) {
-        console.error('getSignS2 error',error);
+        console.warn('getSignS2 error',error);
     }
   }
 
@@ -133,7 +133,7 @@ const PreviewForCreateCircularPage = ({ is2ndSignee ,leftID, description,  DATE,
             setSigneeInfo3(res.data[0])
         }
     } catch (error) {
-        console.error('getSign3 error',error);
+        console.warn('getSign3 error',error);
     }
 
   }
@@ -155,6 +155,7 @@ const PreviewForCreateCircularPage = ({ is2ndSignee ,leftID, description,  DATE,
   };
 
   console.log('DDDDDDDDDDD');
+  console.log('DDDDDDDDDDD signeeInfo1',signeeInfo1);
 
   const source = {
     html: `
@@ -167,7 +168,7 @@ const PreviewForCreateCircularPage = ({ is2ndSignee ,leftID, description,  DATE,
 `,
   };
 
-  const myHTML2 = `<div style="height: 450px; overflow: auto;">
+  const myHTML2 = `<div style=" overflow: auto;">
   <div id="modal">
       <div style="width: 900px; padding: 3px; margin-left: 30px;">
           <div
@@ -209,7 +210,7 @@ const PreviewForCreateCircularPage = ({ is2ndSignee ,leftID, description,  DATE,
 
                   <div style="text-align: center;">
                       <b style="color: red; font-weight: bold; font-size: 20px;">
-                          "Do Something Beyond"
+                          "Do Something Different"
                       </b>
                   </div>
               </div>

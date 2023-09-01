@@ -64,7 +64,7 @@ const openYT = async (item) => {
     Linking.openURL(item.link);
         
     } catch (error) {
-        console.error("Open YT error",error);
+        console.warn("Open YT error",error);
     }
 }
 

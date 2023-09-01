@@ -31,6 +31,7 @@ import Entypo from 'react-native-vector-icons/Entypo';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import {toast} from '../../global/GlobalFunctions';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const TopHeader = ({header, handleLeft, handleRight}) => {
   return (
@@ -85,12 +86,14 @@ const TopHeader = ({header, handleLeft, handleRight}) => {
 
 const Invitee = ({_getMeetings, item, onClose}) => {
   const [header, setHeader] = useState(1);
+  const [selectedFed, setSelectedFed] = useState([]);
   const [selectedUnits, setSelectedUnits] = useState([]);
   const [selectedGroups, setSelectedGroups] = useState([]);
   const [selectedPosts, setSelectedPosts] = useState([]);
 
   const [rightSideMembers, setRightSideMembers] = useState([]);
 
+  const [fedData, setFedData] = useState([]);
   const [unitsData, setUnitsData] = useState([]);
   const [groupsData, setGroupsData] = useState([]);
   const [postsData, setPostsData] = useState([]);
@@ -106,10 +109,72 @@ const Invitee = ({_getMeetings, item, onClose}) => {
 
 
   useEffect(() => {
+    if(item.IS_HOSTED == 1 && item.HOSTING_LEVEL == 'F'){
+      getFederation();
+    }else if(item.IS_HOSTED == 1 && item.HOSTING_LEVEL == 'U'){
+      getUnitsIfHosted();
+    }else {
     getUnits();
     getGroups();
     getPosts();
+    }
+
   }, []);
+
+  const getFederation = async () => {
+    try {
+      let memberGetUser = null;
+      const resMemAsy = await AsyncStorage.getItem('GET_USER');
+      if (resMemAsy) {
+        let parsed = await JSON.parse(resMemAsy);
+        memberGetUser = parsed;
+      }
+      // console.log('resMemAsy', memberGetUser);
+      console.log('item.FEDE_ID_TO)')
+      // let body = {
+      //   filter:  ` AND STATUS=1 AND ID=${item.FEDERATION_ID_TO_SHOW}`
+      // }
+      let body = {
+        filter:  ` AND STATUS=1 AND ID=${memberGetUser.FEDERATION_ID}`
+      }
+
+      let res = await apiCallPost('api/federation/get',body);
+console.log('res of getFed',res);
+      if(res.code == 200){
+        setFedData(res.data);
+      }
+      
+    } catch (error) {
+      console.warn('getFederatin error',error);
+    }
+
+  }
+  const getUnitsIfHosted = async () => {
+    try {
+      let memberGetUser = null;
+      const resMemAsy = await AsyncStorage.getItem('GET_USER');
+      if (resMemAsy) {
+        let parsed = await JSON.parse(resMemAsy);
+        memberGetUser = parsed;
+      }
+      // let body = {
+      //   filter:  ` AND STATUS=1 AND ID=${item.UNIT_ID_TO_SHOW}`
+      // }
+      let body = {
+        filter:  ` AND STATUS=1 AND ID=${memberGetUser.UNIT_ID}`
+      }
+
+      let res = await apiCallPost('api/unit/get',body);
+
+      if(res.code == 200){
+        setUnitsData(res.data);
+      }
+      
+    } catch (error) {
+      console.warn('getUnitsIfHosted error',error);
+    }
+
+  }
 
   const getUnits = useCallback(async () => {
     try {
@@ -153,11 +218,13 @@ const Invitee = ({_getMeetings, item, onClose}) => {
         filter: ` AND STATUS=1${federationFilter}${unitFilter}${groupFilter}${homeUnitFilter}`,
       };
       let res = await apiCallPost('api/unit/get', body);
+      console.log('unit res',res.code);
+      console.log('unit res',res.count);
       if (res.code == 200) {
         setUnitsData(res.data);
       }
     } catch (error) {
-      console.error('getUnits error', error);
+      console.warn('getUnits error', error);
     } finally {
       setUnitLoader(false);
     }
@@ -204,11 +271,13 @@ const Invitee = ({_getMeetings, item, onClose}) => {
         filter: filter,
       };
       let res = await apiCallPost('api/group/get', body);
+      console.log('group res',res.code);
+      console.log('group res',res.count);
       if (res.code == 200) {
         setGroupsData(res.data);
       }
     } catch (error) {
-      console.error('getGroups error', error);
+      console.warn('getGroups error', error);
     } finally {
       setGroupLoader(false);
     }
@@ -226,7 +295,7 @@ const Invitee = ({_getMeetings, item, onClose}) => {
         setPostsData(res.data);
       }
     } catch (error) {
-      console.error('getGroups error', error);
+      console.warn('getGroups error', error);
     } finally {
       setPostLoader(false);
     }
@@ -238,6 +307,22 @@ const Invitee = ({_getMeetings, item, onClose}) => {
       let UNIT_ID = storagemmkv.getNumber('UNIT_ID');
       let GROUP_ID = storagemmkv.getNumber('GROUP_ID');
       let homeFederationID = storagemmkv.getNumber('homeFederationID');
+
+      let memberGetUser = null;
+      const resMemAsy = await AsyncStorage.getItem('GET_USER');
+      if (resMemAsy) {
+        let parsed = await JSON.parse(resMemAsy);
+        memberGetUser = parsed;
+      }
+
+      let ifIsHostedThenFilter = '';
+      if(item.IS_HOSTED == 1){
+        if(item.HOSTING_LEVEL == 'F'){
+          ifIsHostedThenFilter = ` AND ACTIVE_STATUS='A' AND FEDERATION_ID IN (${memberGetUser.FEDERATION_ID})`;
+        }else{
+          ifIsHostedThenFilter = ` AND ACTIVE_STATUS='A' AND UNIT_ID IN (${memberGetUser.UNIT_ID})`;
+        }
+      }
 
 
       setApplyLoader(true);
@@ -276,26 +361,31 @@ const Invitee = ({_getMeetings, item, onClose}) => {
       // }
 
 
-let unitid = selectedUnits.join() ;
-let groupid = selectedGroups.join()
-
+      let unitid = selectedUnits.join();
+      let groupid = selectedGroups.join();
+      let MEMBER_ROLE = selectedPosts.length == 0 ? '' :  ` AND MEMBER_ROLE IN (${postString})`
+      let normalfil = ` AND STATUS=1 AND FEDERATION_ID=${homeFederationID} ${unitid.length == 0 ? `` : ` AND UNIT_ID IN (${unitid})`} AND GROUP_ID IN (${groupid}) ${MEMBER_ROLE}`;
       let body = {
-        // filter: ` AND STATUS=1 AND FEDERATION_ID=${storagemmkv.getNumber(
+        // filter: ` AND STATUS=1 AND FEDERATION_ID=${storagemmkv.getNumber(      
         //   'homeFederationID',
         // )} AND UNIT_ID IN (${unitid}) AND GROUP_ID IN (${groupid}) AND MEMBER_ROLE IN (${postString})`,
-        filter: ` AND STATUS=1 AND FEDERATION_ID=${homeFederationID} ${unitid.length == 0 ? `` : ` AND UNIT_ID IN (${unitid})`} AND GROUP_ID IN (${groupid}) AND MEMBER_ROLE IN (${postString})`,
+        filter: item.IS_HOSTED == 1 ? ifIsHostedThenFilter : normalfil ,
         sortKey: 'NAME',
         sortValue: 'asc',
       };
 
+      console.log("getMemeber body",body);
+
       let res = await apiCallPost('api/member/get', body);
-      console.log('getMembers', res);
+      
+      console.log('getMembers', res.code);
+      console.log('getMembers', res.count);
       if (res.code == 200) {
         setMembers(res.data);
         setHeader(2);
       }
     } catch ({error}) {
-      console.error('getMembers error', error);
+      console.warn('getMembers error', error);
     } finally {
       setApplyLoader(false);
     }
@@ -374,7 +464,8 @@ let groupid = selectedGroups.join()
       // onClose();
     }
   };
-
+  // console.log('item',item);
+  // console.log("FFFFFFFFFF");
   return (
     <Modal visible={true} onRequestClose={onClose}>
       <View style={{flex: 1}}>
@@ -387,8 +478,55 @@ let groupid = selectedGroups.join()
         {header == 1 ? (
           <View style={{flex: 1}}>
             <ScrollView style={{flex: 1}}>
-              {global.memberRole == 'Federation President' ||
-              global.memberRole == 'Unit Director' ? (
+
+            {( item.IS_HOSTED == 1 &&  global.memberRole == 'Federation President' ||
+              global.memberRole == 'Unit Director') || (item.IS_HOSTED == 1 && item.HOSTING_LEVEL == 'F' ) ? (
+                <View style={[styles.container, {paddingTop: 32}]}>
+                  <Text>Federation</Text>
+                  <View
+                  //   style={styles.container}
+                  >
+                    {unitLoader ? (
+                      <ActivityIndicator
+                        size={'small'}
+                        color={SECONDARY_COLOR}
+                      />
+                    ) : (
+                      <MultiSelect
+                        style={styles.dropdown}
+                        placeholderStyle={styles.placeholderStyle}
+                        selectedTextStyle={styles.selectedTextStyle}
+                        inputSearchStyle={styles.inputSearchStyle}
+                        iconStyle={styles.iconStyle}
+                        // search
+                        data={fedData}
+                        labelField="NAME"
+                        valueField="ID"
+                        placeholder="Select Federation"
+                        searchPlaceholder="Search..."
+                        value={selectedFed}
+                        onChange={item => {
+                          // setSelected(item);
+                          setSelectedFed(item);
+                          // let unitsID = item.join();
+
+                          // let UNIT_ID = storagemmkv.getNumber('UNIT_ID');
+                          // if (UNIT_ID != 0) {
+                          //   return;
+                          // } else {
+                          //   getGroups(unitsID);
+                          // }
+                        }}
+                        selectedStyle={styles.selectedStyle}
+                      />
+                    )}
+                  </View>
+                </View>
+              ) : null}
+
+
+              {( item.IS_HOSTED != 1 &&  global.memberRole == 'Federation President' ||
+              global.memberRole == 'Unit Director') || (item.IS_HOSTED == 1 && item.HOSTING_LEVEL == 'U' ) ? (
                 <View style={[styles.container, {paddingTop: 32}]}>
                   <Text>Units</Text>
                   <View
@@ -431,7 +569,7 @@ let groupid = selectedGroups.join()
                   </View>
                 </View>
               ) : null}
-              <View style={styles.container}>
+{ item.IS_HOSTED != 1 ?             <View style={styles.container}>
                 <Text>Groups</Text>
                 <View
                 //   style={styles.container}
@@ -459,8 +597,8 @@ let groupid = selectedGroups.join()
                     />
                   )}
                 </View>
-              </View>
-              <View style={styles.container}>
+              </View> : null}
+              { item.IS_HOSTED != 1 ? <View style={styles.container}>
                 <Text>Posts</Text>
                 <View
                 //   style={styles.container}
@@ -489,7 +627,7 @@ let groupid = selectedGroups.join()
                     />
                   )}
                 </View>
-              </View>
+              </View> : null}
             </ScrollView>
 
             <View
@@ -563,6 +701,25 @@ let groupid = selectedGroups.join()
                       }}>
                       Select Invities From
                     </Text>
+
+                    <View
+                      style={{
+                        borderRadius: 30,
+                        borderWidth: 1,
+                        borderColor: '#333333',
+                        padding: 4,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        marginRight: 4
+                      }}>
+<Text style={{
+                        textAlign: 'center',
+                        flex: 1,
+                        fontFamily: 'Poppins-Regular',
+                        fontSize: 10,
+                        color: '#333333',
+                      }}>Count : {members.length}</Text>
+                    </View>
 
                     <View
                       style={{
@@ -682,6 +839,26 @@ let groupid = selectedGroups.join()
                       }}>
                       Selected Invities
                     </Text>
+
+                    <View
+                      style={{
+                        borderRadius: 30,
+                        borderWidth: 1,
+                        borderColor: '#333333',
+                        padding: 4,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        marginRight: 4
+                      }}>
+                      <Text style={{
+                        textAlign: 'center',
+                        flex: 1,
+                        fontFamily: 'Poppins-Regular',
+                        fontSize: 10,
+                        color: '#333333',
+                      }}>Count : {rightSideMembers.length}</Text>
+                    </View>
+
                     <View
                       style={{
                         borderRadius: 30,

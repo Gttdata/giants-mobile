@@ -50,6 +50,20 @@ const compare = (apiVer, localVer) => {
 
 }
 
+export const getImageUrlRoute = (isEventPost, image) => {
+
+  if(isEventPost){
+    if(image[0] == "G" && image[1] == "A" ){
+      return 'static/groupActivity/'
+    }else{
+      return 'static/postImages/'
+    }
+
+  }else{
+    return 'static/postImages/'
+  }
+
+}
 
 export function checkUpdate(res, version, goAhead) {
   // console.log('res.data[0].CUR_VERSION <= version',res.data[0].CUR_VERSION,version);

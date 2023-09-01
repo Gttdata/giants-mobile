@@ -24,6 +24,7 @@ import {
   PRIMARY_TEXT_COLOR,
   SECONDARY_COLOR,
   SECONDARY_TEXT_COLOR,
+  storagemmkv,
 } from '../../constants/Constants';
 import {Dropdown} from 'react-native-element-dropdown';
 import {Spacer} from '../../components/Spacer';
@@ -63,8 +64,8 @@ const CreateCircular = ({scaleX, navigation, _getCirculars, onClose}) => {
     circularTypeData: [],
     selectedCircularValue: '',
     subject: '',
-    pdf1: '',
-    pdf2: '',
+    pdf1: ' ',
+    pdf2: ' ',
   });
   const [image, setImage] = useState(null);
   const [date, setDate] = useState(new Date());
@@ -143,7 +144,7 @@ const CreateCircular = ({scaleX, navigation, _getCirculars, onClose}) => {
         setSignDropData(res.data);
       }
     } catch (error) {
-      console.error('_getSignDropData method error', error);
+      console.warn('_getSignDropData method error', error);
     } finally {
       setCircularListLoader(false);
     }
@@ -163,7 +164,7 @@ const CreateCircular = ({scaleX, navigation, _getCirculars, onClose}) => {
         setFormData({...formData, circularTypeData: res.data});
       }
     } catch (error) {
-      console.error(('get circular error', error));
+      console.warn(('get circular error', error));
     } finally {
       setCircularListLoader(false);
     }
@@ -226,8 +227,12 @@ const CreateCircular = ({scaleX, navigation, _getCirculars, onClose}) => {
         }
       }
     } catch (error) {
-      console.error('image upload error in publish handler',error);
+      console.warn('image upload error in publish handler',error);
     }
+
+    let FEDERATION_ID = storagemmkv.getNumber('FEDERATION_ID');
+    let UNIT_ID = storagemmkv.getNumber('UNIT_ID');
+    let GROUP_ID = storagemmkv.getNumber('GROUP_ID');
 
     // if(signingAuthority.auth1 == true && )
     setShowUpdateBtn(false);
@@ -262,6 +267,10 @@ const CreateCircular = ({scaleX, navigation, _getCirculars, onClose}) => {
         SUBMITTED_TO_SIGNING_AUTHORITY2: false, //new   make is true when submitted to sigining authority2 clicked
         SUBMITTED_TO_SIGNING_AUTHORITY3: false, //new
         UPLOAD_STATUS: uploadStatus,
+
+        GROUP_ID_TO_SHOW: GROUP_ID,
+        FEDERATION_ID_TO_SHOW: FEDERATION_ID,
+        UNIT_ID_TO_SHOW: UNIT_ID,
       };
 
       // return;
@@ -275,7 +284,7 @@ const CreateCircular = ({scaleX, navigation, _getCirculars, onClose}) => {
         toast('Something Went Wrong');
       }
     } catch (error) {
-      console.error('saveAsDraft method error', error);
+      console.warn('saveAsDraft method error', error);
     } finally {
       setShowUpdateBtn(true);
     }
@@ -284,7 +293,7 @@ const CreateCircular = ({scaleX, navigation, _getCirculars, onClose}) => {
   const _photoSelector = async image => {
     try {
       setLoader(true);
-      let photoRes = await apiUploadImagination('upload/signature', image);
+      let photoRes = await apiUploadImagination('upload/signature', image, "C");
       if (photoRes.code === 200) {
 
         let res = await apiCallPut('api/member/update', {
@@ -306,7 +315,7 @@ const CreateCircular = ({scaleX, navigation, _getCirculars, onClose}) => {
         return;
       }
     } catch (err) {
-      console.error('errorrrrr', err);
+      console.warn('errorrrrr', err);
       alert('Not Successfully Selected Please Select It Again');
       throw err;
     } finally {
@@ -422,8 +431,11 @@ const CreateCircular = ({scaleX, navigation, _getCirculars, onClose}) => {
         }
       }
     } catch (error) {
-      console.error('image upload error in publish handler',error);
+      console.warn('image upload error in publish handler',error);
     }
+    let FEDERATION_ID = storagemmkv.getNumber('FEDERATION_ID');
+    let UNIT_ID = storagemmkv.getNumber('UNIT_ID');
+    let GROUP_ID = storagemmkv.getNumber('GROUP_ID');
 
     // if(signingAuthority.auth1 == true && )
     setShowUpdateBtn(false);
@@ -456,6 +468,10 @@ const CreateCircular = ({scaleX, navigation, _getCirculars, onClose}) => {
         SUBMITTED_TO_SIGNING_AUTHORITY2: true, //new   make is true when submitted to sigining authority2 clicked
         SUBMITTED_TO_SIGNING_AUTHORITY3: false, //new
         UPLOAD_STATUS: uploadStatus,
+
+        GROUP_ID_TO_SHOW: GROUP_ID,
+        FEDERATION_ID_TO_SHOW: FEDERATION_ID,
+        UNIT_ID_TO_SHOW: UNIT_ID,
       };
 
       if (selectedDropdownValue.signAuth3) {
@@ -479,7 +495,7 @@ const CreateCircular = ({scaleX, navigation, _getCirculars, onClose}) => {
         toast('Something Went Wrong');
       }
     } catch (error) {
-      console.error('submitToSigningAuthority2 method error', error);
+      console.warn('submitToSigningAuthority2 method error', error);
     } finally {
       setShowUpdateBtn(true);
     }
@@ -491,7 +507,7 @@ const CreateCircular = ({scaleX, navigation, _getCirculars, onClose}) => {
 
       console.log('imageUpload result called');
       console.log('data',image);
-      let photoRes = await apiUploadPdfAndImage('upload/circularPdf', image);
+      let photoRes = await apiUploadPdfAndImage('upload/circularPdf', image, "C");
       console.log('photoRes', photoRes);
       console.log('execution comming here ?');
       if (photoRes.code === 200) {
@@ -503,7 +519,7 @@ const CreateCircular = ({scaleX, navigation, _getCirculars, onClose}) => {
         throw 'Custom error throw';
       }
     } catch (err) {
-      console.error('error in imageUpload ', err);
+      console.warn('error in imageUpload ', err);
       maxTry.current = maxTry.current + 1;
 
       if (maxTry.current <= 3) {
@@ -553,7 +569,7 @@ const CreateCircular = ({scaleX, navigation, _getCirculars, onClose}) => {
         }
       }
     } catch (error) {
-      console.error('image upload error in publish handler',error);
+      console.warn('image upload error in publish handler',error);
     }
 
 
@@ -580,6 +596,10 @@ const CreateCircular = ({scaleX, navigation, _getCirculars, onClose}) => {
       letterHead = 'SIGNING_AUTHORITY3';
       letterHeadID = selectedDropdownValue.signAuth3;
     }
+
+    let FEDERATION_ID = storagemmkv.getNumber('FEDERATION_ID');
+    let UNIT_ID = storagemmkv.getNumber('UNIT_ID');
+    let GROUP_ID = storagemmkv.getNumber('GROUP_ID');
 
     // if(signingAuthority.auth1 == true && )
     setShowUpdateBtn(false);
@@ -612,6 +632,10 @@ const CreateCircular = ({scaleX, navigation, _getCirculars, onClose}) => {
         SUBMITTED_TO_SIGNING_AUTHORITY2: false, //new   make is true when submitted to sigining authority2 clicked
         SUBMITTED_TO_SIGNING_AUTHORITY3: false, //new
         UPLOAD_STATUS: uploadStatus,
+
+        GROUP_ID_TO_SHOW: GROUP_ID,
+        FEDERATION_ID_TO_SHOW: FEDERATION_ID,
+        UNIT_ID_TO_SHOW: UNIT_ID,
       };
 
       console.log('form data', body);
@@ -627,7 +651,7 @@ const CreateCircular = ({scaleX, navigation, _getCirculars, onClose}) => {
         toast('Something Went Wrong');
       }
     } catch (error) {
-      console.error('publish method error', error);
+      console.warn('publish method error', error);
     } finally {
       setShowUpdateBtn(true);
     }
@@ -644,7 +668,7 @@ const CreateCircular = ({scaleX, navigation, _getCirculars, onClose}) => {
 
       console.log('single pick', res);
       setLoader(true);
-      let pdfRes = await apiUploadPdf('upload/circularPdf', res);
+      let pdfRes = await apiUploadPdf('upload/circularPdf', res, "C");
       if (pdfRes.code === 200) {
         console.log('pdfRes', pdfRes);
         pdfNumber === 1
@@ -666,7 +690,7 @@ const CreateCircular = ({scaleX, navigation, _getCirculars, onClose}) => {
         // alert('Unknown Error: ' + JSON.stringify(err));
         // throw err;
 
-        console.error('error in _photoSelector ', err);
+        console.warn('error in _photoSelector ', err);
         maxTry.current = maxTry.current + 1;
 
         if (maxTry.current <= 5) {

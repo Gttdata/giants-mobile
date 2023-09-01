@@ -68,7 +68,7 @@ const ViewAttendance = ({MEETING_ID, GROUP_ID, onClose}) => {
         setData(res.data);
       }
     } catch (error) {
-      console.error('view attendance', error);
+      console.warn('view attendance', error);
     } finally {
       setLoader(false);
     }
@@ -79,6 +79,27 @@ const ViewAttendance = ({MEETING_ID, GROUP_ID, onClose}) => {
     () => <View style={{height: 20}} />,
     [],
   );
+
+  const getPresetCount = () => {
+    let count = 0;
+    data.forEach(element => {
+      if(element.P_A == 1){
+        ++count;
+      } 
+    });
+
+    return count;
+  }
+  const getAbsentCount = () => {
+    let count = 0;
+    data.forEach(element => {
+      if(element.P_A != 1){
+        ++count;
+      } 
+    });
+
+    return count;
+  }
 
   
 
@@ -157,6 +178,13 @@ const ViewAttendance = ({MEETING_ID, GROUP_ID, onClose}) => {
             )}}
           />
         )}
+      </View>
+
+      {/* Count View */}
+      <View style={{flexDirection: 'row', justifyContent: 'space-around', padding: 8}}>
+        <View style={{flexDirection: 'row', borderColor: '#91d5ff', borderWidth: 1, paddingHorizontal: 8, paddingVertical: 3, backgroundColor: '#e6f7ff', borderRadius: 4}}><Text style={{fontFamily: 'Poppins-Regular', color: '#1890ff',}}>Total : {data.length}</Text></View>
+        <View style={{flexDirection: 'row', borderColor: '#b7eb8f', borderWidth: 1, paddingHorizontal: 8, paddingVertical: 3, backgroundColor: '#f6ffed', borderRadius: 4}}><Text style={{fontFamily: 'Poppins-Regular', color: '#52c41a',}}>Present : {getPresetCount()}</Text></View>
+        <View style={{flexDirection: 'row', borderColor: '#ffa39e', borderWidth: 1, paddingHorizontal: 8, paddingVertical: 3, backgroundColor: '#fff1f0', borderRadius: 4}}><Text style={{fontFamily: 'Poppins-Regular', color: '#f5222d',}}>Absent : {getAbsentCount()}</Text></View>
       </View>
 
       <View style={styles.bottomViewStyle}>

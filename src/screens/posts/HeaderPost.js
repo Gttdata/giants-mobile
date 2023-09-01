@@ -86,7 +86,7 @@ import UserUpdate from '../../components/UserUpdate';
           alert('some thing went wrong');
         }
       } catch (error) {
-        console.error('error while logging you out', error);
+        console.warn('error while logging you out', error);
       } finally {
         setLoader(false);
       }
@@ -104,7 +104,7 @@ import UserUpdate from '../../components/UserUpdate';
       try {
         await AsyncStorage.setItem('isLoggedIn', value);
       } catch (e) {
-        console.error('error while setting isLoggedIn', e);
+        console.warn('error while setting isLoggedIn', e);
         // saving error
       }
     };
@@ -340,7 +340,7 @@ import UserUpdate from '../../components/UserUpdate';
                           alert('wrong password');
                         }
                       } catch (error) {
-                        console.error('Check error');
+                        console.warn('Check error');
                       }
                     }}
                     style={styles.touchableStyle}>
@@ -389,7 +389,7 @@ import UserUpdate from '../../components/UserUpdate';
                           alert('wrong password');
                         }
                       } catch (error) {
-                        console.error('stupid error', error);
+                        console.warn('changepassword error', error);
                       }
                     }}
                     style={styles.touchableStyle}>

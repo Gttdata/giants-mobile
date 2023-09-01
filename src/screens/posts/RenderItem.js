@@ -28,7 +28,24 @@ import ImageView3 from '../../components/ImageView3';
 import ImageView2 from '../../components/ImageView2';
 import ImageView1 from '../../components/ImageView1';
 import Helper from './Helper';
+import ThreeDotText from '../../components/ThreeDotText';
+import ThreeDotView from '../../components/ThreeDotView';
 
+
+const getImageUrlRoute = (isEventPost, image) => {
+
+  if(isEventPost){
+    if(image[0] == "G" && image[1] == "A" ){
+      return 'static/groupActivity/'
+    }else{
+      return 'static/postImages/'
+    }
+
+  }else{
+    return 'static/postImages/'
+  }
+
+}
 
 
 const RenderItem = ({
@@ -57,7 +74,8 @@ const RenderItem = ({
   selectedPostCreatedBy,
   setSharePopUpModal,
   setShowDetails,
-  backgroundColor
+  backgroundColor,
+  onPublishPress
 
 }) => {
   const animValue = useRef(new Animated.Value(1)).current;
@@ -166,11 +184,17 @@ const RenderItem = ({
                 />
               ) : null}
 
-              {t3Dot && (
+{/* New Implementation */}
+{t3Dot && (
+                <ThreeDotView setT3Dot={setT3Dot} onPublishPress={() => onPublishPress(item)} onEditPress={() =>setEditModal({visible: true, data: item})} deleteAnimation={ () => deleteAnimation(item, item.ID, trValue, trValue1, trValue2)} showDelete={global.userID == item.MEMBER_ID} showEdit={item.POST_STATUS == 'D'} showPublish={item.POST_STATUS == 'D'} />
+              )}
+{/* Original Implementation */}
+              {/* {t3Dot && (
                 <View style={styles.t3Dotview}>
                   {deleteLoader ? (
                     <ActivityIndicator size={'small'} color="#1890ff" />
                   ) : (
+                    <View style={{flexDirection: 'row'}}>
                     <AntDesign
                       onPress={async () => {
                         try {
@@ -178,7 +202,7 @@ const RenderItem = ({
                           await deleteAnimation(item, item.ID, trValue, trValue1, trValue2);
                           // await _deletePostHandler(item, item.ID);
                         } catch (e) {
-                          console.error('dele err', e);
+                          console.warn('dele err', e);
                         } finally {
                           setDeleteLoader(false);
                           setT3Dot(false);
@@ -188,8 +212,11 @@ const RenderItem = ({
                       size={28}
                       color={'red'}
                     />
+                    <ThreeDotText text="Delete" color="#fa362f" />
+                    </View>
                   )}
                   {item.POST_STATUS == 'D' && (
+                    <View style={{flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center', marginTop: 14,}}>
                     <Feather
                       onPress={() => {
                         console.log('POST_STATUS', item.POST_STATUS);
@@ -198,11 +225,33 @@ const RenderItem = ({
                       name="edit"
                       size={28}
                       color={'#1890ff'}
-                      style={{marginTop: 16}}
+                      // style={{marginTop: 16}}
                     />
+                    <ThreeDotText text="Edit" color="#1890ff" />
+                    </View>
+                  )}
+                  
+                  {item.POST_STATUS == 'D' && (
+                    <View style={{flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center', marginTop: 14,}}>
+                    <Entypo
+                      onPress={ async () => {
+                        console.log('onPublishPress');
+                        console.log('onPublishPress');
+                        setDeleteLoader(true);
+                        await onPublishPress(item);
+                        setDeleteLoader(false);
+                        setT3Dot(false);
+                      }}
+                      name="publish"
+                      size={28}
+                      color={'#5af542'}
+                      // style={{marginTop: 16}}
+                    />
+                    <ThreeDotText text="Publish" color="#5af542" />
+                    </View>
                   )}
                 </View>
-              )}
+              )} */}
             </View>
             <Text style={styles.userRoleStyle}>{item.ROLE_NAME}</Text>
             <Text
@@ -247,32 +296,90 @@ const RenderItem = ({
           onPress={() => {
             let temp = [];
 
-            item.IMAGE_URL1 &&
-            item.IMAGE_URL1 != ' ' &&
-            item?.IMAGE_URL1?.trim() != ''
-              ? temp.push({
-                  uri: BASE_URL + 'static/postImages/' + item.IMAGE_URL1,
+            if(item.IS_EVENT_POST == 1){
+              if(item.IMAGE_URL1 &&
+              item.IMAGE_URL1 != ' ' &&
+              item?.IMAGE_URL1?.trim() != ''){
+
+                let route = getImageUrlRoute(item.IS_EVENT_POST, item.IMAGE_URL1)
+                temp.push({
+                  uri: BASE_URL + route + item.IMAGE_URL1,
+                  descrip: item.DESCRIPTION1,
+                });
+                // temp.push({
+                //   uri: BASE_URL + 'static/groupActivity/' + item.IMAGE_URL1,
+                //   descrip: item.DESCRIPTION1,
+                // });
+              }
+
+                
+            }else {
+              if(item.IMAGE_URL1 &&
+              item.IMAGE_URL1 != ' ' &&
+              item?.IMAGE_URL1?.trim() != ''){
+
+                let route = getImageUrlRoute(item.IS_EVENT_POST, item.IMAGE_URL1)
+                temp.push({
+                  uri: BASE_URL + route + item.IMAGE_URL1,
                   descrip: item.DESCRIPTION1,
                 })
-              : null;
+                // temp.push({
+                //   uri: BASE_URL + 'static/postImages/' + item.IMAGE_URL1,
+                //   descrip: item.DESCRIPTION1,
+                // })
+              }
 
-            item.IMAGE_URL2 &&
-            item.IMAGE_URL2 != ' ' &&
-            item?.IMAGE_URL2?.trim() != ''
-              ? temp.push({
-                  uri: BASE_URL + 'static/postImages/' + item.IMAGE_URL2,
-                  descrip: item.DESCRIPTION2,
-                })
-              : null;
+                
+            }
 
-            item.IMAGE_URL3 &&
-            item.IMAGE_URL3 != ' ' &&
-            item?.IMAGE_URL3?.trim() != ''
-              ? temp.push({
-                  uri: BASE_URL + 'static/postImages/' + item.IMAGE_URL3,
-                  descrip: item.DESCRIPTION3,
-                })
-              : null;
+
+            if(item.IS_EVENT_POST == 1){
+              if(item.IMAGE_URL2 &&
+                item.IMAGE_URL2 != ' ' &&
+                item?.IMAGE_URL2?.trim() != ''){
+                  let route = getImageUrlRoute(item.IS_EVENT_POST, item.IMAGE_URL2)
+                  temp.push({
+                    uri: BASE_URL + route + item.IMAGE_URL2,
+                    descrip: item.DESCRIPTION2,
+                  })
+              }
+              
+            }else {
+              item.IMAGE_URL2 &&
+              item.IMAGE_URL2 != ' ' &&
+              item?.IMAGE_URL2?.trim() != ''
+                ? temp.push({
+                    uri: BASE_URL + 'static/postImages/' + item.IMAGE_URL2,
+                    descrip: item.DESCRIPTION2,
+                  })
+                : null;
+            }
+
+
+            if(item.IS_EVENT_POST == 1){
+              if(item.IMAGE_URL3 &&
+                item.IMAGE_URL3 != ' ' &&
+                item?.IMAGE_URL3?.trim() != ''){
+                  let route = getImageUrlRoute(item.IS_EVENT_POST, item.IMAGE_URL3)
+                  temp.push({
+                    uri: BASE_URL + route + item.IMAGE_URL3,
+                    descrip: item.DESCRIPTION3,
+                  })
+
+              }
+
+            }else {
+              item.IMAGE_URL3 &&
+              item.IMAGE_URL3 != ' ' &&
+              item?.IMAGE_URL3?.trim() != ''
+                ? temp.push({
+                    uri: BASE_URL + 'static/postImages/' + item.IMAGE_URL3,
+                    descrip: item.DESCRIPTION3,
+                  })
+                : null;
+            }
+
+
             // setImageData(item.images); 
             setImageData(temp);
             setImageView(true);
@@ -282,6 +389,7 @@ const RenderItem = ({
               IMAGE_URL1={item.IMAGE_URL1}
               IMAGE_URL2={item.IMAGE_URL2}
               IMAGE_URL3={item.IMAGE_URL3}
+              IS_EVENT_POST={item.IS_EVENT_POST}
             />
           ) : item?.images?.length == 2 ? (
             <ImageView2
@@ -291,6 +399,7 @@ const RenderItem = ({
                   : item.IMAGE_URL1
               }
               IMAGE_URL2={item.IMAGE_URL2}
+              IS_EVENT_POST={item.IS_EVENT_POST}
             />
           ) : item?.images?.length == 1 ? (
             <ImageView1
@@ -303,6 +412,7 @@ const RenderItem = ({
                   ? item.IMAGE_URL3
                   : ''
               }
+              IS_EVENT_POST={item.IS_EVENT_POST}
             />
           ) : null}
         </TouchableOpacity>
@@ -337,11 +447,12 @@ const RenderItem = ({
           style={{
             fontFamily: 'Poppins-SemiBold',
             fontSize: 12,
-            color: PRIMARY_TEXT_COLOR,
+            // color: PRIMARY_TEXT_COLOR,
+            color: SECONDARY_COLOR,
             textAlign: 'right',
             marginVertical: 10,
           }}>
-          View Details
+          View Details 
         </Text>
 
 

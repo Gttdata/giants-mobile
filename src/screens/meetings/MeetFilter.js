@@ -65,7 +65,7 @@ const MeetFilter = ({
         setGroupList(res.data);
       }
     } catch (error) {
-      console.error('get groups ', error);
+      console.warn('get groups ', error);
     }
   };
 
@@ -80,7 +80,7 @@ const MeetFilter = ({
         setUnitList(res.data);
       }
     } catch (error) {
-      console.error('get groups ', error);
+      console.warn('get groups ', error);
     }
   };
 
@@ -95,7 +95,7 @@ const MeetFilter = ({
         setFederList(res.data);
       }
     } catch (error) {
-      console.error('get federation ', error);
+      console.warn('get federation ', error);
     }
   };
 

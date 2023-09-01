@@ -622,7 +622,7 @@ const EditPost = ({data, getPosts, onClose}) => {
       if (DocumentPicker.isCancel(err)) {
         console.log('Canceled from single doc picker');
       } else {
-        console.error('error in _photoSelector ', err);
+        console.warn('error in _photoSelector ', err);
         maxTry.current = maxTry.current + 1;
 
         if (maxTry.current <= 5) {
@@ -692,7 +692,7 @@ const EditPost = ({data, getPosts, onClose}) => {
         setPersonSuggestList(res.data);
       }
     } catch (error) {
-      console.error('get person ', error);
+      console.warn('get person ', error);
     }
   };
 

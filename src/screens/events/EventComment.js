@@ -84,7 +84,7 @@ const EventComment = ({ID, onClose}) => {
         setLastIndex(lastIDX);
       }
     } catch (error) {
-      console.error('error while getting the comments', error);
+      console.warn('error while getting the comments', error);
     } finally {
       setLoader(false);
       setFooterLoader(false);
@@ -119,7 +119,7 @@ const EventComment = ({ID, onClose}) => {
         // _increaseCommentCount(true);
       }
     } catch (error) {
-      console.error('error while sending post comment',error);
+      console.warn('error while sending post comment',error);
     } finally {
       setComment('');
       setCommentLoader(false);

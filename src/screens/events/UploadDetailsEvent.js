@@ -24,6 +24,7 @@ import {
   PLACEHOLDER_TEXT_COLOR,
   PRIMARY_TEXT_COLOR,
   SECONDARY_COLOR,
+  storagemmkv,
 } from '../../constants/Constants';
 import {Dropdown, MultiSelect} from 'react-native-element-dropdown';
 import {
@@ -45,7 +46,7 @@ import Editor2 from '../circulars/Editor2';
 
 const Spacer = () => <View style={{height: 14}} />;
 
-const UploadDetailsEvent = ({navigation}) => {
+const UploadDetailsEvent = ({navigation, }) => {
   let route = useRoute();
   // console.log('reoute', route);
   // console.log('reoute params', route.params);
@@ -101,6 +102,9 @@ const UploadDetailsEvent = ({navigation}) => {
 
   const [details, setDetails] = useState('');
   const [detailsModal, setDetailsModal] = useState(false);
+
+  const [beneficiaryDetails, setBeneficiaryDetails] = useState('');
+  const [beneficiaryModal, setBeneficiaryModal] = useState(false);
 
   const [loader, setLoader] = useState(false);
 
@@ -282,8 +286,13 @@ const UploadDetailsEvent = ({navigation}) => {
         myStr = myStr.slice(1);
       }
 
+      let FEDERATION_ID = storagemmkv.getNumber('FEDERATION_ID');
+      let UNIT_ID = storagemmkv.getNumber('UNIT_ID');
+      let GROUP_ID = storagemmkv.getNumber('GROUP_ID');
+
       let body = {
         ARCHIVE_FLAG: route.params.item.ARCHIVE_FLAG,
+        BENIFICIERY_DETAILS: beneficiaryDetails,
         CLIENT_ID: 1,
         COMMENT_COUNT: route.params.item.COMMENT_COUNT,
         COUNT: route.params.item.COUNT,
@@ -304,10 +313,12 @@ const UploadDetailsEvent = ({navigation}) => {
           ? uploadData.description4
           : route.params.item.DESCRIPTION4,
         DESCRIPTION5: uploadData.description5
-          ? uploadData.description5s
+          ? uploadData.description5
           : route.params.item.DESCRIPTION5,
 
         DETAILS: details,
+        EVENT_ATTENDANCE: route.params.item.EVENT_ATTENDANCE,
+        EVENT_NAME: route.params.item.EVENT_NAME,
         EVENT_NO: route.params.item.EVENT_NO,
         FEDERATION_ID: route.params.item.EVENT_NO,
         FEDERATION_NAME: route.params.item.FEDERATION_NAME,
@@ -321,6 +332,14 @@ const UploadDetailsEvent = ({navigation}) => {
         HASHTAGS: myStr,
         ID: route.params.item.ID,
         IS_DELETED: route.params.item.IS_DELETED,
+        INVITEES: route.params.item.INVITEES,
+        INVITEE_IDS: route.params.item.INVITEE_IDS,
+        IS_ATTENDANCE_MARKED: route.params.item.IS_ATTENDANCE_MARKED,
+        IS_GIANTS_CELEBRATION_EVENT: route.params.item.IS_GIANTS_CELEBRATION_EVENT,
+        IS_INVITION_SEND: route.params.item.IS_INVITION_SEND,
+        IS_POST_CREATED: route.params.item.IS_POST_CREATED,
+        WEB_STATUS: route.params.item.WEB_STATUS,
+
 
         LIKE_COUNT: route.params.item.LIKE_COUNT,
         LIKE_STATUS: route.params.item.LIKE_STATUS,
@@ -344,6 +363,10 @@ const UploadDetailsEvent = ({navigation}) => {
         UNIT_NAME: route.params.item.UNIT_NAME,
         UNIT_SHORT_NAME: route.params.item.UNIT_SHORT_NAME,
         VENUE: eventData.venue,
+
+        GROUP_ID_TO_SHOW: GROUP_ID,
+        FEDERATION_ID_TO_SHOW: FEDERATION_ID,
+        UNIT_ID_TO_SHOW: UNIT_ID,
       };
 
       // return;
@@ -382,7 +405,7 @@ const UploadDetailsEvent = ({navigation}) => {
       // console.log('single pick', res);
 
       setLoader(true);
-      let photoRes = await apiUploadImagination('upload/groupActivity', image);
+      let photoRes = await apiUploadImagination('upload/groupActivity', image, "GA");
       if (photoRes.code === 200) {
         maxTry.current = 0;
         console.log('photoRes', photoRes);
@@ -429,7 +452,7 @@ const UploadDetailsEvent = ({navigation}) => {
         // alert('Canceled from single doc picker');
       } else {
         //For Unknown Error
-        console.error('error in _photoSelector ', err);
+        console.warn('error in _photoSelector ', err);
         maxTry.current = maxTry.current + 1;
 
         if (maxTry.current <= 5) {
@@ -459,7 +482,7 @@ const UploadDetailsEvent = ({navigation}) => {
 
       console.log('single pick', res);
       setLoader(true);
-      let pdfRes = await apiUploadPdf('upload/groupActivity', res);
+      let pdfRes = await apiUploadPdf('upload/groupActivity', res, "GA");
       if (pdfRes.code === 200) {
         console.log('pdfRes', pdfRes);
         pdfNumber === 1
@@ -502,7 +525,7 @@ const UploadDetailsEvent = ({navigation}) => {
         setNewEventModal(false);
       }
     } catch (error) {
-      console.error('new event type create error', error);
+      console.warn('new event type create error', error);
     }
   };
 
@@ -561,6 +584,14 @@ const UploadDetailsEvent = ({navigation}) => {
           onClose={() => setDetailsModal(false)}
         />
       )}
+
+      {beneficiaryModal && (
+          <Editor2
+            description={beneficiaryDetails}
+            setDescription={setBeneficiaryDetails}
+            onClose={() => setBeneficiaryModal(false)}
+          />
+        )}
       {loader ? <FullScreenLoader /> : null}
 
       <ScrollView contentContainerStyle={{padding: 10}}>
@@ -703,6 +734,35 @@ const UploadDetailsEvent = ({navigation}) => {
         </View>
 
         <Spacer />
+
+        <View>
+            <Text style={styles.textLableStyle}>Beneficiary Details</Text>
+
+            <View style={{flexDirection: 'row'}}>
+              <TouchableOpacity
+                onPress={() => {
+                  setBeneficiaryModal(true);
+                }}
+                style={{
+                  backgroundColor: '#1890ff',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  padding: 10,
+                  borderRadius: BORDER_RADIUS,
+                }}>
+                <Text
+                  style={{
+                    color: '#fff',
+                    fontFamily: 'Poppins-Regular',
+                    fontSize: 12,
+                  }}>
+                    Beneficiary Details
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          <Spacer />
 
         <Text style={styles.textLableStyle}>HashTags</Text>
         <TextInput

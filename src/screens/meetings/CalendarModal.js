@@ -15,7 +15,7 @@ const CalendarModal = ({ setCalendarEvent, _addMeetHandler,  forWhich, onClose})
          await  setCalendarEvent();
          await  _addMeetHandler(forWhich);
         } catch (error) {
-            console.error('meet handler error',error);
+            console.warn('meet handler error',error);
         }
 
     }
@@ -24,7 +24,7 @@ const CalendarModal = ({ setCalendarEvent, _addMeetHandler,  forWhich, onClose})
         try {
             _addMeetHandler(forWhich);
         } catch (error) {
-            console.error('noHandler error',error);
+            console.warn('noHandler error',error);
         }
     }
 

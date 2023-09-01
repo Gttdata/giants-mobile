@@ -6,6 +6,7 @@ import {
   BOX_BORDER_COLOR,
   deviceHeight,
   deviceWidth,
+  PRIMARY_COLOR,
   SECONDARY_COLOR,
 } from '../../../constants/Constants';
 import {Dropdown, MultiSelect} from 'react-native-element-dropdown';
@@ -15,8 +16,10 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import FullScreenLoader from '../../../components/FullScreenLoader';
 import DocumentPicker from 'react-native-document-picker';
 import Entypo from 'react-native-vector-icons/Entypo';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 import {toast} from '../../../global/GlobalFunctions';
 import { Switch } from 'react-native-elements';
+import CreateIncharge from './CreateIncharge';
 
 const MaritalData = [
   {NAME: 'Single', ID: 'S'},
@@ -29,7 +32,17 @@ const MaritalData = [
 const GenderData = [
   {NAME: 'Male', ID: 'M'},
   {NAME: 'Female', ID: 'F'},
-  {NAME: 'Other', ID: 'O'},
+  // {NAME: 'Other', ID: 'O'},
+];
+const SalutationData = [
+  {NAME: 'Mr.', ID: 'Mr.'},
+  {NAME: 'Mrs.', ID: 'Mrs.'},
+  {NAME: 'Miss.', ID: 'Miss.'},
+  {NAME: 'Ms.', ID: 'Ms.'},
+  {NAME: 'Smt.', ID: 'Smt.'},
+  {NAME: 'Dr.', ID: 'Dr.'},
+  {NAME: 'Prof.', ID: 'Prof.'},
+  {NAME: 'Adv.', ID: 'Adv.'},
 ];
 const Spacer = () => <View style={{height: 20, backgroundColor: '#FAFAFA'}} />;
 const SpacerWhite = () => <View style={{height: 10}} />;
@@ -40,9 +53,11 @@ const CreateMember = ({ onClose }) => {
 
   const [loader, setLoader] = useState(false);
 
+  const [createInchargeModal, setCreateInchargeModal] = useState(false);
+
   const [part1, setPart1] = useState({
     photo: '',
-    photoUri: '',
+    photoUri: '', 
     sign: '',
     signUri: '',
 
@@ -58,13 +73,16 @@ const CreateMember = ({ onClose }) => {
     communicationmobileCurrent: '',
     password: '',
     dob: new Date(),
+    dobShowYear: true,
     anniDate: null,
     mdf: new Date(),
     gender: '',
+    salutation: '',
     marStatus: '',
     commMail: '',
     busMail: '',
     isNCF: false,
+    isHonorable: false,
   });
 
   const [commMobileHolder, setCommMobileHolder] = useState([]);
@@ -94,9 +112,13 @@ const CreateMember = ({ onClose }) => {
 
   const [unit, setUnit] = useState([]);
 
+  const [selectedIncharge, setSelectedIncharge] = useState([]);
+
+  const [inchargeData, setInchargeData] = useState([]);
+
   useEffect(() => {
     getFed();
-
+    getIncharge();
     return () => {};
   }, []);
 
@@ -106,8 +128,29 @@ const CreateMember = ({ onClose }) => {
     group: '',
   });
 
+  const getIncharge = async () => {
+    try {
+      let body = {
+        filter: " AND STATUS=1",
+        sortKey: "NAME",
+        sortValue: "asc",
+      };
+
+      let res = await apiCallPost('api/inchargeArea/get',body);
+
+      if(res.code == 200){
+        setInchargeData(res.data);
+      }
+      
+    } catch (error) {
+      console.warn("getIncharge method",error);
+    }
+  }
+
   const getFed = async () => {
-    let res = await apiCallPost('api/federation/get', {});
+    let res = await apiCallPost('api/federation/get', {
+      filter: ` AND STATUS=1`
+    });
 
     console.log('fed res', res);
     setFed(res.data);
@@ -115,7 +158,7 @@ const CreateMember = ({ onClose }) => {
 
   const getUnit = async ID => {
     let res = await apiCallPost('api/unit/get', {
-      filter: ` AND FEDERATION_ID IN (${ID})`,
+      filter: ` AND FEDERATION_ID IN (${ID}) AND STATUS=1`,
     });
 
     console.log('UNIT res', res);
@@ -255,18 +298,25 @@ const CreateMember = ({ onClose }) => {
       ACTIVE_STATUS: 'A',
       ADDRESS1: part3.addline1,
       ADDRESS2: part3.addline2,
-      // ANNIVERSARY_DATE: '1900-01-01', 
+      // ANNIVERSARY_DATE: '1900-01-01',   bio
+      // ANNIVERSARY_DATE: moment(part2.anniDate).format('YYYY-MM-DD'), commMobileHolder
+      BIODATA_URL: part1.bio ? part1.bio : ' ',
       BUSINESS_EMAIL: part2.busMail,
+
       CITY: part3.city,
       CLIENT_ID: 1,
       DOB: moment(part2.dob).format('YYYY-MM-DD'),
-      EMAIL_ID: part2.commMail,
-      EXPIRY_DATE: '2023-12-20',
+      // EMAIL_ID: part2.commMail,
+      EMAIL_ID: communicationEmailHolder.toString(),
+      EXPIRY_DATE: '2050-12-20',
       FEDERATION_ID: selectedDrpValues.fed,
       GENDER: part2.gender,
       GROUP_ID: selectedDrpValues.group,
-      INCHARGE_OF: ' ',
+      INCHARGE_OF: selectedIncharge.length >= 0 ? selectedIncharge.toString() : ' ',
       IS_FEDERATION_OFFICER: false,
+      IS_HONORABLE: part2.isHonorable,
+      IS_NCF: part2.isNCF,
+      IS_SHOW_YEAR: part2.dobShowYear,
       MARITAL_STATUS: part2.marStatus,
       MEMBERSHIP_DATE: moment(part2.mdf).format('YYYY-MM-DD'), //
       MOBILE_NUMBER: part2.mobile,
@@ -275,6 +325,7 @@ const CreateMember = ({ onClose }) => {
       PINCODE: part3.pincode,
       PROFILE_IMAGE: part1.photo, //
       SIGNATURE: part1.sign, //
+      SALUTATION: part2.salutation, //
       STATUS: true,
       UNIT_ID: selectedDrpValues.unit,
     };
@@ -293,8 +344,6 @@ const CreateMember = ({ onClose }) => {
       toast(res.message)
     }
 
-    console.log('create', res);
-    console.log('create', res);
     console.log('create', res);
     console.log('create', res);
   };
@@ -333,6 +382,8 @@ const CreateMember = ({ onClose }) => {
   }
 
   console.log('part1 ', part1);
+  console.log('part1 ', part2.anniDate);
+
   return (
     <Modal visible={true} onRequestClose={onClose} >
     <View style={{flex: 1, backgroundColor: '#FFF'}}>
@@ -448,6 +499,33 @@ const CreateMember = ({ onClose }) => {
           <SpacerWhite />
 
           <View style={styles.partViewStyle}>
+
+          <Text style={styles.nameStyle}>Salutation</Text>
+            <Dropdown
+              style={[styles.dropdown, {flex: 1}]}
+              placeholderStyle={styles.placeholderStyle}
+              selectedTextStyle={styles.selectedTextStyle}
+              inputSearchStyle={styles.inputSearchStyle}
+              iconStyle={styles.iconStyle}
+              data={SalutationData}
+              // search
+              maxHeight={300}
+              labelField="NAME"
+              valueField="ID"
+              placeholder="Select Event Type"
+              searchPlaceholder="Search..."
+              // value={GenderData}
+              value={part2.salutation}
+              onChange={item => {
+                console.log('item', item);
+                console.log('hello', item.ID);
+                // setEventData({...eventData, selectedEventsValue: item.ID});
+                setPart2({...part2, salutation: item.ID});
+              }}
+            />
+
+            <Spacer />
+
             <Text style={styles.nameStyle}>Name</Text>
             <TextInput
               placeholder="Enter Name"
@@ -572,7 +650,7 @@ const CreateMember = ({ onClose }) => {
               labelField="NAME"
               valueField="ID"
               placeholder="Select Event Type"
-              searchPlaceholder="Search..."
+              // searchPlaceholder="Search..."
               value={GenderData}
               onChange={item => {
                 console.log('item', item);
@@ -584,7 +662,15 @@ const CreateMember = ({ onClose }) => {
 
             <Spacer />
 
-            <Text style={styles.nameStyle}>Date Of Birth</Text>
+            <View style={{ flexDirection: 'row' }}>
+              <Text style={styles.nameStyle}>Date Of Birth</Text>
+              <Switch
+                value={part2.dobShowYear}
+                onValueChange={value => setPart2({ ...part2, dobShowYear: value })}
+                style={{ alignSelf: 'baseline', marginLeft: 6 }}
+              />
+              <Text>Show Birth Year</Text>
+            </View>
             <TouchableOpacity
               onPress={() => {
                 setDate(true);
@@ -637,7 +723,8 @@ const CreateMember = ({ onClose }) => {
                   <Text style={styles.nameStyle}>Anniversary Date</Text>
                   <TouchableOpacity
                     onPress={() => {
-                      setDate(true);
+                      // setDate(true);
+                      setAnniDate(true);
                     }}
                     style={{
                       height: 48,
@@ -813,13 +900,56 @@ const CreateMember = ({ onClose }) => {
 
             <Spacer />
 
+            <View style={{flexDirection: 'row', alignItems: 'center', marginBottom: 8}}>
+            <Text style={styles.nameStyle}>Incharge of</Text>
+            <TouchableOpacity onPress={() => setCreateInchargeModal(true)} style={{padding: 4, borderWidth: 1, borderColor: PRIMARY_COLOR,  borderRadius: 20, marginLeft: 14, }}>
+            <Ionicons name='add' size={18} style={{ }} />
+            </TouchableOpacity>
+            </View>
+
+                  <View style={styles.container}>
+        <MultiSelect
+          style={styles.dropdown}
+          placeholderStyle={styles.placeholderStyle}
+          selectedTextStyle={styles.selectedTextStyle}
+          inputSearchStyle={styles.inputSearchStyle}
+          // search
+          data={inchargeData}
+          labelField="NAME"
+          valueField="ID"
+          placeholder="Select Incharge Area"
+          // searchPlaceholder="Search..."
+          value={selectedIncharge}
+          onChange={item => {
+            setSelectedIncharge(item);
+          }}
+          selectedStyle={styles.selectedStyle}
+        />
+      </View>
+
+            <Spacer />
+
             {/* Switch */}
-            <View style={{alignSelf: 'flex-start'}}>
-              <Text style={styles.textLableStyle}>Is NCF</Text>
-              <Switch
-                value={part2.isNCF}
-                onValueChange={value => setPart2({...part2, isNCF: value})}
-              />
+            <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+              <View style={{alignSelf: 'flex-start', flex: 1}}>
+                <Text style={styles.textLableStyle}>Is NCF</Text>
+                <Switch
+                  value={part2.isNCF}
+                  onValueChange={value => setPart2({...part2, isNCF: value})}
+                  style={{alignSelf: 'baseline', marginLeft: -6}}
+                />
+              </View>
+              <View style={{
+                alignSelf: 'flex-start',
+                flex: 1
+                }}>
+                <Text style={styles.textLableStyle}>Is Honorable</Text>
+                <Switch
+                  value={part2.isHonorable}
+                  onValueChange={value => setPart2({...part2, isHonorable: value})}
+                  style={{alignSelf: 'baseline', marginLeft: -6}}
+                />
+              </View>
             </View>
           </View>
 
@@ -1001,7 +1131,7 @@ const CreateMember = ({ onClose }) => {
           // is24Hour={true}
           onChange={(event, selectedDate) => {
             if (event.type === 'dismissed') {
-              setDate(false);
+              setAnniDate(false);
               return;
             }
             setAnniDate(false);
@@ -1026,6 +1156,8 @@ const CreateMember = ({ onClose }) => {
           }}
         />
       )}
+
+      {createInchargeModal && <CreateIncharge getIncharge={getIncharge} onClose={() => setCreateInchargeModal(false)} />}
     </View>
     </Modal>
   );

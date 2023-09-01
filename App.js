@@ -46,6 +46,7 @@ import { setBackgroundColor } from './src/redux/features/theme/theme';
 import { storagemmkv } from './src/constants/Constants';
 import { apiCallPost, apiCallPostCustom, apiCallPut } from './src/services/Services';
 import MeetingDetails from './src/screens/meetings/MeetingDetails';
+import TryHook from './src/screens/hook/TryHook';
 
 // setToken
 const Stack = createNativeStackNavigator();
@@ -165,7 +166,7 @@ const App = () => {
         dispatch(setBackgroundColor(themeColor));
       }
     } catch (error) {
-      console.error('app.js themeColor error', error);
+      console.warn('app.js themeColor error', error);
     }
 
 
@@ -185,7 +186,7 @@ const App = () => {
   //       console.log('granted ?',res);
   //     }
   //   }).catch((e) => {
-  //     console.error('permissions error',e);
+  //     console.warn('permissions error',e);
   //   })
   // }
     
@@ -310,7 +311,10 @@ const App = () => {
           VERSION: version
         }, global.token, );
         console.log('\n\n\n\nVersion Check Call',verRes);
-        // console.log('Version Check Call',verRes);
+        console.log('Version Check Call',verRes);
+        console.log('Version Check Call',verRes);
+        console.log('Version Check Call',verRes);
+        console.log('Version Check Call',verRes);
         if(verRes.code == 200){
           setVerCheckLoader(false);
           checkUpdate(verRes, version, goAhead);
@@ -320,7 +324,7 @@ const App = () => {
 
         }
         } catch (error) {
-          console.error('version error',error);
+          console.warn('version error',error);
           setVerCheckLoader(false);
           setAuthIsLoading(false);
         }
@@ -380,7 +384,7 @@ const App = () => {
           // SplashScreen.hide();
         })
         .catch(error => {
-          console.error('error while getting support key', error);
+          console.warn('error while getting support key', error);
         });
     } catch (error) {
       console.log('error in useeffect of app.js', error);
@@ -405,7 +409,7 @@ const App = () => {
       await AsyncStorage.setItem(key, value);
     } catch (e) {
       // saving error
-      console.error('storeData1 method error', e);
+      console.warn('storeData1 method error', e);
     }
   };
 
@@ -435,6 +439,7 @@ const App = () => {
         // User is signed in 
         <>
         <Stack.Screen name="MainTabs" component={MainTabs} />
+        <Stack.Screen name="TryHook" component={TryHook} />
         <Stack.Screen name="FedCouncilList" component={FedCouncilList} />
         <Stack.Screen name="AddMemberInCouncil" component={AddMemberInCouncil} />
         <Stack.Screen name="Project" component={Project} />

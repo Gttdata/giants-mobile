@@ -11,6 +11,7 @@ import {
   BASE_URL,
   BORDER_RADIUS,
   BOX_BORDER_COLOR,
+  BUTTON_BORDER,
   SECONDARY_COLOR,
   TIRNARY_TEXT_COLOR,
 } from '../../constants/Constants';
@@ -26,20 +27,70 @@ import ImageView2 from '../../components/ImageView2';
 import ImageView3 from '../../components/ImageView3';
 import ImageView4 from '../../components/ImageView4';
 import ImageView5 from '../../components/ImageView5';
+import { EventRegister } from 'react-native-event-listeners';
+import ThreeDotView from '../../components/ThreeDotView';
+import { ErrorBoundary } from 'react-error-boundary';
+import { renderText } from '../../global/GlobalFunctions';
+
+const GetImageCount = ({count, item}) => {
+  if(count == 1){
+    return <ImageView1 from="Events"
+    IMAGE_URL1={item.PHOTO1} />
+  }
+  else if(count == 2){
+    return <ImageView2           
+     from='Events'
+     IMAGE_URL1={item.PHOTO1}
+     IMAGE_URL2={item.PHOTO2} />
+  }
+  else if(count == 3){
+    return <ImageView3           
+     from='Events'
+     IMAGE_URL1={item.PHOTO1}
+     IMAGE_URL2={item.PHOTO2} 
+     IMAGE_URL3={item.PHOTO3} 
+     />
+  }
+  else if(count == 4){
+    return <ImageView4           
+     from='Events'
+     IMAGE_URL1={item.PHOTO1}
+     IMAGE_URL2={item.PHOTO2} 
+     IMAGE_URL3={item.PHOTO3} 
+     IMAGE_URL4={item.PHOTO4} 
+     />
+  }
+  else if(count == 5){
+    return <ImageView5           
+     from='Events'
+     IMAGE_URL1={item.PHOTO1}
+     IMAGE_URL2={item.PHOTO2} 
+     IMAGE_URL3={item.PHOTO3} 
+     IMAGE_URL4={item.PHOTO4} 
+     IMAGE_URL5={item.PHOTO5} 
+     />
+  }
+}
 
 const RenderItem = ({
   item,
   index,
   navigation,
-  renderText,
+  setReadDetailsModal,
+  // renderText,
   downloadViewFile,
   setLikeModal,
   _likeButtonPressed,
   setCommentModal,
   setImageView,
   deleteEvent,
+  setInviteeModal,
   deleteAnimation,
-  setSharePopUpModal
+  setSharePopUpModal,
+  setMarkAttendanceModal,
+  setViewAttendance,
+  onPublishPress,
+  setGeneratePostModal
 }) => {
   const animValue = useRef(new Animated.Value(1)).current;
   const trValue = useRef(new Animated.Value(0)).current;
@@ -65,37 +116,6 @@ const RenderItem = ({
       }),
     ]).start();
   };
-
-  // const deleteAnimation = (item) => {
-  //   // _deletePostHandler(item, item.ID)
-  //   Animated.timing(trValue, {
-  //     toValue: 1,
-  //     duration: 300,
-  //     useNativeDriver: true,
-  //   }).start( () => {
-
-  //     Animated.timing(trValue1, {
-  //       toValue: 1,
-  //       duration: 400,
-  //       useNativeDriver: true,
-  //     }).start( () => {
-
-  //       Animated.timing(trValue2, {
-  //         toValue: 1,
-  //         duration: 400,
-  //         useNativeDriver: true,
-  //       }).start(async () => {
-  //         await deleteEvent(item);
-
-  //         trValue.setValue(0);
-  //         trValue1.setValue(0);
-  //         trValue2.setValue(0);
-  //       }
-  //       )
-
-  //     })
-  //   });
-  // };
 
   return (
     <Animated.View
@@ -142,13 +162,39 @@ const RenderItem = ({
             }}>
             In Draft Mode
           </Text>
+
+          {item.IS_GIANTS_CELEBRATION_EVENT == 1 &&
+                      <Text
+                      style={{
+                        fontFamily: 'Poppins-Regular',
+                        fontSize: 10,
+                        color: '#0000FF',
+                        marginLeft: 14
+                      }}>
+                      Giants Week Celebration Event
+                    </Text>
+          }
+        </View>
+      ) : null}
+      { item.STATUS != 'D' && item.IS_GIANTS_CELEBRATION_EVENT == 1 ? (
+        <View style={{flexDirection: 'row'}}>
+          <Text
+            style={{
+              fontFamily: 'Poppins-Regular',
+              fontSize: 10,
+              color: '#0000FF',
+              
+            }}>
+            Giants Week Celebration Event
+          </Text>
         </View>
       ) : null}
       {/* Title Line    */}
       <View style={styles.titleViewSty}>
-        <Text style={styles.eventTitleStyle}>{item.PROJECT_NAME}</Text>
+        <Text style={styles.eventTitleStyle}>{item.EVENT_NAME}</Text>
+        {/* <Text style={styles.eventTitleStyle}>{item.PROJECT_NAME}</Text> */}
 
-        {global.userID == item.CREATOR_ID  ? (
+        {global.userID == item.CREATOR_ID ? (
           <Entypo
             onPress={() => {
               setT3Dot(!t3Dot);
@@ -159,7 +205,24 @@ const RenderItem = ({
           />
         ) : null}
 
-        {t3Dot && (
+                  {/* New Implementation */}
+{t3Dot && (
+                <ThreeDotView setT3Dot={setT3Dot} 
+                onPublishPress={async() => {
+                  await onPublishPress(item);
+                  setT3Dot(false);
+                }} 
+                onEditPress={() => navigation.navigate('EditEvent_Stack', {
+                  item,
+                  from: 'editEvent',
+                })} 
+                deleteAnimation={ () => deleteAnimation(item, trValue, trValue1, trValue2)} 
+                showDelete={global.userID == item.CREATOR_ID} showEdit={item.STATUS == 'D'} showPublish={item.STATUS == 'D'} />
+              )}
+
+       {/* Original Implementation */}
+
+        {/* {t3Dot && (
           <View style={styles.t3Dotview}>
             {deleteLoader ? (
               <ActivityIndicator size={'small'} color="#1890ff" />
@@ -201,7 +264,7 @@ const RenderItem = ({
               />
             ) : null}
           </View>
-        )}
+        )} */}
 
         {/* {item.STATUS === 'P' && global.userID == item.CREATOR_ID ? (
           <Feather
@@ -245,6 +308,11 @@ const RenderItem = ({
             </Text>
           )}
         </View>
+
+      {/* Event Type */}
+        <View style={{ marginVertical: 8}}>
+            <Text>Event Type : {item.PROJECT_NAME}</Text>
+        </View>
       </View>
       {/* Orginized by and unique no */}
       <View
@@ -270,10 +338,15 @@ const RenderItem = ({
         </Text>
       </View>
 
-      {/* <ReadText2 text={item.DETAILS}  /> */}
-      <ReadText text={item.DETAILS} />
+
+
+      {/* <ReadText2 text={item.DETAILS}  /> import { ErrorBoundary } from "react-error-boundary"; */}
+      {/* <ErrorBoundary fallback={<Text>Error occured in the ReadText component</Text>}>
+        <ReadText text={item.DETAILS} />
+      </ErrorBoundary> */}
       {/* <ReadMoreComp data={item.DETAILS}  /> */}
 
+          {/* start */}
       {item.PHOTO1.trim() != '' ? (
         <TouchableOpacity
           style={{width: '100%'}}
@@ -319,62 +392,33 @@ const RenderItem = ({
             // setImageData(temp);
             setImageView({visible: true, data: temp});
           }}>
-          {item?.images?.length == 5 ? (
-            <ImageView5
-              from="Events"
-              IMAGE_URL1={item.PHOTO1}
-              IMAGE_URL2={item.PHOTO2}
-              IMAGE_URL3={item.PHOTO3}
-              IMAGE_URL4={item.PHOTO4}
-              IMAGE_URL5={item.PHOTO5}
-            />
-          ) : item?.images?.length == 4 ? (
-            <ImageView4
-              from="Events"
-              IMAGE_URL1={item.PHOTO1}
-              IMAGE_URL2={item.PHOTO2}
-              IMAGE_URL3={item.PHOTO3}
-              IMAGE_URL4={item.PHOTO4}
-            />
-          ) : item?.images?.length == 3 ? (
-            <ImageView3
-              from="Events"
-              IMAGE_URL1={item.PHOTO1}
-              IMAGE_URL2={item.PHOTO2}
-              IMAGE_URL3={item.PHOTO3}
-            />
-          ) : item?.images?.length == 2 ? (
-            <ImageView2
-              from="Events"
-              IMAGE_URL1={
-                item.PHOTO1 == '' || item.PHOTO1 == ' '
-                  ? item.PHOTO3
-                  : item.PHOTO1
-              }
-              IMAGE_URL2={item.PHOTO2}
-            />
-          ) : item?.images?.length == 1 ? (
-            <ImageView1
-              from="Events"
-              IMAGE_URL1={
-                item.PHOTO1 != '' && item.PHOTO1 != ' '
-                  ? item.PHOTO1
-                  : item.PHOTO2 != '' && item.PHOTO2 != ' '
-                  ? item.PHOTO2
-                  : item.PHOTO3 != '' && item.PHOTO3 != ' '
-                  ? item.PHOTO3
-                  : ''
-              }
-            />
-          ) : null}
+
+            <GetImageCount count={item.images.length} item={item} />
+            {/* {getImageCount(item.images.length, item)} */}
+
         </TouchableOpacity>
       ) : (
-        ''
+        null
       )}
-      {/* HashTags */}
-      <View
+      {/* end */}
+
+            {/* Read Details */}
+            <TouchableOpacity
+      onPress={() => {
+        setReadDetailsModal({visible: true, data: item.DETAILS});
+      }}
         style={{
-          marginBottom: 7,
+          marginVertical: 10,
+        }}>
+          <Text style={{fontFamily: 'Poppins-Medium', color: SECONDARY_COLOR}}>Read Details</Text>
+
+        </TouchableOpacity>
+
+
+      {/* HashTags */}
+{ item.HASHTAGS && item.HASHTAGS.trim().length >=1  &&      <View
+        style={{
+          // marginBottom: 7,
           marginVertical: 8,
           flexDirection: 'row',
           paddingRight: 10,
@@ -382,16 +426,36 @@ const RenderItem = ({
           flexWrap: 'wrap',
         }}>
         {renderText(item.HASHTAGS)}
-      </View>
+      </View>}
 
-      {item?.PHOTO1 == ' ' &&
+            {/* Generate Post Button  */}
+
+{ 
+(item.IS_POST_CREATED == 0 ) &&  
+(item.CREATOR_ID == global.userID) && ( item.IS_INVITION_SEND == 1 && item.IS_ATTENDANCE_MARKED == 1) && (item?.PHOTO1 != ' ' ||
+      item?.PHOTO2 != ' ' ||
+      item?.PHOTO3 != ' ' || item?.PDF1 != ' ' || item?.PDF2 != ' ' )   ?    <TouchableOpacity
+      onPress={() => {
+        setGeneratePostModal({visible:true, data: item});
+        // navigation.navigate("Posts");
+        // setTimeout(() => {
+        // EventRegister.emit('myCustomEvent', item);  
+        // },2400);
+      }}
+        style={styles.generateButton}>
+        <Text style={styles.generateButtonText}>Generate Post</Text>
+      </TouchableOpacity> : null}
+
+      {(item?.PHOTO1 == ' ' &&
       item?.PHOTO2 == ' ' &&
       item?.PHOTO3 == ' ' &&
       item?.PHOTO4 == ' ' &&
       item?.PHOTO5 == ' ' &&
       item?.PDF1 == ' ' &&
       item?.PDF2 == ' ' &&
-      global.userID == item.CREATOR_ID ? (
+      item?.IS_ATTENDANCE_MARKED == 1 &&
+      item?.IS_INVITION_SEND == 1 &&
+      global.userID == item.CREATOR_ID) ? (
         <TouchableOpacity
           onPress={() =>
             navigation.navigate('UploadDetailsEvent_Stack', {
@@ -399,18 +463,18 @@ const RenderItem = ({
               from: 'uploadEvent',
             })
           }
-          style={{flexDirection: 'row', justifyContent: 'flex-end'}}>
+          style={{flexDirection: 'row', justifyContent: 'flex-start', marginVertical: 6}}>
           <AntDesign
             name="upload"
             size={16}
-            color="rgba(0,0,0,0.65)"
+            color="#1890ff"
             style={{paddingRight: 5}}
           />
           <Text
             style={{
               fontFamily: 'Poppins-Regular',
               fontSize: 12,
-              color: TIRNARY_TEXT_COLOR,
+              color: "#1890ff",
             }}>
             Upload Details
           </Text>
@@ -461,6 +525,37 @@ const RenderItem = ({
           ) : null}
         </View>
       )}
+
+
+
+      { (item.CREATOR_ID == global.userID &&  item.IS_INVITION_SEND == 0) ? <TouchableOpacity onPress={() => {
+        setInviteeModal({visible: true, data: item});
+      }} style={{flexDirection: 'row', alignItems: 'center', marginBottom: 8}}>
+        <AntDesign name='checkcircleo' color='#1890ff'   />
+        <Text style={{fontFamily: 'Poppins-Regular', color: '#1890ff', fontSize: 12, marginLeft: 4}}>Map Invitees</Text></TouchableOpacity> : null}
+
+      { (item.CREATOR_ID == global.userID && item.IS_INVITION_SEND == 1 && item.IS_ATTENDANCE_MARKED == 0) ? 
+        <TouchableOpacity onPress={() => {
+          setMarkAttendanceModal({
+            visible: true,
+            eventID: item.ID,
+            groupID: item.GROUP_ID,
+          })
+        }} style={{flexDirection: 'row', alignItems: 'center', marginBottom: 8}}>
+        <AntDesign name='checkcircleo' color='#1890ff'   />
+      <Text style={{fontFamily: 'Poppins-Regular', color: '#1890ff', fontSize: 12, marginLeft: 4}}>Mark Attendance</Text></TouchableOpacity> : null}
+
+      { ( item.IS_INVITION_SEND == 1 && item.IS_ATTENDANCE_MARKED == 1) ? 
+        <TouchableOpacity onPress={() => {
+          setViewAttendance({
+            visible: true,
+            EVENT_ID: item.ID,
+            // GROUP_ID: item.GROUP_ID,
+          })
+        }} style={{flexDirection: 'row', alignItems: 'center', marginBottom: 8}}>
+        <AntDesign name='checkcircleo' color='#1890ff'   />
+      <Text style={{fontFamily: 'Poppins-Regular', color: '#1890ff', fontSize: 12, marginLeft: 4}}>View Attendance</Text></TouchableOpacity> : null}
+
       {/* Responses */}
       <View style={styles.responsesViewContainer}>
         <View style={{flexDirection: 'row', alignItems: 'center'}}>
@@ -540,6 +635,18 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 2,
   },
+  generateButton: {
+    alignSelf: 'center',
+    justifyContent: 'center',
+    alignItems: 'center',
+    // width: '30%',
+    paddingHorizontal: 24,
+    paddingVertical: 7,
+    borderRadius: BORDER_RADIUS,
+    borderColor: BUTTON_BORDER,
+    borderWidth: 1,
+  },
+  generateButtonText: {fontFamily: 'Poppins-Regular', fontSize: 12, color: BUTTON_BORDER},
   shareTouchableContainer: {flex: 1, justifyContent: 'center', alignItems: 'center'},
   commentTouchableContainer: {
     flexDirection: 'row',

@@ -21,6 +21,7 @@ import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityI
 import Entypo from 'react-native-vector-icons/Entypo';
 import EvilIcons from 'react-native-vector-icons/EvilIcons';
 import Fontisto from 'react-native-vector-icons/Fontisto';
+import ThreeDotView from '../../components/ThreeDotView';
 
 const RenderItem = ({
   item,
@@ -33,7 +34,8 @@ const RenderItem = ({
   setViewImage,
   setSendMailModal,
   deleteCircular,
-  deleteAnimation
+  deleteAnimation,
+  onPublishPress
 }) => {
 
     const trValue = useRef(new Animated.Value(0)).current;
@@ -133,7 +135,38 @@ const RenderItem = ({
               />
             ) : null}
 
-            {t3Dot && (
+{/* New Implementation */}
+{t3Dot && (
+                <ThreeDotView setT3Dot={setT3Dot} onPublishPress={async() => {
+                  await onPublishPress(item);
+                  setT3Dot(false);
+                }} 
+                onEditPress={() =>navigation.navigate('EditCircular_Stack', {
+                  item,
+                  from: 'editCircular',
+                })} 
+                deleteAnimation={ () => deleteAnimation(item, trValue, trValue1, trValue2)} 
+                showDelete={global.userID == item.CREATER_ID || (item.SIGNING_AUTHORITY1 == global.userID &&
+                  item.STATUS == 'D') ||
+                (item.SIGNING_AUTHORITY2 == global.userID &&
+                  item.STATUS == 'D') ||
+                (item.SIGNING_AUTHORITY3 == global.userID &&
+                  item.STATUS == 'D')} 
+                showEdit={(item.SIGNING_AUTHORITY1 == global.userID &&
+                  item.STATUS == 'D') ||
+                (item.SIGNING_AUTHORITY2 == global.userID &&
+                  item.STATUS == 'D') ||
+                (item.SIGNING_AUTHORITY3 == global.userID &&
+                  item.STATUS == 'D')} 
+                showPublish={(item.SIGNING_AUTHORITY1 == global.userID &&
+                    item.STATUS == 'D') ||
+                  (item.SIGNING_AUTHORITY2 == global.userID &&
+                    item.STATUS == 'D') ||
+                  (item.SIGNING_AUTHORITY3 == global.userID &&
+                    item.STATUS == 'D')} />
+              )}
+{/* Original Implementation */}
+            {/* {t3Dot && (
               <View style={styles.t3Dotview}>
                 {deleteLoader ? (
                   <ActivityIndicator size={'small'} color="#1890ff" />
@@ -177,7 +210,7 @@ const RenderItem = ({
                   />
                 ) : null}
               </View>
-            )}
+            )} */}
           </View>
 
           <Text style={styles.roleStyle}>{item.MEMBER_ROLE}</Text>

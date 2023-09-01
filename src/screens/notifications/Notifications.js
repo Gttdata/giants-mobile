@@ -93,7 +93,7 @@ const Notifications = ({navigation}) => {
         toast(res.message);
       }
     } catch (error) {
-      console.error('getNotification error', error);
+      console.warn('getNotification error', error);
     } finally {
       setLoader(false);
     }
@@ -120,7 +120,7 @@ const Notifications = ({navigation}) => {
         toast('We are facing some unknown issues');
       }
     } catch (error) {
-      console.error('loadMoreNotification error', error);
+      console.warn('loadMoreNotification error', error);
     } finally {
       setFooterLoader(false);
     }

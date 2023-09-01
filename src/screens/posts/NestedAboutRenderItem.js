@@ -208,7 +208,7 @@ const NestedAboutRenderItem = ({
                 setImageData(temp);
                 setImageView(true);
               } catch (error) {
-                console.error('image on press error', error);
+                console.warn('image on press error', error);
               }
             }}>
             {item?.images?.length == 3 ? (

@@ -243,7 +243,7 @@ const SendMailModal = ({ item, onClose}) => {
         }
 
       } catch (error) {
-        console.error('getFedList error',error);
+        console.warn('getFedList error',error);
       }
     }
 
@@ -276,7 +276,7 @@ const SendMailModal = ({ item, onClose}) => {
           setCenSelectedList((prev) => ([...prev, ...cenDefaulIdArray]));
         }
       } catch (error) {
-        console.error('getAdmin error',error);
+        console.warn('getAdmin error',error);
       } finally{
         setFedLoader(false);
       }
@@ -331,7 +331,7 @@ const SendMailModal = ({ item, onClose}) => {
 
         
       } catch (error) {
-        console.error('getUnitList error',error);
+        console.warn('getUnitList error',error);
       } finally{
         setUnitLoader(false);
       }
@@ -401,7 +401,7 @@ setGrpLoader(true);
 
         
       } catch (error) {
-        console.error('getUnitList error',error);
+        console.warn('getUnitList error',error);
       } finally{
         setGrpLoader(false);
       }
@@ -438,7 +438,7 @@ setGrpLoader(true);
 
         
       } catch (error) {
-        console.error('handleSendMail',error);
+        console.warn('handleSendMail',error);
         
       }
     }

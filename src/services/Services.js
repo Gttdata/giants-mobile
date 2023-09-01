@@ -25,6 +25,8 @@ export const apiCallPost = async (apiName, body) => {
     // console.log("headers",headers);
     // console.log("body",body);
 
+    // console.log("url",url);
+    // console.log('body',body);
     const response = await fetch(url , {
         method: 'POST',
         headers,
@@ -32,7 +34,7 @@ export const apiCallPost = async (apiName, body) => {
     }).catch(err => console.log(err, apiName))
 
     const result = await response.json();
-
+    // console.log('result',result);
     return result;
     
 }
@@ -200,7 +202,7 @@ export async function apiUploadImage(file, fileName, routeName) {
 
 
 
-export const apiUploadImagination = async (apiName, file) => {
+export const apiUploadImagination = async (apiName, file, moduleKey) => {
   // let fileName = file.name;
   // let extention = '';
   // let firstIndex = fileName.lastIndexOf('.');
@@ -217,7 +219,13 @@ export const apiUploadImagination = async (apiName, file) => {
   let firstIn = file.path.lastIndexOf('.');
   let path = file.path;
   exten = path.slice(firstIn+1);
-  let name = Date.now() + '.' + exten;
+  // let name = Date.now() + '.' + exten;
+  let name = "";
+  if(moduleKey){
+    name = moduleKey +  Date.now() + '.' + exten;
+  }else{
+    name = Date.now() + '.' + exten; 
+  }
   console.log("name",name);
   console.log("uri",file.path);
 
@@ -276,19 +284,24 @@ export const apiUploadImagination = async (apiName, file) => {
   }
 
   // } catch (error) {
-  //   console.error('upload error',error);
+  //   console.warn('upload error',error);
   //   return{code: 400, name: 'Not Able To Select'}
   // }
   
 }
 
-export const apiUploadPdf = async ( apiName, file) => {
+export const apiUploadPdf = async ( apiName, file, moduleKey) => {
   let fileName = file.name;
   let extention = '';
   let firstIndex = fileName.lastIndexOf('.');
   extention = fileName.slice(firstIndex+1);
   console.log("\n\nextention", extention);
-  let name = Date.now() + '.' + extention;
+  let name = "";
+  if(moduleKey){
+    name = moduleKey + Date.now() + '.' + extention;
+  }else {
+    name = Date.now() + '.' + extention;
+  }
   console.log("name",name);
   console.log("uri",file.uri);
 
@@ -325,7 +338,7 @@ export const apiUploadPdf = async ( apiName, file) => {
   return {code: 200, name: name}
 }
 
-export const apiUploadPdfAndImage = async ( apiName, file) => {
+export const apiUploadPdfAndImage = async ( apiName, file, moduleKey) => {
   console.log('\n\n\n\napiUploadPdfAndImage called');
   console.log('file data',file);
   let fileName = file.path;
@@ -333,7 +346,13 @@ export const apiUploadPdfAndImage = async ( apiName, file) => {
   let firstIndex = fileName.lastIndexOf('.');
   extention = fileName.slice(firstIndex+1);
   console.log("\n\nextention", extention);
-  let name = Date.now() + '.' + extention;
+  let name = "";
+  if(moduleKey){
+    name = moduleKey + Date.now() + '.' + extention;
+  }else {
+    name = Date.now() + '.' + extention;
+  }
+
   console.log("name",name);
   console.log("uri",file.path);
 

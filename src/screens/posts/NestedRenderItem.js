@@ -179,7 +179,7 @@ const NestedRenderItem = ({
                         setDeleteLoader(true);
                         setEditModal({visible: true, data: item});
                       } catch (error) {
-                        console.error('NestedRenderItem Delete method error',error);
+                        console.warn('NestedRenderItem Delete method error',error);
                       } finally{
                         setDeleteLoader(false);
                       }
@@ -353,7 +353,7 @@ const NestedRenderItem = ({
           </View>
         </View>
 
-        <Text onPress={() => {setShowDetails({visible: true, data: item})}} style={{fontFamily: 'Poppins-SemiBold', fontSize: 12, color: PRIMARY_TEXT_COLOR, textAlign: 'right', marginVertical: 10 }} >View Details</Text>
+        <Text onPress={() => {setShowDetails({visible: true, data: item})}} style={{fontFamily: 'Poppins-SemiBold', fontSize: 12, color: SECONDARY_COLOR, textAlign: 'right', marginVertical: 10 }} >View Details</Text>
 
         {/* Response Icons */}
         <View

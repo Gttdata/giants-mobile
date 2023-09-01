@@ -1,24 +1,52 @@
 import {Dimensions, StyleSheet, Text, View, Image} from 'react-native';
-import React from 'react';
+import React,{ useState,useEffect } from 'react';
 import { BASE_URL, BORDER_RADIUS } from '../constants/Constants';
 import FastImage from 'react-native-fast-image'
+import { getImageUrlRoute } from '../global/GlobalFunctions';
+
 
 const {height} = Dimensions.get('window');
 const deviceHeight = height;
 
-const ImageView2 = ({from , IMAGE_URL1, IMAGE_URL2}) => {
-  let uri1 = ''
-  let uri2 = ''
-  if(from == 'Events'){
-    uri1 = `${BASE_URL}static/groupActivity/${IMAGE_URL1}`;
-    uri2 = `${BASE_URL}static/groupActivity/${IMAGE_URL2}`;
-  }else if(from == 'Meetings'){
-    uri1 = `${BASE_URL}static/groupMeeting/${IMAGE_URL1}`;
-    uri2 = `${BASE_URL}static/groupMeeting/${IMAGE_URL2}`;
-  }else {
-    uri1 = `${BASE_URL}static/postImages/${IMAGE_URL1}`;
-    uri2 = `${BASE_URL}static/postImages/${IMAGE_URL2}`;
-  }
+const ImageView2 = ({from , IMAGE_URL1, IMAGE_URL2, IS_EVENT_POST}) => {
+  const [uri,setUri] = useState({
+    uri1 : '',
+    uri2 : ''
+  })
+
+  useEffect(() => {
+    if(from == 'Events'){
+      setUri({
+        uri1 : `${BASE_URL}static/groupActivity/${IMAGE_URL1}`,
+        uri2 : `${BASE_URL}static/groupActivity/${IMAGE_URL2}`
+      })
+  
+    }else if(from == 'Meetings'){
+      setUri({
+        uri1 : `${BASE_URL}static/groupMeeting/${IMAGE_URL1}`,
+        uri2 : `${BASE_URL}static/groupMeeting/${IMAGE_URL2}`
+      })
+    }else {
+      if(IS_EVENT_POST == 1){
+        let imageRoute1 = getImageUrlRoute(IS_EVENT_POST, IMAGE_URL1);
+        let imageRoute2 = getImageUrlRoute(IS_EVENT_POST, IMAGE_URL2);
+        setUri({
+          uri1 : BASE_URL + imageRoute1 + IMAGE_URL1,
+          uri2 : BASE_URL + imageRoute2 + IMAGE_URL2,
+        })
+        // setUri({
+        //   uri1 : `${BASE_URL}static/groupMeeting/${IMAGE_URL1}`,
+        //   uri2 : `${BASE_URL}static/groupMeeting/${IMAGE_URL2}`
+        // })
+      }else {
+        setUri({
+          uri1 : `${BASE_URL}static/postImages/${IMAGE_URL1}`,
+          uri2 : `${BASE_URL}static/postImages/${IMAGE_URL2}`
+        })
+      }
+      };
+  },[]);
+
   return (
     <View style={styles.container}>
       <View style={styles.subContainer}>
@@ -26,22 +54,24 @@ const ImageView2 = ({from , IMAGE_URL1, IMAGE_URL2}) => {
           {/* <Image */} 
           <FastImage
             // source={{uri: uri1}}
-            source={{uri: uri1, priority: FastImage.priority.high,}}
+            source={{uri: uri.uri1, priority: FastImage.priority.high,}}
             style={styles.imgSty}
             // resizeMode="stretch"
             // resizeMode="contain"
-            resizeMode={FastImage.resizeMode.contain}
+            // resizeMode={FastImage.resizeMode.contain}
+            resizeMode="cover"
           />
         </View>
         <View style={styles.viewRightSty}>
           {/* <Image */}
           <FastImage
             // source={{uri: uri2}}
-            source={{uri: uri2, priority: FastImage.priority.high,}}
+            source={{uri: uri.uri2, priority: FastImage.priority.high,}}
             style={styles.imgSty}
             // resizeMode="stretch"
             // resizeMode="contain"
-            resizeMode={FastImage.resizeMode.contain}
+            // resizeMode={FastImage.resizeMode.contain}
+            resizeMode="cover"
           />
         </View>
       </View>

@@ -65,8 +65,8 @@ const EditCircular = ({navigation, route}) => {
     selectedCircularValue: '',
     selectedCircularNameValue: '',
     subject: '',
-    pdf1: '',
-    pdf2: '',
+    pdf1: ' ',
+    pdf2: ' ',
   });
   const [date, setDate] = useState(new Date());
 
@@ -225,7 +225,7 @@ const EditCircular = ({navigation, route}) => {
         });
       }
     } catch (error) {
-      console.error(('get circular error', error));
+      console.warn(('get circular error', error));
     } finally {
       setCircularListLoader(false);
     }
@@ -276,7 +276,7 @@ const EditCircular = ({navigation, route}) => {
         }
       }
     } catch (error) {
-      console.error('image upload error in publish handler', error);
+      console.warn('image upload error in publish handler', error);
     }
 
     // if(signingAuthority.auth1 == true && )
@@ -340,6 +340,10 @@ const EditCircular = ({navigation, route}) => {
         UNIT_NAME: route.params.item.UNIT_NAME, //
         UNIT_SHORT_NAME: route.params.item.UNIT_SHORT_NAME, //
         UPLOAD_STATUS: uploadStatus,
+
+        GROUP_ID_TO_SHOW: route.params.item.GROUP_ID,
+        FEDERATION_ID_TO_SHOW: route.params.item.FEDERATION_ID,
+        UNIT_ID_TO_SHOW: route.params.item.UNIT_ID,
       };
 
       if (
@@ -468,7 +472,7 @@ const EditCircular = ({navigation, route}) => {
         }
       }
     } catch (error) {
-      console.error('image upload error in publish handler', error);
+      console.warn('image upload error in publish handler', error);
     }
 
     // if(signingAuthority.auth1 == true && )
@@ -526,6 +530,9 @@ const EditCircular = ({navigation, route}) => {
         UNIT_NAME: route.params.item.UNIT_NAME,
         UNIT_SHORT_NAME: route.params.item.UNIT_SHORT_NAME,
         UPLOAD_STATUS: uploadStatus,
+        GROUP_ID_TO_SHOW: route.params.item.GROUP_ID,
+        FEDERATION_ID_TO_SHOW: route.params.item.FEDERATION_ID,
+        UNIT_ID_TO_SHOW: route.params.item.UNIT_ID,
       };
 
 
@@ -540,7 +547,7 @@ const EditCircular = ({navigation, route}) => {
         toast(res.message);
       }
     } catch (error) {
-      console.error('submitToSigningAuthority2 method error', error);
+      console.warn('submitToSigningAuthority2 method error', error);
     } finally {
       setShowUpdateBtn(true);
     }
@@ -601,7 +608,7 @@ const EditCircular = ({navigation, route}) => {
         }
       }
     } catch (error) {
-      console.error('image upload error in publish handler', error);
+      console.warn('image upload error in publish handler', error);
     }
 
     // if(signingAuthority.auth1 == true && )
@@ -662,6 +669,9 @@ const EditCircular = ({navigation, route}) => {
         UNIT_NAME: route.params.item.UNIT_NAME, //
         UNIT_SHORT_NAME: route.params.item.UNIT_SHORT_NAME, //
         UPLOAD_STATUS: uploadStatus,
+        GROUP_ID_TO_SHOW: route.params.item.GROUP_ID,
+        FEDERATION_ID_TO_SHOW: route.params.item.FEDERATION_ID,
+        UNIT_ID_TO_SHOW: route.params.item.UNIT_ID,
       };
 
       let res = await apiCallPut('api/circular/update', body);
@@ -774,6 +784,9 @@ const EditCircular = ({navigation, route}) => {
         UNIT_NAME: route.params.item.UNIT_NAME, //
         UNIT_SHORT_NAME: route.params.item.UNIT_SHORT_NAME, //
         UPLOAD_STATUS: uploadStatus,
+        GROUP_ID_TO_SHOW: route.params.item.GROUP_ID,
+        FEDERATION_ID_TO_SHOW: route.params.item.FEDERATION_ID,
+        UNIT_ID_TO_SHOW: route.params.item.UNIT_ID,
       };
 
       // console.log('Approve by signing authority 3',body);
@@ -883,6 +896,9 @@ const EditCircular = ({navigation, route}) => {
         UNIT_NAME: route.params.item.UNIT_NAME, //
         UNIT_SHORT_NAME: route.params.item.UNIT_SHORT_NAME, //
         UPLOAD_STATUS: uploadStatus,
+        GROUP_ID_TO_SHOW: route.params.item.GROUP_ID,
+        FEDERATION_ID_TO_SHOW: route.params.item.FEDERATION_ID,
+        UNIT_ID_TO_SHOW: route.params.item.UNIT_ID,
       };
 
       let res = await apiCallPut('api/circular/update', body);
@@ -893,7 +909,7 @@ const EditCircular = ({navigation, route}) => {
         toast('Something Went Wrong');
       }
     } catch (error) {
-      console.error('rejectBySigningAuthority3 error', error);
+      console.warn('rejectBySigningAuthority3 error', error);
     } finally {
       setShowUpdateBtn(false);
     }
@@ -995,6 +1011,9 @@ const EditCircular = ({navigation, route}) => {
         UNIT_NAME: route.params.item.UNIT_NAME, //
         UNIT_SHORT_NAME: route.params.item.UNIT_SHORT_NAME, //
         UPLOAD_STATUS: uploadStatus,
+        GROUP_ID_TO_SHOW: route.params.item.GROUP_ID,
+        FEDERATION_ID_TO_SHOW: route.params.item.FEDERATION_ID,
+        UNIT_ID_TO_SHOW: route.params.item.UNIT_ID,
       };
 
       //extra added CREATER_FEDERATION_ID
@@ -1127,6 +1146,9 @@ const EditCircular = ({navigation, route}) => {
         UNIT_NAME: route.params.item.UNIT_NAME, //
         UNIT_SHORT_NAME: route.params.item.UNIT_SHORT_NAME, //
         UPLOAD_STATUS: uploadStatus,
+        GROUP_ID_TO_SHOW: route.params.item.GROUP_ID,
+        FEDERATION_ID_TO_SHOW: route.params.item.FEDERATION_ID,
+        UNIT_ID_TO_SHOW: route.params.item.UNIT_ID,
       };
 
       let res = await apiCallPut('api/circular/update', body);
@@ -1146,7 +1168,7 @@ const EditCircular = ({navigation, route}) => {
     try {
       setLoader(true);
 
-      let photoRes = await apiUploadPdfAndImage('upload/circularPdf', image);
+      let photoRes = await apiUploadPdfAndImage('upload/circularPdf', image, "C");
       // console.log('photoRes', photoRes);
       // console.log('execution comming here ?');
       if (photoRes.code === 200) {
@@ -1158,7 +1180,7 @@ const EditCircular = ({navigation, route}) => {
         throw 'Custom error throw';
       }
     } catch (err) {
-      console.error('error in imageUpload ', err);
+      console.warn('error in imageUpload ', err);
       maxTry.current = maxTry.current + 1;
 
       if (maxTry.current <= 5) {
@@ -1176,7 +1198,7 @@ const EditCircular = ({navigation, route}) => {
   const _photoSelector = async image => {
     try {
       setLoader(true);
-      let photoRes = await apiUploadImagination('upload/signature', image);
+      let photoRes = await apiUploadImagination('upload/signature', image, "C");
       if (photoRes.code === 200) {
 
         let res = await apiCallPut('api/member/update', {
@@ -1200,7 +1222,7 @@ const EditCircular = ({navigation, route}) => {
         return;
       }
     } catch (err) {
-      console.error('errorrrrr', err);
+      console.warn('errorrrrr', err);
       alert('Not Successfully Selected Please Select It Again');
       throw err;
     } finally {
@@ -1264,7 +1286,7 @@ const EditCircular = ({navigation, route}) => {
 
       // console.log('single pick', res);
       setLoader(true);
-      let pdfRes = await apiUploadPdf('upload/circularPdf', res);
+      let pdfRes = await apiUploadPdf('upload/circularPdf', res, "C");
       if (pdfRes.code === 200) {
         // console.log('pdfRes', pdfRes);
         pdfNumber === 1

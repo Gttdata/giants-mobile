@@ -1,38 +1,73 @@
 import {Dimensions, Image, StyleSheet, Text, View} from 'react-native';
-import React from 'react';
+import React,{ useState,useEffect } from 'react';
 import { BASE_URL, BORDER_RADIUS } from '../constants/Constants';
 import FastImage from 'react-native-fast-image'
+import { getImageUrlRoute } from '../global/GlobalFunctions';
 
 const {height} = Dimensions.get('window');
 const deviceHeight = height;
 
-console.log('height', deviceHeight);
 
-const ImageView3 = ({from, IMAGE_URL1, IMAGE_URL2, IMAGE_URL3}) => {
-  let uri1 = ''
-  let uri2 = ''
-  let uri3 = ''
-  if(from == 'Events'){
-    uri1 = `${BASE_URL}static/groupActivity/${IMAGE_URL1}`;
-    uri2 = `${BASE_URL}static/groupActivity/${IMAGE_URL2}`;
-    uri3 = `${BASE_URL}static/groupActivity/${IMAGE_URL3}`;
-  }else if(from == 'Meetings'){
-    uri1 = `${BASE_URL}static/groupMeeting/${IMAGE_URL1}`;
-    uri2 = `${BASE_URL}static/groupMeeting/${IMAGE_URL2}`;
-    uri3 = `${BASE_URL}static/groupMeeting/${IMAGE_URL3}`;
-  }
-  else {
-    uri1 = `${BASE_URL}static/postImages/${IMAGE_URL1}`;
-    uri2 = `${BASE_URL}static/postImages/${IMAGE_URL2}`;
-    uri3 = `${BASE_URL}static/postImages/${IMAGE_URL3}`;
-  }
+const ImageView3 = ({from, IMAGE_URL1, IMAGE_URL2, IMAGE_URL3, IS_EVENT_POST}) => {
+  const [uri,setUri] = useState({
+    uri1 : '',
+    uri2 : '',
+    uri3 : '',
+  })
+
+  useEffect(() => {
+    if(from == 'Events'){ //IS_EVENT_POST={item.IS_EVENT_POST}
+      setUri({
+        uri1 : `${BASE_URL}static/groupActivity/${IMAGE_URL1}`,
+        uri2 : `${BASE_URL}static/groupActivity/${IMAGE_URL2}`,
+        uri3 : `${BASE_URL}static/groupActivity/${IMAGE_URL3}`
+      })
+  
+    }else if(from == 'Meetings'){
+      setUri({
+        uri1 : `${BASE_URL}static/groupMeeting/${IMAGE_URL1}`,
+        uri2 : `${BASE_URL}static/groupMeeting/${IMAGE_URL2}`,
+        uri3 : `${BASE_URL}static/groupMeeting/${IMAGE_URL3}`
+      })
+    }
+    else {
+      // uri1 = `${BASE_URL}static/postImages/${IMAGE_URL1}`;
+      // uri2 = `${BASE_URL}static/postImages/${IMAGE_URL2}`;
+      // uri3 = `${BASE_URL}static/postImages/${IMAGE_URL3}`;
+      if(IS_EVENT_POST == 1){
+        let imageRoute1 = getImageUrlRoute(IS_EVENT_POST, IMAGE_URL1);
+        let imageRoute2 = getImageUrlRoute(IS_EVENT_POST, IMAGE_URL2);
+        let imageRoute3 = getImageUrlRoute(IS_EVENT_POST, IMAGE_URL3);
+        setUri({
+          uri1 : BASE_URL + imageRoute1 + IMAGE_URL1,
+          uri2 : BASE_URL + imageRoute2 + IMAGE_URL2,
+          uri3 : BASE_URL + imageRoute3 + IMAGE_URL3,
+        })
+        // setUri({
+        //   uri1 : `${BASE_URL}static/groupActivity/${IMAGE_URL1}`,
+        //   uri2 : `${BASE_URL}static/groupActivity/${IMAGE_URL2}`,
+        //   uri3 : `${BASE_URL}static/groupActivity/${IMAGE_URL3}`
+        // })
+      }else {
+        setUri({
+          uri1 : `${BASE_URL}static/postImages/${IMAGE_URL1}`,
+          uri2 : `${BASE_URL}static/postImages/${IMAGE_URL2}`,
+          uri3 : `${BASE_URL}static/postImages/${IMAGE_URL3}`
+        })
+      }
+  
+    }
+  },[]);
+
+console.log('uri in ImageComp 3 =>',uri);
+
   return (
     <View style={styles.container}>
       <View style={styles.leftViewContainer}>
         {/* <Image */}
         <FastImage
           // source={{uri: uri1}}
-          source={{uri: uri1, priority: FastImage.priority.high,}}
+          source={{uri: uri.uri1, priority: FastImage.priority.high,}}
           style={styles.imgSty}
         />
       </View>
@@ -41,7 +76,7 @@ const ImageView3 = ({from, IMAGE_URL1, IMAGE_URL2, IMAGE_URL3}) => {
           {/* <Image */}
           <FastImage
             // source={{uri: uri2}}
-            source={{uri: uri2, priority: FastImage.priority.high,}}
+            source={{uri: uri.uri2, priority: FastImage.priority.high,}}
             style={styles.imgSty}
           />
         </View>
@@ -49,7 +84,7 @@ const ImageView3 = ({from, IMAGE_URL1, IMAGE_URL2, IMAGE_URL3}) => {
           {/* <Image */}
           <FastImage
             // source={{uri: uri3}}
-            source={{uri: uri3, priority: FastImage.priority.high,}}
+            source={{uri: uri.uri3, priority: FastImage.priority.high,}}
             style={styles.imgSty}
           />
         </View>

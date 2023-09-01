@@ -75,7 +75,7 @@ const PostFilter = ({
         setGroupList(res.data);
       }
     } catch (error) {
-      console.error('get groups ', error);
+      console.warn('get groups ', error);
     }
   };
 
@@ -90,7 +90,7 @@ const PostFilter = ({
         setUnitList(res.data);
       }
     } catch (error) {
-      console.error('get groups ', error);
+      console.warn('get groups ', error);
     }
   };
 
@@ -105,7 +105,7 @@ const PostFilter = ({
         setFederList(res.data);
       }
     } catch (error) {
-      console.error('get federation ', error);
+      console.warn('get federation ', error);
     }
   };
   
@@ -120,7 +120,7 @@ const PostFilter = ({
         setHashList(res.data);
       }
     } catch (error) {
-      console.error('get groups ', error);
+      console.warn('get groups ', error);
     }
   };
 
@@ -136,7 +136,7 @@ const PostFilter = ({
         setPostCreatedByList(res.data);
       }
     } catch (error) {
-      console.error('get Post created by list ', error);
+      console.warn('get Post created by list ', error);
     }
   };
 

@@ -137,7 +137,7 @@ const PostSharePopup = ({data, multiPostShare, from, getPosts, onClose}) => {
                         toast(res.message);
                       }
                     } catch (error) {
-                      console.error('repost error', error);
+                      console.warn('repost error', error);
                     } finally {
                     }
                   }}>
@@ -200,7 +200,7 @@ const PostSharePopup = ({data, multiPostShare, from, getPosts, onClose}) => {
                       );
                     }
                   } catch (error) {
-                    console.error('PostSharePopup error', error);
+                    console.warn('PostSharePopup error', error);
                   }
                  
 

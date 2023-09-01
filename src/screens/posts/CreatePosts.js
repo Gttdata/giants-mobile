@@ -63,7 +63,7 @@ const data = [
   {label: 'Item 8', value: '8'},
 ];
 
-const CreatePosts = ({navigation, getPosts, onClose, scaleX}) => {
+const CreatePosts = ({navigation, getPosts, onClose, scaleX, }) => {
   const hashRef = useRef(null);
   const maxTry = useRef(0);
 
@@ -121,8 +121,6 @@ const CreatePosts = ({navigation, getPosts, onClose, scaleX}) => {
     setTimeout(() => {
       scaleX.value = 1;
     }, 320);
-    // getAllMembers();
-    // getGroups();
   }, []);
 
   const getFederations = async () => {
@@ -132,7 +130,7 @@ const CreatePosts = ({navigation, getPosts, onClose, scaleX}) => {
       let parsed = await JSON.parse(resMemAsy);
       memberGetUser = parsed;
     }
-    console.log('resMemAsy', memberGetUser);
+    // console.log('resMemAsy', memberGetUser);
 
     let user = null;
     const resAsy = await AsyncStorage.getItem('COOKIE');
@@ -331,6 +329,7 @@ const CreatePosts = ({navigation, getPosts, onClose, scaleX}) => {
         IMAGE_URL2: imagesUrl.image2 ? imagesUrl.image2 : ' ',
         IMAGE_URL3: imagesUrl.image3 ? imagesUrl.image3 : ' ',
         IS_DELETED: false,
+        IS_EVENT_POST: false,
         LIKE_COUNT: 0,
         MEMBER_ID: global.userID,
         POST_CREATED_DATETIME: moment(new Date()).format('YYYY-MM-DD HH:mm:SS'),
@@ -353,6 +352,7 @@ const CreatePosts = ({navigation, getPosts, onClose, scaleX}) => {
             : multiSelected.join(),
       };
 
+      console.log('boddddy', body);
       console.log('boddddy', body);
       // return;
 
@@ -383,7 +383,7 @@ const CreatePosts = ({navigation, getPosts, onClose, scaleX}) => {
       let parsed = await JSON.parse(resMemAsy);
       memberGetUser = parsed;
     }
-    console.log('resMemAsy', memberGetUser);
+    // console.log('resMemAsy', memberGetUser);
 
     let user = null;
     const resAsy = await AsyncStorage.getItem('COOKIE');
@@ -442,7 +442,7 @@ const CreatePosts = ({navigation, getPosts, onClose, scaleX}) => {
       let parsed = await JSON.parse(resMemAsy);
       memberGetUser = parsed;
     }
-    console.log('resMemAsy', memberGetUser);
+    // console.log('resMemAsy', memberGetUser);
 
     let user = null;
     const resAsy = await AsyncStorage.getItem('COOKIE');
@@ -555,15 +555,6 @@ const CreatePosts = ({navigation, getPosts, onClose, scaleX}) => {
 
   const _photoSelector = async (photoNumber, image) => {
     try {
-      // let permissionStatus = androidCameraPermission();
-
-      // if (permissionStatus) {
-
-      // let res = await DocumentPicker.pickSingle({
-      //   type: [DocumentPicker.types.images],
-      // });
-
-      // console.log('single pick', res);
 
       setLoader(true);
       const result = await IMG.compress(image.path, {
@@ -572,11 +563,10 @@ const CreatePosts = ({navigation, getPosts, onClose, scaleX}) => {
 
       console.log('\n\n\n\nHIIIIIIIIIIII result', result);
       console.log('HIIIIIIIIIIII result', result);
-      console.log('HIIIIIIIIIIII result', result);
-      console.log('HIIIIIIIIIIII result', result);
       let photoRes = await apiUploadImagination(
         'upload/uploadPostImage',
         image,
+        "P"
       );
       if (photoRes.code === 200) {
         maxTry.current = 0;
@@ -612,7 +602,7 @@ const CreatePosts = ({navigation, getPosts, onClose, scaleX}) => {
         // alert('Canceled from single doc picker');
       } else {
         //For Unknown Error
-        console.error('error in _photoSelector ', err);
+        console.warn('error in _photoSelector ', err);
         maxTry.current = maxTry.current + 1;
 
         if (maxTry.current <= 5) {
@@ -699,7 +689,7 @@ const CreatePosts = ({navigation, getPosts, onClose, scaleX}) => {
         setPersonSuggestList(res.data);
       }
     } catch (error) {
-      console.error('get person ', error);
+      console.warn('get person ', error);
     }
   };
 

@@ -83,7 +83,7 @@ const LikedMember = ({ID, onClose}) => {
         }
       }
     } catch (error) {
-      console.error('getLikeMember error', error);
+      console.warn('getLikeMember error', error);
     } finally {
       isLoadingRef.current = false;
       setLoader(false);

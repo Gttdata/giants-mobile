@@ -26,6 +26,7 @@ import {
   PAGE_SIZE,
   PRIMARY_COLOR,
   SECONDARY_COLOR,
+  storagemmkv,
 } from '../../constants/Constants';
 import {styles} from './styles';
 import {Image} from 'react-native';
@@ -63,6 +64,7 @@ import Animated, {
 import ImageView from 'react-native-image-viewing';
 import { withTheme , useTheme } from 'react-native-paper';
 import SendMailModal from './SendMailModal';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // const PAGE_SIZE = 5;
 
@@ -222,9 +224,17 @@ const colors = theme.colors;
       } else {
         setFooterLoader(true);
       }
+      console.log('_getCirculars called');
 
       isLoadingRef.current = true;
       pageIndexRef.current = 1;
+
+      let memberGetUser = null;
+      const resMemAsy = await AsyncStorage.getItem('GET_USER');
+      if (resMemAsy) {
+        let parsed = await JSON.parse(resMemAsy);
+        memberGetUser = parsed;
+      }
 
       let searchFilter = '';
       let temp = '';
@@ -315,9 +325,51 @@ const colors = theme.colors;
         )} 23:59:59') )`;
       }
 
+                    
+      let ROLE_ID = storagemmkv.getNumber('ROLE_ID');
+      let userID = storagemmkv.getNumber('userID');
+      let FEDERATION_ID = storagemmkv.getNumber('FEDERATION_ID');
+      let UNIT_ID = storagemmkv.getNumber('UNIT_ID');
+      let GROUP_ID = storagemmkv.getNumber('GROUP_ID');
+      let unitIDsUnderMyFederation = storagemmkv.getString('unitIDsUnderMyFederation');
+      let groupIDsUnderMyFederation = storagemmkv.getString('groupIDsUnderMyFederation');
+      let groupIDsUnderMyUnit = storagemmkv.getString('groupIDsUnderMyUnit');
+      let homeFederationID = storagemmkv.getNumber('homeFederationID');
+      let homeUnitID = storagemmkv.getNumber('homeUnitID');
+      let homeGroupID = storagemmkv.getNumber('homeGroupID');
+
+
+      let mapInviteeFilter = "";
+
+      if ((ROLE_ID != 59) && (ROLE_ID != 60) && (ROLE_ID != 61) && (FEDERATION_ID == 0) && (UNIT_ID == 0) && (GROUP_ID == 0)) {
+        mapInviteeFilter = " AND (find_in_set('" + userID + "',INVITEE_IDS) OR (CREATOR_ID=" + userID + "))";
+      }
+
+    // Filter to show meeting
+    let filterToShow = "";
+
+    if ((ROLE_ID != 59) && (ROLE_ID != 60) && (ROLE_ID != 61)) {
+
+      if (FEDERATION_ID > 0) {
+        filterToShow = " AND (FEDERATION_ID_TO_SHOW=" + homeFederationID + " OR UNIT_ID_TO_SHOW IN (" + unitIDsUnderMyFederation + ") OR GROUP_ID_TO_SHOW IN (" + groupIDsUnderMyFederation + "))";
+      }
+
+
+      if (UNIT_ID > 0) {
+        filterToShow = " AND (FEDERATION_ID_TO_SHOW=" + homeFederationID + " OR UNIT_ID_TO_SHOW=" + homeUnitID + " OR GROUP_ID_TO_SHOW IN (" + groupIDsUnderMyUnit + "))";
+      }
+
+
+      if ((GROUP_ID > 0) || ((FEDERATION_ID == 0) && (UNIT_ID == 0) && (GROUP_ID== 0))) {
+        filterToShow = " AND (FEDERATION_ID_TO_SHOW=" + homeFederationID + " OR UNIT_ID_TO_SHOW=" + homeUnitID + " OR GROUP_ID_TO_SHOW=" + homeGroupID+ ")";
+      }
+
+    }
+
       let body = {
         filter:
-` AND ((SIGNING_AUTHORITY3=${global.userID} AND SUBMITTED_TO_SIGNING_AUTHORITY3=1 AND SIGNING_AUTHORITY3_STATUS NOT IN ('A','R') AND IS_DELETED=0 ) OR (SIGNING_AUTHORITY2=${global.userID} AND SUBMITTED_TO_SIGNING_AUTHORITY2=1 AND SIGNING_AUTHORITY2_STATUS NOT IN ('A','R') AND IS_DELETED=0 ) OR (CREATER_ID=${global.userID} AND IS_DELETED=0) OR (STATUS='P' AND IS_DELETED=0) )` +
+` AND ((SIGNING_AUTHORITY3=${global.userID} AND SUBMITTED_TO_SIGNING_AUTHORITY3=1 AND SIGNING_AUTHORITY3_STATUS NOT IN ('A','R') AND IS_DELETED=0 ) OR (SIGNING_AUTHORITY2=${global.userID} AND SUBMITTED_TO_SIGNING_AUTHORITY2=1 AND SIGNING_AUTHORITY2_STATUS NOT IN ('A','R') AND IS_DELETED=0 ) OR (CREATER_ID=${global.userID} AND IS_DELETED=0) OR (STATUS='P' AND IS_DELETED=0) ) AND FEDERATION_ID=${memberGetUser.FEDERATION_ID} ${filterToShow}` +
+// ` AND ((SIGNING_AUTHORITY3=${global.userID} AND SUBMITTED_TO_SIGNING_AUTHORITY3=1 AND SIGNING_AUTHORITY3_STATUS NOT IN ('A','R') AND IS_DELETED=0 ) OR (SIGNING_AUTHORITY2=${global.userID} AND SUBMITTED_TO_SIGNING_AUTHORITY2=1 AND SIGNING_AUTHORITY2_STATUS NOT IN ('A','R') AND IS_DELETED=0 ) OR (CREATER_ID=${global.userID} AND IS_DELETED=0) OR (STATUS='P' AND IS_DELETED=0) ) ${mapInviteeFilter} ${filterToShow}` +
           (searchTextArray?.length == 0 ? '' : searchFilter) +
           (selectedGrp?.length >= 1 ? selectedGroupsFilter : '') +
           (selectedUnt?.length >= 1 ? selectedUnitsFilter : '') +
@@ -332,6 +384,10 @@ const colors = theme.colors;
 
       let res = await apiCallPost('api/circular/get', body);
 
+      console.log('get Circulars ROLE_ID',ROLE_ID);
+      console.log('get Circulars body',body);
+      console.log('get Circulars res',res.code);
+
       if (res.code === 200) {
         if (pageIndex === 1) {
           setCircularData(res.data);
@@ -343,7 +399,7 @@ const colors = theme.colors;
 
       }
     } catch (error) {
-      console.error('get Circulars :', error);
+      console.warn('get Circulars :', error);
     } finally {
       setLoader(false);
       setFooterLoader(false);
@@ -447,7 +503,7 @@ const colors = theme.colors;
         });
       }
     } catch (error) {
-      console.error('deleteCircular error', error);
+      console.warn('deleteCircular error', error);
     }
   }, []);
 
@@ -455,6 +511,14 @@ const colors = theme.colors;
     setFooterLoader(true);
     isLoadingRef.current = true;
 
+    let memberGetUser = null;
+    const resMemAsy = await AsyncStorage.getItem('GET_USER');
+    if (resMemAsy) {
+      let parsed = await JSON.parse(resMemAsy);
+      memberGetUser = parsed;
+    }
+
+    console.log('loadMore Circulars gets called');
     try {
       let searchFilter = ' AND';
       let temp = '';
@@ -539,27 +603,77 @@ const colors = theme.colors;
         )} 23:59:59') )`;
       }
 
-      let res = await apiCallPost('api/circular/get', {
-        // filter: '',
-        filter:
-        ` AND ((SIGNING_AUTHORITY3=${global.userID} AND SUBMITTED_TO_SIGNING_AUTHORITY3=1 AND SIGNING_AUTHORITY3_STATUS NOT IN ('A','R') AND IS_DELETED=0 ) OR (SIGNING_AUTHORITY2=${global.userID} AND SUBMITTED_TO_SIGNING_AUTHORITY2=1 AND SIGNING_AUTHORITY2_STATUS NOT IN ('A','R') AND IS_DELETED=0 ) OR (CREATER_ID=${global.userID} AND IS_DELETED=0) OR (STATUS='P' AND IS_DELETED=0) )` +
-          (searchState.searchText.length == 0 ? '' : searchFilter) +
-          (selectedGroups.length >= 1 ? selectedGroupsFilter : '') +
-          (selectedUnits.length >= 1 ? selectedUnitsFilter : '') +
-          (selectedFed.length >= 1 ? selectedFedFilter : '') +
-          (selectedCirculars.length >= 1 ? selectedCircularsFilter : '') +
-          (date.toDate != null ? dateFilter : ''),
-        pageIndex: pageIndex,
-        pageSize: PAGE_SIZE,
-        sortKey: 'DATE',
-        sortValue: 'desc',
-      });
+                    
+      let ROLE_ID = storagemmkv.getNumber('ROLE_ID');
+      let userID = storagemmkv.getNumber('userID');
+      let FEDERATION_ID = storagemmkv.getNumber('FEDERATION_ID');
+      let UNIT_ID = storagemmkv.getNumber('UNIT_ID');
+      let GROUP_ID = storagemmkv.getNumber('GROUP_ID');
+      let unitIDsUnderMyFederation = storagemmkv.getString('unitIDsUnderMyFederation');
+      let groupIDsUnderMyFederation = storagemmkv.getString('groupIDsUnderMyFederation');
+      let groupIDsUnderMyUnit = storagemmkv.getString('groupIDsUnderMyUnit');
+      let homeFederationID = storagemmkv.getNumber('homeFederationID');
+      let homeUnitID = storagemmkv.getNumber('homeUnitID');
+      let homeGroupID = storagemmkv.getNumber('homeGroupID');
 
-      setCircularData([...circularData, ...res.data]);
-      isLoadingRef.current = false;
+
+      let mapInviteeFilter = "";
+
+      if ((ROLE_ID != 59) && (ROLE_ID != 60) && (ROLE_ID != 61) && (FEDERATION_ID == 0) && (UNIT_ID == 0) && (GROUP_ID == 0)) {
+        mapInviteeFilter = " AND (find_in_set('" + userID + "',INVITEE_IDS) OR (CREATOR_ID=" + userID + "))";
+  
+      }
+
+    // Filter to show meeting
+
+    let filterToShow = "";
+
+
+    if ((ROLE_ID != 59) && (ROLE_ID != 60) && (ROLE_ID != 61)) {
+
+      if (FEDERATION_ID > 0) {
+        filterToShow = " AND (FEDERATION_ID_TO_SHOW=" + homeFederationID + " OR UNIT_ID_TO_SHOW IN (" + unitIDsUnderMyFederation + ") OR GROUP_ID_TO_SHOW IN (" + groupIDsUnderMyFederation + "))";
+      }
+
+
+      if (UNIT_ID > 0) {
+        filterToShow = " AND (FEDERATION_ID_TO_SHOW=" + homeFederationID + " OR UNIT_ID_TO_SHOW=" + homeUnitID + " OR GROUP_ID_TO_SHOW IN (" + groupIDsUnderMyUnit + "))";
+      }
+
+
+      if ((GROUP_ID > 0) || ((FEDERATION_ID == 0) && (UNIT_ID == 0) && (GROUP_ID== 0))) {
+        filterToShow = " AND (FEDERATION_ID_TO_SHOW=" + homeFederationID + " OR UNIT_ID_TO_SHOW=" + homeUnitID + " OR GROUP_ID_TO_SHOW=" + homeGroupID+ ")";
+      }
+
+    }
+
+    let body = {
+      // filter: '',
+      filter:
+      ` AND ((SIGNING_AUTHORITY3=${global.userID} AND SUBMITTED_TO_SIGNING_AUTHORITY3=1 AND SIGNING_AUTHORITY3_STATUS NOT IN ('A','R') AND IS_DELETED=0 ) OR (SIGNING_AUTHORITY2=${global.userID} AND SUBMITTED_TO_SIGNING_AUTHORITY2=1 AND SIGNING_AUTHORITY2_STATUS NOT IN ('A','R') AND IS_DELETED=0 ) OR (CREATER_ID=${global.userID} AND IS_DELETED=0) OR (STATUS='P' AND IS_DELETED=0) ) AND FEDERATION_ID=${memberGetUser.FEDERATION_ID} ${filterToShow}` +
+      // ` AND ((SIGNING_AUTHORITY3=${global.userID} AND SUBMITTED_TO_SIGNING_AUTHORITY3=1 AND SIGNING_AUTHORITY3_STATUS NOT IN ('A','R') AND IS_DELETED=0 ) OR (SIGNING_AUTHORITY2=${global.userID} AND SUBMITTED_TO_SIGNING_AUTHORITY2=1 AND SIGNING_AUTHORITY2_STATUS NOT IN ('A','R') AND IS_DELETED=0 ) OR (CREATER_ID=${global.userID} AND IS_DELETED=0) OR (STATUS='P' AND IS_DELETED=0) ) ${mapInviteeFilter} ${filterToShow}` +
+        (searchState.searchText.length == 0 ? '' : searchFilter) +
+        (selectedGroups.length >= 1 ? selectedGroupsFilter : '') +
+        (selectedUnits.length >= 1 ? selectedUnitsFilter : '') +
+        (selectedFed.length >= 1 ? selectedFedFilter : '') +
+        (selectedCirculars.length >= 1 ? selectedCircularsFilter : '') +
+        (date.toDate != null ? dateFilter : ''),
+      pageIndex: pageIndex,
+      pageSize: PAGE_SIZE,
+      sortKey: 'DATE',
+      sortValue: 'desc',
+    };
+      let res = await apiCallPost('api/circular/get', body );
+      console.log('load more circulars body', body);
+      console.log('load more circulars res',res.code);
+      if(res.code == 200){
+        setCircularData([...circularData, ...res.data]);
+        isLoadingRef.current = false;
+
+      }
       setFooterLoader(false);
     } catch (error) {
-      console.error('load more error', error);
+      console.warn('load more error', error);
     }
   };
 
@@ -669,7 +783,7 @@ const colors = theme.colors;
         })
         .catch(error => {
           setLoaderAct(false);
-          console.error('file download error', error);
+          console.warn('file download error', error);
         });
     } catch (error) {
       setLoaderAct(false);
@@ -707,7 +821,7 @@ const colors = theme.colors;
 
         // setFilePath(file.filePath);
       } catch (error) {
-        console.error('file error', error);
+        console.warn('file error', error);
       }
     }
   };
@@ -739,7 +853,7 @@ const colors = theme.colors;
           })
           .catch(_err => {
             //Handle failure here
-            console.error(_err);
+            console.warn(_err);
           });
       }
     });
@@ -747,6 +861,88 @@ const colors = theme.colors;
 
   const viewFile1 = async link => {
   };
+
+  const onPublishPress = async (item) => {
+    try {
+
+      let body = {
+        APPROVAL_DATETIME: item.APPROVAL_DATETIME,
+        APPROVER_ID: item.APPROVER_ID,
+        // ARCHIVE_FLAG: route.params.item.ARCHIVE_FLAG,
+        ATTACHMENT: item.ATTACHMENT,
+        ATTACHED_PDF1: item.ATTACHED_PDF1,
+        ATTACHED_PDF2: item.ATTACHED_PDF2,
+        ATTACHED_PDF3: item.ATTACHED_PDF3,
+        CIRCULAR_NO: item.CIRCULAR_NO, //
+        CIRCULAR_TYPE_ID:item.CIRCULAR_TYPE_ID,
+        CIRCULAR_TYPE_NAME: item.CIRCULAR_TYPE_NAME, //
+        CLIENT_ID: 1,
+        CREATER_FEDERATION_ID: item.CREATER_FEDERATION_ID, //new addedd
+        CREATED_MODIFIED_DATE: item.CREATED_MODIFIED_DATE, // latest date when editing
+        CREATER_ID: item.CREATER_ID,
+        CREATOR_NAME: item.CREATOR_NAME, //
+        CREATOR_PROFILE_IMAGE: item.CREATOR_PROFILE_IMAGE, //
+        DATE: item.DATE,
+        DESCRIPTION: item.DESCRIPTION,
+        FEDERATION_ID: item.FEDERATION_ID, //
+        FEDERATION_NAME: item.FEDERATION_NAME,
+        FEDERATION_SHORT_NAME: item.FEDERATION_SHORT_NAME, //
+        GROUP_ID: item.GROUP_ID, //
+        GROUP_NAME: item.GROUP_NAME, //
+        GROUP_SHORT_NAME: item.GROUP_SHORT_NAME, //
+        ID: item.ID, //
+        LETTER_HEAD: item.LETTER_HEAD,
+        LETTER_HEAD_ID: item.LETTER_HEAD_ID,
+        MEMBER_ROLE: item.MEMBER_ROLE, //
+        // READ_ONLY: route.params.item.READ_ONLY,
+        REMARK: item.REMARK,
+        ROLE_ID: item.ROLE_ID,
+        SIGNING_AUTHORITY1: item.SIGNING_AUTHORITY1,
+        SIGNING_AUTHORITY2: item.SIGNING_AUTHORITY2,
+        SIGNING_AUTHORITY2_REMARK: item.SIGNING_AUTHORITY2_REMARK,
+        SIGNING_AUTHORITY2_STATUS: item.SIGNING_AUTHORITY2_STATUS,
+
+        SIGNING_AUTHORITY3: item.SIGNING_AUTHORITY3,
+        SIGNING_AUTHORITY3_REMARK: item.SIGNING_AUTHORITY3_REMARK,
+        SIGNING_AUTHORITY3_STATUS: item.SIGNING_AUTHORITY3_STATUS,
+
+        SIGN_AUTORITY_NAME1: item.SIGN_AUTORITY_NAME1, //
+        SIGN_AUTHORITY_NAME2: item.SIGN_AUTHORITY_NAME2, //
+        SIGN_AUTHORITY_NAME3: item.SIGN_AUTHORITY_NAME3, //
+
+        SIGN_AUTHORITY_SIGN1: item.SIGN_AUTHORITY_SIGN1, //
+        SIGN_AUTHORITY_SIGN2: item.SIGN_AUTHORITY_SIGN2, //
+        SIGN_AUTHORITY_SIGN3: item.SIGN_AUTHORITY_SIGN3, //
+        STATUS: 'P',
+
+        // PDF1: '',
+
+        SUBJECT: item.SUBJECT,
+        SUBMITTED_TO_SIGNING_AUTHORITY2:item.SUBMITTED_TO_SIGNING_AUTHORITY2,
+        SUBMITTED_TO_SIGNING_AUTHORITY3: item.SUBMITTED_TO_SIGNING_AUTHORITY3,
+        UNIT_ID: item.UNIT_ID, //
+        UNIT_NAME: item.UNIT_NAME, //
+        UNIT_SHORT_NAME: item.UNIT_SHORT_NAME, //
+        UPLOAD_STATUS: item.UPLOAD_STATUS,
+        GROUP_ID_TO_SHOW: item.GROUP_ID,
+        FEDERATION_ID_TO_SHOW: item.FEDERATION_ID,
+        UNIT_ID_TO_SHOW: item.UNIT_ID,
+      };
+
+      // console.log('Approve by signing authority 3',body);
+
+      let res = await apiCallPut('api/circular/update', body);
+      if (res.code === 200) {
+        toast('Circular Published');
+        _getCirculars();
+      } else {
+        toast('Something Went Wrong');
+      }
+      
+    } catch (error) {
+      console.warn('onPublishPress in Circulars',error);
+    }
+  }
 
   const render = ({item, index}) => {
     return (
@@ -762,6 +958,7 @@ const colors = theme.colors;
         setSendMailModal={setSendMailModal}
         deleteCircular={deleteCircular}
         deleteAnimation={deleteAnimation}
+        onPublishPress={onPublishPress}
       />
     );
   };

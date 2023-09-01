@@ -79,8 +79,12 @@ const AboutModal = ({
       console.log('res user', res);
       if(res.code == 200){
         setUserData(res.data[0]);
-        let ad1 = res.data[0].ADDRESS1.replace(/\n/g,'');
-        let ad2 = res.data[0].ADDRESS2.replace(/\n/g,'');
+        let ad1 = "";
+        let ad2 = "";
+        res.data[0]?.ADDRESS1 ? res.data[0]?.ADDRESS1.replace(/\n/g,'') : ad1="";
+        res.data[0]?.ADDRESS2 ? res.data[0]?.ADDRESS2.replace(/\n/g,'') : ad1="";
+        //  ad1 = res.data[0]?.ADDRESS1.replace(/\n/g,'');
+        //  ad2 = res.data[0]?.ADDRESS2.replace(/\n/g,'');
         console.log('ad1',ad1);
         console.log('ad1',ad1.length);
         if(ad1.length != 0){
@@ -95,7 +99,7 @@ const AboutModal = ({
 
       }
     } catch (e) {
-      console.error('getData error', e);
+      console.warn('getData error', e);
     } finally {
       if (data.length != 0) setLoader(false);
     }
@@ -137,7 +141,7 @@ const AboutModal = ({
         return;
       }
     } catch (error) {
-      console.error('get posts call error', error);
+      console.warn('get posts call error', error);
     } finally {
       // if(userData != null)
       setLoader(false);

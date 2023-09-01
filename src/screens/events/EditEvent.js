@@ -126,7 +126,6 @@ const EditEvent = ({navigation}) => {
     // console.log("get hashtag ",res)
   };
 
-  console.log('route', route.params.item);
   const _retunGetEvents = async () => {
     console.log('KDFKDKJF');
     let result = await apiCallPost('api/project/get', {
@@ -320,7 +319,11 @@ const EditEvent = ({navigation}) => {
         UNIT_NAME: route.params.item.UNIT_NAME,
         UNIT_SHORT_NAME: route.params.item.UNIT_SHORT_NAME,
         VENUE: eventData.venue,
-        WEB_STATUS: route.params.item.WEB_STATUS
+        WEB_STATUS: route.params.item.WEB_STATUS,
+
+        GROUP_ID_TO_SHOW: route.params.item.GROUP_ID,
+        FEDERATION_ID_TO_SHOW: route.params.item.FEDERATION_ID,
+        UNIT_ID_TO_SHOW: route.params.item.UNIT_ID,
       };
 
       console.log('\n\nbodyfffff edit event', body);
@@ -377,7 +380,7 @@ const EditEvent = ({navigation}) => {
         setNewEventModal(false);
       }
     } catch (error) {
-      console.error('new event type create error', error);
+      console.warn('new event type create error', error);
     }
   };
 
@@ -410,9 +413,6 @@ const EditEvent = ({navigation}) => {
     return beginString + replace + endString;
   }
 
-  // console.log("\n\nfjkddjfkjdk  eventData.hashtagsData",eventData.hashtagsData);
-  // console.log(eventData?.hashtagsData?.length);
-  console.log('value', eventData.selectedEventsValue);
   return (
     <View style={{flex: 1, backgroundColor: '#FAFAFA'}}>
       <Header2 onBack={() => navigation.goBack()} title={'Edit Event'} />

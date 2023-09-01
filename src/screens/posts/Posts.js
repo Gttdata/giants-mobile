@@ -17,7 +17,6 @@ import {
 } from 'react-native';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import { withTheme , useTheme } from 'react-native-paper';
-import Header from '../../components/Header';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
 import {
   BACKGROUND_COLOR,
@@ -30,6 +29,7 @@ import {
   PRIMARY_COLOR,
   SECONDARY_COLOR,
   STATIC_URL,
+  storagemmkv,
 } from '../../constants/Constants';
 import {useFocusEffect, useIsFocused} from '@react-navigation/native';
 import {apiCallPost} from '../../services/Services';
@@ -38,15 +38,11 @@ import moment from 'moment';
 import LikedMember from './LikedMember';
 import PostsComments from './PostsComments';
 import PostShimmering from '../../components/PostShimmering';
-import Feather from 'react-native-vector-icons/Feather';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Entypo from 'react-native-vector-icons/Entypo';
-import Ionicons from 'react-native-vector-icons/Ionicons';
 import {renderHashTags, renderText, toast} from '../../global/GlobalFunctions';
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import CreatePosts from './CreatePosts';
-import ReadText from '../../components/ReadText';
 import PostFilter from './PostFilter';
 import AnimatedPlusBtn from '../../components/AnimatedPlusBtn';
 import Drawer from '../../components/Drawer';
@@ -82,7 +78,7 @@ const Posts = ({ theme, navigation}) => {
   // const isFocused = useIsFocused();
 
   // const { colors } = useTheme();
-const colors = theme.colors;
+  const colors = theme.colors;
 
   const [drawer, setDrawer] = useState(false);
 
@@ -175,7 +171,7 @@ const colors = theme.colors;
     useCallback(() => {
       redirect();
       setPrevent(true);
-      getPosts();
+      getPosts(); 
 
       // Add Event Listener for hardwareBackPress
       {
@@ -300,7 +296,7 @@ const colors = theme.colors;
             }
           })
           .catch(err => {
-            console.error('imagePath1 error', err);
+            console.warn('imagePath1 error', err);
           });
       }
 
@@ -324,7 +320,7 @@ const colors = theme.colors;
             }
           })
           .catch(err => {
-            console.error('imagePath1 error', err);
+            console.warn('imagePath1 error', err);
           });
       }
 
@@ -346,7 +342,7 @@ const colors = theme.colors;
             setShareLoader(false);
           })
           .catch(err => {
-            console.error('imagePath1 error', err);
+            console.warn('imagePath1 error', err);
           });
       }
 
@@ -369,54 +365,123 @@ const colors = theme.colors;
           }
         })
         .catch(err => {
-          err && console.error('FFFFFFFFFF', err);
+          err && console.warn('FFFFFFFFFF', err);
         });
 
       imagePath1 != null ? fs.unlink(imagePath1) : null;
       imagePath2 != null ? fs.unlink(imagePath2) : null;
       imagePath3 != null ? fs.unlink(imagePath3) : null;
     } catch (error) {
-      console.error('multi error', error);
+      console.warn('multi error', error);
     }
   };
 
-  const postShare = imagesPATH => {
-    // let {productDetails} = this.state;
-    let imagePath = null;
-    RNFetchBlob.config({
-      fileCache: true,
-    })
-      .fetch('GET', imagesPATH)
-      // the image is now dowloaded to device's storage
-      .then(resp => {
-        // the image path you can use it directly with Image component
-        imagePath = resp.path();
-        return resp.readFile('base64');
-      })
-      .then(base64Data => {
-        // here's base64 encoded image
-        var imageUrl = 'data:image/png;base64,' + base64Data;
-        let shareImage = {
-          title: 'Title of the Post', //string
-          message:
-            'Description ' +
-            'We can put here detailed description' +
-            ' http://beparr.com/', //string
-          url: imageUrl,
-          // urls: [imageUrl, imageUrl], // eg.'http://img.gemejo.com/product/8c/099/cf53b3a6008136ef0882197d5f5.jpg',
-        };
+  const onPublishPress = async (data) => {
+    try {
 
-        Share.open(shareImage)
-          .then(res => {
-            // console.log(res);
-          })
-          .catch(err => {
-            err && console.log(err);
-          });
-        // remove the file from storage
-        return fs.unlink(imagePath);
-      });
-  };
+      let body = {
+        CLIENT_ID: 1,
+        COMMENT_COUNT: 0,
+        CREATED_MODIFIED_DATE: data.CREATED_MODIFIED_DATE,
+        CREATER_MEMBER_NAME: data.CREATER_MEMBER_NAME,
+        CREATER_MEMBER_PROFILE: data.CREATER_MEMBER_PROFILE,
+
+        DESCRIPTION: data.DESCRIPTION,
+        FEDERATION_ID: data.FEDERATION_ID,
+        FEDERATION_NAME: data.FEDERATION_NAME,
+        GROUP_ID: data.GROUP_ID,
+
+        HASHTAGS: data.HASHTAGS,
+        HOME_GROUP_NAME: data.HOME_GROUP_NAME,
+        ID: data.ID,
+        IMAGE_URL1: data.IMAGE_URL1 ? data.IMAGE_URL1 : ' ',
+        IMAGE_URL2: data.IMAGE_URL2 ? data.IMAGE_URL2 : ' ',
+        IMAGE_URL3: data.IMAGE_URL3 ? data.IMAGE_URL3 : ' ',
+        IS_DELETED: false,
+        IS_EVENT_POST: data.IS_EVENT_POST,
+        LIKE_COUNT: 0,
+        LIKE_STATUS: data.LIKE_STATUS,
+        MEMBER_ID: data.MEMBER_ID,
+        MEMBER_ROLE: data.MEMBER_ROLE,
+
+        POST_CREATED_DATETIME: moment(new Date()).format('YYYY-MM-DD HH:mm:ss'),
+        POST_CREATED_FEDERATION_ID: data.POST_CREATED_FEDERATION_ID,
+        POST_CREATED_FEDERATION_NAME: data.POST_CREATED_FEDERATION_NAME,
+        POST_CREATED_GROUP_ID: data.POST_CREATED_GROUP_ID,
+        POST_CREATED_HOME_GROUP: data.POST_CREATED_HOME_GROUP,
+
+        POST_CREATED_MEMBER_ID: data.POST_CREATED_MEMBER_NAME,
+        POST_CREATED_MEMBER_NAME: data.POST_CREATED_MEMBER_NAME,
+        POST_CREATED_MEMBER_ROLE: data.POST_CREATED_MEMBER_ROLE,
+        POST_CREATED_PROFILE_IMAGE: data.POST_CREATED_PROFILE_IMAGE,
+        POST_CREATED_UNIT_ID: data.POST_CREATED_UNIT_ID,
+        POST_CREATED_UNIT_NAME: data.POST_CREATED_UNIT_NAME,
+
+        POST_STATUS: 'P',
+        POST_TYPE: data.POST_TYPE,
+        ROLE_NAME: data.ROLE_NAME,
+        STATUS: 1,
+        TYPE_ID: data.TYPE_ID,
+            UNIT_ID: data.UNIT_ID,
+            UNIT_NAME: data.UNIT_NAME,
+            WEB_POST_STATUS: data.WEB_POST_STATUS
+      };
+
+
+      let res = await apiCallPost('api/post/updatePost', body);
+
+      if (res.code === 200) {
+        toast('Post Published Successfully');
+        getPosts();
+      } else {
+        toast(res.message);
+        return;
+      }
+       
+      
+    } catch (error) {
+      console.warn('onPublishPress error',error);
+    } finally {
+
+    }
+  }
+
+  // const postShare = imagesPATH => {
+  //   let imagePath = null;
+  //   RNFetchBlob.config({
+  //     fileCache: true,
+  //   })
+  //     .fetch('GET', imagesPATH)
+  //     // the image is now dowloaded to device's storage
+  //     .then(resp => {
+  //       // the image path you can use it directly with Image component
+  //       imagePath = resp.path();
+  //       return resp.readFile('base64');
+  //     })
+  //     .then(base64Data => {
+  //       // here's base64 encoded image
+  //       var imageUrl = 'data:image/png;base64,' + base64Data;
+  //       let shareImage = {
+  //         title: 'Title of the Post', //string
+  //         message:
+  //           'Description ' +
+  //           'We can put here detailed description' +
+  //           ' http://beparr.com/', //string
+  //         url: imageUrl,
+  //         // urls: [imageUrl, imageUrl], // eg.'http://img.gemejo.com/product/8c/099/cf53b3a6008136ef0882197d5f5.jpg',
+  //       };
+
+  //       Share.open(shareImage)
+  //         .then(res => {
+  //           // console.log(res);
+  //         })
+  //         .catch(err => {
+  //           err && console.log(err);
+  //         });
+  //       // remove the file from storage
+  //       return fs.unlink(imagePath);
+  //     });
+  // };
 
   const _createPostHandler = useCallback(() => {
     setCreatePostModal(true);
@@ -433,7 +498,7 @@ const colors = theme.colors;
       let body = {
         CLIENT_ID: 1,
         COMMENT_COUNT: item.COMMENT_COUNT,
-        CREATED_MODIFIED_DATE: item.CREATED_MODIFIED_DATE,
+        CREATED_MODIFIED_DATE: item.CREATED_MODIFIED_DATE  ,
         CREATER_MEMBER_NAME: item.CREATER_MEMBER_NAME,
         CREATER_MEMBER_PROFILE: item.CREATER_MEMBER_PROFILE,
         DESCRIPTION: item.DESCRIPTION,
@@ -564,6 +629,16 @@ const colors = theme.colors;
     selectedDates,
   ) => {
     try {
+
+      let memberGetUser = null;
+      const resMemAsy = await AsyncStorage.getItem('GET_USER');
+      if (resMemAsy) {
+        let parsed = await JSON.parse(resMemAsy);
+        memberGetUser = parsed;
+      }
+      // console.log('resMemAsy', memberGetUser);
+
+
       if (pageIndex === 1) {
         setLoader(true);
       } else {
@@ -678,6 +753,59 @@ const colors = theme.colors;
         )} 23:59:59') )`;
       }
 
+
+    //   let ROLE_ID = storagemmkv.getNumber('ROLE_ID');
+    //   let userID = storagemmkv.getNumber('userID');
+    //   let FEDERATION_ID = storagemmkv.getNumber('FEDERATION_ID');
+    //   let UNIT_ID = storagemmkv.getNumber('UNIT_ID');
+    //   let GROUP_ID = storagemmkv.getNumber('GROUP_ID');
+    //   let unitIDsUnderMyFederation = storagemmkv.getString('unitIDsUnderMyFederation');
+    //   let groupIDsUnderMyFederation = storagemmkv.getString('groupIDsUnderMyFederation');
+    //   let groupIDsUnderMyUnit = storagemmkv.getString('groupIDsUnderMyUnit');
+    //   let homeFederationID = storagemmkv.getNumber('homeFederationID');
+    //   let homeUnitID = storagemmkv.getNumber('homeUnitID');
+    //   let homeGroupID = storagemmkv.getNumber('homeGroupID');
+
+
+    //   let mapInviteeFilter = "";
+
+    //   if ((ROLE_ID != 59) && (ROLE_ID != 60) && (ROLE_ID != 61) && (FEDERATION_ID == 0) && (UNIT_ID == 0) && (GROUP_ID == 0)) {
+    //     mapInviteeFilter = " AND (find_in_set('" + userID + "',INVITEE_IDS) OR (CREATOR_ID=" + userID + "))";
+  
+    //   }
+
+    //             // Filter to show meeting
+
+    // let filterToShow = "";
+
+
+
+
+    // if ((ROLE_ID != 59) && (ROLE_ID != 60) && (ROLE_ID != 61)) {
+
+    //   if (FEDERATION_ID > 0) {
+
+    //     filterToShow = " AND (FEDERATION_ID_TO_SHOW=" + homeFederationID + " OR UNIT_ID_TO_SHOW IN (" + unitIDsUnderMyFederation + ") OR GROUP_ID_TO_SHOW IN (" + groupIDsUnderMyFederation + "))";
+
+    //   }
+
+
+    //   if (UNIT_ID > 0) {
+
+    //     filterToShow = " AND (FEDERATION_ID_TO_SHOW=" + homeFederationID + " OR UNIT_ID_TO_SHOW=" + homeUnitID + " OR GROUP_ID_TO_SHOW IN (" + groupIDsUnderMyUnit + "))";
+
+    //   }
+
+
+
+
+    //   if ((GROUP_ID > 0) || ((FEDERATION_ID == 0) && (UNIT_ID == 0) && (GROUP_ID== 0))) {
+
+    //     filterToShow = " AND (FEDERATION_ID_TO_SHOW=" + homeFederationID + " OR UNIT_ID_TO_SHOW=" + homeUnitID + " OR GROUP_ID_TO_SHOW=" + homeGroupID+ ")";
+
+    //   }
+    // }
+
       if (GET_USER_REF?.current == null) {
         let memberGetUser = null;
         const resMemAsy = await AsyncStorage.getItem('GET_USER');
@@ -687,6 +815,8 @@ const colors = theme.colors;
           GET_USER_REF.current = parsed;
         }
       }
+
+
 
       let body = {
         // filter: " AND ( (POST_CREATED_DATETIME BETWEEN '2023-01-01 00:00:00' AND '2023-01-31 23:59:59') )",
@@ -706,9 +836,9 @@ const colors = theme.colors;
             GET_USER_REF?.current && GET_USER_REF?.current.UNIT_ID
           }',TYPE_ID)) OR (IS_DELETED=0 AND POST_STATUS='P' AND POST_TYPE='F' AND find_in_set('${
             GET_USER_REF?.current && GET_USER_REF?.current.FEDERATION_ID
-          }',TYPE_ID)))`,
+          }',TYPE_ID))) AND FEDERATION_ID=${memberGetUser.FEDERATION_ID}`,
         pageIndex: pageIndex,
-        // filter: " AND ( (POST_CREATED_DATETIME BETWEEN '2023-01-01 00:00:00' AND '2023-01-26 23:59:59') )",
+        // filter: " AND ( (POST_CREATED_DATETIME BETWEEN '2023-01-01 00:00:00' AND '2023-01-26 23:59:59') )", //${mapInviteeFilter} ${filterToShow}
         pageIndex: 1,
         pageSize: PAGE_SIZE,
         memberId: global.userID,
@@ -729,7 +859,7 @@ const colors = theme.colors;
         // return;
       }
     } catch (error) {
-      console.error('get posts call error', error);
+      console.warn('get posts call error', error);
     } finally {
       setLoader(false);
       setFooterLoader(false);
@@ -739,10 +869,16 @@ const colors = theme.colors;
   const loadMorePosts = async pageIndex => {
 
     try {
-      
-    
     setFooterLoader(true);
     isLoadingRef.current = true;
+
+    let memberGetUser = null;
+    const resMemAsy = await AsyncStorage.getItem('GET_USER');
+    if (resMemAsy) {
+      let parsed = await JSON.parse(resMemAsy);
+      memberGetUser = parsed;
+    }
+    // console.log('resMemAsy', memberGetUser);
 
     let searchFilter = '';
     let temp = '';
@@ -779,9 +915,6 @@ const colors = theme.colors;
 
       selectedGroupsFilter = selectedGroupsFilter + '(' + temp2 + ')';
     }
-    console.log('selectedGroups',selectedGroups);
-    console.log('selectedGroups.length',selectedGroups.length);
-    console.log('selectedGroupsFilter',selectedGroupsFilter);
 
     let selectedUnitsFilter = ' AND ';
     let temp3 = '';
@@ -856,6 +989,58 @@ const colors = theme.colors;
       )} 23:59:59') )`;
     }
 
+  //   let ROLE_ID = storagemmkv.getNumber('ROLE_ID');
+  //   let userID = storagemmkv.getNumber('userID');
+  //   let FEDERATION_ID = storagemmkv.getNumber('FEDERATION_ID');
+  //   let UNIT_ID = storagemmkv.getNumber('UNIT_ID');
+  //   let GROUP_ID = storagemmkv.getNumber('GROUP_ID');
+  //   let unitIDsUnderMyFederation = storagemmkv.getString('unitIDsUnderMyFederation');
+  //   let groupIDsUnderMyFederation = storagemmkv.getString('groupIDsUnderMyFederation');
+  //   let groupIDsUnderMyUnit = storagemmkv.getString('groupIDsUnderMyUnit');
+  //   let homeFederationID = storagemmkv.getNumber('homeFederationID');
+  //   let homeUnitID = storagemmkv.getNumber('homeUnitID');
+  //   let homeGroupID = storagemmkv.getNumber('homeGroupID');
+
+
+  //   let mapInviteeFilter = "";
+
+  //   if ((ROLE_ID != 59) && (ROLE_ID != 60) && (ROLE_ID != 61) && (FEDERATION_ID == 0) && (UNIT_ID == 0) && (GROUP_ID == 0)) {
+  //     mapInviteeFilter = " AND (find_in_set('" + userID + "',INVITEE_IDS) OR (CREATOR_ID=" + userID + "))";
+
+  //   }
+
+  //             // Filter to show meeting
+
+  // let filterToShow = "";
+
+
+
+
+  // if ((ROLE_ID != 59) && (ROLE_ID != 60) && (ROLE_ID != 61)) {
+
+  //   if (FEDERATION_ID > 0) {
+
+  //     filterToShow = " AND (FEDERATION_ID_TO_SHOW=" + homeFederationID + " OR UNIT_ID_TO_SHOW IN (" + unitIDsUnderMyFederation + ") OR GROUP_ID_TO_SHOW IN (" + groupIDsUnderMyFederation + "))";
+
+  //   }
+
+
+  //   if (UNIT_ID > 0) {
+
+  //     filterToShow = " AND (FEDERATION_ID_TO_SHOW=" + homeFederationID + " OR UNIT_ID_TO_SHOW=" + homeUnitID + " OR GROUP_ID_TO_SHOW IN (" + groupIDsUnderMyUnit + "))";
+
+  //   }
+
+
+
+
+  //   if ((GROUP_ID > 0) || ((FEDERATION_ID == 0) && (UNIT_ID == 0) && (GROUP_ID== 0))) {
+
+  //     filterToShow = " AND (FEDERATION_ID_TO_SHOW=" + homeFederationID + " OR UNIT_ID_TO_SHOW=" + homeUnitID + " OR GROUP_ID_TO_SHOW=" + homeGroupID+ ")";
+
+  //   }
+  // }
+
     if (GET_USER_REF?.current == null) {
       let memberGetUser = null;
       const resMemAsy = await AsyncStorage.getItem('GET_USER');
@@ -885,17 +1070,17 @@ const colors = theme.colors;
           GET_USER_REF?.current && GET_USER_REF?.current.UNIT_ID
         }',TYPE_ID)) OR (IS_DELETED=0 AND POST_STATUS='P' AND POST_TYPE='F' AND find_in_set('${
           GET_USER_REF?.current && GET_USER_REF?.current.FEDERATION_ID
-        }',TYPE_ID)))` 
+        }',TYPE_ID)))  AND FEDERATION_ID=${memberGetUser.FEDERATION_ID}` 
 ,
 
-      // filter: " AND ( (POST_CREATED_DATETIME BETWEEN '2023-01-01 00:00:00' AND '2023-01-26 23:59:59') )",
+      // filter: " AND ( (POST_CREATED_DATETIME BETWEEN '2023-01-01 00:00:00' AND '2023-01-26 23:59:59') )", //${mapInviteeFilter} ${filterToShow}
       pageIndex: pageIndex,
       pageSize: PAGE_SIZE,
       memberId: global.userID,
       sortKey: 'POST_CREATED_DATETIME',
       sortValue: 'desc',
     }
-
+console.log('body of load more',body);
     let res = await apiCallPost('api/post/getUser',body );
 
 
@@ -906,13 +1091,13 @@ const colors = theme.colors;
       isLoadingRef.current = false;
       setFooterLoader(false);
     }else {
-      console.log('some thing went wrong');
+      console.log('some thing went wrong in loadMorePosts');
     }
 
 
 
   } catch (error) {
-    console.error('load more posts method error',error);
+    console.warn('load more posts method error',error);
   }
 
   };
@@ -958,7 +1143,7 @@ const colors = theme.colors;
           setPosts(updatedList);
         }
       } catch (error) {
-        console.error('error while liking the post');
+        console.warn('error while liking the post');
       } finally {
         setLikeLoader(false);
       }
@@ -1074,6 +1259,7 @@ const colors = theme.colors;
           setSharePopUpModal={setSharePopUpModal}
           setShowDetails={setShowDetails}
           backgroundColor={colors && colors?.myOwnColor ? colors.myOwnColor : BACKGROUND_COLOR}
+          onPublishPress={onPublishPress}
         />
       );
     },
@@ -1124,7 +1310,7 @@ const colors = theme.colors;
       }
     } catch (e) {
       // error reading value
-      console.error('error while getting isLoggedIn', e);
+      console.warn('error while getting isLoggedIn', e);
     }
   };
 
@@ -1476,6 +1662,8 @@ const colors = theme.colors;
     [selectedHashtags],
   );
 
+  console.log('imageData image shower',imageData);
+
   return (
     <View style={{flex: 1, 
     // backgroundColor: BACKGROUND_COLOR
@@ -1525,9 +1713,9 @@ const colors = theme.colors;
                 onSubmitEditing={() => {
                   let text = searchState.searchInput;
                   if (!text.replace(/\s/g, '').length) {
-                    console.log(
-                      'string only contains whitespace (ie. spaces, tabs or line breaks)',
-                    );
+                    // console.log(
+                    //   'string only contains whitespace (ie. spaces, tabs or line breaks)',
+                    // );
                     toast('Please Enter Valid Text ');
                     return;
                   }

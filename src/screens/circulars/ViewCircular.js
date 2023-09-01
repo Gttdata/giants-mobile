@@ -3,52 +3,26 @@ import {
   Text,
   TouchableOpacity,
   View,
-  ScrollView,
-  SafeAreaView,
-  KeyboardAvoidingView,
   Platform,
   PermissionsAndroid,
-  TextInput,
-  Alert,
   ActivityIndicator,
 } from 'react-native';
 import React, {useEffect, useRef, useState} from 'react';
-import Header2 from '../../components/Header2';
-import {actions, RichEditor, RichToolbar} from 'react-native-pell-rich-editor';
 import {
   BASE_URL,
   BORDER_RADIUS,
-  deviceHeight,
-  deviceWidth,
-  PRIMARY_COLOR,
   SECONDARY_COLOR,
+  STATIC_URL,
 } from '../../constants/Constants';
-import {Dropdown} from 'react-native-element-dropdown';
-import {Spacer} from '../../components/Spacer';
-import Feather from 'react-native-vector-icons/Feather';
-import AntDesign from 'react-native-vector-icons/AntDesign';
-import DateTimePicker from '@react-native-community/datetimepicker';
 import moment from 'moment';
 import {
   apiCallPost,
-  apiCallPut,
-  apiUploadImagination,
 } from '../../services/Services';
-import Editor from './Editor';
-import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import WebView from 'react-native-webview';
-import Preview from './Preview';
-import {CheckBox} from 'react-native-elements';
-import {Image} from 'react-native';
 import {Modal} from 'react-native';
-import {toast} from '../../global/GlobalFunctions';
-import ImagePicker from 'react-native-image-crop-picker';
 import RNHTMLtoPDF from 'react-native-html-to-pdf';
 import RNFS from 'react-native-fs';
 import FileViewer from 'react-native-file-viewer';
-import FullScreenLoader from '../../components/FullScreenLoader';
-// import { KeyboardAvoidingView } from 'react-native';
-// import HTMLView from "react-native-htmlview";
 
 const ViewCircular = ({data, leftID, DATE, S1, S2, S3, SIGNING_AUTHORITY1, SIGNING_AUTHORITY2, SIGNING_AUTHORITY3,  onClose}) => {
   const {DESCRIPTION, SUBJECT, FEDERATION_ID} = data;
@@ -199,7 +173,7 @@ const ViewCircular = ({data, leftID, DATE, S1, S2, S3, SIGNING_AUTHORITY1, SIGNI
 
         setFilePath(file.filePath);
       } catch (error) {
-        console.error('file error', error);
+        console.warn('file error', error);
       }
     }
   };
@@ -236,7 +210,7 @@ setActivityLoader(true);
         setSigneeInfo1(res.data[0]);
       }
     } catch (error) {
-      console.error('getSignS1 error', error);
+      console.warn('getSignS1 error', error);
     } finally{
       setActivityLoader(false);
     }
@@ -254,7 +228,7 @@ setActivityLoader(true);
         setSigneeInfo2(res.data[0]);
       }
     } catch (error) {
-      console.error('getSignS2 error', error);
+      console.warn('getSignS2 error', error);
     } finally{
       setActivityLoader(false);
     }
@@ -272,15 +246,21 @@ setActivityLoader(true);
         setSigneeInfo3(res.data[0]);
       }
     } catch (error) {
-      console.error('getSign3 error', error);
+      console.warn('getSign3 error', error);
     } finally{
       setActivityLoader(false);
     }
   };
 
   console.log('\n\n\n\nstatus', activityLoader);
+  console.log(`${BASE_URL}static/memberSignature/${
+    signeeInfo1.SIGNATURE
+  }`);
+  console.log(`${STATIC_URL}static/memberSignature/${
+    signeeInfo1.SIGNATURE
+  }`);
 
-  const myHTML2 = `<div style="height: 450px; overflow: auto;">
+  const myHTML2 = `<div style=" overflow: auto;">
   <div id="modal">
       <div style="width: 900px; padding: 3px; margin-left: 30px;">
           <div
@@ -322,7 +302,7 @@ setActivityLoader(true);
 
                   <div style="text-align: center;">
                       <b style="color: red; font-weight: bold; font-size: 20px;">
-                          "Do Something Beyond"
+                          "Do Something Different"
                       </b>
                   </div>
               </div>
@@ -502,7 +482,7 @@ setActivityLoader(true);
               <img src="${BASE_URL}static/orientationLetter/main.png" style="width: 100%;">
               </div>
               <div style="text-align: left;">
-                  <b style="color: red;font-weight: bold;font-size: 18px;">"Do Something Beyond"</b>
+                  <b style="color: red;font-weight: bold;font-size: 18px;">"Do Something Different"</b>
               </div>
           </div>
           <div style="width:33%">
@@ -600,7 +580,7 @@ setActivityLoader(true);
           </table>
       </div>
   </div>
-  </div>`;
+  </div>`; 
   return (
     <Modal visible={true} onRequestClose={onClose}>
       <View style={{flex: 1, backgroundColor: '#FAFAFA'}}>
@@ -610,7 +590,7 @@ setActivityLoader(true);
             <ActivityIndicator size="small" color={SECONDARY_COLOR} />
           </View>
         ) : (
-          <View style={{flex: 1, backgroundColor: 'blue'}}>
+          <View style={{flex: 1,  }}>
             <WebView
               ref={webRef}
               // source={{html: myHTML}}

@@ -100,6 +100,8 @@ const Login = ({navigation}) => {
     // await messaging().getToken();
     let deviceId = await DeviceInfo.getUniqueId().then(uniqueId => {
       global.deviceId = uniqueId;
+      console.log('deviceId setting',deviceId)
+      console.log('deviceId setting ttpeof',typeof deviceId)
       storagemmkv.set('deviceId',uniqueId);
       return uniqueId;
     });
@@ -111,6 +113,7 @@ const Login = ({navigation}) => {
       password: password.toString(),
       W_CLOUD_ID: cloudid,
       deviceId,
+      TYPE: "M"
     };
     const url = BASE_URL + 'member/login';
     console.log('\n\n\n\nurl', url);
@@ -125,6 +128,11 @@ const Login = ({navigation}) => {
       .then(async json => {
         console.log('\n\n login res', json);
         if (json.code == 200) {
+          console.log('LOGIN_DATE_TIME 1',json);
+          console.log('LOGIN_DATE_TIME 2',json.data[0]);
+          console.log('LOGIN_DATE_TIME 3',json.data[0].DATE_TIME);
+          console.log('LOGIN_DATE_TIME typeof',typeof json.data[0].DATE_TIME );
+          storagemmkv.set('LOGIN_DATE_TIME',json.data[0].DATE_TIME ? json.data[0].DATE_TIME : "");
           widthX.value = withTiming(0.3, {duration: 100});
           await AsyncStorage.setItem('cloudid', cloudid);
 
@@ -138,7 +146,7 @@ const Login = ({navigation}) => {
             submitTokenBody,
           );
 
-          console.log('\n\nsubmitTokenBody', submitTokenCall);
+          console.log('\n\nsubmitTokenBody res', submitTokenCall);
 
           storeData('YES');
           console.log('\n\nres.data', json.data);
@@ -154,7 +162,14 @@ const Login = ({navigation}) => {
             '\n\nres.data[0].UserData.ROLE_DETAILS',
             json.data[0].UserData[0].ROLE_DETAILS,
           );
+          console.log(
+            'json.data[0].UserData[0].USER_ID typeof',typeof json.data[0].UserData[0].USER_ID,
+          );
           // findRole(json.data[0].UserData[0].ROLE_DETAILS);
+          console.log('check 4');
+          console.log('check 4 userID',json.data[0].UserData[0].USER_ID);
+          console.log('check 4 userID',typeof json.data[0].UserData[0].USER_ID);
+          storagemmkv.set('userID',json.data[0].UserData[0].USER_ID);
           global.userID = json.data[0].UserData[0].USER_ID;
           global.token = json.data[0].token;
           global.userPassword = password;
@@ -199,7 +214,7 @@ const Login = ({navigation}) => {
             filter: ` AND ROLE_ID=${ROLE_ID} AND EMPLOYEE_ID=${json.data[0].UserData[0].ROLE_DETAILS[0].EMPLOYEE_ID}`,
           });
 
-          // console.log('\n\n\n\nemployeeRoleMapping', res);
+          console.log('\n\n\n\nemployeeRoleMapping', res);
 
           if (res.code === 200) {
             try {
@@ -218,9 +233,45 @@ const Login = ({navigation}) => {
               };
               // console.log('\n\n\n\n ID BODY COOKIE', obj);
 
+              if(obj.FEDERATION_ID != 0){
+                let ur = await apiCallPost('api/unit/get',{filter: ` AND FEDERATION_ID=${obj.FEDERATION_ID} AND STATUS=1`});
+                if(ur.code ==200){
+                  let data = ur.data.map(item => item.ID).toString();
+                  // console.log('unitIDsUnderMyFederation',data);
+                  // console.log('unitIDsUnderMyFederation',typeof data);
+                  // console.log('check 5')
+                  storagemmkv.set('unitIDsUnderMyFederation',data);
+                }
 
+                let gr = await apiCallPost('api/group/get',{filter: ` AND FEDERATION_ID=${obj.FEDERATION_ID} AND STATUS=1`})
+                if(gr.code == 200){
+                  let data = gr.data.map(item => item.ID).toString();
+                  // console.log('groupIDsUnderMyFederation',data);
+                  // console.log('groupIDsUnderMyFederation',typeof data);
+                  // console.log('check 6')
+                  storagemmkv.set('groupIDsUnderMyFederation',data);
+                }
+              }else if(obj.UNIT_ID != 0){
+                let gr = await apiCallPost('api/group/get',{filter: ` AND UNIT_ID=${obj.UNIT_ID} AND STATUS=1`});
+                let data = gr.data.map(item => item.ID).toString();
+                  // console.log('groupIDsUnderMyUnit',data);
+                  // console.log('groupIDsUnderMyUnit',typeof data);
+                  // console.log('check 7')
+                  storagemmkv.set('groupIDsUnderMyUnit',data);
+              }
+              // console.log('check 8', typeof res.data[0].ROLE_ID)
+              // console.log('check 8',res.data[0].ROLE_ID)
+              // console.log('check 8')
+              storagemmkv.set('ROLE_ID',res.data[0].ROLE_ID);
+              // console.log('check 9')
+              // console.log('check 9')
               storagemmkv.set('FEDERATION_ID',obj.FEDERATION_ID); 
+              // console.log('check 10',obj.UNIT_ID)
+              // console.log('check 10',typeof obj.UNIT_ID)
+              // console.log('check 10')
               storagemmkv.set('UNIT_ID',obj.UNIT_ID);
+              // console.log('check 11',obj.GROUP_ID)
+              // console.log('check 11', typeof obj.GROUP_ID)
               storagemmkv.set('GROUP_ID',obj.GROUP_ID);
 
 
@@ -231,25 +282,25 @@ const Login = ({navigation}) => {
                 filter: ` AND ID=${global.userID}`,
               });
 
-              // console.log('member data fetch', resss);
+              console.log('member data fetch', resss);
               if (resss.code == 200) {
                 widthX.value = withTiming(0.8, {duration: 100});
                 // storage.set('simpleUserMemberGet', JSON.stringify(resss[0]));
                 storagemmkv.set('designation',resss.data[0].MEMBER_ROLE);
-                storagemmkv.set('userImgUrl',resss.data[0].PROFILE_IMAGE);
+                storagemmkv.set('userImgUrl',resss.data[0].PROFILE_IMAGE ? resss.data[0].PROFILE_IMAGE : "");
                 storagemmkv.set('name',resss.data[0].NAME);
                 storagemmkv.set('homeUnitID',resss.data[0].UNIT_ID);
                 storagemmkv.set('homeGroupID',resss.data[0].GROUP_ID);
                 storagemmkv.set('homeFederationID',resss.data[0].FEDERATION_ID);
                 // global.designation = resss.data[0].MEMBER_ROLE;
                 // global.userImgUrl = resss.data[0].PROFILE_IMAGE;
-                console.log('resss[0].FEDERATION_ID',resss.data[0].FEDERATION_ID);
-                console.log('resss.data[0].UNIT_ID',resss.data[0].UNIT_ID);
+                // console.log('resss[0].FEDERATION_ID',resss.data[0].FEDERATION_ID);
+                // console.log('resss.data[0].UNIT_ID',resss.data[0].UNIT_ID);
                 global.homeGroupID = resss.data[0].GROUP_ID;
                 global.homeUnitID = resss.data[0].UNIT_ID;
                 global.homeFederationID = resss.data[0].FEDERATION_ID;
                 await storeData1('designation', resss.data[0].MEMBER_ROLE);
-                await storeData1('userImgUrl', resss.data[0].PROFILE_IMAGE);
+                await storeData1('userImgUrl', resss.data[0].PROFILE_IMAGE ? resss.data[0].PROFILE_IMAGE : "");
                 await storeData1('homeGroupID', ""+ resss.data[0].GROUP_ID);
                 await storeData1('homeUnitID',""+ resss.data[0].UNIT_ID);
                 await storeData1('homeFederationID',""+ resss.data[0].FEDERATION_ID);
@@ -327,7 +378,7 @@ const Login = ({navigation}) => {
 
               }
             } catch (error) {
-              console.error('get member error', error);
+              console.warn('get member error', error);
             }
           }
 
@@ -347,11 +398,11 @@ const Login = ({navigation}) => {
         } else if (json.code == 404) {
           toast(json.message);
         } else {
-          toast('something went wrong');
-        }
+          toast(json.message + "");
+        } 
       })
       .catch(error => {
-        console.error('login call error', error);
+        console.warn('login call error', error);
       })
       .finally(() => {
         setLoader(false);
@@ -450,7 +501,7 @@ const Login = ({navigation}) => {
 
   return (
     <View style={styles.container}>
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView keyboardShouldPersistTaps="always" showsVerticalScrollIndicator={false}>
         <View>
           <View
             style={styles.subContainer}>
@@ -547,7 +598,7 @@ const Login = ({navigation}) => {
 
             <Animated.View style={{height: 40, width: '90%', justifyContent: 'center'}}>
 
-            { loader ? <Animated.View style={[{height: 6, },animatedLoginPercentage]}></Animated.View> : null}
+            { loader ? <Animated.View style={[{height: 6, borderRadius: 8 },animatedLoginPercentage]}></Animated.View> : null}
 
             </Animated.View>
 

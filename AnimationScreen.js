@@ -19,7 +19,6 @@ import ImageView5 from './src/components/ImageView5';
 import DeviceInfo from 'react-native-device-info';
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import moment from 'moment';
-import Slider from './src/Try/Slider';
 // import { storagemmkv } from '.';
 // import { MMKV } from 'react-native-mmkv';
 
@@ -51,9 +50,8 @@ const AnimationScreen = ({navigation}) => {
   };
 
   return (
-    <View>
-
-      <Slider/> 
+    <View style={{flex: 1,}}>
+<Text>Hello Sahil</Text>
       {/* <Button onPress={showDatepicker} title="Show date picker!" />
       <Button onPress={showTimepicker} title="Show time picker!" />
       <Text>selected: {date.toLocaleString()}</Text>

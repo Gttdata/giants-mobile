@@ -1,4 +1,4 @@
-import {ActivityIndicator, Alert, Image, StyleSheet, Text, View} from 'react-native';
+import {ActivityIndicator, Alert, Image, StyleSheet, Text, View, FlatList} from 'react-native';
 import React, {useEffect, useRef, useState} from 'react';
 import Header2 from '../../components/Header2';
 import {useNavigation, useRoute} from '@react-navigation/native';
@@ -17,11 +17,13 @@ import Feather from 'react-native-vector-icons/Feather';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import {
   BORDER_RADIUS,
+  BOX_BORDER_COLOR,
   deviceHeight,
   deviceWidth,
   PLACEHOLDER_TEXT_COLOR,
   PRIMARY_TEXT_COLOR,
   SECONDARY_COLOR,
+  SECONDARY_TEXT_COLOR,
 } from '../../constants/Constants';
 import {androidCameraPermission} from '../../permissions/permissions';
 import DocumentPicker from 'react-native-document-picker';
@@ -42,6 +44,11 @@ import CalendarModal from './CalendarModal';
 const Spacer = () => <View style={{height: 14}} />;
 
 const MEETING_TYPE_DROP_DATA = [{NAME: 'BOD', ID: 'B'}, {NAME: 'General', ID: 'G'}, {NAME: 'Other', ID: 'O'}];
+
+const HOSTING_LEVEL = [
+  {NAME: 'Unit Level', ID: 'U'},
+  {NAME: 'Federation Level', ID: 'F'},
+];
 
 const EditMeet = ({navigation}) => {
   let route = useRoute();
@@ -78,6 +85,12 @@ const EditMeet = ({navigation}) => {
   });
 
   const [showUpdateBtn, setShowUpdateBtn] = useState(true);
+  const [host, setHost] = useState(false);
+  const [search, setSearch] = useState({loading: false, text: '', data: []});
+  const [selected, setSelected] = useState([]);
+  const [programmeData, setProgrammeData] = useState({ data:[], loading: false});
+  const [selectedProgramme, setSelectedProgramme] = useState('');
+  const [selectedHostingLevel, setSelectedHostingLevel] = useState(''); 
 
   const [agenda,setAgenda] = useState('');
   const [agendaModal, setAgendaModal] = useState(false);
@@ -105,7 +118,7 @@ const EditMeet = ({navigation}) => {
 
   const [calendarModal, setCalendarModal] = useState({visible: false, forWhich: null});
 
-  // console.log('fromTime :::::::', meetData.fromTime);
+  console.log('fromTime :::::::', route.params.item);
   useEffect(() => {
     getUnits();
     getGroups();
@@ -139,6 +152,19 @@ const EditMeet = ({navigation}) => {
 
     setAgenda(route.params.item.AGENDA);
     setMinute(route.params.item.MINUTES ==  "-" ? "" : route.params.item.MINUTES);
+
+    if(route.params.item.IS_HOSTED == 1){
+      getHostGroups('',route.params.item.HOSTED_BY_GROUP_IDS);
+
+      getProgramm();
+      setHost(true);
+    setHost(route.params.item.IS_HOSTED == 1 ? true : false );
+      setSelectedHostingLevel(route.params.item.HOSTING_LEVEL);
+      setSelectedProgramme(route.params.item.HOSTED_PROGRAMME_ID);
+      // setSelected(route.params.item.HOSTED_BY_GROUP_IDS.split(',').map(item => parseInt(item)));
+    }
+
+
   }, []);
 
   const getFederations = async () => {
@@ -317,6 +343,15 @@ const EditMeet = ({navigation}) => {
   const _updateMeetHandler = async (forWhich) => {
 
     try {
+
+      let memberGetUser = null;
+      const resMemAsy = await AsyncStorage.getItem('GET_USER');
+      if (resMemAsy) {
+        let parsed = await JSON.parse(resMemAsy);
+        memberGetUser = parsed;
+      }
+      console.log('resMemAsy', memberGetUser);
+
       if (meetData.venue === '') {
         toast('Please Enter Venue');
         return;
@@ -332,6 +367,19 @@ const EditMeet = ({navigation}) => {
       } else if (agenda === '') {
         toast('Please Enter Agenda');
         return;
+      } 
+
+      if(host){
+        if(selectedProgramme == ''){
+          toast("Please select Programme Type");
+          return;
+        }else if(selected.length == 0){
+          toast("Please select Hosted By Group");
+          return;
+        }else if(selectedHostingLevel == ''){
+          toast("Please select Hosting Level");
+          return;
+        }
       }
 
       // else if (meetData.minutes === '') {
@@ -402,7 +450,17 @@ const EditMeet = ({navigation}) => {
 
 
         // SUPPORT_KEY: global.support_key,
+        IS_HOSTED: host,
+        GROUP_ID_TO_SHOW: route.params.item.GROUP_ID,
+        FEDERATION_ID_TO_SHOW: route.params.item.FEDERATION_ID,
+        UNIT_ID_TO_SHOW: route.params.item.UNIT_ID,
       };
+
+      if(host){
+        body.HOSTED_PROGRAMME_ID = selectedProgramme
+        body.HOSTED_BY_GROUP_IDS = selected.map(item => item.ID).toString()
+        body.HOSTING_LEVEL = selectedHostingLevel
+      }
 
       console.log('\n\n\n\n\neeeeeeeeeeeeeeeeeeeeeebody', body);
 
@@ -419,7 +477,7 @@ const EditMeet = ({navigation}) => {
         toast('Something went wrong');
       }
     } catch (error) {
-      console.error('error while updating meet', error);
+      console.warn('error while updating meet', error);
     } finally {
       setCalendarModal({ visible: false, forWhich: null});
       setShowUpdateBtn(true);
@@ -443,7 +501,7 @@ const EditMeet = ({navigation}) => {
 
       console.log('single pick', res);
       setLoader(true);
-      let pdfRes = await apiUploadPdf('upload/groupMeeting', res);
+      let pdfRes = await apiUploadPdf('upload/groupMeeting', res, "GM");
       if (pdfRes.code === 200) {
         console.log('pdfRes', pdfRes);
         pdfNumber === 1
@@ -473,7 +531,7 @@ const EditMeet = ({navigation}) => {
   const _photoSelector = async (photoNumber, image) => {
     try {
       setLoader(true);
-      let photoRes = await apiUploadImagination('upload/groupMeeting', image);
+      let photoRes = await apiUploadImagination('upload/groupMeeting', image, "GM");
       if (photoRes.code === 200) {
         maxTry.current = 0;
         console.log('photoRes', photoRes);
@@ -520,7 +578,7 @@ const EditMeet = ({navigation}) => {
       //   // alert('Canceled from single doc picker');
       // } else {
         //For Unknown Error
-        console.error('error in _photoSelector ',err);
+        console.warn('error in _photoSelector ',err);
         maxTry.current = maxTry.current + 1;
 
 
@@ -616,12 +674,74 @@ const EditMeet = ({navigation}) => {
           console.log(' Did Not work Threw an error --->',error)
         })
       } catch (error) {
-        console.error('2nd attempt', error);
+        console.warn('2nd attempt', error);
       }
 
 
      
   }
+
+  const getProgramm = async () => {
+    try {
+      setProgrammeData((prevState) => ({...prevState, loading: true}));
+      let res = await apiCallPost('api/programmeType/get',{filter: ` AND STATUS=1`});
+      if(res.code == 200){
+        setProgrammeData({data:res.data, loading: false});
+      }
+    } catch (error) {
+      console.warn('getProgam method',error);
+    }
+  }
+
+  const getHostGroups = async (text, groupIdString) => {
+    try {
+      let memberGetUser = null;
+      const resMemAsy = await AsyncStorage.getItem('GET_USER');
+      if (resMemAsy) {
+        let parsed = await JSON.parse(resMemAsy);
+        memberGetUser = parsed;
+      }
+      // console.log('resMemAsy', memberGetUser);
+      // return;
+
+      // let fil = ' AND STATUS=1' + ` AND NAME LIKE '%${text}%'`
+      // +
+      // federationFilter +
+      // unitFilter +
+      // groupFilter +
+      // homeGroupFilter
+      let fil = ''
+
+      if(groupIdString){
+        fil = ` AND ID IN (${groupIdString})`;
+      }
+
+      let normalfil = ` AND STATUS=1 AND NAME LIKE '%${text}%' AND FEDERATION_ID=${memberGetUser.FEDERATION_ID} AND UNIT_ID=${memberGetUser.UNIT_ID}`
+
+      let body = {
+        filter: groupIdString ? fil : normalfil
+        // filter: fil,
+      };
+      console.log('body of group get :', body);
+      let res = await apiCallPost('api/group/get', body);
+      console.log('getHostroups res', res.data.length);
+      if (res.code == 200) {
+        if(groupIdString){
+          setSelected(res.data);
+        }else{
+          setSearch(prevState => {
+            return {
+              ...prevState,
+              data: res.data,
+            };
+          });
+        }
+
+      }
+    } catch (error) {
+      console.warn('getHostGroups method', error);
+    }
+  };
 
   return (  
     <View style={{flex: 1, backgroundColor: '#FAFAFA'}}>
@@ -641,7 +761,190 @@ const EditMeet = ({navigation}) => {
           />
         )}
       {loader && <FullScreenLoader />}
-      <ScrollView contentContainerStyle={{padding: 10}}>
+      <ScrollView keyboardShouldPersistTaps="always" contentContainerStyle={{padding: 10}}>
+
+          {/* Host Container */}
+          <View>
+            <View style={{alignSelf: 'flex-start', flexDirection: 'row'}}>
+              <Text style={styles.hostTextStyle}>Host</Text>
+              {/* {groupLoader && (
+                    <ActivityIndicator size={'small'} color={SECONDARY_COLOR} />
+                  )} */}
+
+              <Switch value={host} 
+              onValueChange={value => {
+                setHost(value);
+                if(value == true){
+                  getProgramm();
+                }
+                }} />
+              <Text style={styles.textLableStyle}>{host ? 'Yes' : 'No'}</Text>
+            </View>
+          </View>
+
+          <Spacer />
+
+          { host ?  <View>
+          <View>
+            <Text style={styles.textLableStyle}>Hosting Level</Text>
+            <View
+              style={{
+                borderWidth: 1,
+                borderColor: '#D9D9D9',
+                borderRadius: BORDER_RADIUS,
+              }}>
+              <Dropdown
+                style={[styles.dropdown, {flex: 1}]}
+                placeholderStyle={styles.placeholderStyle}
+                selectedTextStyle={styles.selectedTextStyle}
+                inputSearchStyle={styles.inputSearchStyle}
+                iconStyle={styles.iconStyle}
+                itemTextStyle={styles.itemTextStyle}
+                data={HOSTING_LEVEL}
+                maxHeight={300}
+                labelField="NAME"
+                valueField="ID"
+                placeholder="Select Hosting Level"
+                searchPlaceholder="Search..."
+                value={selectedHostingLevel}
+                onChange={item => {
+                  console.log('hosting level type dropdown', item);
+                  setSelectedHostingLevel(item.ID);
+                }}
+              />
+            </View>
+          </View>
+
+          <Spacer />
+
+          <View>
+            <Text style={styles.textLableStyle}>
+              Hosted By(Type Here to Search Groups)
+            </Text>
+
+            <TextInput
+              placeholder="Type Here to Search Groups"
+              value={search.text}
+              style={{borderWidth: 1, borderColor: BOX_BORDER_COLOR , borderRadius: BORDER_RADIUS, paddingHorizontal: 7, marginBottom: 7, color: '#000'}}
+              onChangeText={e => {
+                if(e.length <= 2){
+                  setSearch({...search, text: e, data: []})
+                }else setSearch({...search, text: e});
+
+                if (e.length >= 3) {
+                  getHostGroups(e);
+                }
+              }}
+            />
+
+            <View style={{flexDirection: 'row', flexWrap: 'wrap'}}>
+            {selected.map((item) => 
+                <TouchableOpacity
+                onPress={() => {
+                  let filteredList = selected.filter((listItem) => listItem.ID != item.ID);
+                  setSelected(filteredList);
+                }}
+                style={{
+                  flexDirection: 'row',
+                  borderWidth: 1,
+                  borderColor: SECONDARY_TEXT_COLOR,
+                  padding: 7,
+                  alignItems: 'center',
+                  marginRight: 7,
+                  marginBottom: 7,
+                  borderRadius: 7
+                }}
+                >
+                  <Text style={{fontFamily: 'Poppins-Regular', color: SECONDARY_TEXT_COLOR, fontSize: 12, marginRight: 7}}>{item.NAME}</Text>
+                  <AntDesign name="closecircleo" color={SECONDARY_TEXT_COLOR}  />
+                </TouchableOpacity>)}
+            </View>
+
+            {search.data.length >= 1 ? (
+              <View
+                style={{
+                  flex: 1,
+                  borderWidth: 1, 
+                  borderColor: SECONDARY_TEXT_COLOR,
+                  padding: 7,
+                  borderRadius: 7,
+                  maxHeight: '40%'
+                }}>
+
+<ScrollView horizontal style={{flex: 1, }} >
+                <FlatList
+                data={search.data}
+                nestedScrollEnabled
+                showsVerticalScrollIndicator={false}
+                renderItem={({item, index}) => {
+                  return (
+                    <TouchableOpacity
+                    onPress={() => {
+                      let isAlreadyAdded = selected.find((elem) => elem.ID == item.ID);
+                      if(isAlreadyAdded){
+                        toast("Already Selected");
+                        return
+                      }
+                      setSelected((prevState) => [...prevState, item]);
+                    }}
+                     style={{
+                      flexDirection: 'row',
+                      // borderWidth: 1,
+                      // borderColor: SECONDARY_TEXT_COLOR,
+                      padding: 7,
+                      alignItems: 'center'
+                    }}>
+                      <Text style={{fontFamily: 'Poppins-Regular', color: SECONDARY_TEXT_COLOR, fontSize: 12, marginRight: 7}}>{item.NAME}</Text>
+                      </TouchableOpacity>
+                  )
+                }}
+                />
+</ScrollView>
+              </View>
+            ) : null}
+
+          </View>
+
+          {/* <Spacer /> */}
+
+          {/* Programme Type */}
+          <View>
+            <Text style={styles.textLableStyle}>Programme Type</Text>
+            <View
+              style={{
+                borderWidth: 1,
+                borderColor: '#D9D9D9',
+                borderRadius: BORDER_RADIUS,
+                flexDirection: 'row'
+              }}>
+              <Dropdown
+                style={[styles.dropdown, {flex: 1}]}
+                placeholderStyle={styles.placeholderStyle}
+                selectedTextStyle={styles.selectedTextStyle}
+                inputSearchStyle={styles.inputSearchStyle}
+                iconStyle={styles.iconStyle}
+                itemTextStyle={styles.itemTextStyle}
+                data={programmeData.data}
+                maxHeight={300}
+                labelField="NAME"
+                valueField="ID"
+                placeholder="Select Programme Type"
+                searchPlaceholder="Search..."
+                value={selectedProgramme}
+                onChange={item => {
+                  console.log('programme type dropdown', item.ID);
+                  setSelectedProgramme(item.ID);
+                }}
+              />
+              { programmeData.loading &&  <ActivityIndicator size='small' />}
+            </View>
+          </View>
+
+          <Spacer />
+
+          </View> : null }
+
+
         <View style={{flexDirection: 'row'}}>
           <View style={{flex: 1, marginRight: 10}}>
             <Text style={styles.textLableStyle}>Date</Text>

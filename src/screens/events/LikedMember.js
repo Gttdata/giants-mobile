@@ -83,7 +83,7 @@ import {
           }
         }
       } catch (error) {
-        console.error('groupProjectActivity/getLikes error', error);
+        console.warn('groupProjectActivity/getLikes error', error);
       } finally {
         isLoadingRef.current = false;
         setLoader(false);

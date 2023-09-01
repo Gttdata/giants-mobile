@@ -73,7 +73,7 @@ const CircularFilter = ({
         setGroupList(res.data);
       }
     } catch (error) {
-      console.error('get groups ', error);
+      console.warn('get groups ', error);
     }
   };
 
@@ -88,7 +88,7 @@ const CircularFilter = ({
         setUnitList(res.data);
       }
     } catch (error) {
-      console.error('get groups ', error);
+      console.warn('get groups ', error);
     }
   };
 
@@ -103,7 +103,7 @@ const CircularFilter = ({
         setFederList(res.data);
       }
     } catch (error) {
-      console.error('get federation ', error);
+      console.warn('get federation ', error);
     }
   };
   
@@ -117,7 +117,7 @@ const CircularFilter = ({
         setCircularList(res.data);
       }
     } catch (error) {
-      console.error('get groups ', error);
+      console.warn('get groups ', error);
     }
   };
 

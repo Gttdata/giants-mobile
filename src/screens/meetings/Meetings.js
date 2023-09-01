@@ -26,6 +26,7 @@ import {
   PAGE_SIZE,
   PRIMARY_COLOR,
   SECONDARY_COLOR,
+  storagemmkv,
 } from '../../constants/Constants';
 import Feather from 'react-native-vector-icons/Feather';
 import AntDesign from 'react-native-vector-icons/AntDesign';
@@ -56,6 +57,7 @@ import Animated, { Easing, Extrapolate, interpolate, runOnJS, useAnimatedStyle, 
 import Invitee from './Invitee';
 import { withTheme } from 'react-native-paper';
 import MeetingDetails from './MeetingDetails';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const {width, height} = Dimensions.get('screen');
 // const PAGE_SIZE = 5;
@@ -363,7 +365,7 @@ const colors = theme.colors;
         });
       }
     } catch (error) {
-      console.error('Meeting Delete method', error);
+      console.warn('Meeting Delete method', error);
     }
   }, []);
 
@@ -383,6 +385,13 @@ const colors = theme.colors;
 
         isLoadingRef.current = true;
         pageIndexRef.current = 1;
+
+        let memberGetUser = null;
+        const resMemAsy = await AsyncStorage.getItem('GET_USER');
+        if (resMemAsy) {
+          let parsed = await JSON.parse(resMemAsy);
+          memberGetUser = parsed;
+        }
 
         let searchFilter = '';
         let temp = '';
@@ -473,22 +482,82 @@ const colors = theme.colors;
           )} 23:59:59') )`;
         }
 
-        let res = await apiCallPost('api/groupMeeting/get', {
-          // filter: " AND FEDERATION_ID=7",
-          filter:
-            '' +
-            (searchTextArray?.length == 0 ? '' : searchFilter) +
-            (selectedGrp?.length >= 1 ? selectedGroupsFilter : '') +
-            (selectedUnt?.length >= 1 ? selectedUnitsFilter : '') +
-            (selectedFd?.length >= 1 ? selectedFedFilter : '') +
-            (selectedVns?.length >= 1 ? selectedVenuesFilter : '') +
-            (date.toDate != null ? dateFilter : '') +
-            ` AND ((IS_DELETED=0 AND CREATOR_ID=${global.userID}) OR (IS_DELETED=0 AND STATUS='P'))`,
-          pageIndex: 1,
-          pageSize: PAGE_SIZE,
-          sortKey: 'DATE',
-          sortValue: 'desc',
-        });
+        
+      let ROLE_ID = storagemmkv.getNumber('ROLE_ID');
+      let userID = storagemmkv.getNumber('userID');
+      let FEDERATION_ID = storagemmkv.getNumber('FEDERATION_ID');
+      let UNIT_ID = storagemmkv.getNumber('UNIT_ID');
+      let GROUP_ID = storagemmkv.getNumber('GROUP_ID');
+      let unitIDsUnderMyFederation = storagemmkv.getString('unitIDsUnderMyFederation');
+      let groupIDsUnderMyFederation = storagemmkv.getString('groupIDsUnderMyFederation');
+      let groupIDsUnderMyUnit = storagemmkv.getString('groupIDsUnderMyUnit');
+      let homeFederationID = storagemmkv.getNumber('homeFederationID');
+      let homeUnitID = storagemmkv.getNumber('homeUnitID');
+      let homeGroupID = storagemmkv.getNumber('homeGroupID');
+
+
+      let mapInviteeFilter = "";
+
+      if ((ROLE_ID != 59) && (ROLE_ID != 60) && (ROLE_ID != 61) && (FEDERATION_ID == 0) && (UNIT_ID == 0) && (GROUP_ID == 0)) {
+        mapInviteeFilter = " AND (find_in_set('" + userID + "',INVITEE_IDS) OR (CREATOR_ID=" + userID + "))";
+  
+      }
+
+                // Filter to show meeting
+
+    let filterToShow = "";
+
+
+
+
+    if ((ROLE_ID != 59) && (ROLE_ID != 60) && (ROLE_ID != 61)) {
+
+      if (FEDERATION_ID > 0) {
+
+        filterToShow = " AND (FEDERATION_ID_TO_SHOW=" + homeFederationID + " OR UNIT_ID_TO_SHOW IN (" + unitIDsUnderMyFederation + ") OR GROUP_ID_TO_SHOW IN (" + groupIDsUnderMyFederation + "))";
+
+      }
+
+
+      if (UNIT_ID > 0) {
+
+        filterToShow = " AND (FEDERATION_ID_TO_SHOW=" + homeFederationID + " OR UNIT_ID_TO_SHOW=" + homeUnitID + " OR GROUP_ID_TO_SHOW IN (" + groupIDsUnderMyUnit + "))";
+
+      }
+
+
+
+
+      if ((GROUP_ID > 0) || ((FEDERATION_ID == 0) && (UNIT_ID == 0) && (GROUP_ID== 0))) {
+
+        filterToShow = " AND (FEDERATION_ID_TO_SHOW=" + homeFederationID + " OR UNIT_ID_TO_SHOW=" + homeUnitID + " OR GROUP_ID_TO_SHOW=" + homeGroupID+ ")";
+
+      }
+
+
+
+    }
+
+    let body = {
+      // filter: " AND FEDERATION_ID=7",
+      filter:
+        '' +
+        (searchTextArray?.length == 0 ? '' : searchFilter) +
+        (selectedGrp?.length >= 1 ? selectedGroupsFilter : '') +
+        (selectedUnt?.length >= 1 ? selectedUnitsFilter : '') +
+        (selectedFd?.length >= 1 ? selectedFedFilter : '') +
+        (selectedVns?.length >= 1 ? selectedVenuesFilter : '') +
+        (date.toDate != null ? dateFilter : '') +
+        ` AND ((IS_DELETED=0 AND CREATOR_ID=${global.userID}) OR (IS_DELETED=0 AND STATUS='P')) AND FEDERATION_ID=${memberGetUser.FEDERATION_ID} ${mapInviteeFilter} ${filterToShow}`,
+      pageIndex: 1,
+      pageSize: PAGE_SIZE,
+      sortKey: 'DATE',
+      sortValue: 'desc',
+    }
+        // let res = await apiCallPost('api/groupMeeting/get', body);
+        let res = await apiCallPost('api/groupMeeting/getMeetingData', body);
+        console.log('getMeeting body',body);
+        console.log('getMeeting res',res.code);
         if (res.code === 200) {
 
           let arr = doIt(res.data); 
@@ -499,7 +568,7 @@ const colors = theme.colors;
           return;
         }
       } catch (error) {
-        console.error('erroe while getting meeting', error);
+        console.warn('erroe while getting meeting', error);
       } finally {
         setLoader(false);
         setFooterLoader(false);
@@ -510,6 +579,10 @@ const colors = theme.colors;
 
   const loadMoreMeetings = async pageIndex => {
     try {
+      console.log('loadMoreMeetings of Meeting Called');
+      console.log('loadMoreMeetings of Meeting Called');
+      console.log('loadMoreMeetings of Meeting Called');
+      console.log('loadMoreMeetings of Meeting Called');
       setFooterLoader(true);
       isLoadingRef.current = true;
 
@@ -602,24 +675,85 @@ const colors = theme.colors;
         )} 23:59:59') )`;
       }
 
-      let res = await apiCallPost('api/groupMeeting/get', {
-        filter:
-          '' +
-          (searchState.searchText.length == 0 ? '' : searchFilter) +
-          (selectedGroups.length >= 1 ? selectedGroupsFilter : '') +
-          (selectedUnits.length >= 1 ? selectedUnitsFilter : '') +
-          (selectedFed.length >= 1 ? selectedFedFilter : '') +
-          (selectedVenues.length >= 1 ? selectedVenuesFilter : '') +
-          (date.toDate != null ? dateFilter : '') +
-          +(date.toDate != null ? dateFilter : '') +
-          ` AND ((IS_DELETED=0 AND CREATOR_ID=${global.userID}) OR (IS_DELETED=0 AND STATUS='P'))`,
-        // filter: searchTextArray?.length == 0 ? '' : searchFilter + selectedGroups.length>=1 ? selectedGroupsFilter : '' ,
-        pageIndex: pageIndex,
-        pageSize: PAGE_SIZE,
-        sortKey: 'id',
-        sortValue: 'desc',
-      });
+              
+      let ROLE_ID = storagemmkv.getNumber('ROLE_ID');
+      let userID = storagemmkv.getNumber('userID');
+      let FEDERATION_ID = storagemmkv.getNumber('FEDERATION_ID');
+      let UNIT_ID = storagemmkv.getNumber('UNIT_ID');
+      let GROUP_ID = storagemmkv.getNumber('GROUP_ID');
+      let unitIDsUnderMyFederation = storagemmkv.getString('unitIDsUnderMyFederation');
+      let groupIDsUnderMyFederation = storagemmkv.getString('groupIDsUnderMyFederation');
+      let groupIDsUnderMyUnit = storagemmkv.getString('groupIDsUnderMyUnit');
+      let homeFederationID = storagemmkv.getNumber('homeFederationID');
+      let homeUnitID = storagemmkv.getNumber('homeUnitID');
+      let homeGroupID = storagemmkv.getNumber('homeGroupID');
 
+
+      let mapInviteeFilter = "";
+
+      if ((ROLE_ID != 59) && (ROLE_ID != 60) && (ROLE_ID != 61) && (FEDERATION_ID == 0) && (UNIT_ID == 0) && (GROUP_ID == 0)) {
+        mapInviteeFilter = " AND (find_in_set('" + userID + "',INVITEE_IDS) OR (CREATOR_ID=" + userID + "))";
+  
+      }
+
+                // Filter to show meeting
+
+    let filterToShow = "";
+
+
+
+
+    if ((ROLE_ID != 59) && (ROLE_ID != 60) && (ROLE_ID != 61)) {
+
+      if (FEDERATION_ID > 0) {
+
+        filterToShow = " AND (FEDERATION_ID_TO_SHOW=" + homeFederationID + " OR UNIT_ID_TO_SHOW IN (" + unitIDsUnderMyFederation + ") OR GROUP_ID_TO_SHOW IN (" + groupIDsUnderMyFederation + "))";
+
+      }
+
+
+      if (UNIT_ID > 0) {
+
+        filterToShow = " AND (FEDERATION_ID_TO_SHOW=" + homeFederationID + " OR UNIT_ID_TO_SHOW=" + homeUnitID + " OR GROUP_ID_TO_SHOW IN (" + groupIDsUnderMyUnit + "))";
+
+      }
+
+
+
+
+      if ((GROUP_ID > 0) || ((FEDERATION_ID == 0) && (UNIT_ID == 0) && (GROUP_ID== 0))) {
+
+        filterToShow = " AND (FEDERATION_ID_TO_SHOW=" + homeFederationID + " OR UNIT_ID_TO_SHOW=" + homeUnitID + " OR GROUP_ID_TO_SHOW=" + homeGroupID+ ")";
+
+      }
+
+
+
+    }
+let body = {
+  filter:
+    '' +
+    (searchState.searchText.length == 0 ? '' : searchFilter) +
+    (selectedGroups.length >= 1 ? selectedGroupsFilter : '') +
+    (selectedUnits.length >= 1 ? selectedUnitsFilter : '') +
+    (selectedFed.length >= 1 ? selectedFedFilter : '') +
+    (selectedVenues.length >= 1 ? selectedVenuesFilter : '') +
+    (date.toDate != null ? dateFilter : '') +
+    ` AND ((IS_DELETED=0 AND CREATOR_ID=${global.userID}) OR (IS_DELETED=0 AND STATUS='P')) ${mapInviteeFilter} ${filterToShow}`,
+  // filter: searchTextArray?.length == 0 ? '' : searchFilter + selectedGroups.length>=1 ? selectedGroupsFilter : '' ,
+  pageIndex: pageIndex,
+  pageSize: PAGE_SIZE,
+  sortKey: 'id',
+  sortValue: 'desc',
+}
+      let res = await apiCallPost('api/groupMeeting/get',body );
+console.log('searchFilter',searchFilter);
+console.log('selectedGroupsFilter',selectedGroupsFilter);
+console.log('selectedUnitsFilter',selectedUnitsFilter);
+console.log('selectedFedFilter',selectedFedFilter);
+// console.log('searchFilter',searchFilter);
+console.log('loadMoreMeeting body',body);
+console.log('loadMoreMeeting res',res.code);
       if (res.code == 200) {
         let meetArray = doIt(res.data);
         let arr = [...meetingsData, ...meetArray];
@@ -628,7 +762,7 @@ const colors = theme.colors;
         setFooterLoader(false);
       }
     } catch (error) {
-      console.error('load more error', error);
+      console.warn('load more error', error);
     } finally {
       setFooterLoader(false);
     }
@@ -677,7 +811,7 @@ const colors = theme.colors;
         })
         .catch(error => {
           setLoaderAct(false);
-          console.error('file download error', error);
+          console.warn('file download error', error);
         });
     } catch (error) {
       setLoaderAct(false);
@@ -982,6 +1116,91 @@ const colors = theme.colors;
     [selectedVenues],
   );
 
+  const onPublishPress = async (item) => {
+    try {
+
+      let body = {
+        AGENDA: item.AGENDA,
+        ARCHIVE_FLAG: item.ARCHIVE_FLAG,
+        CLIENT_ID: 1,
+        CREATED_MODIFIED_DATE: item.CREATED_MODIFIED_DATE,
+        CREATOR_ID: item.CREATOR_ID,
+        CREATOR_NAME: item.CREATOR_NAME,
+        DATE: item.DATE,
+        DESCRIPTION1: item.DESCRIPTION1,
+        DESCRIPTION2: item.DESCRIPTION2,
+        DESCRIPTION3: item.DESCRIPTION3,
+        DESCRIPTION4: item.DESCRIPTION4,
+        DESCRIPTION5: item.DESCRIPTION5,
+        FEDERATION_ID: item.FEDERATION_ID,
+        FEDERATION_NAME: item.FEDERATION_NAME,
+        FEDERATION_SHORT_NAME: item.FEDERATION_SHORT_NAME,
+
+        FROM_TIME: item.FROM_TIME,
+        GROUP_ID: item.GROUP_ID,
+        GROUP_NAME: item.GROUP_NAME,
+        GROUP_SHORT_NAME: item.GROUP_SHORT_NAME,
+        ID: item.ID,
+        INVITEES: item.INVITEES,
+        IS_ATTENDANCE_MARKED: item.IS_ATTENDANCE_MARKED,
+        IS_DELETED: item.IS_DELETED,
+        IS_INVITION_SEND: item.IS_INVITION_SEND,
+        MEETING_ATTENDANCE: item.MEETING_ATTENDANCE,
+        MEETING_NUMBER: item.MEETING_NUMBER,
+        MEETING_SUB: item.MEETING_SUB,
+        MINUTES: item.MINUTES,
+        PDF1: item.PDF1,
+        PDF2: item.PDF2,
+        PHOTO1: item.PHOTO1,
+        PHOTO2: item.PHOTO2,
+        PHOTO3: item.PHOTO3,
+        PHOTO4: item.PHOTO4,
+        PHOTO5: item.PHOTO5,
+        READ_ONLY: item.READ_ONLY,
+        STATUS: 'P' ,
+        TO_TIME: item.TO_TIME,
+        TYPE_ID: "0",
+        TYPE_OF_MEET: item.TYPE_OF_MEET,
+        UNIT_ID: item.UNIT_ID,
+        UNIT_NAME: item.UNIT_NAME,
+        UNIT_SHORT_NAME: item.UNIT_SHORT_NAME,
+        VENUE: item.VENUE,
+        WEB_LATEST_NEWS_STATUS: item.WEB_LATEST_NEWS_STATUS,
+        WEB_MEETING_STATUS: item.WEB_MEETING_STATUS,
+
+
+        // SUPPORT_KEY: global.support_key,
+        IS_HOSTED: item.IS_HOSTED,
+        GROUP_ID_TO_SHOW: item.GROUP_ID,
+        FEDERATION_ID_TO_SHOW: item.FEDERATION_ID,
+        UNIT_ID_TO_SHOW: item.UNIT_ID,
+
+        HOSTED_PROGRAMME_ID : item.HOSTED_PROGRAMME_ID,
+        HOSTED_BY_GROUP_IDS : item.HOSTED_BY_GROUP_IDS,
+        HOSTING_LEVEL : item.HOSTING_LEVEL
+      };
+
+      console.log('\n\neeeeeeeeeeeebody', body);
+
+      // return;
+      let res = await apiCallPut('api/groupMeeting/update', body);
+
+      console.log('\n\n\n\n\napi namemmmmmmmmmmmmmm');
+      console.log('res', res);
+      if (res.code === 200) {
+        toast('Meeting Published Successfully');
+        _getMeetings();
+        // setCalendarModal({ visible: false, forWhich: null});
+        // navigation.goBack();
+      } else {
+        toast('Something went wrong');
+      }
+      
+    } catch (error) {
+      console.warn('onPublishPress in meeting',error);
+    }
+  }
+
   const _render = useCallback(
     ({item, index}) => {
       return (
@@ -998,14 +1217,15 @@ const colors = theme.colors;
           setInviteeModal={setInviteeModal}
           // viewDetails={viewDetails}
           setMeetingDetails={setMeetingDetails}
+          onPublishPress={onPublishPress}
         />
       );
     },
     [meetingsData],
   );
 
-  const onClose = useCallback(() =>{setMeetingDetails({visible: false, item: null})},[])
-
+  const onClose = useCallback(() =>{setMeetingDetails({visible: false, item: null})},[]);
+// console.log("SSSSSSSSSSSSS");
   return (
     <View style={{flex: 1, backgroundColor: colors && colors?.myOwnColor ? colors.myOwnColor : BACKGROUND_COLOR}}>
       <Header

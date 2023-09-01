@@ -31,6 +31,7 @@ import Animated, { Easing, Extrapolate, Extrapolation, interpolate, runOnJS, use
 import { storagemmkv } from '../constants/Constants';
 import FastImage from 'react-native-fast-image'
 import FullScreenLoader from './FullScreenLoader';
+import moment from 'moment';
 
 
 const AntDesignDATA = [
@@ -46,7 +47,7 @@ const AntDesignDATA = [
   />
   },
   {
-    name: 'Project',
+    name: 'Monumental Project',
     lable: 'Project',
     // icon: <FontAwesome5 name={'project-diagram'} size={22} color={'#000'}  />,
     icon: <CommunitySVG fill='#000' width={20} height={20} />,
@@ -152,7 +153,7 @@ const Drawer = ({navigation, onClose, setModalVisible}) => {
     try {
       await AsyncStorage.setItem('isLoggedIn', value)
     } catch (e) {
-      console.error('error while setting isLoggedIn',e);
+      console.warn('error while setting isLoggedIn',e);
       // saving error
     }
   }
@@ -170,36 +171,83 @@ const Drawer = ({navigation, onClose, setModalVisible}) => {
     //   })
     // }
 
+    console.log('szzzzzz');
+
     try {
       setLoader(true);
-      const body = {EMPLOYEE_ID: global.userID};
+      let LOGIN_DATE_TIME = storagemmkv.getString('LOGIN_DATE_TIME');
+      const body = {EMPLOYEE_ID: global.userID, 
+        // DATE_TIME: moment(new Date()).format('YYYY-MM-DD HH:mm:ss')
+        DATE_TIME: LOGIN_DATE_TIME
+      
+      };
       const res = await apiCallPost('api/employee/clearToken', body);
-      if (!res) {
-        alert('some thing went wrong');
-      }
+      // console.log('aaaaaaaaaaa',res);
+      // if (!res) {
+      //   alert('some thing went wrong');
+      // }
       if (res?.code == 200) {
-        storagemmkv.delete('FEDERATION_ID');
-        storagemmkv.delete('UNIT_ID');
-        storagemmkv.delete('GROUP_ID');
-        storagemmkv.delete('designation');
-        storagemmkv.delete('userImgUrl');
-        storagemmkv.delete('homeUnitID');
-        storagemmkv.delete('homeGroupID');
-        storagemmkv.delete('homeFederationID');
-        await AsyncStorage.removeItem('COOKIE',(e) => { console.log('COOKIE removeItem Callback',e) })
-        await AsyncStorage.removeItem('GET_USER',(e) => { console.log('GET_USER removeItem Callback',e) })
-        await AsyncStorage.removeItem('MEMBER_ROLE',(e) => { console.log(' MEMBER_ROLE removeItem Callback',e) })
-        await AsyncStorage.removeItem('drawerDetails',(e) => { console.log(' drawerDetails removeItem Callback',e) })
-        await AsyncStorage.removeItem('userID',(e) => { console.log(' userID removeItem Callback',e) })
-        await AsyncStorage.removeItem('token',(e) => { console.log(' drawerDetails removeItem Callback',e) })
-        await AsyncStorage.removeItem('userPassword',(e) => { console.log(' userPassword removeItem Callback',e) })
+        storagemmkv.clearAll();
+        // storagemmkv.delete('FEDERATION_ID');
+        // storagemmkv.delete('UNIT_ID');
+        // storagemmkv.delete('GROUP_ID');
+        // storagemmkv.delete('designation');
+        // storagemmkv.delete('userImgUrl');
+        // storagemmkv.delete('homeUnitID');
+        // storagemmkv.delete('homeGroupID');
+        // storagemmkv.delete('homeFederationID');
+        // storagemmkv.delete('LOGIN_DATE_TIME');
+        await AsyncStorage.multiRemove(['COOKIE','GET_USER','MEMBER_ROLE','MEMBER_ROLE','drawerDetails','userID','token','userPassword','homeFederationID','homeUnitID','homeGroupID','userImgUrl','designation'], tt => {
+          // console.log('async callback',tt);
+          // console.log('async callback',tt);
+          // console.log('async callback',tt);
+          // console.log('async callback',tt);
+        });
+        // await AsyncStorage.removeItem('COOKIE',(e) => { console.log('COOKIE removeItem Callback',e) })
+        // await AsyncStorage.removeItem('GET_USER',(e) => { console.log('GET_USER removeItem Callback',e) })
+        // await AsyncStorage.removeItem('MEMBER_ROLE',(e) => { console.log(' MEMBER_ROLE removeItem Callback',e) })
+        // await AsyncStorage.removeItem('drawerDetails',(e) => { console.log(' drawerDetails removeItem Callback',e) })
+        // await AsyncStorage.removeItem('userID',(e) => { console.log(' userID removeItem Callback',e) })
+        // await AsyncStorage.removeItem('token',(e) => { console.log(' drawerDetails removeItem Callback',e) })
+        // await AsyncStorage.removeItem('userPassword',(e) => { console.log(' userPassword removeItem Callback',e) })
         storeData('NO');
         dispatch(cleanToken())
       } else {
-        alert('some thing went wrong');
+        // alert('some thing went wrong');
+        storagemmkv.clearAll();
+        // storagemmkv.delete('name');
+        // storagemmkv.delete('ROLE_ID');
+        // storagemmkv.delete('groupIDsUnderMyUnit');
+
+        // storagemmkv.delete('FEDERATION_ID');
+        // storagemmkv.delete('UNIT_ID');
+        // storagemmkv.delete('GROUP_ID');
+        // storagemmkv.delete('designation');
+        // storagemmkv.delete('userImgUrl');
+        // storagemmkv.delete('homeUnitID');
+        // storagemmkv.delete('homeGroupID');
+        // storagemmkv.delete('homeFederationID');
+        // storagemmkv.delete('LOGIN_DATE_TIME');
+
+        await AsyncStorage.multiRemove(['COOKIE','GET_USER','MEMBER_ROLE','MEMBER_ROLE','drawerDetails','userID','token','userPassword','homeFederationID','homeUnitID','homeGroupID','userImgUrl','designation'], tt => {
+          // console.log('async callback',tt);
+          // console.log('async callback',tt);
+          // console.log('async callback',tt);
+          // console.log('async callback',tt);
+        });
+
+        // await AsyncStorage.removeItem('COOKIE',(e) => { console.log('COOKIE removeItem Callback',e) })
+        // await AsyncStorage.removeItem('GET_USER',(e) => { console.log('GET_USER removeItem Callback',e) })
+        // await AsyncStorage.removeItem('MEMBER_ROLE',(e) => { console.log(' MEMBER_ROLE removeItem Callback',e) })
+        // await AsyncStorage.removeItem('drawerDetails',(e) => { console.log(' drawerDetails removeItem Callback',e) })
+        // await AsyncStorage.removeItem('userID',(e) => { console.log(' userID removeItem Callback',e) })
+        // await AsyncStorage.removeItem('token',(e) => { console.log(' drawerDetails removeItem Callback',e) })
+        // await AsyncStorage.removeItem('userPassword',(e) => { console.log(' userPassword removeItem Callback',e) })
+        storeData('NO');
+        dispatch(cleanToken());
       }
     } catch (error) {
-      console.error('error while logging you out', error);
+      console.warn('error while logging you out', error);
     } finally {
       setLoader(false);
     }
@@ -213,6 +261,10 @@ const Drawer = ({navigation, onClose, setModalVisible}) => {
       runOnJS(onClose)();
     });
   };
+
+  // console.log('profile',`${BASE_URL}static/profileImage/${storagemmkv.getString(
+  //   'userImgUrl',
+  // )}`);
 
   return (
     <Modal visible={true} onRequestClose={onClose} transparent>
@@ -276,7 +328,7 @@ const Drawer = ({navigation, onClose, setModalVisible}) => {
                   {item.icon}
                   <Text
                     style={{
-                      marginLeft: item.name === 'Project' ? 20 : 10,
+                      marginLeft: item.name === 'Monumental Project' ? 20 : 10,
                       fontFamily: 'Poppins-SemiBold',
                       fontSize: 12,
                       color: '#000',

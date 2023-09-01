@@ -147,7 +147,7 @@ import ImageView1 from '../../components/ImageView1';
                   setImageData(temp);
                   setImageView(true);
                 } catch (error) {
-                    console.error('image on press error',error);
+                    console.warn('image on press error',error);
                 }
 
             }}>

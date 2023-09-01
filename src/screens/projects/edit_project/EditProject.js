@@ -156,6 +156,9 @@ const EditProject = ({item, _getProjects, onClose}) => {
       UNIT_ID: item.UNIT_ID,
       UNIT_NAME: item.UNIT_NAME,
       WEB_STATUS: item.WEB_STATUS,
+      GROUP_ID_TO_SHOW: item.GROUP_ID,
+      FEDERATION_ID_TO_SHOW: item.FEDERATION_ID,
+      UNIT_ID_TO_SHOW: item.UNIT_ID,
     };
 
     console.log('\n\nedit body', body);
@@ -164,7 +167,7 @@ const EditProject = ({item, _getProjects, onClose}) => {
 
     console.log('edit res', res);
     if (res.code == 200) {
-      toast('Project Created Successfully');
+      toast('Project Updated Successfully');
       _getProjects();
       onClose();
     } else {
@@ -186,7 +189,7 @@ const EditProject = ({item, _getProjects, onClose}) => {
         setProjectList(res.data);
       }
     } catch (error) {
-      console.error('getProject error', error);
+      console.warn('getProject error', error);
     }
   };
 
@@ -196,6 +199,7 @@ const EditProject = ({item, _getProjects, onClose}) => {
       let photoRes = await apiUploadImagination(
         'upload/groupProjectPhotos',
         image,
+        "GA"
       );
       if (photoRes.code === 200) {
         console.log('photoRes', photoRes);
@@ -223,7 +227,7 @@ const EditProject = ({item, _getProjects, onClose}) => {
       }
       // }
     } catch (err) {
-      console.error('error while selecting pdf', err);
+      console.warn('error while selecting pdf', err);
       // if (DocumentPicker.isCancel(err)) {
       //If user canceled the document selection
       // console.log('Canceled from single doc picker');

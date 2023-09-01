@@ -22,6 +22,8 @@ import {
   PLACEHOLDER_TEXT_COLOR,
   PRIMARY_TEXT_COLOR,
   SECONDARY_COLOR,
+  SECONDARY_TEXT_COLOR,
+  storagemmkv,
 } from '../../constants/Constants';
 import {Dropdown, MultiSelect} from 'react-native-element-dropdown';
 import {apiCallPost} from '../../services/Services';
@@ -32,6 +34,8 @@ import FullScreenLoader from '../../components/FullScreenLoader';
 import {Switch} from 'react-native-elements';
 import {useRef} from 'react';
 import  Editor2  from '../circulars/Editor2';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import CheckBox from '@react-native-community/checkbox';
 
 const Spacer = () => <View style={{height: 14}} />;
 
@@ -57,6 +61,8 @@ const CreateEvent = ({scaleX, onClose, getEV}) => {
     details: '',
   });
 
+  const [isGiantsCelebrationEvent, setIsGiantsCelebrationEvent] = useState(true);
+
   const [dropdownData, setDropdownData] = useState([]);
   const [showUpdateBtn, setShowUpdateBtn] = useState(true);
   const [dateData, setDateData] = useState({
@@ -64,6 +70,8 @@ const CreateEvent = ({scaleX, onClose, getEV}) => {
     fromTime: false,
     toTime: false,
   });
+
+  const [eventName, setEventName] = useState('');
 
   const [details,setDetails] = useState('');
   const [detailsModal, setDetailsModal] = useState(false);
@@ -127,6 +135,14 @@ const CreateEvent = ({scaleX, onClose, getEV}) => {
   };
   const _eventHandler = async (forWhich) => {
     try {
+      let memberGetUser = null;
+      const resMemAsy = await AsyncStorage.getItem('GET_USER');
+      if (resMemAsy) {
+        let parsed = await JSON.parse(resMemAsy);
+        memberGetUser = parsed;
+      }
+      // console.log('resMemAsy', memberGetUser);
+
       if (!eventData.venue.replace(/\s/g, '').length) {
         console.log(
           'string only contains whitespace (ie. spaces, tabs or line breaks)',
@@ -167,7 +183,7 @@ const CreateEvent = ({scaleX, onClose, getEV}) => {
 
       hStr = hStr.slice(0, hStr.length - 1);
 
-      console.log('enteredHTI', enteredHTI);
+      // console.log('enteredHTI', enteredHTI);
       for (let i = 0; i < enteredHTI.length; i++) {
         hStr = hStr + ',' + enteredHTI[i];
       }
@@ -183,7 +199,7 @@ const CreateEvent = ({scaleX, onClose, getEV}) => {
         temp4 = temp4 + newHA2[i];
       }
 
-      let result7 = temp4.replace(/#/g, ',');
+      // let result7 = temp4.replace(/#/g, ',');
 
       let myArr = hashText.split('#');
       let myStr = '';
@@ -201,6 +217,33 @@ const CreateEvent = ({scaleX, onClose, getEV}) => {
       if (myStr[0] == ',') {
         myStr = myStr.slice(1);
       }
+
+      let isCeleWeak = false;
+      let timeStamp = moment(eventData.date).valueOf();
+
+      // console.log('time',timeStamp);
+      
+      let lowerLimit =  moment("2023-09-17 00:00:00").valueOf();
+      let upperLimit =  moment("2023-09-23 23:59:59").valueOf();
+
+      // let lowerLimit = new Date("2023-09-17 00:00:00").now();
+      // let upperLimit = new Date("2023-09-23 23:59:59").now();
+
+      // console.log('timeStamp',timeStamp);
+      // console.log('lowerLimit',lowerLimit);
+      // console.log('upperLimit',upperLimit);
+
+      if(timeStamp >= lowerLimit && timeStamp <= upperLimit){
+        // console.log('you win');
+        isCeleWeak = true;
+      }else{
+        // console.log("you lose");
+        isCeleWeak = false;
+      }
+
+      let FEDERATION_ID = storagemmkv.getNumber('FEDERATION_ID');
+      let UNIT_ID = storagemmkv.getNumber('UNIT_ID');
+      let GROUP_ID = storagemmkv.getNumber('GROUP_ID');
 
       let body = {
         CLIENT_ID: 1,
@@ -237,6 +280,16 @@ const CreateEvent = ({scaleX, onClose, getEV}) => {
         // HASHTAGS: result7 == ',' ? "" : result7 ,
 
         VENUE: eventData.venue,
+
+        EVENT_NAME: eventName,
+        IS_POST_CREATED: false,
+        IS_GIANTS_CELEBRATION_EVENT: isCeleWeak ? isGiantsCelebrationEvent : false ,
+        // GROUP_ID_TO_SHOW: memberGetUser.GROUP_ID,
+        // FEDERATION_ID_TO_SHOW: memberGetUser.FEDERATION_ID,
+        // UNIT_ID_TO_SHOW: memberGetUser.UNIT_ID,
+        GROUP_ID_TO_SHOW: GROUP_ID,
+        FEDERATION_ID_TO_SHOW: FEDERATION_ID,
+        UNIT_ID_TO_SHOW: UNIT_ID,
       };
 
       console.log('\n\nbody', body);
@@ -262,6 +315,34 @@ const CreateEvent = ({scaleX, onClose, getEV}) => {
       console.log('create event error', error);
     }
   };
+
+  const isCeleWeak = () => {
+
+    let isCeleWeak = false;
+    let timeStamp = moment(eventData.date).valueOf();
+
+    // console.log('time',timeStamp);
+    
+    let lowerLimit =  moment("2023-09-17 00:00:00").valueOf();
+    let upperLimit =  moment("2023-09-23 23:59:59").valueOf();
+
+    // let lowerLimit = new Date("2023-09-17 00:00:00").now();
+    // let upperLimit = new Date("2023-09-23 23:59:59").now();
+
+    // console.log('timeStamp',timeStamp);
+    // console.log('lowerLimit',lowerLimit);
+    // console.log('upperLimit',upperLimit);
+
+    if(timeStamp >= lowerLimit && timeStamp <= upperLimit){
+      // console.log('you win');
+      isCeleWeak = true;
+    }else{
+      // console.log("you lose");
+      isCeleWeak = false;
+    }
+
+    return isCeleWeak;
+  }
 
   const newEventTypeCreateHandler = async () => {
     try {
@@ -298,7 +379,7 @@ const CreateEvent = ({scaleX, onClose, getEV}) => {
         setNewEventModal(false);
       }
     } catch (error) {
-      console.error('new event type create error', error);
+      console.warn('new event type create error', error);
     }
   };
 
@@ -340,6 +421,24 @@ const CreateEvent = ({scaleX, onClose, getEV}) => {
           title={'Add Event'}
         />
 
+        <View style={{paddingHorizontal: 7, paddingTop: 7, justifyContent: 'center', alignItems: 'center'}}>
+          <Text style={{borderWidth: 1, borderColor: 'red', padding: 4, borderRadius: BORDER_RADIUS ,backgroundColor: '#FFADD2', borderColor: '#EB2F96',}}>Giants Celebration Week Start From 17-Sep-23 To 23-Sep-23</Text>
+
+          { isCeleWeak() &&  <View style={{flexDirection: 'row', justifyContent: 'center', alignItems: 'center'}}>
+          <CheckBox
+           value={isGiantsCelebrationEvent}
+           tintColors={{true: '#1890ff', false: '#000'}} 
+          //  style={{color: '#1890FF', }}
+          //  color="#1890ff"
+           onValueChange={(e) => {
+            console.log('isGiantsCelebrationEvent',e);
+              setIsGiantsCelebrationEvent(e);
+           }}
+          />
+          <Text style={{ color: SECONDARY_TEXT_COLOR, fontFamily: 'Poppins-Regular', fontSize: 12}}>Giants Week Celebration Event</Text>
+          </View>}
+        </View>
+
 {detailsModal && (
           <Editor2
             description={details}
@@ -347,6 +446,7 @@ const CreateEvent = ({scaleX, onClose, getEV}) => {
             onClose={() => setDetailsModal(false)}
           />
         )}
+
         {loader ? <FullScreenLoader /> : null}
         <ScrollView contentContainerStyle={{padding: 10}}>
           <View style={{flexDirection: 'row'}}>
@@ -441,6 +541,25 @@ const CreateEvent = ({scaleX, onClose, getEV}) => {
               </TouchableOpacity>
             </View>
           </View>
+
+          <Spacer/>
+
+            <Text style={styles.textLableStyle}>Event Name</Text>
+            <TextInput
+            placeholder='Enter Event Name'
+            value={eventName}
+            onChangeText={setEventName}
+                        style={{
+                          borderRadius: BORDER_RADIUS,
+                          borderWidth: 1,
+                          borderColor: '#D9D9D9',
+                          paddingHorizontal: 10,
+                          textAlignVertical: 'top',
+                          backgroundColor: '#fff',
+                          color: '#000',
+                        }}
+            />
+
 
           <Spacer/>
 

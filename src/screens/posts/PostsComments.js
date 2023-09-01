@@ -77,7 +77,7 @@ const PostsComments = ({onClose, _increaseCommentCount, ID}) => {
         setLastIndex(lastIDX);
       }
     } catch (error) {
-      console.error('error while getting the comments', error);
+      console.warn('error while getting the comments', error);
     } finally {
       setLoader(false);
       setFooterLoader(false);
@@ -111,7 +111,7 @@ const PostsComments = ({onClose, _increaseCommentCount, ID}) => {
         // _increaseCommentCount(true);
       }
     } catch (error) {
-      console.error('error while sending post comment');
+      console.warn('error while sending post comment');
     } finally {
       setComment('');
       setCommentLoader(false);

@@ -383,51 +383,96 @@ const PostDetails = ({
               <TouchableOpacity
                 style={{width: '100%', marginVertical: 10}}
                 onPress={() => {
-                  let temp = [];
-    
-                  item.IMAGE_URL1 &&
-                  item.IMAGE_URL1 != ' ' &&
-                  item?.IMAGE_URL1?.trim() != ''
-                    ? temp.push({
-                        uri: BASE_URL + 'static/postImages/' + item.IMAGE_URL1,
-                        descrip: item.DESCRIPTION1,
-                      })
-                    : null;
-    
-                  item.IMAGE_URL2 &&
-                  item.IMAGE_URL2 != ' ' &&
-                  item?.IMAGE_URL2?.trim() != ''
-                    ? temp.push({
-                        uri: BASE_URL + 'static/postImages/' + item.IMAGE_URL2,
-                        descrip: item.DESCRIPTION2,
-                      })
-                    : null;
-    
-                  item.IMAGE_URL3 &&
-                  item.IMAGE_URL3 != ' ' &&
-                  item?.IMAGE_URL3?.trim() != ''
-                    ? temp.push({
-                        uri: BASE_URL + 'static/postImages/' + item.IMAGE_URL3,
-                        descrip: item.DESCRIPTION3,
-                      })
-                    : null;
-                  // setImageData(item.images);
-                  setImageData(temp);
-                  setImageView(true);
+            let temp = [];
+
+            if(item.IS_EVENT_POST == 1){
+              item.IMAGE_URL1 &&
+              item.IMAGE_URL1 != ' ' &&
+              item?.IMAGE_URL1?.trim() != ''
+                ? temp.push({
+                    uri: BASE_URL + 'static/groupActivity/' + item.IMAGE_URL1,
+                    descrip: item.DESCRIPTION1,
+                  })
+                : null;
+            }else {
+              item.IMAGE_URL1 &&
+              item.IMAGE_URL1 != ' ' &&
+              item?.IMAGE_URL1?.trim() != ''
+                ? temp.push({
+                    uri: BASE_URL + 'static/postImages/' + item.IMAGE_URL1,
+                    descrip: item.DESCRIPTION1,
+                  })
+                : null;
+            }
+
+
+            if(item.IS_EVENT_POST == 1){
+              item.IMAGE_URL2 &&
+              item.IMAGE_URL2 != ' ' &&
+              item?.IMAGE_URL2?.trim() != ''
+                ? temp.push({
+                    uri: BASE_URL + 'static/groupActivity/' + item.IMAGE_URL2,
+                    descrip: item.DESCRIPTION2,
+                  })
+                : null;
+            }else {
+              item.IMAGE_URL2 &&
+              item.IMAGE_URL2 != ' ' &&
+              item?.IMAGE_URL2?.trim() != ''
+                ? temp.push({
+                    uri: BASE_URL + 'static/postImages/' + item.IMAGE_URL2,
+                    descrip: item.DESCRIPTION2,
+                  })
+                : null;
+            }
+
+
+            if(item.IS_EVENT_POST == 1){
+              item.IMAGE_URL3 &&
+              item.IMAGE_URL3 != ' ' &&
+              item?.IMAGE_URL3?.trim() != ''
+                ? temp.push({
+                    uri: BASE_URL + 'static/groupActivity/' + item.IMAGE_URL3,
+                    descrip: item.DESCRIPTION3,
+                  })
+                : null;
+            }else {
+              item.IMAGE_URL3 &&
+              item.IMAGE_URL3 != ' ' &&
+              item?.IMAGE_URL3?.trim() != ''
+                ? temp.push({
+                    uri: BASE_URL + 'static/postImages/' + item.IMAGE_URL3,
+                    descrip: item.DESCRIPTION3,
+                  })
+                : null;
+            }
+
+
+            // setImageData(item.images); 
+            setImageData(temp);
+            setImageView(true);
                 }}>
                 {item?.images?.length == 3 ? (
                   <ImageView3
                     IMAGE_URL1={item.IMAGE_URL1}
                     IMAGE_URL2={item.IMAGE_URL2}
                     IMAGE_URL3={item.IMAGE_URL3}
+                    IS_EVENT_POST={item.IS_EVENT_POST}
                   />
                 ) : item?.images?.length == 2 ? (
                   <ImageView2
                     IMAGE_URL1={item.IMAGE_URL1}
                     IMAGE_URL2={item.IMAGE_URL2}
+                    IS_EVENT_POST={item.IS_EVENT_POST}
                   />
                 ) : item?.images?.length == 1 ? (
-                  <ImageView1 IMAGE_URL1={item.IMAGE_URL1} />
+                  <ImageView1 IMAGE_URL1={                item.IMAGE_URL1 != '' && item.IMAGE_URL1 != ' '
+                  ? item.IMAGE_URL1
+                  : item.IMAGE_URL2 != '' && item.IMAGE_URL2 != ' '
+                  ? item.IMAGE_URL2
+                  : item.IMAGE_URL3 != '' && item.IMAGE_URL3 != ' '
+                  ? item.IMAGE_URL3
+                  : ''} IS_EVENT_POST={item.IS_EVENT_POST} />
                 ) : null}
               </TouchableOpacity>
               {/* </View> */}

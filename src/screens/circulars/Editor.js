@@ -46,7 +46,7 @@ const Editor = ({description, setDescription, topLeftLetterHeadID, onClose}) => 
         setLetterHeadDetails(res.data[0]);
       }
     } catch (error) {
-      console.error('error whilte get letter head details',error);
+      console.warn('error whilte get letter head details',error);
     }
 
   }

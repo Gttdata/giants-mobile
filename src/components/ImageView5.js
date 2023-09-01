@@ -42,7 +42,7 @@ const ImageView5 = ({from, IMAGE_URL1, IMAGE_URL2, IMAGE_URL3, IMAGE_URL4, IMAGE
               // source={{uri: uri1}}
               source={{uri: uri1, priority: FastImage.priority.high,}}
               style={styles.imgSty}
-              resizeMode="contain"
+              resizeMode="cover"
             />
           </View>
         </View>
@@ -55,7 +55,7 @@ const ImageView5 = ({from, IMAGE_URL1, IMAGE_URL2, IMAGE_URL3, IMAGE_URL4, IMAGE
                 // source={{uri: uri2}}
                 source={{uri: uri2, priority: FastImage.priority.high,}}
                 style={styles.imgSty}
-                resizeMode="contain"
+                resizeMode="cover"
               />
             </View>
           </View>
@@ -67,7 +67,7 @@ const ImageView5 = ({from, IMAGE_URL1, IMAGE_URL2, IMAGE_URL3, IMAGE_URL4, IMAGE
                 // source={{uri: uri3}}
                 source={{uri: uri3, priority: FastImage.priority.high,}}
                 style={styles.imgSty}
-                resizeMode="contain"
+                resizeMode="cover"
               />
             </View>
           </View>
@@ -83,7 +83,7 @@ const ImageView5 = ({from, IMAGE_URL1, IMAGE_URL2, IMAGE_URL3, IMAGE_URL4, IMAGE
                 // source={{uri: uri4}}
                 source={{uri: uri4, priority: FastImage.priority.high,}}
                 style={styles.imgSty}
-                resizeMode="contain"
+                resizeMode="cover"
               />
             </View>
         </View>
@@ -95,7 +95,7 @@ const ImageView5 = ({from, IMAGE_URL1, IMAGE_URL2, IMAGE_URL3, IMAGE_URL4, IMAGE
                 // source={{uri: uri5}}
                 source={{uri: uri5, priority: FastImage.priority.high,}}
                 style={styles.imgSty}
-                resizeMode="contain"
+                resizeMode="cover"
               />
             </View>
         </View>

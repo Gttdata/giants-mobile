@@ -194,7 +194,7 @@ const colors = theme.colors;
       return jsonValue != null ? JSON.parse(jsonValue) : null;
     } catch (e) {
       // error reading value
-      console.error('getData method error in Dashboard', e);
+      console.warn('getData method error in Dashboard', e);
     }
   };
   const getAllDashboardData = ( async year => {
@@ -228,7 +228,7 @@ const colors = theme.colors;
         setAllDashboadData(res.data[0])
       }
     } catch (error) {
-      console.error('getAllDashboardData',error);
+      console.warn('getAllDashboardData',error);
     }
 
 
@@ -265,7 +265,7 @@ const colors = theme.colors;
         setPostOverview(res.data[0])
       }
     } catch (error) {
-      console.error('getPostOverview',error);
+      console.warn('getPostOverview',error);
     }
   });
 
@@ -301,7 +301,7 @@ const colors = theme.colors;
         setMeetOverview(res.data[0])
       }
     } catch (error) {
-      console.error('getMeetingOverview',error);
+      console.warn('getMeetingOverview',error);
     }
 
   });
@@ -575,9 +575,9 @@ const colors = theme.colors;
               ]}>
               <Feather
                 name="user"
-                onPress={() => {
-                  navigation.navigate('AnimationScreen');
-                }}
+                // onPress={() => {
+                //   navigation.navigate('TryHook');
+                // }}
                 size={44}
                 color="#82defa"
                 style={{marginRight: 24}}

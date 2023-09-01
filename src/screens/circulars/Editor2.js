@@ -33,11 +33,12 @@ import {
     
     useEffect(() => {
 
-
+      saveInfo.current = description;
     },[]);
   
   
-    console.log("letter head details",letterHeadDetails);
+    console.log("letter description",description);
+    console.log("saveInfo.current",saveInfo.current);
   
     function onPressAddImage() {
       // you can easily add images from your gallery  

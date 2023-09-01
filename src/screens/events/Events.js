@@ -31,6 +31,7 @@ import {
   PRIMARY_COLOR,
   SECONDARY_COLOR,
   STATIC_URL,
+  storagemmkv,
   TIRNARY_TEXT_COLOR,
 } from '../../constants/Constants';
 import {Image} from 'react-native';
@@ -73,6 +74,11 @@ import PostSharePopup from '../posts/PostSharePopup';
 import ShareLoader from '../../components/ShareLoader';
 import { withTheme , useTheme } from 'react-native-paper';
 import { LayoutAnimation } from 'react-native';
+import EventInvitee from './EventInvitee';
+import MarkAttendance from './MarkAttendance';
+import ViewAttendance from './ViewAttendance';
+import CreatePostsForEvent from './CreatePostsForEvent';
+import ReadDetailsModal from './ReadDetailsModal';
 
 
 const fs = RNFetchBlob.fs;
@@ -99,6 +105,20 @@ const Events = ({theme, navigation}) => {
 
   const [likeModal, setLikeModal] = useState({visible: false, ID: -1});
 
+  const [inviteeModal, setInviteeModal] = useState({visible: false, data: null});
+
+  const [markAttendanceModal, setMarkAttendanceModal] = useState({
+    visible: false,
+    eventID: null,
+    groupID: null,
+  });
+
+  const [viewAttendance, setViewAttendance] = useState({
+    visible: false,
+    EVENT_ID: null,
+    // GROUP_ID: null,
+  });
+
   const [searchState, setSearchState] = useState({
     searchInput: '',
     searchText: [],
@@ -115,6 +135,7 @@ const Events = ({theme, navigation}) => {
   const isLoadingRef = useRef(false);
 
   const [createEventModal, setCreateMeetingModal] = useState(false);
+  const [generatePostModal, setGeneratePostModal] = useState({visible:false, data: null});
 
   const [likeLoader, setLikeLoader] = useState(false);
   const [eventData, setEventData] = useState([]);
@@ -138,8 +159,13 @@ const Events = ({theme, navigation}) => {
     data: null,
   });
 
+  const [readDetailsModal, setReadDetailsModal] = useState({
+    visible: false,
+    data: null,
+  });
+
   useEffect(() => {
-    console.log('in effect event');
+    // console.log('in effect event');
     const unsubscribe = navigation.addListener('blur', () => {
       setEventData([]);
 
@@ -149,7 +175,7 @@ const Events = ({theme, navigation}) => {
       setSelectedGroups([]);
       setSelectedVenues([]);
       setSelectedHashtags([]);
-      console.log('blur gets called in event');
+      // console.log('blur gets called in event');
     });
 
     return unsubscribe;
@@ -157,8 +183,6 @@ const Events = ({theme, navigation}) => {
 
   useFocusEffect(
     useCallback(() => {
-      console.log('in focus');
-      console.log('pageIndex', pageIndex);
       _getEvents();
     }, []),
   );
@@ -195,7 +219,6 @@ const Events = ({theme, navigation}) => {
       },
       e => {
         runOnJS(_createEventHandler)();
-        console.log('animation complete', e);
         // scaleX.value = 1;
       },
     );
@@ -208,7 +231,6 @@ const Events = ({theme, navigation}) => {
   };
 
   const onRefresh = () => {
-    // console.log("refreshing called");
     setRefreshing(true);
 
     setSearchState({searchInput: '', searchText: []});
@@ -327,10 +349,9 @@ const Events = ({theme, navigation}) => {
         });
       }
     } catch (error) {
-      console.error('deleteEvent error', error);
+      console.warn('deleteEvent error', error);
     }
   }, []);
-
   const _getEvents = async (
     searchTextArray,
     selectedFd,
@@ -342,6 +363,8 @@ const Events = ({theme, navigation}) => {
   ) => {
     try {
       setLoader(true);
+
+      console.log('_getEvents called');
 
       isLoadingRef.current = true;
       pageIndexRef.current = 1;
@@ -455,6 +478,62 @@ const Events = ({theme, navigation}) => {
         )} 23:59:59') )`;
       }
 
+              
+      let ROLE_ID = storagemmkv.getNumber('ROLE_ID');
+      let userID = storagemmkv.getNumber('userID');
+      let FEDERATION_ID = storagemmkv.getNumber('FEDERATION_ID');
+      let UNIT_ID = storagemmkv.getNumber('UNIT_ID');
+      let GROUP_ID = storagemmkv.getNumber('GROUP_ID');
+      let unitIDsUnderMyFederation = storagemmkv.getString('unitIDsUnderMyFederation');
+      let groupIDsUnderMyFederation = storagemmkv.getString('groupIDsUnderMyFederation');
+      let groupIDsUnderMyUnit = storagemmkv.getString('groupIDsUnderMyUnit');
+      let homeFederationID = storagemmkv.getNumber('homeFederationID');
+      let homeUnitID = storagemmkv.getNumber('homeUnitID');
+      let homeGroupID = storagemmkv.getNumber('homeGroupID');
+
+
+      let mapInviteeFilter = "";
+      console.log('userID',userID);
+      if ((ROLE_ID != 59) && (ROLE_ID != 60) && (ROLE_ID != 61) && (FEDERATION_ID == 0) && (UNIT_ID == 0) && (GROUP_ID == 0)) {
+        mapInviteeFilter = " AND (find_in_set('" + userID + "',INVITEE_IDS) OR (CREATOR_ID=" + userID + "))";
+  
+      }
+
+                // Filter to show meeting
+
+    let filterToShow = "";
+
+
+
+
+    if ((ROLE_ID != 59) && (ROLE_ID != 60) && (ROLE_ID != 61)) {
+
+      if (FEDERATION_ID > 0) {
+
+        filterToShow = " AND (FEDERATION_ID_TO_SHOW=" + homeFederationID + " OR UNIT_ID_TO_SHOW IN (" + unitIDsUnderMyFederation + ") OR GROUP_ID_TO_SHOW IN (" + groupIDsUnderMyFederation + "))";
+
+      }
+
+
+      if (UNIT_ID > 0) {
+
+        filterToShow = " AND (FEDERATION_ID_TO_SHOW=" + homeFederationID + " OR UNIT_ID_TO_SHOW=" + homeUnitID + " OR GROUP_ID_TO_SHOW IN (" + groupIDsUnderMyUnit + "))";
+
+      }
+
+
+
+
+      if ((GROUP_ID > 0) || ((FEDERATION_ID == 0) && (UNIT_ID == 0) && (GROUP_ID== 0))) {
+
+        filterToShow = " AND (FEDERATION_ID_TO_SHOW=" + homeFederationID + " OR UNIT_ID_TO_SHOW=" + homeUnitID + " OR GROUP_ID_TO_SHOW=" + homeGroupID+ ")";
+
+      }
+
+
+
+    }
+
       let body = {
         // filter: " AND STATUS=1",
         filter:
@@ -466,7 +545,8 @@ const Events = ({theme, navigation}) => {
           (selectedVns?.length >= 1 ? selectedVenuesFilter : '') +
           (selectedHts?.length >= 1 ? selectedHashtagsFilter : '') +
           (date.toDate != null ? dateFilter : '') +
-          ` AND ((IS_DELETED=0 AND CREATOR_ID=${global.userID}) OR (IS_DELETED=0 AND STATUS='P'))`,
+          // ` AND ((IS_DELETED=0 AND CREATOR_ID=${global.userID}) OR (IS_DELETED=0 AND STATUS='P')) ${filterToShow}`,
+          ` AND ((IS_DELETED=0 AND CREATOR_ID=${global.userID}) OR (IS_DELETED=0 AND STATUS='P')) ${mapInviteeFilter} ${filterToShow}`,
         memberId: global.userID,
         pageIndex: 1,
         pageSize: PAGE_SIZE,
@@ -474,19 +554,19 @@ const Events = ({theme, navigation}) => {
         sortValue: 'desc',
       };
       let result = await apiCallPost('api/groupProjectActivity/getUser', body);
-      console.log('result of get Events count count', result.count);
       if (result.code === 200) {
-        // console.log('event data', result.data);
-        console.log('\n\npost count', result.count);
+        console.log('event data   =>', result.data.length);
+        console.log('event data code   =>', result.code);
+        console.log('event body', body);
         let eventArray = doIt(result.data);
         setEventData(eventArray);
         isLoadingRef.current = false;
         let lastPageNumber = Math.ceil(result.count / PAGE_SIZE);
         lastPageIndexRef.current = lastPageNumber;
-        return;
+        // return;
       }
     } catch (error) {
-      console.error('get Events :', error);
+      console.warn('get Events :', error);
     } finally {
       setLoader(false);
       setFooterLoader(false);
@@ -498,9 +578,11 @@ const Events = ({theme, navigation}) => {
       setFooterLoader(true);
       isLoadingRef.current = true;
 
+      console.log('loadMoreEvents called');
+
+
       let searchFilter = ' AND';
       let temp = '';
-      // console.log('arrrrr', searchState.searchText);
       if (searchState.searchText.length >= 1) {
         for (let i = 0; i < searchState.searchText.length; i++) {
           if (i == searchState.searchText.length - 1) {
@@ -608,6 +690,64 @@ const Events = ({theme, navigation}) => {
         )} 23:59:59') )`;
       }
 
+              
+      let ROLE_ID = storagemmkv.getNumber('ROLE_ID');
+      let userID = storagemmkv.getNumber('userID');
+      let FEDERATION_ID = storagemmkv.getNumber('FEDERATION_ID');
+      let UNIT_ID = storagemmkv.getNumber('UNIT_ID');
+      let GROUP_ID = storagemmkv.getNumber('GROUP_ID');
+      let unitIDsUnderMyFederation = storagemmkv.getString('unitIDsUnderMyFederation');
+      let groupIDsUnderMyFederation = storagemmkv.getString('groupIDsUnderMyFederation');
+      let groupIDsUnderMyUnit = storagemmkv.getString('groupIDsUnderMyUnit');
+      let homeFederationID = storagemmkv.getNumber('homeFederationID');
+      let homeUnitID = storagemmkv.getNumber('homeUnitID');
+      let homeGroupID = storagemmkv.getNumber('homeGroupID');
+
+
+      let mapInviteeFilter = "";
+
+      // console.log('userID',userID);
+
+      if ((ROLE_ID != 59) && (ROLE_ID != 60) && (ROLE_ID != 61) && (FEDERATION_ID == 0) && (UNIT_ID == 0) && (GROUP_ID == 0)) {
+        mapInviteeFilter = " AND (find_in_set('" + userID + "',INVITEE_IDS) OR (CREATOR_ID=" + userID + "))";
+  
+      }
+
+                // Filter to show meeting
+
+    let filterToShow = "";
+
+
+
+
+    if ((ROLE_ID != 59) && (ROLE_ID != 60) && (ROLE_ID != 61)) {
+
+      if (FEDERATION_ID > 0) {
+
+        filterToShow = " AND (FEDERATION_ID_TO_SHOW=" + homeFederationID + " OR UNIT_ID_TO_SHOW IN (" + unitIDsUnderMyFederation + ") OR GROUP_ID_TO_SHOW IN (" + groupIDsUnderMyFederation + "))";
+
+      }
+
+
+      if (UNIT_ID > 0) {
+
+        filterToShow = " AND (FEDERATION_ID_TO_SHOW=" + homeFederationID + " OR UNIT_ID_TO_SHOW=" + homeUnitID + " OR GROUP_ID_TO_SHOW IN (" + groupIDsUnderMyUnit + "))";
+
+      }
+
+
+
+
+      if ((GROUP_ID > 0) || ((FEDERATION_ID == 0) && (UNIT_ID == 0) && (GROUP_ID== 0))) {
+
+        filterToShow = " AND (FEDERATION_ID_TO_SHOW=" + homeFederationID + " OR UNIT_ID_TO_SHOW=" + homeUnitID + " OR GROUP_ID_TO_SHOW=" + homeGroupID+ ")";
+
+      }
+
+
+
+    }
+
       let res = await apiCallPost('api/groupProjectActivity/getUser', {
         filter:
           '' +
@@ -618,7 +758,8 @@ const Events = ({theme, navigation}) => {
           (selectedVenues.length >= 1 ? selectedVenuesFilter : '') +
           (selectedHashtags.length >= 1 ? selectedHashtagsFilter : '') +
           (date.toDate != null ? dateFilter : '') +
-          ` AND ((IS_DELETED=0 AND CREATOR_ID=${global.userID}) OR (IS_DELETED=0 AND STATUS='P'))`,
+          // ` AND ((IS_DELETED=0 AND CREATOR_ID=${global.userID}) OR (IS_DELETED=0 AND STATUS='P')) ${filterToShow}`,
+          ` AND ((IS_DELETED=0 AND CREATOR_ID=${global.userID}) OR (IS_DELETED=0 AND STATUS='P')) ${mapInviteeFilter} ${filterToShow}`,
         memberId: global.userID,
         pageIndex: pageIndex,
         pageSize: PAGE_SIZE,
@@ -634,7 +775,7 @@ const Events = ({theme, navigation}) => {
         setFooterLoader(false);
       }
     } catch (error) {
-      console.error('load more', error);
+      console.warn('load more', error);
     }
   };
 
@@ -671,9 +812,8 @@ const Events = ({theme, navigation}) => {
           setEventData(updatedList);
         }
       } catch (error) {
-        console.error('error while liking the post', error);
+        console.warn('error while liking the post', error);
       } finally {
-        console.log('in finally');
         setLikeLoader(false);
       }
     },
@@ -710,11 +850,6 @@ const Events = ({theme, navigation}) => {
           Token: global.token,
         },
       };
-      console.log('\n\nurl of file:', url);
-      console.log('options object:', options);
-      console.log('options object:', options.headers);
-      console.log('localfile', localFile);
-      // console.log('localfile2', localFile2);
       RNFS.downloadFile(options)
         .promise.then(() => {
           setLoaderAct(false);
@@ -729,11 +864,11 @@ const Events = ({theme, navigation}) => {
         // })
         .catch(error => {
           setLoaderAct(false);
-          console.error('file download error', error);
+          console.warn('file download error', error);
         });
     } catch (error) {
       setLoaderAct(false);
-      console.log('directory error', error);
+      console.warn('directory error', error);
     }
   };
 
@@ -768,12 +903,93 @@ const Events = ({theme, navigation}) => {
     });
   }, []);
 
+  const onPublishPress = async (item) => {
+    try {
+
+      let body = {
+        ARCHIVE_FLAG: item.ARCHIVE_FLAG,
+        CLIENT_ID: 1,
+        COMMENT_COUNT: item.COMMENT_COUNT,
+        COUNT: item.COUNT,
+
+        FROM_TIME: item.FROM_TIME,
+        TO_TIME: item.TO_TIME,
+
+
+        CREATED_MODIFIED_DATE: item.CREATED_MODIFIED_DATE,
+        CREATOR_ID: item.CREATOR_ID,
+        DATE: item.DATE,
+
+        DESCRIPTION1: item.DESCRIPTION1,
+        DESCRIPTION2: item.DESCRIPTION2,
+        DESCRIPTION3: item.DESCRIPTION3,
+        DESCRIPTION4: item.DESCRIPTION4,
+        DESCRIPTION5: item.DESCRIPTION5,
+        DETAILS: item.DETAILS,
+        EVENT_NO: item.EVENT_NO,
+        FEDERATION_ID: item.FEDERATION_ID,
+        FEDERATION_NAME: item.FEDERATION_NAME,
+        FEDERATION_SHORT_NAME: item.FEDERATION_SHORT_NAME,
+        GROUP_ID: item.GROUP_ID,
+        GROUP_NAME: item.GROUP_NAME,
+        GROUP_SHORT_NAME: item.GROUP_SHORT_NAME,
+        HASHTAGS: item.HASHTAGS,
+        ID: item.ID,
+        IS_DELETED: item.IS_DELETED,
+        LIKE_COUNT: item.LIKE_COUNT,
+        LIKE_STATUS: item.LIKE_STATUS,
+        MEMBER_NAME: item.MEMBER_NAME,
+        MEMBER_PROFILE_IMAGE: item.MEMBER_PROFILE_IMAGE,
+
+        PDF1: item.PDF1,
+        PDF2: item.PDF2,
+        PHOTO1: item.PHOTO1,
+        PHOTO2: item.PHOTO2,
+        PHOTO3: item.PHOTO3,
+        PHOTO4: item.PHOTO4,
+        PHOTO5: item.PHOTO5,
+        PROJECT_ID: item.PROJECT_ID,
+
+        PROJECT_NAME: item.PROJECT_NAME,
+        READ_ONLY: item.READ_ONLY,
+
+        STATUS: 'P',
+
+        UNIT_ID: item.UNIT_ID,
+        UNIT_NAME: item.UNIT_NAME,
+        UNIT_SHORT_NAME: item.UNIT_SHORT_NAME,
+        VENUE: item.VENUE,
+        WEB_STATUS: item.WEB_STATUS,
+
+        GROUP_ID_TO_SHOW: item.GROUP_ID,
+        FEDERATION_ID_TO_SHOW: item.FEDERATION_ID,
+        UNIT_ID_TO_SHOW: item.UNIT_ID,
+      };
+
+      console.log('\n\nbodyfffff edit event', body);
+      // return;
+      let result = await apiCallPut('api/groupProjectActivity/update', body);
+      console.log('result of edit create', result);
+      if (result.code === 200) {
+        toast('Event Edited Successfully');
+        _getEvents();
+      } else {
+        toast('Something Went Wrong');
+      }
+      
+    } catch (error) {
+      console.warn('onPublishPress in Events',error);
+    }
+  }
+
   const render = useCallback(
     ({item, index}) => (
+      // <Text>Hello</Text>
       <RenderItem
         item={item}
         index={index}
         navigation={navigation}
+        setReadDetailsModal={setReadDetailsModal}
         renderText={renderText}
         downloadViewFile={downloadViewFile}
         setLikeModal={setLikeModal}
@@ -781,8 +997,13 @@ const Events = ({theme, navigation}) => {
         setCommentModal={setCommentModal}
         setImageView={setImageView}
         deleteEvent={deleteEvent}
+        setInviteeModal={setInviteeModal}
         deleteAnimation={deleteAnimation}
         setSharePopUpModal={setSharePopUpModal}
+        setMarkAttendanceModal={setMarkAttendanceModal}
+        setViewAttendance={setViewAttendance}
+        onPublishPress={onPublishPress}
+        setGeneratePostModal={setGeneratePostModal}
       />
     ),
     [eventData],
@@ -1122,17 +1343,15 @@ const Events = ({theme, navigation}) => {
           .then(base64Data => {
             imageUrl1 = 'data:image/png;base64,' + base64Data;
             imgs.push(imageUrl1);
-            // console.log('in then ',imageUrl1);
             if (i2 == '' && i3 == '') {
               setShareLoader(false);
             }
           })
           .catch(err => {
-            console.error('imagePath1 error', err);
+            console.warn('imagePath1 error', err);
           });
       }
 
-      // let arg2 = imagesPATH[1];
       if (i2 != '') {
         await RNFetchBlob.config({
           fileCache: true,
@@ -1152,7 +1371,7 @@ const Events = ({theme, navigation}) => {
             }
           })
           .catch(err => {
-            console.error('imagePath1 error', err);
+            console.warn('imagePath1 error', err);
           });
       }
 
@@ -1174,7 +1393,7 @@ const Events = ({theme, navigation}) => {
             setShareLoader(false);
           })
           .catch(err => {
-            console.error('imagePath1 error', err);
+            console.warn('imagePath1 error', err);
           });
       }
       if (i4 != '') {
@@ -1194,7 +1413,7 @@ const Events = ({theme, navigation}) => {
             setShareLoader(false);
           })
           .catch(err => {
-            console.error('imagePath1 error', err);
+            console.warn('imagePath1 error', err);
           });
       }
 
@@ -1216,16 +1435,13 @@ const Events = ({theme, navigation}) => {
             setShareLoader(false);
           })
           .catch(err => {
-            console.error('imagePath1 error', err);
+            console.warn('imagePath1 error', err);
           });
       }
 
       // let imgs = [imageUrl1, imageUrl2, imageUrl3];
 
       if (imgs.length == 0) return;
-
-
-      console.log('\n\n\n\n imgs.length',imgs.length);
 
       let shareImage = {
         title: 'Title of the Post', //string
@@ -1237,14 +1453,13 @@ const Events = ({theme, navigation}) => {
 
       Share.open(shareImage)
         .then(res => {
-          console.log(res);
           if (res && res.success == true) {
             toast('Shared Successfully');
             setSharePopUpModal({visible: false, data: null});
           }
         })
         .catch(err => {
-          err && console.error('FFFFFFFFFF', err);
+          err && console.warn('FFFFFFFFFF', err);
         });
 
       imagePath1 != null ? fs.unlink(imagePath1) : null;
@@ -1253,7 +1468,7 @@ const Events = ({theme, navigation}) => {
       imagePath4 != null ? fs.unlink(imagePath4) : null;
       imagePath5 != null ? fs.unlink(imagePath5) : null;
     } catch (error) {
-      console.error('multi error', error);
+      console.warn('multi error', error);
     }
   };
 
@@ -1812,6 +2027,7 @@ const Events = ({theme, navigation}) => {
         {loader ? (
           <PostShimmering />
         ) : (
+          // null
           // <FlatList
           <FlashList
             data={eventData}
@@ -1821,7 +2037,7 @@ const Events = ({theme, navigation}) => {
             showsVerticalScrollIndicator={false}
             ItemSeparatorComponent={ItemSeparatorComponent}
             ref={flatRef}
-            keyExtractor={(_, index) => `keys_${_.ID}`}
+            // keyExtractor={(_, index) => `keys_${_.ID}`}
             ListFooterComponent={ListFooterComponent}
             contentContainerStyle={{paddingBottom: 146}}
             onEndReached={onEndReached}
@@ -1895,6 +2111,8 @@ const Events = ({theme, navigation}) => {
         </Animated.View>
       ) : null}
 
+      {readDetailsModal.visible && (<ReadDetailsModal data={readDetailsModal.data} onClose={() => setReadDetailsModal({visible: false, data: null})} />)}
+
 {sharePopUpModal.visible && (
           <PostSharePopup
             hi="Hello"
@@ -1917,7 +2135,15 @@ const Events = ({theme, navigation}) => {
         />
       )}
 
-{shareLoader && (
+      {generatePostModal.visible && (
+        <CreatePostsForEvent
+          eventData={generatePostModal.data}
+          _getEvents={_getEvents}
+          onClose={() => setGeneratePostModal({visible:false, data: null})}
+        />
+      )}
+
+      {shareLoader && (
         <ShareLoader
           onClose={() => {
             setShareLoader(false);
@@ -1929,6 +2155,32 @@ const Events = ({theme, navigation}) => {
         <ImageShower
           data={imageView.data}
           onClose={() => setImageView({visible: false, data: []})}
+        />
+      )}
+
+{inviteeModal.visible && (<EventInvitee _getEvents={_getEvents} item={inviteeModal.data} onClose={() => {setInviteeModal({visible: false, data: null})}} />)}
+
+{markAttendanceModal.visible && (
+        <MarkAttendance
+        eventID={markAttendanceModal.eventID}
+          groupID={markAttendanceModal.groupID}
+          _getEvents={_getEvents}
+          onClose={() =>
+            setMarkAttendanceModal({visible: false, meetID: null, groupID: null})
+          }
+        />
+      )}
+
+{viewAttendance.visible && (
+        <ViewAttendance
+        EVENT_ID={viewAttendance.EVENT_ID}
+          onClose={() =>
+            setViewAttendance({
+              visible: false,
+              EVENT_ID: null,
+              // GROUP_ID: null,
+            })
+          }
         />
       )}
 

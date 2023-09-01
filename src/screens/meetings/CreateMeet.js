@@ -1,13 +1,18 @@
-import {StyleSheet, Text, View, TextInput} from 'react-native';
+import {StyleSheet, Text, View, TextInput, FlatList} from 'react-native';
 import React, {useCallback, useEffect, useState} from 'react';
 import Header2 from '../../components/Header2';
 import {ScrollView} from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
+import AntDesign from 'react-native-vector-icons/AntDesign';
 import {
   BORDER_RADIUS,
+  BOX_BORDER_COLOR,
+  BUTTON_BORDER,
   PLACEHOLDER_TEXT_COLOR,
   PRIMARY_TEXT_COLOR,
   SECONDARY_COLOR,
+  SECONDARY_TEXT_COLOR,
+  storagemmkv,
 } from '../../constants/Constants';
 import {ActivityIndicator} from 'react-native';
 import {TouchableOpacity} from 'react-native';
@@ -19,15 +24,25 @@ import ImagePicker from 'react-native-image-crop-picker';
 import {Modal} from 'react-native';
 import Editor2 from '../circulars/Editor2';
 import {CheckBox} from 'react-native-elements';
-import { Dropdown, MultiSelect } from 'react-native-element-dropdown';
+import {Dropdown, MultiSelect} from 'react-native-element-dropdown';
 import {Switch} from 'react-native-elements';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import RNCalendarEvents from "react-native-calendar-events";
+import RNCalendarEvents from 'react-native-calendar-events';
 import CalendarModal from './CalendarModal';
+import {useRef} from 'react';
+import CreateProgrammeType from './CreateProgrammeType';
 
 const Spacer = () => <View style={{height: 14}} />;
 
-const MEETING_TYPE_DROP_DATA = [{NAME: 'BOD', ID: 'B'}, {NAME: 'General', ID: 'G'}, {NAME: 'Other', ID: 'O'}];
+const MEETING_TYPE_DROP_DATA = [
+  {NAME: 'BOD', ID: 'B'},
+  {NAME: 'General', ID: 'G'},
+  {NAME: 'Other', ID: 'O'},
+];
+const HOSTING_LEVEL = [
+  {NAME: 'Unit Level', ID: 'U'},
+  {NAME: 'Federation Level', ID: 'F'},
+];
 
 const CreateMeet = ({onClose, _getMeetings, scaleX}) => {
   const [meetData, setMeetData] = useState({
@@ -37,10 +52,16 @@ const CreateMeet = ({onClose, _getMeetings, scaleX}) => {
     toTime: '',
     subjet: '',
     agenda: '',
-    selectedMeetingType: 'G'
+    selectedMeetingType: 'G',
   });
 
   const [showUpdateBtn, setShowUpdateBtn] = useState(true);
+  const [host, setHost] = useState(false);
+  const [search, setSearch] = useState({loading: false, text: '', data: []});
+  const [selected, setSelected] = useState([]);
+  const [programmeData, setProgrammeData] = useState({ data:[], loading: false});
+  const [selectedProgramme, setSelectedProgramme] = useState('');
+  const [selectedHostingLevel, setSelectedHostingLevel] = useState('');
 
   const [subject, setSubject] = useState('');
   const [subjectModal, setSubjectModal] = useState(false);
@@ -62,15 +83,21 @@ const CreateMeet = ({onClose, _getMeetings, scaleX}) => {
   const [groupsData, setGroupsData] = useState([]);
   const [federationsData, setFederationsData] = useState([]);
 
-  const [calendarModal, setCalendarModal] = useState({visible: false, forWhich: null});
+  const [calendarModal, setCalendarModal] = useState({
+    visible: false,
+    forWhich: null,
+  });
 
+  const [programmeModal, setProgrammeModal] = useState(false);
 
   useEffect(() => {
-    RNCalendarEvents.requestPermissions((readOnly = false)).then(res => {
-      console.log('status', res);
-    }).catch((error) => {
-      console.error('status error',error);
-    });
+    RNCalendarEvents.requestPermissions((readOnly = false))
+      .then(res => {
+        console.log('status', res);
+      })
+      .catch(error => {
+        console.warn('status error', error);
+      });
     getUnits();
     getGroups();
     getFederations();
@@ -82,53 +109,50 @@ const CreateMeet = ({onClose, _getMeetings, scaleX}) => {
   const setCalendarEvent = () => {
     const date = new Date();
     const newDate = new Date(date);
-      newDate.setHours(newDate.getHours() + 2); 
+    newDate.setHours(newDate.getHours() + 2);
 
-      console.log('member',meetData);
+    console.log('member', meetData);
 
-      try {
+    try {
+      // let fD1 = moment(meetData.date).format('YYYY-MM-DD');
+      // let fD2 = moment(meetData.fromTime).format('HH:MM:SS');
+      // let finalFD = new Date(fD1+ " " + fD2);
+      // console.log('finalFD', finalFD);
+      // console.log(finalFD.toISOString());
 
-        // let fD1 = moment(meetData.date).format('YYYY-MM-DD');
-        // let fD2 = moment(meetData.fromTime).format('HH:MM:SS');
-        // let finalFD = new Date(fD1+ " " + fD2);
-        // console.log('finalFD', finalFD);
-        // console.log(finalFD.toISOString()); 
+      // let eD1 = moment(meetData.date).format('YYYY-MM-DD');
+      // let eD2 = moment(meetData.toTime).format('HH:MM:SS');
+      // let finalED = new Date(eD1+ " " + eD2);
 
-        // let eD1 = moment(meetData.date).format('YYYY-MM-DD');
-        // let eD2 = moment(meetData.toTime).format('HH:MM:SS');
-        // let finalED = new Date(eD1+ " " + eD2);
+      // console.log('finalED',finalED);
+      // console.log(finalED.toISOString());
+      // let sD = new Date(meetData.fromTime);
+      // let eD = new Date(meetData.toTime);
 
-        // console.log('finalED',finalED);
-        // console.log(finalED.toISOString());
-        // let sD = new Date(meetData.fromTime);
-        // let eD = new Date(meetData.toTime);
+      let lastTry = new Date(meetData.date);
+      console.log('lastTry', lastTry);
 
-
-        let lastTry = new Date(meetData.date);
-        console.log('lastTry',lastTry);
-
-          RNCalendarEvents.saveEvent("Sahil Event", {
-          calendarId: '3',
-          // startDate: sD.toISOString(),
-          // endDate: eD.toISOString(),
-          // startDate: finalFD.toISOString(),
-          // endDate: finalED.toISOString(),
-          startDate: lastTry.toISOString(),
-          endDate: lastTry.toISOString(),
-          location: meetData.venue,
-          description: meetData.subjet
-        }).then((value) => {
+      RNCalendarEvents.saveEvent('Sahil Event', {
+        calendarId: '3',
+        // startDate: sD.toISOString(),
+        // endDate: eD.toISOString(),
+        // startDate: finalFD.toISOString(),
+        // endDate: finalED.toISOString(),
+        startDate: lastTry.toISOString(),
+        endDate: lastTry.toISOString(),
+        location: meetData.venue,
+        description: meetData.subjet,
+      })
+        .then(value => {
           console.log('Event Id--->', value);
-        }).catch((error) => {
-          console.log(' Did Not work Threw an error --->',error)
         })
-      } catch (error) {
-        console.error('2nd attempt', error);
-      }
-
-
-     
-  }
+        .catch(error => {
+          console.log(' Did Not work Threw an error --->', error);
+        });
+    } catch (error) {
+      console.warn('2nd attempt', error);
+    }
+  };
 
   const getFederations = async () => {
     let memberGetUser = null;
@@ -303,24 +327,22 @@ const CreateMeet = ({onClose, _getMeetings, scaleX}) => {
     setGroupLoader(false);
   };
 
-  const _addMeetHandler = async (forWhich) => {
-    //     let sampleObj = {
-    //       FROM_TIME: meetData.fromTime.toLocaleString('en-IN', {hour12: false,    hour: '2-digit',
-    //       minute: '2-digit',
-    //       second: '2-digit',}),
-    //       TO_TIME: meetData.toTime.toLocaleString('en-IN', {hour12: false,    hour: '2-digit',
-    //       minute: '2-digit',
-    //       second: '2-digit',}),
-    //     }
+  const _addMeetHandler = async forWhich => {
 
-    //     console.log("fromtime local",meetData.fromTime.toLocaleString());
-    //     console.log("fromtime local",meetData.toTime.toLocaleString());
-
-    // console.log("sample log", sampleObj);
-    //     return
 
     try {
       setShowUpdateBtn(false);
+
+      let memberGetUser = null;
+      const resMemAsy = await AsyncStorage.getItem('GET_USER');
+      if (resMemAsy) {
+        let parsed = await JSON.parse(resMemAsy);
+        memberGetUser = parsed;
+      }
+      console.log('resMemAsy', memberGetUser);
+
+
+
       if (meetData.venue === '') {
         toast('Please Enter Venue');
         return;
@@ -337,69 +359,36 @@ const CreateMeet = ({onClose, _getMeetings, scaleX}) => {
         toast('Please Enter Agenda');
         return;
       }
-      
 
-      // if (
-      //   shareWithin == false &&
-      //   radioIndicator != 'P' &&
-      //   radioIndicator == 'G' &&
-      //   multiSelected.length == 0
-      // ) {
-      //   toast('Please Select Groups');
-      //   return;
-      // }
-      // if (
-      //   shareWithin == false &&
-      //   radioIndicator != 'P' &&
-      //   radioIndicator == 'U' &&
-      //   multiSelected.length == 0
-      // ) {
-      //   toast('Please Select Units');
-      //   return;
-      // }
-      // if (
-      //   shareWithin == false &&
-      //   radioIndicator != 'P' &&
-      //   radioIndicator == 'F' &&
-      //   multiSelected.length == 0
-      // ) {
-      //   toast('Please Select Federations');
-      //   return;
-      // }
+      if(host){
+        if(selectedProgramme == ''){
+          toast("Please select Programme Type");
+          return;
+        }else if(selected.length == 0){
+          toast("Please select Hosted By Group");
+          return;
+        }else if(selectedHostingLevel == ''){
+          toast("Please select Hosting Level");
+          return;
+        }
+      }
 
-      // const date = new Date();
 
-      // 👇️ 1/27/2022, 13:18:22
-      console.log('below is the answer');
-      // console.log(
-      //   meetData.fromTime.toLocaleString('en-IN', {
-      //     hour12: false,
-      //     hour: '2-digit',
-      //     minute: '2-digit',
-      //     second: '2-digit',
-      //   }),
-      // );
-
-      // return;
-
-      // console.log('raw date', meetData.fromTime); //en-IN
-
-      // const fromTime = convertTime12To24(meetData.fromTime);
-      // console.log('fromTime', fromTime);
-
-      // let allTypeId = null;
-      // if (shareWithin && radioIndicator == 'G') {
-      //   allTypeId = groupsData.map((item, index) => item.ID);
-      //   console.log('allTypeId', allTypeId);
-      // } else if (shareWithin && radioIndicator == 'U') {
-      //   allTypeId = unitsData.map((item, index) => item.ID);
-      //   console.log('unit allTypeId', allTypeId);
-      // } else if (shareWithin && radioIndicator == 'F') {
-      //   allTypeId = federationsData.map((item, index) => item.ID);
-      //   console.log('federation allTypeId', allTypeId);
-      // }
 
       console.log('cehck 1');
+
+      // storagemmkv.set('ROLE_ID',res.data[0].ROLE_ID);
+      // storagemmkv.set('FEDERATION_ID',obj.FEDERATION_ID); 
+      // storagemmkv.set('UNIT_ID',obj.UNIT_ID);
+      // storagemmkv.set('GROUP_ID',obj.GROUP_ID);
+
+      let FEDERATION_ID = storagemmkv.getNumber('FEDERATION_ID');
+      let UNIT_ID = storagemmkv.getNumber('UNIT_ID');
+      let GROUP_ID = storagemmkv.getNumber('GROUP_ID');
+
+      console.log('FEDERATION_ID',FEDERATION_ID);
+      console.log('UNIT_ID',UNIT_ID);
+      console.log('GROUP_ID',GROUP_ID);
 
       let body = {
         AGENDA: agenda,
@@ -413,15 +402,9 @@ const CreateMeet = ({onClose, _getMeetings, scaleX}) => {
           second: '2-digit',
         }),
         IS_DELETED: false,
+        IS_HOSTED: host,
         MEETING_SUB: meetData.subjet,
-        MEETING_TYPE: "P",
-        // MEETING_TYPE: radioIndicator == 'P'
-        // ? 'P'
-        // : radioIndicator == 'G'
-        // ? 'G'
-        // : radioIndicator == 'U'
-        // ? 'U'
-        // : 'F',  //new field
+        MEETING_TYPE: 'P',
         MINUTES: '',
         PDF1: ' ',
         PDF2: ' ',
@@ -430,23 +413,36 @@ const CreateMeet = ({onClose, _getMeetings, scaleX}) => {
         PHOTO3: ' ',
         PHOTO4: ' ',
         PHOTO5: ' ',
-        STATUS: forWhich == 'P' ? 'P' : 'D' ,  // 'P' for publish 'D' for draft
+        STATUS: forWhich == 'P' ? 'P' : 'D', // 'P' for publish 'D' for draft
         TO_TIME: meetData.toTime.toLocaleString('en-IN', {
           hour12: false,
           hour: '2-digit',
           minute: '2-digit',
           second: '2-digit',
         }),
-        // TYPE_ID: radioIndicator == 'P'
-        // ? '0'
-        // : shareWithin
-        // ? allTypeId.join()
-        // : multiSelected.join(), //new field
 
-
-        TYPE_OF_MEET : meetData.selectedMeetingType,
-        VENUE: meetData.venue,  
+        TYPE_OF_MEET: meetData.selectedMeetingType,
+        VENUE: meetData.venue,
       };
+
+      if(host){
+        if(selectedHostingLevel == "F"){
+          body.FEDERATION_ID_TO_SHOW = memberGetUser.FEDERATION_ID,
+          body.UNIT_ID_TO_SHOW = 0
+          body.GROUP_ID_TO_SHOW = 0
+        }else if(selectedHostingLevel == "U"){
+          body.FEDERATION_ID_TO_SHOW = 0
+          body.UNIT_ID_TO_SHOW = memberGetUser.UNIT_ID
+          body.GROUP_ID_TO_SHOW = 0 
+        }
+        body.HOSTED_PROGRAMME_ID = selectedProgramme
+        body.HOSTED_BY_GROUP_IDS = selected.map(item => item.ID).toString()
+        body.HOSTING_LEVEL = selectedHostingLevel
+      }else{
+        body.FEDERATION_ID_TO_SHOW = 0
+        body.UNIT_ID_TO_SHOW = 0
+        body.GROUP_ID_TO_SHOW = memberGetUser.GROUP_ID
+      }
 
       console.log('\n\n\n\nbody of create meet', body);
       console.log('cehck 2');
@@ -458,20 +454,75 @@ const CreateMeet = ({onClose, _getMeetings, scaleX}) => {
       if (res.code === 200) {
         toast('Meeting Created Successfully');
         _getMeetings();
-        setCalendarModal({ visible: false, forWhich: null});
+        setCalendarModal({visible: false, forWhich: null});
         onClose();
       } else {
         toast('Something went wrong');
       }
     } catch (error) {
-      console.error('error while creating meet', error);
+      console.warn('error while creating meet', error);
     } finally {
       setShowUpdateBtn(true);
-      setCalendarModal({ visible: false, forWhich: null});
-      
+      setCalendarModal({visible: false, forWhich: null});
     }
   };
 
+  const getProgramm = async () => {
+    try {
+      setProgrammeData((prevState) => ({...prevState, loading: true}));
+      let res = await apiCallPost('api/programmeType/get',{filter: ` AND STATUS=1`});
+      if(res.code == 200){
+        setProgrammeData({data:res.data, loading: false});
+      }
+    } catch (error) {
+      console.warn('getProgam method',error);
+    }
+  }
+
+  const getHostGroups = async text => {
+    try {
+      let memberGetUser = null;
+      const resMemAsy = await AsyncStorage.getItem('GET_USER');
+      if (resMemAsy) {
+        let parsed = await JSON.parse(resMemAsy);
+        memberGetUser = parsed;
+      }
+      // console.log('resMemAsy', memberGetUser);
+      // return;
+
+      // let fil = ' AND STATUS=1' + ` AND NAME LIKE '%${text}%'`
+      // +
+      // federationFilter +
+      // unitFilter +
+      // groupFilter +
+      // homeGroupFilter
+
+      let body = {
+        filter: ` AND STATUS=1 AND NAME LIKE '%${text}%' AND FEDERATION_ID=${memberGetUser.FEDERATION_ID} AND UNIT_ID=${memberGetUser.UNIT_ID}`
+        // filter: fil,
+      };
+      console.log('body of group get :', body);
+      let res = await apiCallPost('api/group/get', body);
+      console.log('getHostroups res', res.data.length);
+      if (res.code == 200) {
+        setSearch(prevState => {
+          return {
+            ...prevState,
+            data: res.data,
+          };
+        });
+      }
+    } catch (error) {
+      console.warn('getHostGroups method', error);
+    }
+  };
+
+  const closeProgrammeModal = () =>  {
+    getProgramm();
+    setProgrammeModal(false);
+  }
+
+  const openProgrammeModal = useCallback(() => {setProgrammeModal(true)},[]);
   // console.log(moment(meetData.fromTime).format('h:mm A'));
   return (
     <Modal visible={true} onRequestClose={onClose}>
@@ -494,7 +545,194 @@ const CreateMeet = ({onClose, _getMeetings, scaleX}) => {
           />
         )}
 
-        <ScrollView contentContainerStyle={{padding: 10}}>
+        {programmeModal && <CreateProgrammeType setProgrammeModal={setProgrammeModal} closeProgrammeModal={closeProgrammeModal} />}
+
+        <ScrollView keyboardShouldPersistTaps="always" contentContainerStyle={{padding: 10}}>
+          {/* Host Container */}
+          <View>
+            <View style={{alignSelf: 'flex-start', flexDirection: 'row'}}>
+              <Text style={styles.hostTextStyle}>Host</Text>
+              {/* {groupLoader && (
+                    <ActivityIndicator size={'small'} color={SECONDARY_COLOR} />
+                  )} */}
+
+              <Switch value={host} 
+              onValueChange={value => {
+                setHost(value);
+                if(value == true){
+                  getProgramm();
+                }
+                }} />
+              <Text style={styles.textLableStyle}>{host ? 'Yes' : 'No'}</Text>
+            </View>
+          </View>
+
+          <Spacer />
+
+{ host ?  <View>
+          <View>
+            <Text style={styles.textLableStyle}>Hosting Level</Text>
+            <View
+              style={{
+                borderWidth: 1,
+                borderColor: '#D9D9D9',
+                borderRadius: BORDER_RADIUS,
+              }}>
+              <Dropdown
+                style={[styles.dropdown, {flex: 1}]}
+                placeholderStyle={styles.placeholderStyle}
+                selectedTextStyle={styles.selectedTextStyle}
+                inputSearchStyle={styles.inputSearchStyle}
+                iconStyle={styles.iconStyle}
+                itemTextStyle={styles.itemTextStyle}
+                data={HOSTING_LEVEL}
+                maxHeight={300}
+                labelField="NAME"
+                valueField="ID"
+                placeholder="Select Hosting Level"
+                searchPlaceholder="Search..."
+                value={selectedHostingLevel}
+                onChange={item => {
+                  console.log('hosting level type dropdown', item);
+                  setSelectedHostingLevel(item.ID);
+                }}
+              />
+            </View>
+          </View>
+
+          <Spacer />
+
+          <View>
+            <Text style={styles.textLableStyle}>
+              Hosted By(Type Here to Search Groups)
+            </Text>
+
+            <TextInput
+              placeholder="Type Here to Search Groups"
+              value={search.text}
+              style={{borderWidth: 1, borderColor: BOX_BORDER_COLOR , borderRadius: BORDER_RADIUS, paddingHorizontal: 7, marginBottom: 7, color: '#000'}}
+              onChangeText={e => {
+                if(e.length <= 2){
+                  setSearch({...search, text: e, data: []})
+                }else setSearch({...search, text: e});
+
+                if (e.length >= 3) {
+                  getHostGroups(e);
+                }
+              }}
+            />
+
+            <View style={{flexDirection: 'row', flexWrap: 'wrap'}}>
+            {selected.map((item) => 
+                <TouchableOpacity
+                onPress={() => {
+                  let filteredList = selected.filter((listItem) => listItem.ID != item.ID);
+                  setSelected(filteredList);
+                }}
+                style={{
+                  flexDirection: 'row',
+                  borderWidth: 1,
+                  borderColor: SECONDARY_TEXT_COLOR,
+                  padding: 7,
+                  alignItems: 'center',
+                  marginRight: 7,
+                  marginBottom: 7,
+                  borderRadius: 7
+                }}
+                >
+                  <Text style={{fontFamily: 'Poppins-Regular', color: SECONDARY_TEXT_COLOR, fontSize: 12, marginRight: 7}}>{item.NAME}</Text>
+                  <AntDesign name="closecircleo" color={SECONDARY_TEXT_COLOR}  />
+                </TouchableOpacity>)}
+            </View>
+
+            {search.data.length >= 1 ? (
+              <View
+                style={{
+                  flex: 1,
+                  borderWidth: 1, 
+                  borderColor: SECONDARY_TEXT_COLOR,
+                  padding: 7,
+                  borderRadius: 7,
+                  maxHeight: '40%'
+                }}>
+
+<ScrollView horizontal style={{flex: 1, }} >
+                <FlatList
+                data={search.data}
+                nestedScrollEnabled
+                showsVerticalScrollIndicator={false}
+                renderItem={({item, index}) => {
+                  return (
+                    <TouchableOpacity
+                    onPress={() => {
+                      let isAlreadyAdded = selected.find((elem) => elem.ID == item.ID);
+                      if(isAlreadyAdded){
+                        toast("Already Selected");
+                        return
+                      }
+                      setSelected((prevState) => [...prevState, item]);
+                    }}
+                     style={{
+                      flexDirection: 'row',
+                      // borderWidth: 1,
+                      // borderColor: SECONDARY_TEXT_COLOR,
+                      padding: 7,
+                      alignItems: 'center'
+                    }}>
+                      <Text style={{fontFamily: 'Poppins-Regular', color: SECONDARY_TEXT_COLOR, fontSize: 12, marginRight: 7}}>{item.NAME}</Text>
+                      </TouchableOpacity>
+                  )
+                }}
+                />
+</ScrollView>
+              </View>
+            ) : null}
+
+          </View>
+
+          {/* <Spacer /> */}
+
+          {/* Programme Type */}
+          <View>
+            <View style={{flexDirection: 'row', marginTop:10, marginBottom: 6}}>
+            <Text style={styles.textLableStyle}>Programme Type</Text>
+            <AntDesign onPress={openProgrammeModal} name='pluscircleo' size={20} color={BUTTON_BORDER} style={{marginLeft: 14}} />
+            </View>
+            <View
+              style={{
+                borderWidth: 1,
+                borderColor: '#D9D9D9',
+                borderRadius: BORDER_RADIUS,
+                flexDirection: 'row'
+              }}>
+              <Dropdown
+                style={[styles.dropdown, {flex: 1}]}
+                placeholderStyle={styles.placeholderStyle}
+                selectedTextStyle={styles.selectedTextStyle}
+                inputSearchStyle={styles.inputSearchStyle}
+                iconStyle={styles.iconStyle}
+                itemTextStyle={styles.itemTextStyle}
+                data={programmeData.data}
+                maxHeight={300}
+                labelField="NAME"
+                valueField="ID"
+                placeholder="Select Programme Type"
+                searchPlaceholder="Search..."
+                value={selectedProgramme}
+                onChange={item => {
+                  console.log('programme type dropdown', item.ID);
+                  setSelectedProgramme(item.ID);
+                }}
+              />
+              { programmeData.loading &&  <ActivityIndicator size='small' />}
+            </View>
+          </View>
+
+          <Spacer />
+
+          </View> : null }
+
+
           <View style={{flexDirection: 'row'}}>
             <View style={{flex: 1, marginRight: 10}}>
               <Text style={styles.textLableStyle}>Date</Text>
@@ -588,8 +826,13 @@ const CreateMeet = ({onClose, _getMeetings, scaleX}) => {
           <Spacer />
 
           <Text style={styles.textLableStyle}>Meeting Type</Text>
-          <View style={[{borderWidth: 1,borderColor: '#D9D9D9',borderRadius: BORDER_RADIUS,}]}> 
-          <Dropdown
+          <View
+            style={{
+              borderWidth: 1,
+              borderColor: '#D9D9D9',
+              borderRadius: BORDER_RADIUS,
+            }}>
+            <Dropdown
               style={[styles.dropdown, {flex: 1}]}
               placeholderStyle={styles.placeholderStyle}
               selectedTextStyle={styles.selectedTextStyle}
@@ -603,19 +846,19 @@ const CreateMeet = ({onClose, _getMeetings, scaleX}) => {
               placeholder="Select Event Type"
               searchPlaceholder="Search..."
               value={meetData.selectedMeetingType}
-
               onChange={item => {
                 console.log('meeting type dropdown', item.ID);
                 setMeetData({...meetData, selectedMeetingType: item.ID});
               }}
             />
-            </View>
+          </View>
           <Spacer />
 
           <View>
             <Text style={styles.textLableStyle}>Subject</Text>
             <TextInput
               onChangeText={e => {
+                console.log('meet e =>',e);
                 setMeetData({...meetData, subjet: e});
               }}
               placeholder="Enter Subject"
@@ -924,7 +1167,7 @@ const CreateMeet = ({onClose, _getMeetings, scaleX}) => {
         </View>
 
         {calendarModal.visible && (
-          <CalendarModal
+          <CalendarModal 
             setCalendarEvent={setCalendarEvent}
             _addMeetHandler={_addMeetHandler}
             meetData={meetData}
@@ -1013,6 +1256,12 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#000',
   },
+  hostTextStyle: {
+    fontFamily: 'Poppins-Medium',
+    fontSize: 14,
+    color: PRIMARY_TEXT_COLOR,
+    marginRight: 7,
+  },
   dateViewStyle: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1078,14 +1327,14 @@ const styles = StyleSheet.create({
     borderRadius: BORDER_RADIUS,
     paddingHorizontal: 10,
     backgroundColor: '#FFF',
-    // borderBottomColor: 'gray',  
+    // borderBottomColor: 'gray',
     // borderBottomWidth: 0.5,
     color: '#000',
   },
   placeholderStyle: {
     fontSize: 14,
     color: PLACEHOLDER_TEXT_COLOR,
-    fontFamily: 'Poppins-Regular'
+    fontFamily: 'Poppins-Regular',
   },
   selectedTextStyle: {
     fontSize: 14,
@@ -1112,6 +1361,6 @@ const styles = StyleSheet.create({
   selectedStyle: {
     borderRadius: 12,
     fontFamily: 'Poppins-Regular',
-    color: PRIMARY_TEXT_COLOR
+    color: PRIMARY_TEXT_COLOR,
   },
 });

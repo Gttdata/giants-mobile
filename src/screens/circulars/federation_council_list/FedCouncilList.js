@@ -432,7 +432,7 @@ const FedCouncilList = ({navigation, route}) => {
         }
       }
     } catch (error) {
-      console.error('gegetBODMemberDatatBOD in FedCouncilList.js', error);
+      console.warn('gegetBODMemberDatatBOD in FedCouncilList.js', error);
     } finally {
       setLoader(false);
     }

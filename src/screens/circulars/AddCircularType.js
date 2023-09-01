@@ -38,7 +38,7 @@ const AddCircularType = ({circularCount, _getCircularType, onClose}) => {
             onClose();
         }
         } catch (error) {
-        console.error('addCircularTypeHandler',error);
+        console.warn('addCircularTypeHandler',error);
         } finally{
             setShowUpdateBtn(true);
         }

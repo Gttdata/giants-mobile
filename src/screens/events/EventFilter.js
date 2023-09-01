@@ -74,7 +74,7 @@ const EventFilter = ({
         setGroupList(res.data);
       }
     } catch (error) {
-      console.error('get groups ', error);
+      console.warn('get groups ', error);
     }
   };
 
@@ -89,7 +89,7 @@ const EventFilter = ({
         setUnitList(res.data);
       }
     } catch (error) {
-      console.error('get groups ', error);
+      console.warn('get groups ', error);
     }
   };
 
@@ -104,7 +104,7 @@ const EventFilter = ({
         setFederList(res.data);
       }
     } catch (error) {
-      console.error('get federation ', error);
+      console.warn('get federation ', error);
     }
   };
   
@@ -119,7 +119,7 @@ const EventFilter = ({
         setHashList(res.data);
       }
     } catch (error) {
-      console.error('get groups ', error);
+      console.warn('get groups ', error);
     }
   };
 

@@ -13,11 +13,11 @@ import {
 import { withTheme , useTheme } from 'react-native-paper';
 import email from 'react-native-email'
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import Header2 from '../../../components/Header2';
+// import Header2 from '../../../components/Header2';
 import Feather from 'react-native-vector-icons/Feather';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Ionicons from 'react-native-vector-icons/Ionicons'; 
-import {apiCallPost} from '../../../services/Services';
+import {apiCallPost, apiCallPut} from '../../../services/Services';
 import {
   BASE_URL,
   BORDER_RADIUS,
@@ -28,6 +28,7 @@ import {
   PRIMARY_TEXT_COLOR,
   SECONDARY_COLOR,
   SECONDARY_TEXT_COLOR,
+  storagemmkv,
 } from '../../../constants/Constants';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
 import FontAwesome from 'react-native-vector-icons/FontAwesome5';
@@ -42,6 +43,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useFocusEffect} from '@react-navigation/native';
 import PaymentDetails from './PaymentDetails';
 import { FlashList } from '@shopify/flash-list';
+import { toast } from '../../../global/GlobalFunctions';
+import moment from 'moment';
+import Header2 from './Header2';
+import FilterModal from './FilterModal';
+import DropReviveLoadingModal from './DropReviveLoadingModal';
 
 const PAGE_SIZE = 10;
 
@@ -63,12 +69,17 @@ const Members = ({ theme, navigation, route}) => {
 
   const [footerLoader, setFooterLoader] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [filterModal, setFilterModal] = useState(false);
+  const [dropStatus, setDropStatus] = useState(false);
+  const [activeStatus, setActiveStatus] = useState(true);
 
   const [paymentDetailsModal, setPaymentDetailsModal] = useState({
     visible: false,
     ID: null,
     NAME: '',
   });
+
+  const [dropReviveModal, setDropReviveModal] = useState({visible: false, title: ""});
 
   const count = useSelector(state => state.community);
 
@@ -96,21 +107,43 @@ const Members = ({ theme, navigation, route}) => {
     // ("GET_USER", value);
   };
 
-  console.log('route.params?.fromWhichScreen',route.params?.fromWhichScreen);
-  console.log('route',route.params?.item?.GROUP_ID);
-  const getMembers = async searchText => {
+  const getMembers = async item => {
     try {
-      if (!searchText) {
+      console.log('chek',item);
+      // if (!item?.searchText) {
         setLoader(true);
-      }
+      // }
+      console.log('check 1');
       isLoadingRef.current = true;
       pageIndexRef.current = 1;
-      let filter = " AND STATUS=1 AND ACTIVE_STATUS='A'";
+      // let filter = " AND STATUS=1 AND ACTIVE_STATUS='A'";
+      let filter = " AND STATUS=1 ";
+      // let filter = "";
+
+      //if both are selected
+      if(( item?.dropStatus == true && item?.activeStatus == true) || (activeStatus && dropStatus) ){
+        setActiveStatus(true);
+        setDropStatus(true);
+        filter = filter + ` AND (ACTIVE_STATUS='A' OR DROPPED_STATUS=1)`;
+      }else if(item?.dropStatus == true ){ //if drop is selected
+        setDropStatus(true);
+        setActiveStatus(false);
+        filter = filter + ` AND DROPPED_STATUS=1`
+      }else if(item?.activeStatus == true ){ //if active is selected
+        setActiveStatus(true);
+        setDropStatus(false);
+        filter = filter + ` AND ACTIVE_STATUS='A'`
+      }else if(dropStatus){ //if active is selected
+        // setActiveStatus(true);
+        // setDropStatus(false);
+        filter = filter + ` AND DROPPED_STATUS=1`
+      }else if(activeStatus){ //if active is selected
+        // setActiveStatus(true);
+        // setDropStatus(false);
+        filter = filter + ` AND ACTIVE_STATUS='A'`
+      }
 
       if (route.params?.item?.GROUP_ID && route.params?.fromWhichScreen == 'group') {
-        console.log('groups condition satisfied');
-        console.log('groups condition satisfied');
-        console.log('groups condition satisfied');
         console.log('groups condition satisfied');
         filter = ` AND GROUP_ID=${route.params?.item.GROUP_ID}`;
       }
@@ -126,30 +159,41 @@ const Members = ({ theme, navigation, route}) => {
         filter = ` AND FEDERATION_ID=${route.params?.item.FEDERATION_ID}`;
       }
 
+      console.log('check 2');
+      console.log('check 2 item',item);
       let searchFilter = '';
-      if (searchText) {
-        searchFilter = ` AND (NAME like '%${searchText}%' OR MOBILE_NUMBER like '%${searchText}%' OR GENDER like '%${searchText}%' OR MARITAL_STATUS like '%${searchText}%' OR MEMBERSHIP_DATE like '%${searchText}%' OR FEDERATION_NAME like '%${searchText}%' OR UNIT_NAME like '%${searchText}%' OR GROUP_NAME like '%${searchText}%')` + filter ;
+      if (item && item != undefined && item.searchText != undefined && item.searchText && item?.searchText.length >= 2) {
+        console.log("in searchText 1");
+        searchFilter = ` AND (NAME like '%${item.searchText}%' OR MOBILE_NUMBER like '%${item.searchText}%' OR GENDER like '%${item.searchText}%' OR MARITAL_STATUS like '%${item.searchText}%' OR MEMBERSHIP_DATE like '%${item.searchText}%' OR FEDERATION_NAME like '%${item.searchText}%' OR UNIT_NAME like '%${item.searchText}%' OR GROUP_NAME like '%${item.searchText}%')` + filter ;
+
+        console.log("in searchText 2");
       }
+      console.log('check 3');
 
       let body = {
-        filter: searchText ? searchFilter : filter,
+        filter: item?.searchText ? searchFilter : filter,
         pageIndex: 1,
         pageSize: PAGE_SIZE,
         sortKey: 'NAME',
         sortValue: 'asc',
       }
+      console.log('bodyyyyyyy =>',body);
+      // return;
       let res = await apiCallPost('api/member/get', body);
       console.log('body', body);
       // console.log('ressss ', res);
-      console.log('ressss code', res.count);
-      console.log(' resss size', res.data.length);
-      setMember(res.data);
-      isLoadingRef.current = false;
-      // let lastPageNumber = Math.ceil(count.totalMembersCount / PAGE_SIZE);
-      let lastPageNumber = Math.ceil(res.count / PAGE_SIZE);
-      lastPageIndexRef.current = lastPageNumber;
+      if(res.code == 200){
+        console.log('ressss code', res.count);
+        console.log(' resss size', res.data.length);
+        setMember(res.data);
+        isLoadingRef.current = false;
+        // let lastPageNumber = Math.ceil(count.totalMembersCount / PAGE_SIZE);
+        let lastPageNumber = Math.ceil(res.count / PAGE_SIZE);
+        lastPageIndexRef.current = lastPageNumber;
+      }
+
     } catch (error) {
-      console.error('get units error', error);
+      console.warn('get units error', error);
     } finally {
       setLoader(false);
     }
@@ -158,7 +202,20 @@ const Members = ({ theme, navigation, route}) => {
   const loadMoreMembers = async pageIndex => {
     setFooterLoader(true);
     isLoadingRef.current = true;
-    let filter = " AND STATUS=1 AND ACTIVE_STATUS='A'";
+    // let filter = " AND STATUS=1 AND ACTIVE_STATUS='A'";
+    let filter = " AND STATUS=1";
+
+    if(activeStatus && dropStatus ){
+      // setActiveStatus(true);
+      // setDropStatus(true);
+      filter = filter + ` AND (ACTIVE_STATUS='A' OR DROPPED_STATUS=1)`;
+    }else if(dropStatus){ //if drop is selected
+      // setDropStatus(true);
+      filter = filter + ` AND DROPPED_STATUS=1`
+    }else if(activeStatus){ //if active is selected
+      // setActiveStatus(true);
+      filter = filter + ` AND ACTIVE_STATUS='A'`
+    }
 
     if (route.params?.item?.GROUP_ID && route.params?.fromWhichScreen == 'group') {
       filter = ` AND GROUP_ID=${route.params?.item.GROUP_ID}`;
@@ -263,7 +320,8 @@ const Members = ({ theme, navigation, route}) => {
 
   const onSearch = async text => {
     setSearchText(text);
-    getMembers(text);
+    // getMembers({text: text });
+    getMembers({searchText: text });
     // let res = await apiCallPost('api/member/get',{
     //   filter: ` AND (NAME like '%${text}%' OR MOBILE_NUMBER like '%${text}%' OR GENDER like '%${text}%' OR MARITAL_STATUS like '%${text}%' OR MEMBERSHIP_DATE like '%${text}%' OR FEDERATION_NAME like '%${text}%' OR UNIT_NAME like '%${text}%' OR GROUP_NAME like '%${text}%')`
     // });
@@ -314,6 +372,225 @@ const Members = ({ theme, navigation, route}) => {
     return Linking.openURL(url);
   }
 
+
+  const dropped = async (item) => {
+    // dropMember(item);
+
+
+    try {
+
+    setDropReviveModal({visible: true, title: `Dropping ${item.NAME}`});
+
+      let body = {
+        ACTIVE_STATUS: "P", //just remain this as it is
+        ADDRESS1: item.ADDRESS1,
+        ADDRESS2: item.ADDRESS2,
+        ANNIVERSARY_DATE: item.ANNIVERSARY_DATE,
+        APPLICATION_DATE: item.APPLICATION_DATE,
+        AVG_ATTENDENCE: item.AVG_ATTENDENCE,
+        BIODATA_URL: item.BIODATA_URL,
+        BUSSINESS_EMAIL: item.BUSSINESS_EMAIL,
+        CIRCULAR_COUNT: item.CIRCULAR_COUNT,
+        CITY: item.CITY,
+        CLIENT_ID: 1,
+        CLOUD_ID: item.CLOUD_ID,
+        COMMENT_COUNT: item.COMMENT_COUNT,
+        COMMUNICATION_MOBILE_NUMBER: item.COMMUNICATION_MOBILE_NUMBER,
+        DOB: item.DOB,
+        DROPPED_DATE: moment(new Date()).format('YYYY-MM-DD'), // this is right
+        DROPPED_STATUS: true, //just remain this as it is
+        DUE_AMOUNT: item.DUE_AMOUNT,
+        EDUCATIONAL_QUALIFICATION: item.EDUCATIONAL_QUALIFICATION,
+        EMAIL_ID: item.EMAIL_ID,
+        EVENT_PLANNED: item.EVENT_PLANNED,
+        EXPIRY_DATE: item.EXPIRY_DATE,
+        EXTRA_AMOUNT: item.EXTRA_AMOUNT,
+        FEDERATION_ID: item.FEDERATION_ID,
+        FEDERATION_NAME: item.FEDERATION_NAME,
+        FEDERATION_SHORT_NAME: item.FEDERATION_SHORT_NAME,
+        FEE: item.FEE,
+        GENDER: item.GENDER,
+        GROUP_ID: item.GROUP_ID,
+        GROUP_NAME: item.GROUP_NAME,
+        GROUP_SHORT_NAME: item.GROUP_SHORT_NAME,
+        ID: item.ID,
+        INCHARGE_OF: item.INCHARGE_OF,
+        IS_FEDERATION_OFFICER: item.IS_FEDERATION_OFFICER,
+        IS_HONORABLE: item.IS_HONORABLE,
+        IS_NCF: item.IS_NCF,
+        IS_PASSWORD_SET: item.IS_PASSWORD_SET,
+        IS_SHOW_YEAR: item.IS_SHOW_YEAR,
+        LIKED_COUNT: item.LIKED_COUNT,
+        MARITAL_STATUS: item.MARITAL_STATUS,
+        MEETING_ATTEMPTED: item.MEETING_ATTEMPTED,
+        MEETING_INVITED: item.MEETING_INVITED,
+        MEETING_PLANNED: item.MEETING_PLANNED,
+        MEMBERSHIP_DATE: item.MEMBERSHIP_DATE,
+        MEMBERSHIP_OTHER_ORGANISATION: item.MEMBERSHIP_OTHER_ORGANISATION,
+        MEMBERSHIP_PAID_UPTO: item.MEMBERSHIP_PAID_UPTO,
+        MEMBER_ROLE: item.MEMBER_ROLE,
+        MEMBER_STATUS: item.MEMBER_STATUS,
+        MOBILE_NUMBER: item.MOBILE_NUMBER,
+        MUID_NUMBER: item.MUID_NUMBER,
+        NAME: item.NAME,
+        NAME_SPOUSE: item.NAME_SPOUSE,
+        NICK_NAME: item.NICK_NAME,
+        OCCUPATIONAL_PARTICULARS: item.OCCUPATIONAL_PARTICULARS,
+        PASSWORD: item.PASSWORD,
+        PAYMENT_COLLETED: item.PAYMENT_COLLETED,
+        PINCODE: item.PINCODE,
+        POST_COUNT: item.POST_COUNT,
+        PROFILE_IMAGE: item.PROFILE_IMAGE,
+        REVIVED_DATE: "1900-01-01", //just remain this as it is
+        REVIVED_STATUS: false, //just remain this as it is
+        ROLE_ID: item.ROLE_ID,
+        SIGNATURE: item.SIGNATURE,
+        SPONSORS_ADDRESS: item.SPONSORS_ADDRESS,
+        SPONSORS_NAME: item.SPONSORS_NAME,
+        STATUS: item.STATUS,
+        UNIT_ID: item.UNIT_ID,
+        UNIT_NAME: item.UNIT_NAME,
+        UNIT_SHORT_NAME: item.UNIT_SHORT_NAME,
+        WEB_FEDERATION_STATUS: item.WEB_FEDERATION_STATUS,
+        WEB_GROUP_STATUS: item.WEB_GROUP_STATUS,
+        WEB_MEMBER_STATUS: item.WEB_MEMBER_STATUS,
+        WEB_UNIT_STATUS: item.WEB_UNIT_STATUS,
+        W_CLOUD_ID: item.W_CLOUD_ID,
+        YEAR: item.YEAR,
+      }
+  
+      console.log("body of drop method when it's red =>",body);
+  
+      let res = await apiCallPut('api/member/update',body);
+  
+      console.log('res of drop =>',res);
+      if(res.code == 200){
+        toast('Member Dropped Successfully');
+        setSearchText('');
+        getMembers();
+      }else{
+        toast(res.message+ "" );
+      }
+    } catch (error) {
+      console.warn("drop methoed",error);
+    } finally{
+      setDropReviveModal({visible: false, title: ``});
+    }
+
+  }
+
+  const reviveMember = async(item) => {
+    // reviveMember(item);
+
+    // console.log('hi');
+    try {
+      setDropReviveModal({visible: true, title: `Reviving ${item.NAME}`});
+
+
+      let body = {
+        ACTIVE_STATUS: "A", //just remain this as it is
+        ADDRESS1: item.ADDRESS1,
+        ADDRESS2: item.ADDRESS2,
+        ANNIVERSARY_DATE: item.ANNIVERSARY_DATE,
+        APPLICATION_DATE: item.APPLICATION_DATE,
+        AVG_ATTENDENCE: item.AVG_ATTENDENCE,
+        BIODATA_URL: item.BIODATA_URL,
+        BUSSINESS_EMAIL: item.BUSSINESS_EMAIL,
+        CIRCULAR_COUNT: item.CIRCULAR_COUNT,
+        CITY: item.CITY,
+        CLIENT_ID: 1,
+        CLOUD_ID: item.CLOUD_ID,
+        COMMENT_COUNT: item.COMMENT_COUNT,
+        COMMUNICATION_MOBILE_NUMBER: item.COMMUNICATION_MOBILE_NUMBER,
+        DOB: item.DOB,
+        DROPPED_DATE: "1900-01-01", // this is right
+        DROPPED_STATUS: false, //just remain this as it is
+        DUE_AMOUNT: item.DUE_AMOUNT,
+        EDUCATIONAL_QUALIFICATION: item.EDUCATIONAL_QUALIFICATION,
+        EMAIL_ID: item.EMAIL_ID,
+        EVENT_PLANNED: item.EVENT_PLANNED,
+        EXPIRY_DATE: item.EXPIRY_DATE,
+        EXTRA_AMOUNT: item.EXTRA_AMOUNT,
+        FEDERATION_ID: item.FEDERATION_ID,
+        FEDERATION_NAME: item.FEDERATION_NAME,
+        FEDERATION_SHORT_NAME: item.FEDERATION_SHORT_NAME,
+        FEE: item.FEE,
+        GENDER: item.GENDER,
+        GROUP_ID: item.GROUP_ID,
+        GROUP_NAME: item.GROUP_NAME,
+        GROUP_SHORT_NAME: item.GROUP_SHORT_NAME,
+        ID: item.ID,
+        INCHARGE_OF: item.INCHARGE_OF,
+        IS_FEDERATION_OFFICER: item.IS_FEDERATION_OFFICER,
+        IS_HONORABLE: item.IS_HONORABLE,
+        IS_NCF: item.IS_NCF,
+        IS_PASSWORD_SET: item.IS_PASSWORD_SET,
+        IS_SHOW_YEAR: item.IS_SHOW_YEAR,
+        LIKED_COUNT: item.LIKED_COUNT,
+        MARITAL_STATUS: item.MARITAL_STATUS,
+        MEETING_ATTEMPTED: item.MEETING_ATTEMPTED,
+        MEETING_INVITED: item.MEETING_INVITED,
+        MEETING_PLANNED: item.MEETING_PLANNED,
+        MEMBERSHIP_DATE: item.MEMBERSHIP_DATE,
+        MEMBERSHIP_OTHER_ORGANISATION: item.MEMBERSHIP_OTHER_ORGANISATION,
+        MEMBERSHIP_PAID_UPTO: item.MEMBERSHIP_PAID_UPTO,
+        MEMBER_ROLE: item.MEMBER_ROLE,
+        MEMBER_STATUS: item.MEMBER_STATUS,
+        MOBILE_NUMBER: item.MOBILE_NUMBER,
+        MUID_NUMBER: item.MUID_NUMBER,
+        NAME: item.NAME,
+        NAME_SPOUSE: item.NAME_SPOUSE,
+        NICK_NAME: item.NICK_NAME,
+        OCCUPATIONAL_PARTICULARS: item.OCCUPATIONAL_PARTICULARS,
+        PASSWORD: item.PASSWORD,
+        PAYMENT_COLLETED: item.PAYMENT_COLLETED,
+        PINCODE: item.PINCODE,
+        POST_COUNT: item.POST_COUNT,
+        PROFILE_IMAGE: item.PROFILE_IMAGE,
+        REVIVED_DATE: moment(new Date()).format('YYYY-MM-DD'), //just remain this as it is
+        REVIVED_STATUS: true, //just remain this as it is
+        ROLE_ID: item.ROLE_ID,
+        SIGNATURE: item.SIGNATURE,
+        SPONSORS_ADDRESS: item.SPONSORS_ADDRESS,
+        SPONSORS_NAME: item.SPONSORS_NAME,
+        STATUS: item.STATUS,
+        UNIT_ID: item.UNIT_ID,
+        UNIT_NAME: item.UNIT_NAME,
+        UNIT_SHORT_NAME: item.UNIT_SHORT_NAME,
+        WEB_FEDERATION_STATUS: item.WEB_FEDERATION_STATUS,
+        WEB_GROUP_STATUS: item.WEB_GROUP_STATUS,
+        WEB_MEMBER_STATUS: item.WEB_MEMBER_STATUS,
+        WEB_UNIT_STATUS: item.WEB_UNIT_STATUS,
+        W_CLOUD_ID: item.W_CLOUD_ID,
+        YEAR: item.YEAR,
+      }
+  
+      console.log("body of drop method when it's red =>",body);
+  
+      let res = await apiCallPut('api/member/update',body);
+  
+      console.log('res of drop =>',res);
+      if(res.code == 200){
+        toast('Member Revived Successfully');
+        setSearchText('');
+        getMembers();
+      }else{
+        // toast('Something Went Wrong');
+        toast(res.message+ "" );
+      }
+    } catch (error) {
+      console.warn('revive method',error);
+    } finally {
+      setDropReviveModal({visible: false, title: ``});
+    }
+
+    // return;
+    // dropMember(item);
+
+
+
+  }
+// console.log("DROPPED_STATUS",member);
   const renderItem = useCallback(
     ({item, index}) => (
       <View
@@ -391,6 +668,7 @@ const Members = ({ theme, navigation, route}) => {
                   </Text>
                 </View>
 
+{/* {item.DROPPED_STATUS == 1 ? <Text>DROP is 1</Text> : item.DROPPED_STATUS == 0 ? <Text>Drop is 0</Text> : <Text>It's null</Text> } */}
                 {/* put here signs */}
                 <View
                   style={{
@@ -398,6 +676,21 @@ const Members = ({ theme, navigation, route}) => {
                     flex: 1.4,
                     justifyContent: 'flex-end',
                   }}>
+                  { storagemmkv.getString('designation').toLowerCase() != "member" ? (
+                    (item.DROPPED_STATUS == 0 ) ? <Entypo
+                      onPress={() => dropped(item)}
+                      style={{marginRight: 10, color: '#ff0000'}}
+                      name="circle-with-cross"
+                      size={20}
+                      // color="#fff"
+                    /> : (item.DROPPED_STATUS == 1) ? <Entypo
+                    onPress={() => reviveMember(item)}
+                    style={{marginRight: 10, color: '#008000'}}
+                    name="check"
+                    size={20}
+                    // color="#fff"
+                  /> : null
+                  ) : null}
                   { global.userID == item.ID || (loggedInUserDetails.FEDERATION_ID > 0 &&
                     loggedInUserDetails.FEDERATION_ID == item.FEDERATION_ID) ||
                   loggedInUserDetails.UNIT_ID == item.UNIT_ID ||
@@ -488,7 +781,9 @@ const Members = ({ theme, navigation, route}) => {
                       prompt: true,
                     };
                     // Make a call
-                    call(args).catch(console.error);
+                    call(args).catch((reason) => {console.warn(
+                      "Make a call" , reason
+                    )} );
                   }}
                   style={{flexDirection: 'row'}}>
                   <Entypo name="mobile" size={14} color="#FF7A7A" />
@@ -544,28 +839,28 @@ const Members = ({ theme, navigation, route}) => {
             justifyContent: 'space-between',
           }}>
           <View>
-            <Text style={styles.countsStyle}>0{/* {item.POST_COUNT} */}</Text>
+            <Text style={styles.countsStyle}>{ item.POST_COUNT}</Text>
             <Text style={styles.countsDetailsTextStyle}>Posts</Text>
           </View>
           <View>
             <Text style={styles.countsStyle}>
-              0{/* {item.MEETING_COUNT} */}
+              {item.LIKED_COUNT}
             </Text>
             <Text style={styles.countsDetailsTextStyle}>Likes</Text>
           </View>
           <View>
-            <Text style={styles.countsStyle}>0{/* {item.EVENT_COUNT} */}</Text>
+            <Text style={styles.countsStyle}>0{item.COMMENT_COUNT}</Text>
             <Text style={styles.countsDetailsTextStyle}>Comments</Text>
           </View>
           <View>
             <Text style={styles.countsStyle}>
-              0{/* {item.CIRCULAR_COUNT} */}
+              0{item.MEETING_ATTEMPTED}
             </Text>
             <Text style={styles.countsDetailsTextStyle}>Meeting Attended</Text>
           </View>
           <View>
             <Text style={styles.countsStyle}>
-              0{/* {item.PROJECT_COUNT} */}
+              {item.CIRCULAR_COUNT}
             </Text>
             <Text style={styles.countsDetailsTextStyle}>Circulars Created</Text>
           </View>
@@ -591,8 +886,9 @@ const Members = ({ theme, navigation, route}) => {
         subject: null,
         body: null,
         checkCanOpen: false // Call Linking.canOpenURL prior to Linking.openURL
-    }).catch(console.error)
+    }).catch((reason) => {console.warn("handleEmail",reason)})
 }
+
 
   return (
     <View style={{flex: 1, 
@@ -605,6 +901,7 @@ const Members = ({ theme, navigation, route}) => {
         onBack={() => {
           navigation.goBack();
         }}
+        onPress={() => setFilterModal(true)}
       />
 
       {createMemberModal && (
@@ -624,6 +921,8 @@ const Members = ({ theme, navigation, route}) => {
           }}
         />
       )}
+
+      {dropReviveModal.visible && <DropReviveLoadingModal title={dropReviveModal.title} onClose={() => setDropReviveModal({visible: false, title: ``})} />}
 
       <View style={{flex: 1}}>
         <View
@@ -707,12 +1006,14 @@ const Members = ({ theme, navigation, route}) => {
           <ActivityIndicator size={'large'} color="blue" />
         ) : null} */}
       </View>
-      {/* <PlusBtn
-        onPress={() => {
+{ global.memberRole != 'Member' ?  <PlusBtn
+        onPress={() => { 
           setCreateMemberModal(true);
           // navigation.push('CommunityCreateMember')
         }}
-      /> */}
+      /> : null}
+
+      {filterModal && <FilterModal dropStatus={dropStatus} activeStatus={activeStatus} getMembers={getMembers}  onClose={() => setFilterModal(false)} />}
     </View>
   );
 };

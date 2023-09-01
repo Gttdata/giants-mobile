@@ -84,6 +84,7 @@ const MainTabs = () => {
         name="Posts"
         component={Posts}
         // component={HelloJS}
+        initialParams={{ from: null }}
         options={
           ({route, focused}) => ({
             tabBarStyle: (route => {

@@ -96,7 +96,7 @@ const Preview = ({ is2ndSignee ,leftID, description, data, DATE, uploadStatusPre
             setSigneeInfo1(res.data[0])
         }
     } catch (error) {
-        console.error('getSignS1 error',error);
+        console.warn('getSignS1 error',error);
     }
     
   }
@@ -114,7 +114,7 @@ const Preview = ({ is2ndSignee ,leftID, description, data, DATE, uploadStatusPre
             setSigneeInfo2(res.data[0])
         }
     } catch (error) {
-        console.error('getSignS2 error',error);
+        console.warn('getSignS2 error',error);
     }
   }
 
@@ -133,7 +133,7 @@ const Preview = ({ is2ndSignee ,leftID, description, data, DATE, uploadStatusPre
             setSigneeInfo3(res.data[0])
         }
     } catch (error) {
-        console.error('getSign3 error',error);
+        console.warn('getSign3 error',error);
     }
 
   }
@@ -209,7 +209,7 @@ const Preview = ({ is2ndSignee ,leftID, description, data, DATE, uploadStatusPre
 
                   <div style="text-align: center;">
                       <b style="color: red; font-weight: bold; font-size: 20px;">
-                          "Do Something Beyond"
+                          "Do Something Different"
                       </b>
                   </div>
               </div>

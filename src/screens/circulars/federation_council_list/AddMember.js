@@ -77,7 +77,7 @@ const AddMember = ({onClose, FED_ID, getFedBod, BOD_POSITION_ID, UNIT_ID, BOD_TY
 
       //  dispatch(setDropdownMemberData([7]));
     } catch (error) {
-      console.error('get drop ', error);
+      console.warn('get drop ', error);
     } finally {
       setLoader(false);
     }
@@ -128,7 +128,7 @@ const AddMember = ({onClose, FED_ID, getFedBod, BOD_POSITION_ID, UNIT_ID, BOD_TY
 
 
     } catch (error) {
-      console.error('add member error', error);
+      console.warn('add member error', error);
     } finally {
       setScreenLoader(false);
       setScreenLoader(false);

@@ -65,7 +65,7 @@ const CustomPre = ({leftID, description, uploadStatusPre, SUBJECT, S1, S2, S3, o
             setSigneeInfo1(res.data[0])
         }
     } catch (error) {
-        console.error('getSignS1 error',error);
+        console.warn('getSignS1 error',error);
     }
     
   }
@@ -83,7 +83,7 @@ const CustomPre = ({leftID, description, uploadStatusPre, SUBJECT, S1, S2, S3, o
             setSigneeInfo2(res.data[0])
         }
     } catch (error) {
-        console.error('getSignS2 error',error);
+        console.warn('getSignS2 error',error);
     }
   }
 
@@ -102,7 +102,7 @@ const CustomPre = ({leftID, description, uploadStatusPre, SUBJECT, S1, S2, S3, o
             setSigneeInfo3(res.data[0])
         }
     } catch (error) {
-        console.error('getSign3 error',error);
+        console.warn('getSign3 error',error);
     }
 
   }
@@ -169,7 +169,7 @@ const CustomPre = ({leftID, description, uploadStatusPre, SUBJECT, S1, S2, S3, o
             <img src="${BASE_URL}static/orientationLetter/main.png" style="width: 100%;">
             </div>
             <div style="text-align: left;">
-                <b style="color: red;font-weight: bold;font-size: 18px;">"Do Something Beyond"</b>
+                <b style="color: red;font-weight: bold;font-size: 18px;">"Do Something Different"</b>
             </div>
         </div>
         <div style="width:33%">

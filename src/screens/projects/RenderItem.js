@@ -19,11 +19,14 @@ import {
   BORDER_RADIUS,
   deviceHeight,
   deviceWidth,
+  PRIMARY_TEXT_COLOR,
   SECONDARY_COLOR,
+  SECONDARY_TEXT_COLOR,
 } from '../../constants/Constants';
 import ReadText2 from '../../components/ReadText2';
 import moment from 'moment';
 import ProjectNameRead from './ProjectNameRead';
+import ThreeDotView from '../../components/ThreeDotView';
 
 const RenderItem = ({
   item,
@@ -31,7 +34,8 @@ const RenderItem = ({
   setEditModal,
   onImageTouch,
   deleteProject,
-  deleteAnimation
+  deleteAnimation,
+  onPublishPress
 }) => {
 
   const trValue = useRef(new Animated.Value(0)).current;
@@ -130,7 +134,21 @@ const RenderItem = ({
           />
         ) : null}
 
-        {t3Dot && (
+
+{/* New Implementation */}
+{t3Dot && (
+                <ThreeDotView setT3Dot={setT3Dot} onPublishPress={async() => {
+                  await onPublishPress(item);
+                  setT3Dot(false);
+                }} 
+                onEditPress={() =>setEditModal({visible: true, item: item})} 
+                deleteAnimation={ () => deleteAnimation(item, trValue, trValue1, trValue2)} 
+                showDelete={global.userID == item.CREATOR_ID} 
+                showEdit={global.userID == item.CREATOR_ID} 
+                showPublish={global.userID == item.CREATOR_ID && item.STATUS == 'D'} />
+              )}
+{/* Original Implementation */}
+        {/* {t3Dot && (
           <View style={styles.t3Dotview}>
             {deleteLoader ? (
               <ActivityIndicator size={'small'} color="#1890ff" />
@@ -170,7 +188,7 @@ const RenderItem = ({
               />
             ) : null}
           </View>
-        )}
+        )} */}
       </View>
       <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
         <View style={{flexDirection: 'row'}}>
@@ -205,7 +223,19 @@ const RenderItem = ({
             {getStatus(item.CURRENT_STATUS)}
           </Text>
         </View>
+
+
       </View>
+      <View >
+        <View style={{flexDirection:'row'}}>
+          <Text style={styles.dateStyle }>Organised By: </Text>
+          <Text style={styles.dateStyle }> {item.GROUP_NAME}</Text>
+          </View>
+          <View style={{flexDirection:'row'}}>
+          <Text style={styles.dateStyle }>Created By: </Text>
+          <Text style={styles.dateStyle }>{item.NAME}</Text>
+          </View>
+        </View>
 
       <Text style={styles.projectType}>{item.PROJECT_TYPE_NAME}</Text>
       <View style={{flexDirection: 'row'}}>

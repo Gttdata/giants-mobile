@@ -13,6 +13,7 @@ const width = Dimensions.get('screen').width;
 let dummyData = [0,0,0,0,0,0,0,0,0,0,0];
 const Attendance = ({ groupID,meetID, _getMeetings, onClose}) => {
   const [data, setData] = useState([]);
+  const [allCheck, setAllCheck] = useState(true);
   const [showUpdateBtn, setShowUpdateBtn] = useState(true);
   const [loader, setLoader] = useState(false);
   const [searchText, setSearchText] = useState('');
@@ -46,7 +47,7 @@ const Attendance = ({ groupID,meetID, _getMeetings, onClose}) => {
         setData(res.data);
       }
     } catch (error) {
-      console.error('attendance', error);
+      console.warn('attendance', error);
     } finally{
       setLoader(false);
     }
@@ -106,6 +107,27 @@ const Attendance = ({ groupID,meetID, _getMeetings, onClose}) => {
     setSearchedList(newList);
   }
 
+  const getPresetCount = () => {
+    let count = 0;
+    data.forEach(element => {
+      if(element.P_A == 1){
+        ++count;
+      } 
+    });
+
+    return count;
+  }
+  const getAbsentCount = () => {
+    let count = 0;
+    data.forEach(element => {
+      if(element.P_A != 1){
+        ++count;
+      } 
+    });
+
+    return count;
+  }
+
   console.log('first index', searchText);
   return (
     <Modal visible={true} onRequestClose={onClose}>
@@ -126,19 +148,45 @@ const Attendance = ({ groupID,meetID, _getMeetings, onClose}) => {
 
         <View style={{paddingHorizontal: 20}}>
           <View style={styles.header}>
+            <View style={{flex: 2, flexDirection: 'row', borderRightWidth: 1,
+                borderRightColor: '#000', paddingRight: 8, alignItems: 'center'}}>
             <Text
               style={{
-                flex: 1.4,
+                
                 fontFamily: 'Poppins-Regular',
                 fontWeight: '700',
                 color: '#666564',
                 textAlign: 'center',
-                borderRightWidth: 1,
-                borderRightColor: '#000',
+
                 fontSize: 16,
               }}>
               Present/Absent
             </Text>
+            <CheckBox 
+            value={allCheck} 
+            tintColors={{true: 'blue', false: '#000'}} 
+            onValueChange={(e) => {
+              if(allCheck == false){
+                setData(prevState => {
+                  let updatedList = prevState.map(elem => {
+                    return ({...elem, P_A : 1});
+                  })
+                  return updatedList;
+                });
+                setAllCheck(true);
+              }else {
+                setData(prevState => {
+                  let updatedList = prevState.map(elem => {
+                    return ({...elem, P_A : false});
+                  })
+                  return updatedList;
+                });
+                setAllCheck(false);
+              }
+              console.log('sssss',e)
+            }} 
+            />
+            </View>
             <Text
               style={{
                 flex: 4,
@@ -289,6 +337,15 @@ const Attendance = ({ groupID,meetID, _getMeetings, onClose}) => {
         )}
       </View>
 
+      {/* Count View */}
+      <View style={{flexDirection: 'row', justifyContent: 'space-around', padding: 8}}>
+        <View style={{flexDirection: 'row', borderColor: '#91d5ff', borderWidth: 1, paddingHorizontal: 8, paddingVertical: 3, backgroundColor: '#e6f7ff', borderRadius: 4}}><Text style={{fontFamily: 'Poppins-Regular', color: '#1890ff',}}>Total : {data.length}</Text></View>
+        <View style={{flexDirection: 'row', borderColor: '#b7eb8f', borderWidth: 1, paddingHorizontal: 8, paddingVertical: 3, backgroundColor: '#f6ffed', borderRadius: 4}}><Text style={{fontFamily: 'Poppins-Regular', color: '#52c41a',}}>Present : {getPresetCount()}</Text></View>
+        <View style={{flexDirection: 'row', borderColor: '#ffa39e', borderWidth: 1, paddingHorizontal: 8, paddingVertical: 3, backgroundColor: '#fff1f0', borderRadius: 4}}><Text style={{fontFamily: 'Poppins-Regular', color: '#f5222d',}}>Absent : {getAbsentCount()}</Text></View>
+      </View>
+
+
+      {/* Bottom Buttons */}
       <View style={styles.bottomViewStyle}>
         {/* <ActivityIndicator size="small" color="#0000ff" /> */}
         <TouchableOpacity

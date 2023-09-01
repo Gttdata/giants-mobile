@@ -16,7 +16,7 @@ import Feather from 'react-native-vector-icons/Feather';
 import Entypo from 'react-native-vector-icons/Entypo';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-import {BORDER_RADIUS, BOX_BORDER_COLOR} from '../../../constants/Constants';
+import {BORDER_RADIUS, BOX_BORDER_COLOR, storagemmkv} from '../../../constants/Constants';
 import {Dropdown} from 'react-native-element-dropdown';
 import ImagePicker from 'react-native-image-crop-picker';
 import {apiCallPost, apiUploadImagination} from '../../../services/Services';
@@ -103,8 +103,14 @@ const CreateProject = ({_getProjects, onClose}) => {
     }
 
     // setShowUpdateBtn(false);
+    let FEDERATION_ID = storagemmkv.getNumber('FEDERATION_ID');
+    let UNIT_ID = storagemmkv.getNumber('UNIT_ID');
+    let GROUP_ID = storagemmkv.getNumber('GROUP_ID');
 
     let body = {
+      FEDERATION_ID_TO_SHOW: FEDERATION_ID,
+      UNIT_ID_TO_SHOW: UNIT_ID,
+      GROUP_ID_TO_SHOW: GROUP_ID,
       AWARDS_RECEIVED: enteredAward.join(),
       BENIFICIERY_DETAILS: beneficieryDetails,
       CLIENT_ID: 1,
@@ -151,10 +157,18 @@ const CreateProject = ({_getProjects, onClose}) => {
 
       console.log('getProject', res);
       if (res.code == 200) {
-        setProjectList(res.data);
+        let filteredList = res.data.filter((item) => {
+          if(item.ID == 43){
+            return true;
+          }else return false;
+        })
+        console.log("\n\n\n\n")
+        console.log("\n\n\n\nfilteredList",filteredList);
+        // setProjectList(res.data);
+        setProjectList(filteredList);
       }
     } catch (error) {
-      console.error('getProject error', error);
+      console.warn('getProject error', error);
     }
   };
 
@@ -164,6 +178,7 @@ const CreateProject = ({_getProjects, onClose}) => {
       let photoRes = await apiUploadImagination(
         'upload/groupProjectPhotos',
         image,
+        "GA"
       );
       if (photoRes.code === 200) {
         console.log('photoRes', photoRes);
@@ -191,7 +206,7 @@ const CreateProject = ({_getProjects, onClose}) => {
       }
       // }
     } catch (err) {
-      console.error('error while selecting pdf', err);
+      console.warn('error while selecting pdf', err);
       // if (DocumentPicker.isCancel(err)) {
       //If user canceled the document selection
       // console.log('Canceled from single doc picker');
@@ -349,6 +364,7 @@ const CreateProject = ({_getProjects, onClose}) => {
                 value={selectedProject}
                 onChange={item => {
                   // setValue(item.value);
+                  console.log('hellooooooo', item);
                   console.log('hellooooooo', item.ID);
                   setSelectedProject(item.ID);
                 }}

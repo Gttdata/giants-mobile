@@ -147,7 +147,7 @@ const UploadMinutes = ({navigation}) => {
           console.log(' Did Not work Threw an error --->',error)
         })
       } catch (error) {
-        console.error('2nd attempt', error);
+        console.warn('2nd attempt', error);
       }
 
 
@@ -261,7 +261,7 @@ const UploadMinutes = ({navigation}) => {
         toast('Something went wrong');
       }
     } catch (error) {
-      console.error('error while updating meet', error);
+      console.warn('error while updating meet', error);
     } finally {
       setCalendarModal({ visible: false, forWhich: null});
       setShowUpdateBtn(true);
@@ -285,7 +285,7 @@ const UploadMinutes = ({navigation}) => {
 
       console.log('single pick', res);
       setLoader(true);
-      let pdfRes = await apiUploadPdf('upload/groupMeeting', res);
+      let pdfRes = await apiUploadPdf('upload/groupMeeting', res, "GM");
       if (pdfRes.code === 200) {
         console.log('pdfRes', pdfRes);
         pdfNumber === 1
@@ -295,7 +295,7 @@ const UploadMinutes = ({navigation}) => {
       }
       // }
     } catch (err) {
-      // console.error("error while selecting pdf",error);
+      // console.warn("error while selecting pdf",error);
       if (DocumentPicker.isCancel(err)) {
         //If user canceled the document selection
         console.log('Canceled from single doc picker');
@@ -315,7 +315,7 @@ const UploadMinutes = ({navigation}) => {
   const _photoSelector = async (photoNumber, image) => {
     try {
       setLoader(true);
-      let photoRes = await apiUploadImagination('upload/groupMeeting', image);
+      let photoRes = await apiUploadImagination('upload/groupMeeting', image, "GM");
       if (photoRes.code === 200) {
         maxTry.current = 0;
         console.log('photoRes', photoRes);
@@ -355,14 +355,14 @@ const UploadMinutes = ({navigation}) => {
       }
       // }
     } catch (err) {
-      // console.error("error while selecting pdf",error);
+      // console.warn("error while selecting pdf",error);
       // if (DocumentPicker.isCancel(err)) {
       //   //If user canceled the document selection
       //   console.log('Canceled from single doc picker');
       //   // alert('Canceled from single doc picker');
       // } else {
         //For Unknown Error
-        console.error('error in _photoSelector ',err);
+        console.warn('error in _photoSelector ',err);
         maxTry.current = maxTry.current + 1;
 
 

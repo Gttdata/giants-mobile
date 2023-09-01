@@ -24,6 +24,7 @@ import {
   PAGE_SIZE,
   PRIMARY_COLOR,
   SECONDARY_COLOR,
+  storagemmkv,
 } from '../../../constants/Constants';
 import ReadText2 from '../../../components/ReadText2';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
@@ -47,6 +48,7 @@ import RenderItem from '../RenderItem';
 import { useTheme } from 'react-native-paper';
 import { LayoutAnimation } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const Project = ({navigation}) => {
   const { colors } = useTheme();
@@ -117,6 +119,13 @@ const Project = ({navigation}) => {
 
       isLoadingRef.current = true;
       pageIndexRef.current = 1;
+
+      let memberGetUser = null;
+      const resMemAsy = await AsyncStorage.getItem('GET_USER');
+      if (resMemAsy) {
+        let parsed = await JSON.parse(resMemAsy);
+        memberGetUser = parsed;
+      }
 
       let searchFilter = '';
       let temp = '';
@@ -208,24 +217,89 @@ const Project = ({navigation}) => {
         )} 23:59:59') )`;
       }
 
-      let res = await apiCallPost('api/groupProjects/get', {
-        // filter: " AND FEDERATION_ID=7",
-        filter:
-          '' +
-          (searchTextArray?.length == 0 ? '' : searchFilter) +
-          (selectedGrp?.length >= 1 ? selectedGroupsFilter : '') +
-          (selectedUnt?.length >= 1 ? selectedUnitsFilter : '') +
-          (selectedFd?.length >= 1 ? selectedFedFilter : '') +
-          (selectedPrt?.length >= 1 ? selectedProjectTypesFilter : '') +
-          (date.toDate != null ? dateFilter : '') +
-          ` AND ((IS_DELETED=0 AND CREATOR_ID=${global.userID}) OR (IS_DELETED=0 AND STATUS='P'))`,
-        pageIndex: 1,
-        pageSize: PAGE_SIZE,
-        sortKey: 'DATE_OF_PROJECT',
-        sortValue: 'desc',
-      });
-      if (res.code === 200) {
+                    
+      let ROLE_ID = storagemmkv.getNumber('ROLE_ID');
+      let userID = storagemmkv.getNumber('userID');
+      let FEDERATION_ID = storagemmkv.getNumber('FEDERATION_ID');
+      let UNIT_ID = storagemmkv.getNumber('UNIT_ID');
+      let GROUP_ID = storagemmkv.getNumber('GROUP_ID');
+      let unitIDsUnderMyFederation = storagemmkv.getString('unitIDsUnderMyFederation');
+      let groupIDsUnderMyFederation = storagemmkv.getString('groupIDsUnderMyFederation');
+      let groupIDsUnderMyUnit = storagemmkv.getString('groupIDsUnderMyUnit');
+      let homeFederationID = storagemmkv.getNumber('homeFederationID');
+      let homeUnitID = storagemmkv.getNumber('homeUnitID');
+      let homeGroupID = storagemmkv.getNumber('homeGroupID');
 
+
+      let mapInviteeFilter = "";
+
+      if ((ROLE_ID != 59) && (ROLE_ID != 60) && (ROLE_ID != 61) && (FEDERATION_ID == 0) && (UNIT_ID == 0) && (GROUP_ID == 0)) {
+        mapInviteeFilter = " AND (find_in_set('" + userID + "',INVITEE_IDS) OR (CREATOR_ID=" + userID + "))";
+  
+      }
+
+                // Filter to show meeting
+
+    let filterToShow = "";
+
+
+
+
+    if ((ROLE_ID != 59) && (ROLE_ID != 60) && (ROLE_ID != 61)) {
+
+      if (FEDERATION_ID > 0) {
+
+        filterToShow = " AND (FEDERATION_ID_TO_SHOW=" + homeFederationID + " OR UNIT_ID_TO_SHOW IN (" + unitIDsUnderMyFederation + ") OR GROUP_ID_TO_SHOW IN (" + groupIDsUnderMyFederation + "))";
+
+      }
+
+
+      if (UNIT_ID > 0) {
+
+        filterToShow = " AND (FEDERATION_ID_TO_SHOW=" + homeFederationID + " OR UNIT_ID_TO_SHOW=" + homeUnitID + " OR GROUP_ID_TO_SHOW IN (" + groupIDsUnderMyUnit + "))";
+
+      }
+
+
+
+
+      if ((GROUP_ID > 0) || ((FEDERATION_ID == 0) && (UNIT_ID == 0) && (GROUP_ID== 0))) {
+
+        filterToShow = " AND (FEDERATION_ID_TO_SHOW=" + homeFederationID + " OR UNIT_ID_TO_SHOW=" + homeUnitID + " OR GROUP_ID_TO_SHOW=" + homeGroupID+ ")";
+
+      }
+
+
+
+    }
+
+
+    let body = {
+      // filter: " AND FEDERATION_ID=7",
+      filter:
+        '' +
+        (searchTextArray?.length == 0 ? '' : searchFilter) +
+        (selectedGrp?.length >= 1 ? selectedGroupsFilter : '') +
+        (selectedUnt?.length >= 1 ? selectedUnitsFilter : '') +
+        (selectedFd?.length >= 1 ? selectedFedFilter : '') +
+        (selectedPrt?.length >= 1 ? selectedProjectTypesFilter : '') +
+        (date.toDate != null ? dateFilter : '') +
+        ` AND ((IS_DELETED=0 AND CREATOR_ID=${global.userID}) OR (IS_DELETED=0 AND STATUS='P')) AND FEDERATION_ID=${memberGetUser.FEDERATION_ID} ${filterToShow}`,
+        // ` AND ((IS_DELETED=0 AND CREATOR_ID=${global.userID}) OR (IS_DELETED=0 AND STATUS='P')) AND FEDERATION_ID=${memberGetUser.FEDERATION_ID} ${mapInviteeFilter} ${filterToShow}`,
+      pageIndex: 1,
+      pageSize: PAGE_SIZE,
+      sortKey: 'DATE_OF_PROJECT',
+      sortValue: 'desc',
+    }
+      let res = await apiCallPost('api/groupProjects/get', body);
+
+      // console.log('get projects body',body);
+      // console.log('get projects res',res.code);
+      // console.log('get projects res',res.data.length);
+      // console.log('get projects res',res.count);
+      // console.log('get projects res',res);
+
+      if (res.code === 200) {
         let arr = doIt(res.data);
         setProjectsData(arr);
         isLoadingRef.current = false;
@@ -234,7 +308,7 @@ const Project = ({navigation}) => {
         return;
       }
     } catch (error) {
-      console.error('erroe while getting projects fetching', error);
+      console.warn('erroe while getting projects fetching', error);
     } finally {
       setLoader(false);
       setFooterLoader(false);
@@ -245,6 +319,13 @@ const Project = ({navigation}) => {
     try {
       setFooterLoader(true);
       isLoadingRef.current = true;
+
+      let memberGetUser = null;
+      const resMemAsy = await AsyncStorage.getItem('GET_USER');
+      if (resMemAsy) {
+        let parsed = await JSON.parse(resMemAsy);
+        memberGetUser = parsed;
+      }
 
       let searchFilter = ' AND';
       let temp = '';
@@ -339,22 +420,69 @@ const Project = ({navigation}) => {
         )} 23:59:59') )`;
       }
 
-      let res = await apiCallPost('api/groupProjects/get', {
-        filter:
-          '' +
-          (searchState.searchText.length == 0 ? '' : searchFilter) +
-          (selectedGroups.length >= 1 ? selectedGroupsFilter : '') +
-          (selectedUnits.length >= 1 ? selectedUnitsFilter : '') +
-          (selectedFed.length >= 1 ? selectedFedFilter : '') +
-          (selectedProjectTypes.length >= 1 ? selectedProjectTypesFilter : '') +
-          (date.toDate != null ? dateFilter : '') +
-          ` AND ((IS_DELETED=0 AND CREATOR_ID=${global.userID}) OR (IS_DELETED=0 AND STATUS='P'))`,
-        // filter: searchTextArray?.length == 0 ? '' : searchFilter + selectedGroups.length>=1 ? selectedGroupsFilter : '' ,
-        pageIndex: pageIndex,
-        pageSize: PAGE_SIZE,
-        sortKey: 'DATE_OF_PROJECT',
-        sortValue: 'desc',
-      });
+      let ROLE_ID = storagemmkv.getNumber('ROLE_ID');
+      let userID = storagemmkv.getNumber('userID');
+      let FEDERATION_ID = storagemmkv.getNumber('FEDERATION_ID');
+      let UNIT_ID = storagemmkv.getNumber('UNIT_ID');
+      let GROUP_ID = storagemmkv.getNumber('GROUP_ID');
+      let unitIDsUnderMyFederation = storagemmkv.getString('unitIDsUnderMyFederation');
+      let groupIDsUnderMyFederation = storagemmkv.getString('groupIDsUnderMyFederation');
+      let groupIDsUnderMyUnit = storagemmkv.getString('groupIDsUnderMyUnit');
+      let homeFederationID = storagemmkv.getNumber('homeFederationID');
+      let homeUnitID = storagemmkv.getNumber('homeUnitID');
+      let homeGroupID = storagemmkv.getNumber('homeGroupID');
+
+      let mapInviteeFilter = "";
+
+      if ((ROLE_ID != 59) && (ROLE_ID != 60) && (ROLE_ID != 61) && (FEDERATION_ID == 0) && (UNIT_ID == 0) && (GROUP_ID == 0)) {
+        mapInviteeFilter = " AND (find_in_set('" + userID + "',INVITEE_IDS) OR (CREATOR_ID=" + userID + "))";
+      }
+
+    // Filter to show meeting
+
+    let filterToShow = "";
+
+    if ((ROLE_ID != 59) && (ROLE_ID != 60) && (ROLE_ID != 61)) {
+
+      if (FEDERATION_ID > 0) {
+        filterToShow = " AND (FEDERATION_ID_TO_SHOW=" + homeFederationID + " OR UNIT_ID_TO_SHOW IN (" + unitIDsUnderMyFederation + ") OR GROUP_ID_TO_SHOW IN (" + groupIDsUnderMyFederation + "))";
+      }
+
+
+      if (UNIT_ID > 0) {
+        filterToShow = " AND (FEDERATION_ID_TO_SHOW=" + homeFederationID + " OR UNIT_ID_TO_SHOW=" + homeUnitID + " OR GROUP_ID_TO_SHOW IN (" + groupIDsUnderMyUnit + "))";
+      }
+
+
+      if ((GROUP_ID > 0) || ((FEDERATION_ID == 0) && (UNIT_ID == 0) && (GROUP_ID== 0))) {
+        filterToShow = " AND (FEDERATION_ID_TO_SHOW=" + homeFederationID + " OR UNIT_ID_TO_SHOW=" + homeUnitID + " OR GROUP_ID_TO_SHOW=" + homeGroupID+ ")";
+      }
+
+    }
+
+    let body = {
+      filter:
+        '' +
+        (searchState.searchText.length == 0 ? '' : searchFilter) +
+        (selectedGroups.length >= 1 ? selectedGroupsFilter : '') +
+        (selectedUnits.length >= 1 ? selectedUnitsFilter : '') +
+        (selectedFed.length >= 1 ? selectedFedFilter : '') +
+        (selectedProjectTypes.length >= 1 ? selectedProjectTypesFilter : '') +
+        (date.toDate != null ? dateFilter : '') +
+        ` AND ((IS_DELETED=0 AND CREATOR_ID=${global.userID}) OR (IS_DELETED=0 AND STATUS='P')) AND FEDERATION_ID=${memberGetUser.FEDERATION_ID} ${filterToShow}`,
+        // ` AND ((IS_DELETED=0 AND CREATOR_ID=${global.userID}) OR (IS_DELETED=0 AND STATUS='P')) AND FEDERATION_ID=${memberGetUser.FEDERATION_ID} ${mapInviteeFilter} ${filterToShow}`,
+      // filter: searchTextArray?.length == 0 ? '' : searchFilter + selectedGroups.length>=1 ? selectedGroupsFilter : '' ,
+      pageIndex: pageIndex,
+      pageSize: PAGE_SIZE,
+      sortKey: 'DATE_OF_PROJECT',
+      sortValue: 'desc',
+    }
+
+      let res = await apiCallPost('api/groupProjects/get',body );
+
+      // console.log('bodyyyy',body);
+      // console.log('bodyyyy',res.code);
+      // console.log('bodyyyy',res.data.length);
 
       if (res.code == 200) {
         let projectArray = doIt(res.data);
@@ -364,7 +492,7 @@ const Project = ({navigation}) => {
         setFooterLoader(false);
       }
     } catch (error) {
-      console.error('load more ', error);
+      console.warn('load more ', error);
     } finally {
       setFooterLoader(false);
     }
@@ -551,6 +679,63 @@ const Project = ({navigation}) => {
     });
   },[]);
 
+  const onPublishPress = async (item) => {
+    try {
+
+      let body = {
+        // ARCHIVE_FLAG: item.ARCHIVE_FLAG,
+        AWARDS_RECEIVED: item.AWARDS_RECEIVED,
+        BENIFICIERY_DETAILS: item.BENIFICIERY_DETAILS,
+        CLIENT_ID: 1,
+        CREATOR_ID: item.CREATOR_ID,
+        CURRENT_STATUS: item.CURRENT_STATUS,
+  
+        // CREATED_MODIFIED_DATE: item.CREATED_MODIFIED_DATE,
+        DATE_OF_PROJECT: item.DATE_OF_PROJECT,
+        DESCRIPTION: item.DESCRIPTION,
+        FEDERATION_ID: item.FEDERATION_ID,
+        FEDERATION_NAME: item.FEDERATION_NAME,
+        GROUP_ID: item.GROUP_ID,
+        GROUP_NAME: item.GROUP_NAME,
+        ID: item.ID,
+        IS_DELETED: item.IS_DELETED,
+        NAME: item.NAME,
+        PROJECT_TYPE_NAME: item.PROJECT_TYPE_NAME,
+        READ_ONLY: item.READ_ONLY,
+  
+        PHOTO1: item.PHOTO1,
+        PHOTO2: item.PHOTO2,
+        PHOTO3: item.PHOTO3,
+        PROJECT_NAME: item.PROJECT_NAME,
+        PROJECT_TYPE_ID: item.PROJECT_TYPE_ID,
+        PROJECT_TYPE_NAME: item.PROJECT_TYPE_NAME,
+        STATUS: 'P',
+        TOTAL_EXPENSES: item.TOTAL_EXPENSES,
+        UNIT_ID: item.UNIT_ID,
+        UNIT_NAME: item.UNIT_NAME,
+        WEB_STATUS: item.WEB_STATUS,
+        GROUP_ID_TO_SHOW: item.GROUP_ID,
+        FEDERATION_ID_TO_SHOW: item.FEDERATION_ID,
+        UNIT_ID_TO_SHOW: item.UNIT_ID,
+      };
+  
+      console.log('\n\nedit body', body);
+  
+      let res = await apiCallPut('api/groupProjects/update', body);
+  
+      console.log('edit res', res);
+      if (res.code == 200) {
+        toast('Project Published Successfully');
+        _getProjects();
+      } else {
+        toast('Something Went Wrong');
+      }
+      
+    } catch (error) {
+      console.warn('onPublishPress in Project',error);
+    }
+  }
+
   const _render = useCallback(({item, index}) => {
     return (
       <RenderItem
@@ -560,6 +745,7 @@ const Project = ({navigation}) => {
         onImageTouch={onImageTouch}
         deleteProject={deleteProject}
         deleteAnimation={deleteAnimation}
+        onPublishPress={onPublishPress}
       />
     );
   }, []);
@@ -1046,7 +1232,7 @@ const Project = ({navigation}) => {
         )}
       </View>
 
-      <PlusBtn onPress={_createProjectsHandler} />
+      {global.memberRole != 'Member' ? <PlusBtn onPress={_createProjectsHandler} /> : null}
 
       {editModal.visible && (
         <EditProject
