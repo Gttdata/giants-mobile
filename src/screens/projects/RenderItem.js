@@ -27,6 +27,7 @@ import ReadText2 from '../../components/ReadText2';
 import moment from 'moment';
 import ProjectNameRead from './ProjectNameRead';
 import ThreeDotView from '../../components/ThreeDotView';
+import HtmlToNativeView from '../../components/HtmlToNativeView';
 
 const RenderItem = ({
   item,
@@ -243,9 +244,11 @@ const RenderItem = ({
         <Text style={styles.organisedBy}>{item.GROUP_NAME}</Text>
       </View>
 
-      {/* Beneficiery details   */}
+      {/* Beneficiery details      */}
 
-      <ReadText2 paddingHorizontal={0} text={item.DESCRIPTION} />
+      {/* <ReadText2 paddingHorizontal={0} text={item.DESCRIPTION} /> */}
+
+      <HtmlToNativeView data={item.DESCRIPTION} />
 
       {/* Image */}
       {item.PHOTO1 != ' ' && (
@@ -271,6 +274,10 @@ const RenderItem = ({
           )}
         </TouchableOpacity>
       )}
+
+      {/* BENIFICIERY_DETAILS */}
+
+      <HtmlToNativeView data={item.BENIFICIERY_DETAILS} />
 
       {/* Award Text */}
       <Text style={[styles.awardText, {fontSize: 10}]}>

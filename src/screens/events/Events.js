@@ -491,6 +491,9 @@ const Events = ({theme, navigation}) => {
       let homeUnitID = storagemmkv.getNumber('homeUnitID');
       let homeGroupID = storagemmkv.getNumber('homeGroupID');
 
+      console.log('FEDERATION_ID',FEDERATION_ID);
+      console.log('UNIT_ID',UNIT_ID);
+      console.log('GROUP_ID',GROUP_ID);
 
       let mapInviteeFilter = "";
       console.log('userID',userID);
@@ -555,9 +558,9 @@ const Events = ({theme, navigation}) => {
       };
       let result = await apiCallPost('api/groupProjectActivity/getUser', body);
       if (result.code === 200) {
-        console.log('event data   =>', result.data.length);
-        console.log('event data code   =>', result.code);
-        console.log('event body', body);
+        // console.log('event data   =>', result.data.length);
+        // console.log('event data code   =>', result.code);
+        // console.log('event body', body);
         let eventArray = doIt(result.data);
         setEventData(eventArray);
         isLoadingRef.current = false;
@@ -1487,6 +1490,7 @@ const Events = ({theme, navigation}) => {
           <ActivityIndicator color={SECONDARY_COLOR} size="large" />
         </View>
       ) : (
+        eventData.length <= 7 ? null :
         <View style={{width: '100%', alignItems: 'flex-end', padding: 20}}>
           <FontAwesome5
             name="arrow-up"

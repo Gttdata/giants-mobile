@@ -165,52 +165,7 @@ const RenderItem = ({
                   (item.SIGNING_AUTHORITY3 == global.userID &&
                     item.STATUS == 'D')} />
               )}
-{/* Original Implementation */}
-            {/* {t3Dot && (
-              <View style={styles.t3Dotview}>
-                {deleteLoader ? (
-                  <ActivityIndicator size={'small'} color="#1890ff" />
-                ) : (
-
-                  global.userID == item.CREATER_ID &&
-                  <AntDesign
-                    onPress={() => {
-                      try {
-                        deleteAnimation(item, trValue, trValue1, trValue2);
-                      } catch (e) {
-                        console.error('dele err', e);
-                      } finally {
-                        // setDeleteLoader(false);
-                        setT3Dot(false);
-                      }
-                    }}
-                    name="delete"
-                    size={28}
-                    color={'red'}
-                  />
-                )}
-
-                {(item.SIGNING_AUTHORITY1 == global.userID &&
-                  item.STATUS == 'D') ||
-                (item.SIGNING_AUTHORITY2 == global.userID &&
-                  item.STATUS == 'D') ||
-                (item.SIGNING_AUTHORITY3 == global.userID &&
-                  item.STATUS == 'D') ? (
-                  <Feather
-                    onPress={() => {
-                      navigation.navigate('EditCircular_Stack', {
-                        item,
-                        from: 'editCircular',
-                      });
-                    }}
-                    style={{marginTop: 16}}
-                    name="edit"
-                    size={28}
-                    color={'#1890ff'}
-                  />
-                ) : null}
-              </View>
-            )} */}
+              
           </View>
 
           <Text style={styles.roleStyle}>{item.MEMBER_ROLE}</Text>

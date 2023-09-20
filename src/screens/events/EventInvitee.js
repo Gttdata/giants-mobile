@@ -211,6 +211,7 @@ import {
           filter: filter,
         };
         let res = await apiCallPost('api/group/get', body);
+        console.log('group body',body);
         console.log('group res',res.code);
         console.log('group res',res.count);
         if (res.code == 200) {
@@ -247,6 +248,22 @@ import {
         let UNIT_ID = storagemmkv.getNumber('UNIT_ID');
         let GROUP_ID = storagemmkv.getNumber('GROUP_ID');
         let homeFederationID = storagemmkv.getNumber('homeFederationID');
+
+        console.log('FEDERATION_ID',FEDERATION_ID);
+        console.log('UNIT_ID',UNIT_ID);
+        console.log('GROUP_ID',GROUP_ID); 
+
+        let newFilter = '';
+
+        if(FEDERATION_ID){
+          newFilter = ` AND ACTIVE_STATUS='A' AND FEDERATION_ID=${FEDERATION_ID}`;
+        }else if(UNIT_ID){
+          newFilter = ` AND ACTIVE_STATUS='A' AND UNIT_ID=${UNIT_ID}`;
+        }else if(GROUP_ID){
+          newFilter = ` AND ACTIVE_STATUS='A' AND GROUP_ID=${GROUP_ID}`;
+        }
+
+        // return;
   
         setApplyLoader(true);
         let stringify = selectedPosts.map(item => item + '');
@@ -264,15 +281,17 @@ import {
 
   
   
-        let unitid = selectedUnits.join();
-        let groupid = selectedGroups.join();
+        // let unitid = selectedUnits.join();
+        // let groupid = selectedGroups.join();
         let MEMBER_ROLE = selectedPosts.length == 0 ? '' :  ` AND MEMBER_ROLE IN (${postString})`
-        let normalfil = ` AND STATUS=1 AND FEDERATION_ID=${homeFederationID} ${unitid.length == 0 ? `` : ` AND UNIT_ID IN (${unitid})`} AND GROUP_ID IN (${groupid}) ${MEMBER_ROLE}`;
+        // let normalfil = ` AND STATUS=1 AND FEDERATION_ID=${homeFederationID} ${unitid.length == 0 ? `` : ` AND UNIT_ID IN (${unitid})`} AND GROUP_ID IN (${groupid}) ${MEMBER_ROLE}`;
+
+        let updatedFilter = newFilter + " " + MEMBER_ROLE;
         let body = {
           // filter: ` AND STATUS=1 AND FEDERATION_ID=${storagemmkv.getNumber(      
           //   'homeFederationID',
           // )} AND UNIT_ID IN (${unitid}) AND GROUP_ID IN (${groupid}) AND MEMBER_ROLE IN (${postString})`,
-          filter: normalfil,
+          filter: updatedFilter,
           sortKey: 'NAME',
           sortValue: 'asc',
         };
@@ -332,7 +351,8 @@ import {
       setRightSideMembers([...members]);
       toast('Selected All');
     };
-  console.log('item',item);
+
+
     const handleSaveBtn = async () => {
       try {
   
@@ -367,8 +387,6 @@ import {
         // onClose();
       }
     };
-    // console.log('item',item);
-    // console.log("FFFFFFFFFF");
     return (
       <Modal visible={true} onRequestClose={onClose}>
         <View style={{flex: 1}}>
@@ -427,7 +445,7 @@ import {
                     </View>
                   </View>
                 ) : null}
-   <View style={styles.container}>
+                <View style={styles.container}>
                   <Text>Groups</Text>
                   <View
                   //   style={styles.container}

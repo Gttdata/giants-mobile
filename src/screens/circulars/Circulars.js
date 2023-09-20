@@ -690,6 +690,7 @@ const colors = theme.colors;
           <ActivityIndicator color={SECONDARY_COLOR} size="large" />
         </View>
       ) : (
+        circularData.length <= 7 ? null :
         <View style={{width: '100%', alignItems: 'flex-end', padding: 20}}>
           <FontAwesome5
             name="arrow-up"

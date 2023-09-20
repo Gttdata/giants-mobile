@@ -880,6 +880,7 @@ console.log('loadMoreMeeting res',res.code);
           <ActivityIndicator color={SECONDARY_COLOR} size="large" />
         </View>
       ) : (
+        meetingsData.length <= 7 ? null :
         <View style={{width: '100%', alignItems: 'flex-end', padding: 20}}>
           <FontAwesome5
             name="arrow-up"
@@ -1392,7 +1393,8 @@ console.log('loadMoreMeeting res',res.code);
             data={meetingsData}
             ref={flatRef}
             initialNumToRender={5}
-            estimatedItemSize={494}
+            // estimatedItemSize={494}
+            estimatedItemSize={606}
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{paddingBottom: 180}}
             onEndReached={onEndReached}

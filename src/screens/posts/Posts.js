@@ -848,7 +848,7 @@ const Posts = ({ theme, navigation}) => {
 
       let res = await apiCallPost('api/post/getUser', body);
 
-      console.log('body of get posts',body);
+      // console.log('body of get posts',body);
       console.log('code of call',res.code);
       if (res.code === 200) {
         let postArray = doIt(res.data);
@@ -1274,6 +1274,7 @@ console.log('body of load more',body);
           <ActivityIndicator color={SECONDARY_COLOR} size="large" />
         </View>
       ) : (
+        posts.length <= 7 ? null :
         <View
           style={{
             width: '100%',
@@ -1662,8 +1663,6 @@ console.log('body of load more',body);
     [selectedHashtags],
   );
 
-  console.log('imageData image shower',imageData);
-
   return (
     <View style={{flex: 1, 
     // backgroundColor: BACKGROUND_COLOR
@@ -1849,7 +1848,8 @@ console.log('body of load more',body);
           <FlashList
             data={posts}
             ref={flatRef}
-            estimatedItemSize={492}
+            // estimatedItemSize={492}
+            estimatedItemSize={391}
             // getItemLayout={(data, index) => ({
             //   length: 563, offset: (563*index)+10, index
             // })}

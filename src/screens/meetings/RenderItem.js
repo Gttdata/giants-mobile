@@ -26,6 +26,7 @@ import ImageView4 from '../../components/ImageView4';
 import ImageView5 from '../../components/ImageView5';
 import MeetReadSubject from './MeetReadSubject';
 import ThreeDotView from '../../components/ThreeDotView';
+import HtmlToNativeView from '../../components/HtmlToNativeView';
 
 const RenderItem = ({
   item,
@@ -260,6 +261,10 @@ const RenderItem = ({
           <Text style={styles.meetingCreatedByText}>Created By : {item.CREATOR_NAME}</Text>
         </View>
 
+        <View style={{padding: 10, }}>
+      <HtmlToNativeView data={item.AGENDA} />
+      </View>
+
         {/* Image Carousel */}
           {item?.PHOTO1 && item.PHOTO1.trim() ? (
             <TouchableOpacity
@@ -322,16 +327,19 @@ const RenderItem = ({
           ) : null}
             </TouchableOpacity>
           ) : null}
+    <View style={{padding: 10, }}>
+      <HtmlToNativeView data={item.MINUTES} />
+      </View>
 
         {/* Meeting text */}
 
-          <Text
+          {/* <Text
             style={styles.viewDetailsStyle}
             onPress={() => {
               setMeetingDetails({visible: true, item: item});
             }}>
             View Details
-          </Text>
+          </Text> */}
 
         {/* After Meet Description */}
         {/* {item.MINUTES != '' && item.MINUTES == null && item.MINUTES == ' ' ? (

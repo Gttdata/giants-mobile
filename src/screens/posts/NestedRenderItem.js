@@ -28,6 +28,7 @@ import moment from 'moment';
 import ImageView3 from '../../components/ImageView3';
 import ImageView2 from '../../components/ImageView2';
 import ImageView1 from '../../components/ImageView1';
+import HtmlToNativeView from '../../components/HtmlToNativeView';
 
 const NestedRenderItem = ({
   item,
@@ -277,6 +278,8 @@ const NestedRenderItem = ({
           {/* Post text */}
           {/* <ReadText text={item.DESCRIPTION} /> */}
 
+          <HtmlToNativeView data={item.DESCRIPTION} />
+
           {/* Image Carousel   */}
           {/* <View style={{height: deviceHeight * 0.4, width: '100%'}}> */}
           <TouchableOpacity
@@ -353,7 +356,7 @@ const NestedRenderItem = ({
           </View>
         </View>
 
-        <Text onPress={() => {setShowDetails({visible: true, data: item})}} style={{fontFamily: 'Poppins-SemiBold', fontSize: 12, color: SECONDARY_COLOR, textAlign: 'right', marginVertical: 10 }} >View Details</Text>
+        {/* <Text onPress={() => {setShowDetails({visible: true, data: item})}} style={{fontFamily: 'Poppins-SemiBold', fontSize: 12, color: SECONDARY_COLOR, textAlign: 'right', marginVertical: 10 }} >View Details</Text> */}
 
         {/* Response Icons */}
         <View

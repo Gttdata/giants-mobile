@@ -325,6 +325,16 @@ console.log('res of getFed',res);
       }
 
 
+      let newFilter = '';
+
+      if(FEDERATION_ID){
+        newFilter = ` AND ACTIVE_STATUS='A' AND FEDERATION_ID=${FEDERATION_ID}`;
+      }else if(UNIT_ID){
+        newFilter = ` AND ACTIVE_STATUS='A' AND UNIT_ID=${UNIT_ID}`;
+      }else if(GROUP_ID){
+        newFilter = ` AND ACTIVE_STATUS='A' AND GROUP_ID=${GROUP_ID}`;
+      }
+
       setApplyLoader(true);
       let stringify = selectedPosts.map(item => item + '');
 
@@ -361,15 +371,17 @@ console.log('res of getFed',res);
       // }
 
 
-      let unitid = selectedUnits.join();
-      let groupid = selectedGroups.join();
+      // let unitid = selectedUnits.join();
+      // let groupid = selectedGroups.join();
       let MEMBER_ROLE = selectedPosts.length == 0 ? '' :  ` AND MEMBER_ROLE IN (${postString})`
-      let normalfil = ` AND STATUS=1 AND FEDERATION_ID=${homeFederationID} ${unitid.length == 0 ? `` : ` AND UNIT_ID IN (${unitid})`} AND GROUP_ID IN (${groupid}) ${MEMBER_ROLE}`;
+      // let normalfil = ` AND STATUS=1 AND FEDERATION_ID=${homeFederationID} ${unitid.length == 0 ? `` : ` AND UNIT_ID IN (${unitid})`} AND GROUP_ID IN (${groupid}) ${MEMBER_ROLE}`;
+
+      let updatedFilter = newFilter + " " + MEMBER_ROLE;
       let body = {
         // filter: ` AND STATUS=1 AND FEDERATION_ID=${storagemmkv.getNumber(      
         //   'homeFederationID',
         // )} AND UNIT_ID IN (${unitid}) AND GROUP_ID IN (${groupid}) AND MEMBER_ROLE IN (${postString})`,
-        filter: item.IS_HOSTED == 1 ? ifIsHostedThenFilter : normalfil ,
+        filter: item.IS_HOSTED == 1 ? ifIsHostedThenFilter : updatedFilter ,
         sortKey: 'NAME',
         sortValue: 'asc',
       };

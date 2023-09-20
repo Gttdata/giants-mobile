@@ -29,8 +29,8 @@ import ImageView4 from '../../components/ImageView4';
 import ImageView5 from '../../components/ImageView5';
 import { EventRegister } from 'react-native-event-listeners';
 import ThreeDotView from '../../components/ThreeDotView';
-import { ErrorBoundary } from 'react-error-boundary';
 import { renderText } from '../../global/GlobalFunctions';
+import HtmlToNativeView from '../../components/HtmlToNativeView';
 
 const GetImageCount = ({count, item}) => {
   if(count == 1){
@@ -75,6 +75,8 @@ const GetImageCount = ({count, item}) => {
 const RenderItem = ({
   item,
   index,
+  tA,
+  setTA,
   navigation,
   setReadDetailsModal,
   // renderText,
@@ -330,6 +332,10 @@ const RenderItem = ({
           {item.GROUP_NAME}
         </Text>
         <Text
+        onPress={() => {
+          console.log('on press called');
+          setTA([12, 44,55,66]);
+        }}
           style={[
             styles.timeTextStyle,
             {color: SECONDARY_COLOR, paddingHorizontal: 0},
@@ -338,14 +344,12 @@ const RenderItem = ({
         </Text>
       </View>
 
-
-
-      {/* <ReadText2 text={item.DETAILS}  /> import { ErrorBoundary } from "react-error-boundary"; */}
-      {/* <ErrorBoundary fallback={<Text>Error occured in the ReadText component</Text>}>
-        <ReadText text={item.DETAILS} />
-      </ErrorBoundary> */}
       {/* <ReadMoreComp data={item.DETAILS}  /> */}
 
+      {/* <Text>Below is the new component</Text> */}
+      {/* DETAILS */}
+      <HtmlToNativeView data={item.DETAILS} />
+      {/* <Text>Above is the new component</Text> */}
           {/* start */}
       {item.PHOTO1.trim() != '' ? (
         <TouchableOpacity
@@ -400,10 +404,12 @@ const RenderItem = ({
       ) : (
         null
       )}
+    {/* BENIFICIERY_DETAILS */}
+      <HtmlToNativeView data={item.BENIFICIERY_DETAILS} />
       {/* end */}
 
             {/* Read Details */}
-            <TouchableOpacity
+            {/* <TouchableOpacity
       onPress={() => {
         setReadDetailsModal({visible: true, data: item.DETAILS});
       }}
@@ -412,11 +418,11 @@ const RenderItem = ({
         }}>
           <Text style={{fontFamily: 'Poppins-Medium', color: SECONDARY_COLOR}}>Read Details</Text>
 
-        </TouchableOpacity>
+        </TouchableOpacity> */}
 
 
       {/* HashTags */}
-{ item.HASHTAGS && item.HASHTAGS.trim().length >=1  &&      <View
+      { item.HASHTAGS && item.HASHTAGS.trim().length >=1  &&  <View
         style={{
           // marginBottom: 7,
           marginVertical: 8,

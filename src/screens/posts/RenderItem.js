@@ -30,6 +30,7 @@ import ImageView1 from '../../components/ImageView1';
 import Helper from './Helper';
 import ThreeDotText from '../../components/ThreeDotText';
 import ThreeDotView from '../../components/ThreeDotView';
+import HtmlToNativeView from '../../components/HtmlToNativeView';
 
 
 const getImageUrlRoute = (isEventPost, image) => {
@@ -287,8 +288,9 @@ const RenderItem = ({
         {/* <ReadText text={item.DESCRIPTION} /> */}
         {/* <ReadText2 text={item.DESCRIPTION} /> */}
 
-        {/* <Helper desc={item.DESCRIPTION} /> */}
+        {/* <Helper desc={item.DESCRIPTION} /> */} 
 
+        <HtmlToNativeView data={item.DESCRIPTION} />
         {/* Image Carousel   */}
         {/* <View style={{height: deviceHeight * 0.4, width: '100%'}}> */}
         <TouchableOpacity
@@ -439,7 +441,7 @@ const RenderItem = ({
           )}
         </View>
 
-        <Text
+        {/* <Text
           onPress={() => {
             console.log('setting show details/ view details modal on');
             setShowDetails({visible: true, data: item});
@@ -453,7 +455,7 @@ const RenderItem = ({
             marginVertical: 10,
           }}>
           View Details 
-        </Text>
+        </Text> */}
 
 
       { item.POST_STATUS == 'D' &&    <Text

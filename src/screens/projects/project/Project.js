@@ -513,6 +513,7 @@ const Project = ({navigation}) => {
           <ActivityIndicator color={SECONDARY_COLOR} size="large" />
         </View>
       ) : (
+        projectsData.length <= 7 ? null :
         <View style={{width: '100%', alignItems: 'flex-end', padding: 20}}>
           <FontAwesome5
             name="arrow-up"
@@ -1210,7 +1211,8 @@ const Project = ({navigation}) => {
           // <FlatList
             data={projectsData}
             ref={flatRef}
-            estimatedItemSize={450}
+            // estimatedItemSize={450}
+            estimatedItemSize={484}
             keyExtractor={(item, index) => `${item.ID}`}
             initialNumToRender={5}
             // estimatedItemSize={644}
