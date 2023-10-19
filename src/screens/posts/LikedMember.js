@@ -19,6 +19,10 @@ import {
 import SkeletonPlaceholder from 'react-native-skeleton-placeholder';
 import moment from 'moment';
 import {ActivityIndicator} from 'react-native';
+import { NEW_BACKGROUND_COLOR, NEW_PRIMARY_COLOR, NEW_TEXT_SECONDARY_COLOR, NEW_TEXT_TIRNARY_COLOR } from '../../color/Color';
+import Feather from 'react-native-vector-icons/Feather';
+import Header from '../../components/new_components/Header';
+import SimpleHeader from '../../components/new_components/SimpleHeader';
 
 const DATA = [0, 0, 0, 0];
 const PAGE_SIZE = 10;
@@ -94,9 +98,9 @@ const LikedMember = ({ID, onClose}) => {
   return (
     <Modal visible={true} onRequestClose={onClose}>
       <View style={{flex: 1}}>
-        <Header2
-          title={'Liked Members'}
-          onBack={() => {
+        <SimpleHeader
+          label={`Like ${likeList.length}`}
+          backHandler={() => {
             onClose();
           }}
         />
@@ -160,7 +164,7 @@ const LikedMember = ({ID, onClose}) => {
             <FlatList
               data={likeList}
               keyExtractor={(_, index) => `keys_${index}`}
-              ItemSeparatorComponent={() => <View style={{height: 10}} />}
+              ItemSeparatorComponent={() => <View style={{height: 20}} />}
               onEndReached={() => {
                 if (pageIndexRef.current >= lastPageIndexRef.current) {
                   return;
@@ -173,7 +177,6 @@ const LikedMember = ({ID, onClose}) => {
 
                 // setPageIndex(pageIndex + 1);
               }}
-              co
               ListEmptyComponent={() => (
                 <View
                   style={{
@@ -226,7 +229,7 @@ const LikedMember = ({ID, onClose}) => {
                       // height: 200,
                       borderRadius: 7,
                       // backgroundColor: '#fff',
-                      backgroundColor: '#fff9f9',
+                      // backgroundColor: '#fff9f9',
                     }}>
                     {/* Image , Name, Text */}
                     <View
@@ -246,43 +249,59 @@ const LikedMember = ({ID, onClose}) => {
                               }
                         }
                         style={{
-                          width: 60,
-                          height: 60,
-                          borderRadius: 30,
+                          width: 40,
+                          height: 40,
+                          borderRadius: 20,
                           margin: 10,
                         }}
                       />
                       {/* Name, Text in vertical way */}
-                      <View style={{paddingRight: 0}}>
+                      <View style={{ flex: 1}}>
+                        <View style={{flexDirection: 'row'}}>
                         <Text
                           style={{
                             fontFamily: 'Poppins-Bold',
-                            fontSize: 14,
-                            marginTop: 10,
-                            color: '#000'
+                            fontSize: 12,
+                            // marginTop: 10,
+                            color: NEW_TEXT_TIRNARY_COLOR,
+                            flex: 1
                           }}>
                           {item.CREATER_MEMBER_NAME}
                         </Text>
                         <Text
-                          style={{fontFamily: 'Poppins-Medium', fontSize: 12}}>
-                          {item.COMMENT}
+                          style={{
+                            fontFamily: 'Poppins-Regular',
+                            fontSize: 12,
+                            // marginTop: 10,
+                            color: NEW_PRIMARY_COLOR,
+                            flex: 1,
+                            textAlign: 'right'
+                          }}>
+                          {item.MEMBER_ROLE}
                         </Text>
+                        </View>
+
+                        <View style={{flexDirection: 'row', }}>
+                        <Text
+                          style={{flex:1, fontFamily: 'Poppins-Regular', fontSize: 12, color: NEW_TEXT_SECONDARY_COLOR}}>
+                          F-2C / U-01 / G-12
+                        </Text>
+                        <View style={{flexDirection: 'row'}}>
+                        <Feather
+                          name="calendar"
+                          size={13}
+                          color="#FF7A7A"
+                          style={{marginRight: 5, marginBottom: 3}}
+                        />
+                        <Text
+                          style={{fontFamily: 'Poppins-Regular', fontSize: 12, color: NEW_TEXT_TIRNARY_COLOR}}>
+                          {moment(item.CREATED_MODIFIED_DATE).format("DD MMM YYYY, h:mm a")}
+                        </Text>
+                        </View>
+                        </View>
                       </View>
                     </View>
-                    {/* Timing */}
-                    <Text
-                      style={{
-                        textAlign: 'right',
-                        paddingRight: 10,
-                        fontFamily: 'Poppins-Regular',
-                        fontSize: 11,
-                        color: '#828282'
-                      }}>
-                      {moment(item.COMMENT_CREATED_DATETIME).format(
-                        'DD MMM YYYY,    h:mm A',
-                      )}
-                      {/* 29 Nov 2022, 10.54 AM */}
-                    </Text>
+
                   </View>
                 );
               }}

@@ -12,7 +12,7 @@ import {
   LayoutAnimation,
 } from 'react-native';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import Header from '../../components/Header';
+// import Header from '../../components/Header';
 import SubHeader from '../../components/SubHeader';
 import {
   APIKEY,
@@ -62,16 +62,17 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import ImageView from 'react-native-image-viewing';
-import { withTheme , useTheme } from 'react-native-paper';
 import SendMailModal from './SendMailModal';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { NEW_BACKGROUND_COLOR, NEW_PRIMARY_COLOR } from '../../color/Color';
+import SearchHeader from '../../components/new_components/SearchHeader';
+import Header from '../../components/new_components/Header';
+import { StatusBar } from 'react-native';
 
 // const PAGE_SIZE = 5;
 
-const Circulars = ({theme, navigation}) => {
+const Circulars = ({ navigation}) => {
   const scaleX = useSharedValue(1);
-      // const { colors } = useTheme();
-const colors = theme.colors;
   const flatRef = useRef();
   const pageIndexRef = useRef(1);
   const lastPageIndexRef = useRef(4);
@@ -123,13 +124,12 @@ const colors = theme.colors;
 
   const [loaderAct, setLoaderAct] = useState(false);
 
-  const [showRejectRemark2, setShowRejectRemark2] = useState(false);
-  const [showRejectRemark3, setShowRejectRemark3] = useState(false);
 
   useEffect(() => {
+    _getCirculars();
     const unsubscribe = navigation.addListener('blur', () => {
-      setPageIndex(1);
-      setCircularData([]);
+      // setPageIndex(1);
+      // setCircularData([]);
       setSearchState({searchInput: '', searchText: []});
       setDate({fromDate: null, toDate: null});
       setSelectedFed([]);
@@ -140,17 +140,6 @@ const colors = theme.colors;
 
     return unsubscribe;
   }, []);
-
-  // useEffect(() => {
-  //   // console.log('in effect pageIndex');
-  //   _getCirculars();
-  // }, [pageIndex]);
-
-  useFocusEffect(
-    useCallback(() => {
-      _getCirculars();
-    }, []),
-  );
 
   const sty = useAnimatedStyle(() => {
     let rotateX = interpolate(scaleX.value, [1, 1.4], [0, -205], {
@@ -679,7 +668,7 @@ const colors = theme.colors;
 
   const ItemSeparatorComponent = () => (
     <View
-      style={{height: 10, backgroundColor: colors && colors?.myOwnColor ? colors.myOwnColor : BACKGROUND_COLOR, width: '100%'}}
+      style={{height: 10, backgroundColor: NEW_BACKGROUND_COLOR, width: '100%'}}
     />
   );
 
@@ -715,26 +704,6 @@ const colors = theme.colors;
     if (isLoadingRef.current == false) {
       pageIndexRef.current = pageIndexRef.current + 1;
       loadMoreCirculars(pageIndexRef.current);
-    }
-  };
-
-  const isPermitted = async () => {
-    if (Platform.OS === 'android') {
-      try {
-        const granted = await PermissionsAndroid.request(
-          PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
-          {
-            title: 'External Storage Write Permission',
-            message: 'App needs access to Storage data',
-          },
-        );
-        return granted === PermissionsAndroid.RESULTS.GRANTED;
-      } catch (err) {
-        alert('Write permission err', err);
-        return false;
-      }
-    } else {
-      return true;
     }
   };
 
@@ -789,41 +758,6 @@ const colors = theme.colors;
     } catch (error) {
       setLoaderAct(false);
       // console.log('directory error', error);
-    }
-  };
-
-  const downloadCircular = async () => {
-    if (await isPermitted()) {
-      // const localFile = `${RNFS.DocumentDirectoryPath}/temporaryfile.${extension}`;
-      const localFile = `${RNFS.DownloadDirectoryPath}/giantsDoc.pdf`;
-      let options = {
-        //Content to print
-        // html:
-        //   '<h1 style="text-align: center;"><strong>Hello Guys</strong></h1><p style="text-align: center;">Here is an example of pdf Print in React Native</p><p style="text-align: center;"><strong>Team About React</strong></p>',
-        html: myHTML,
-        //File Name
-        fileName: 'test',
-        //File directory
-        directory: 'docs',
-        // directory: localFile,
-        // directory: RNFS.DownloadDirectoryPath,
-      };
-
-      try {
-        let file = await RNHTMLtoPDF.convert(options);
-
-        FileViewer.open(file.filePath) // absolute-path-to-my-local-file.
-          .then(() => {
-            // success
-          })
-          .catch(error => {
-            // error
-          });
-
-        // setFilePath(file.filePath);
-      } catch (error) {
-        console.warn('file error', error);
-      }
     }
   };
 
@@ -1292,118 +1226,76 @@ const colors = theme.colors;
     [selectedCirculars],
   );
 
+  const closeSearch = () => {
+    setSearchState({...searchState, searchInput: ""})
+    setSearchVisible(false);
+  }
+
+  const onChangeText = e => {
+    setSearchState({...searchState, searchInput: e});
+    // onSearch(e);
+  }
+
+  const backHandler = () => {
+    navigation.goBack();
+  }
+
+  const searchHandler = () => {
+    setSearchVisible(true);
+  }
+
+  const filterHandler = () => {
+    setFilterModal(true);
+  }
+
+  const onSubmitEditing = () => {
+    let text = searchState.searchInput;
+    if (!text.replace(/\s/g, '').length) {
+      console.log(
+        'string only contains whitespace (ie. spaces, tabs or line breaks)',
+      );
+      toast('Please Enter Valid Text ');
+      return;
+    }
+
+    let newList = [
+      ...searchState.searchText,
+      searchState.searchInput,
+    ];
+    setSearchState({searchInput: '', searchText: newList});
+    _getCirculars(
+      newList,
+      selectedFed,
+      selectedUnits,
+      selectedGroups,
+      selectedVenues,
+      true,
+    );
+  }
+
   return (
     <View style={{flex: 1, 
-    // backgroundColor: BACKGROUND_COLOR
-    backgroundColor: colors && colors?.myOwnColor ? colors.myOwnColor : BACKGROUND_COLOR
+    backgroundColor: NEW_BACKGROUND_COLOR
     }}>
-      <Header
-        getOut={() => {
-          // navigation.navigate('Login');
-        }}
+
+<StatusBar
+      backgroundColor={NEW_PRIMARY_COLOR}
       />
 
-      {/* {global.roleName == 'Federation President' ||
-      global.roleName == 'Group President' ||
-      global.roleName == 'Unit Director' ? (
-        <SubHeader
-          title="Circulars"
-          onPress={() => {
-            setCreateCircularModal(true);
-          }}
-        />
-      ) : null} */}
+                  {/* new header UI */}
+                  {searchVisible ? <SearchHeader 
+                  placeholder="Search Circulars"
+          closeSearch={closeSearch}
+          onSubmitEditing={onSubmitEditing}
+        value={searchState.searchInput} 
+        onChangeText={onChangeText}  /> 
+        : 
+        <Header 
+          backHandler={backHandler} 
+          label="Circulars" 
+          searchHandler={searchHandler} 
+          filterHandler={filterHandler}  />}
 
-      <View style={{paddingHorizontal: 10, paddingTop: 10}}>
-        <View style={styles.containerViewStyle}>
-          {searchVisible ? (
-            <>
-              <TextInput
-                placeholder="Seach Circulars"
-                autoFocus
-                value={searchState.searchInput}
-                placeholderTextColor="#828282"
-                onSubmitEditing={() => {
-                  let text = searchState.searchInput;
-                  if (!text.replace(/\s/g, '').length) {
-                    console.log(
-                      'string only contains whitespace (ie. spaces, tabs or line breaks)',
-                    );
-                    toast('Please Enter Valid Text ');
-                    return;
-                  }
-
-                  let newList = [
-                    ...searchState.searchText,
-                    searchState.searchInput,
-                  ];
-                  setSearchState({searchInput: '', searchText: newList});
-                  _getCirculars(
-                    newList,
-                    selectedFed,
-                    selectedUnits,
-                    selectedGroups,
-                    selectedVenues,
-                    true,
-                  );
-                }}
-                onChangeText={e => {
-                  setSearchState({...searchState, searchInput: e});
-                  // onSearch(e);
-                }}
-                style={{
-                  flex: 1,
-                  backgroundColor: '#fff',
-                  fontFamily: 'Poppins-Regular',
-                  color: '#000',
-                  fontSize: 12,
-                }}
-              />
-              <AntDesign
-                onPress={() => {
-                  setSearchVisible(false);
-                }}
-                name="search1"
-                size={20}
-                style={{paddingLef: 7}}
-                color="#828282"
-              />
-            </>
-          ) : (
-            <>
-              <Text
-                style={{
-                  fontFamily: 'Poppins-Medium',
-                  fontSize: 16,
-                  color: '#2E2E2E',
-                }}>
-                {'Circulars'}
-              </Text>
-              <TouchableOpacity style={styles.createButtonStyle}>
-                <AntDesign
-                  onPress={() => {
-                    setSearchVisible(true);
-                  }}
-                  name="search1"
-                  size={20}
-                  style={{paddingLef: 7}}
-                  color="#47A7FF"
-                />
-                <AntDesign
-                  onPress={() => {
-                    setFilterModal(true);
-                    // toast("Coming Soon");
-                  }}
-                  name="filter"
-                  size={20}
-                  style={{paddingLeft: 10}}
-                  color="#47A7FF"
-                />
-              </TouchableOpacity>
-            </>
-          )}
-        </View>
-      </View>
 
       {/* Text Renderer   */}
 
@@ -1582,6 +1474,6 @@ const colors = theme.colors;
   );
 };
 
-export default withTheme(Circulars);
+export default Circulars;
 
 // const styles = StyleSheet.create({});

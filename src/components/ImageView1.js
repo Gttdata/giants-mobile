@@ -16,8 +16,11 @@ const ImageView1 = ({from, IMAGE_URL1, IS_EVENT_POST}) => {
       setUri1(`${BASE_URL}static/groupActivity/${IMAGE_URL1}`);
     }else if(from == 'Meetings'){
       setUri1(`${BASE_URL}static/groupMeeting/${IMAGE_URL1}`);
-    }else {
-
+    }
+    else if(from == 'Projects'){
+      setUri1(`${BASE_URL}static/groupProjectPhotos/${IMAGE_URL1}`,)
+    }
+    else {
       if(IS_EVENT_POST == 1){
         let imageRoute1 = getImageUrlRoute(IS_EVENT_POST, IMAGE_URL1);
         setUri1(BASE_URL + imageRoute1 + IMAGE_URL1)
@@ -57,6 +60,7 @@ const styles = StyleSheet.create({
     borderWidth: 0.7,
     borderColor: '#000',
     borderRadius: BORDER_RADIUS,
+    overflow: 'hidden'
   },
   imgSty: {height: '100%', width: '100%', }
 });

@@ -10,6 +10,7 @@ import {
 import React, {useCallback, useRef, useState} from 'react';
 import Feather from 'react-native-vector-icons/Feather';
 import AntDesign from 'react-native-vector-icons/AntDesign';
+import EvilIcons from 'react-native-vector-icons/EvilIcons';
 import Entypo from 'react-native-vector-icons/Entypo';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -31,6 +32,9 @@ import Helper from './Helper';
 import ThreeDotText from '../../components/ThreeDotText';
 import ThreeDotView from '../../components/ThreeDotView';
 import HtmlToNativeView from '../../components/HtmlToNativeView';
+import { NEW_TEXT_DARK_COLOR, NEW_TEXT_SECONDARY_COLOR } from '../../color/Color';
+import HeartRedIcon from '../../assets/new_svg/HeartRedIcon.svg';
+import HeartWhiteIcon from '../../assets/new_svg/HeartWhiteIcon.svg';
 
 
 const getImageUrlRoute = (isEventPost, image) => {
@@ -190,71 +194,28 @@ const RenderItem = ({
                 <ThreeDotView setT3Dot={setT3Dot} onPublishPress={() => onPublishPress(item)} onEditPress={() =>setEditModal({visible: true, data: item})} deleteAnimation={ () => deleteAnimation(item, item.ID, trValue, trValue1, trValue2)} showDelete={global.userID == item.MEMBER_ID} showEdit={item.POST_STATUS == 'D'} showPublish={item.POST_STATUS == 'D'} />
               )}
 {/* Original Implementation */}
-              {/* {t3Dot && (
-                <View style={styles.t3Dotview}>
-                  {deleteLoader ? (
-                    <ActivityIndicator size={'small'} color="#1890ff" />
-                  ) : (
-                    <View style={{flexDirection: 'row'}}>
-                    <AntDesign
-                      onPress={async () => {
-                        try {
-                          setDeleteLoader(true);
-                          await deleteAnimation(item, item.ID, trValue, trValue1, trValue2);
-                          // await _deletePostHandler(item, item.ID);
-                        } catch (e) {
-                          console.warn('dele err', e);
-                        } finally {
-                          setDeleteLoader(false);
-                          setT3Dot(false);
-                        }
-                      }}
-                      name="delete"
-                      size={28}
-                      color={'red'}
-                    />
-                    <ThreeDotText text="Delete" color="#fa362f" />
-                    </View>
-                  )}
-                  {item.POST_STATUS == 'D' && (
-                    <View style={{flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center', marginTop: 14,}}>
-                    <Feather
-                      onPress={() => {
-                        console.log('POST_STATUS', item.POST_STATUS);
-                        setEditModal({visible: true, data: item});
-                      }}
-                      name="edit"
-                      size={28}
-                      color={'#1890ff'}
-                      // style={{marginTop: 16}}
-                    />
-                    <ThreeDotText text="Edit" color="#1890ff" />
-                    </View>
-                  )}
-                  
-                  {item.POST_STATUS == 'D' && (
-                    <View style={{flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center', marginTop: 14,}}>
-                    <Entypo
-                      onPress={ async () => {
-                        console.log('onPublishPress');
-                        console.log('onPublishPress');
-                        setDeleteLoader(true);
-                        await onPublishPress(item);
-                        setDeleteLoader(false);
-                        setT3Dot(false);
-                      }}
-                      name="publish"
-                      size={28}
-                      color={'#5af542'}
-                      // style={{marginTop: 16}}
-                    />
-                    <ThreeDotText text="Publish" color="#5af542" />
-                    </View>
-                  )}
-                </View>
-              )} */}
             </View>
+
+            <View style={{flexDirection: 'row'}}>
+
             <Text style={styles.userRoleStyle}>{item.ROLE_NAME}</Text>
+
+
+            <View style={{flexDirection: 'row', flex: 1, justifyContent: 'flex-end', alignItems: 'center'}}>
+              <Feather
+                name="calendar"
+                size={13}
+                color="#FF7A7A"
+                style={{marginRight: 5, marginBottom: 3}}
+              />
+              <Text style={styles.userPostStyle}>
+                {/* 15 Nov 2022 04:11 pm */}
+                {moment(item.POST_CREATED_DATETIME).format(
+                  'DD MMM YYYY  h:mm A',
+                )}
+              </Text>
+            </View>
+            </View>
             <Text
               onPress={() => {
                 if (t3Dot == false) {
@@ -264,31 +225,10 @@ const RenderItem = ({
               style={styles.userHomeGroupStyle}>
               Home Group: {item.HOME_GROUP_NAME}
             </Text>
-            <View style={{flexDirection: 'row'}}>
-              <Feather
-                name="calendar"
-                size={13}
-                color="#FF7A7A"
-                style={{marginRight: 5}}
-              />
-              <Text style={styles.userPostStyle}>
-                {/* 15 Nov 2022 04:11 pm */}
-                {moment(item.POST_CREATED_DATETIME).format(
-                  'DD MMM YYYY  h:mm A',
-                )}
-              </Text>
-            </View>
           </View>
         </View>
 
         {/* Post text  */}
-        {/* {item?.DESCRIPTION.match(/font-size/g) ?  <Text> Old Text </Text> : <ReadText text={item.DESCRIPTION} />} */}
-        {/* {item?.DESCRIPTION.match(/font-size/g) ?  <OldReadText text={item.DESCRIPTION} /> : <ReadText text={item.DESCRIPTION} />} */}
-        {/* <OldReadText text={item.DESCRIPTION} /> */}
-        {/* <ReadText text={item.DESCRIPTION} /> */}
-        {/* <ReadText2 text={item.DESCRIPTION} /> */}
-
-        {/* <Helper desc={item.DESCRIPTION} /> */} 
 
         <HtmlToNativeView data={item.DESCRIPTION} />
         {/* Image Carousel   */}
@@ -427,6 +367,7 @@ const RenderItem = ({
             overflow: 'hidden',
             flexWrap: 'wrap',
             paddingTop: 7,
+            marginBottom: 10
           }}>
           {renderPostHashText(
             item.HASHTAGS,
@@ -441,21 +382,16 @@ const RenderItem = ({
           )}
         </View>
 
-        {/* <Text
-          onPress={() => {
-            console.log('setting show details/ view details modal on');
-            setShowDetails({visible: true, data: item});
-          }}
-          style={{
-            fontFamily: 'Poppins-SemiBold',
-            fontSize: 12,
-            // color: PRIMARY_TEXT_COLOR,
-            color: SECONDARY_COLOR,
-            textAlign: 'right',
-            marginVertical: 10,
-          }}>
-          View Details 
-        </Text> */}
+        <View style={{flexDirection: 'row'}}>
+          {/* left view */}
+            <Text style={{flex: 1, ...styles.likeTextStyle}}>{item.LIKE_COUNT ? item.LIKE_COUNT : 0} Likes</Text>
+
+          {/* right view */}
+          <View style={{flexDirection: 'row', flex: 1, justifyContent: 'flex-end'}}>
+            <Text style={styles.likeTextStyle}>{item.COMMENT_COUNT ? item.COMMENT_COUNT : 0} Comments | </Text>
+            <Text style={styles.likeTextStyle}>2 Share</Text>
+          </View>
+        </View>
 
 
       { item.POST_STATUS == 'D' &&    <Text
@@ -472,97 +408,72 @@ const RenderItem = ({
           In Draft Mode
         </Text>}
 
+
+
         {/* Response Icons */}
-        <View
-          style={[
-            styles.responseBtnContainerSty,
-            // {backgroundColor: backgroundColor, borderRadius: 10, }
-          ]}>
-          {likeLoader ? (
-            <View style={{flex: 1, flexDirection: 'row'}}>
-              <ActivityIndicator color="#47A7FF" size="small" />
-            </View>
-          ) : (
-            <TouchableOpacity
-              onPress={() => {
-                if (item.LIKE_STATUS === 1) {
-                  _likeButtonPressed(item);
-                } else {
-                  console.log('in else part');
-                  _likeButtonPressed(item);
-                  likeAnimation();
-                }
-              }}
-              delayLongPress={160}
-              onLongPress={() => {
-                setLikeModal({visible: true, ID: item.ID});
-              }}
-              style={styles.likeTouchableSty}>
-              <Animated.View
-                style={{
-                  transform: [
-                    {scale: animValue},
-                    {
-                      rotate: animValue.interpolate({
-                        inputRange: [1, 2],
-                        outputRange: ['0deg', '-20deg'],
-                      }),
-                    },
-                  ],
-                }}>
-                {item.LIKE_STATUS === 1 ? (
-                  <AntDesign
-                    name="like1"
-                    size={18}
-                    color="#47A7FF"
-                    // onPress={() => {
-                    //   _likeButtonPressed(item);
-                    // }}
-                  />
-                ) : (
-                  <AntDesign
-                    name="like2"
-                    size={18}
-                    color="#a9a9a9"
-                    // onPress={() => {
-                    //   _likeButtonPressed(item);
-                    //   likeAnimation();
-                    // }}
-                  />
-                )}
-              </Animated.View>
-              <Text
-                onPress={() => setLikeModal({visible: true, ID: item.ID})}
-                style={[styles.svgBtnTextStyle]}>
-                {item.LIKE_COUNT}
-              </Text>
-            </TouchableOpacity>
-          )}
-          <TouchableOpacity
-            onPress={() => {
-              // navigation.navigate('Posts_Comments', {
-              //   postID: '',
-              // });
-              setCommentModal({visible: true, postID: item.ID});
-            }}
-            style={styles.commentTouchableSty}>
-            {/* <CommentSVG width={18} height={18} /> */}
-            <MaterialCommunityIcons
-              name="comment-outline"
-              size={17}
-              color="#a9a9a9"
-            />
-            <Text style={[styles.svgBtnTextStyle]}>{item.COMMENT_COUNT}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => {
-              setSharePopUpModal({visible: true, data: item});
-              return;
-            }}
-            style={styles.shareTouchableSty}>
-            <Ionicons name="share-social-outline" size={17} color="#a9a9a9" />
-          </TouchableOpacity>
+
+        <View style={{ flexDirection: 'row' }}>
+
+          {/* <Feather name="heart" size={20} color={"#707070"} style={{marginRight: 18}} /> */}
+
+          {
+            likeLoader ? (
+              <View style={{ flex: 1, flexDirection: 'row' }}>
+                <ActivityIndicator color="#47A7FF" size="small" />
+              </View>
+            ) :
+
+              (<TouchableOpacity
+                onPress={() => {
+                  if (item.LIKE_STATUS === 1) {
+                    _likeButtonPressed(item);
+                  } else {
+                    console.log('in else part');
+                    _likeButtonPressed(item);
+                    likeAnimation();
+                  }
+                }}
+                hitSlop={{ top: 8, bottom: 10, left: 10, right: 4 }}
+                delayLongPress={160}
+                onLongPress={() => {
+                  setLikeModal({ visible: true, ID: item.ID });
+                }}
+                style={styles.likeTouchableSty}>
+                <Animated.View
+                  style={{
+                    transform: [
+                      { scale: animValue },
+                      {
+                        rotate: animValue.interpolate({
+                          inputRange: [1, 2],
+                          outputRange: ['0deg', '-20deg'],
+                        }),
+                      },
+                    ],
+                  }}>
+                  {item.LIKE_STATUS === 1 ? (
+                    <HeartRedIcon />
+                  ) : (
+                    <Feather name="heart" size={20} color={"#707070"} style={{ marginRight: 8 }} />
+                  )}
+                </Animated.View>
+              </TouchableOpacity>)}
+
+          <EvilIcons name='comment' color={"#707070"} size={26} style={{ marginRight: 18 }} onPress={() => {
+            // navigation.navigate('Posts_Comments', {
+            //   postID: '',
+            // });
+            setCommentModal({ visible: true, postID: item.ID });
+          }} />
+
+          <Ionicons name="share-social-outline" size={20} color={"#707070"} onPress={() => {
+            setSharePopUpModal({ visible: true, data: item });
+            return;
+          }} />
+
         </View>
+
+
       </View>
     </Animated.View>
   );
@@ -578,6 +489,7 @@ const styles = StyleSheet.create({
     // paddingBottom: 14,
     paddingVertical: 7,
   },
+  likeTextStyle: {fontFamily: 'Poppins-Regular', fontSize: 10, color: NEW_TEXT_SECONDARY_COLOR},
   shareTouchableSty: {
     flexDirection: 'row',
     flex: 1,
@@ -596,8 +508,9 @@ const styles = StyleSheet.create({
   },
   likeTouchableSty: {
     flexDirection: 'row',
-    flex: 1,
+    // flex: 1,
     justifyContent: 'center',
+    marginRight: 16
     // backgroundColor: 'red',
   },
   t3Dotview: {
@@ -613,9 +526,9 @@ const styles = StyleSheet.create({
     zIndex: 22,
   },
   userImageStyle: {
-    height: 70,
-    width: 70,
-    borderRadius: 35,
+    height: 44,
+    width: 44,
+    borderRadius: 22,
     marginBottom: 10,
     marginRight: 10,
   },
@@ -628,30 +541,31 @@ const styles = StyleSheet.create({
     marginRight: 10,
   },
   userNameStyle: {
-    fontFamily: 'Poppins-Medium',
+    fontFamily: 'Poppins-Bold',
     fontSize: 14,
-    fontWeight: '700',
-    color: '#2E2E2E',
+    // fontWeight: '700',
+    color: NEW_TEXT_DARK_COLOR,
   },
   userRoleStyle: {
     fontFamily: 'Poppins-Medium',
-    fontSize: 10,
-    color: SECONDARY_COLOR,
+    fontSize: 12,
+    color: NEW_TEXT_DARK_COLOR,
+    flex: 1
   },
   userHomeGroupStyle: {
     fontFamily: 'Poppins-Medium',
     fontSize: 10,
-    color: 'black',
+    color: NEW_TEXT_SECONDARY_COLOR,
   },
   svgBtnTextStyle: {
-    fontFamily: 'Poppins-Medium',
-    fontSize: 13,
+    fontFamily: 'Poppins-Regular',
+    fontSize: 10,
     color: '#707070',
     marginLeft: 9,
   },
   userPostStyle: {
-    fontFamily: 'Poppins-Medium',
-    fontSize: 10,
-    color: '#707070',
+    fontFamily: 'Poppins-Regular',
+    fontSize: 12,
+    color: NEW_TEXT_DARK_COLOR,
   },
 });

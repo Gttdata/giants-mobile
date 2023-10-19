@@ -22,6 +22,7 @@ import Entypo from 'react-native-vector-icons/Entypo';
 import EvilIcons from 'react-native-vector-icons/EvilIcons';
 import Fontisto from 'react-native-vector-icons/Fontisto';
 import ThreeDotView from '../../components/ThreeDotView';
+import { NEW_SECONDARY_COLOR, NEW_TEXT_COLOR, NEW_TEXT_DARK_COLOR, NEW_TEXT_SECONDARY_COLOR, NEW_TEXT_TIRNARY_COLOR } from '../../color/Color';
 
 const RenderItem = ({
   item,
@@ -97,20 +98,14 @@ const RenderItem = ({
       {/* Top View (image section) */}
       <View style={{flexDirection: 'row'}}>
         {/* Image View */}
-        {item.CREATOR_PROFILE_IMAGE == null ||
-        item.CREATOR_PROFILE_IMAGE.trim() == '' ? (
+
+
           <Image
             source={require('../../assets/user_avatar.jpg')}
-            style={{height: 70, width: 70, borderRadius: 35}}
+            style={{height: 44, width: 44, borderRadius: 22}}
           />
-        ) : (
-          <Image
-            source={{
-              uri: `${BASE_URL}static/profileImage/${item.CREATOR_PROFILE_IMAGE}`,
-            }}
-            style={{height: 70, width: 70, borderRadius: 35}}
-          />
-        )}
+
+
 
         {/* Right side of image view */}
         <View style={{flex: 1, marginLeft: 7}}>
@@ -168,8 +163,8 @@ const RenderItem = ({
               
           </View>
 
+          <View style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'}}>
           <Text style={styles.roleStyle}>{item.MEMBER_ROLE}</Text>
-
           <View style={{flexDirection: 'row', alignItems: 'center'}}>
             <Feather
               name="calendar"
@@ -181,14 +176,26 @@ const RenderItem = ({
               {moment(item.DATE).format('DD MMM YYYY')}
             </Text>
           </View>
+          </View>
+
+
+          <Text style={{fontFamily: 'Poppins-Regular', fontSize: 10,
+           color: NEW_TEXT_SECONDARY_COLOR, marginTop: 4
+           }}>{item.GROUP_NAME}</Text>
+
+          
         </View>
       </View>
 
       {/* Unique Number */}
+      <View style={{flexDirection: 'row'}}>
+      <View style={{ borderWidth: 1, borderColor: NEW_SECONDARY_COLOR, paddingHorizontal: 8, paddingVertical:4, borderRadius: 4, marginTop: 10}}>
       <Text style={styles.uniqueStyle}>{item.CIRCULAR_NO}</Text>
+      </View>
+      </View>
 
       {/* Announcement */}
-      <Text style={styles.annoucementStyle}>{item.CIRCULAR_TYPE_NAME}</Text>
+      <Text style={styles.annoucementStyle}>Circular Type : {item.CIRCULAR_TYPE_NAME}</Text>
 
       {/* Subject */}
       <Text style={styles.subject}>{item.SUBJECT}</Text>
@@ -323,7 +330,7 @@ const RenderItem = ({
         </View>
       )}
 
-      <View style={{flexDirection: 'row', justifyContent: 'flex-end'}}>
+      <View style={{flexDirection: 'row', marginTop: 10}}>
         <Entypo
           onPress={() => setCircularViewModal({visible: true, data: item})}
           name="attachment"
@@ -480,45 +487,45 @@ const styles = StyleSheet.create({
     zIndex: 22,
   },
   nameStyle: {
-    fontFamily: 'Poppins-SemiBold',
+    fontFamily: 'Poppins-Bold',
     fontSize: 14,
-    color: '#000000A6',
+    color: NEW_TEXT_DARK_COLOR,
   },
   roleStyle: {
     fontFamily: 'Poppins-Medium',
-    fontSize: 10,
-    color: SECONDARY_COLOR,
+    fontSize: 12,
+    color: NEW_TEXT_DARK_COLOR,
     marginTop: 2,
   },
   dateStyle: {
     fontFamily: 'Poppins-Regular',
-    fontSize: 10,
-    color: '#000000A6',
+    fontSize: 12,
+    color: NEW_TEXT_DARK_COLOR,
     marginTop: 4,
   },
   uniqueStyle: {
-    fontFamily: 'Poppins-Regular',
+    fontFamily: 'Poppins-Medium',
     fontSize: 10,
-    color: SECONDARY_COLOR,
-    marginTop: 4,
-    textAlign: 'right',
+    color: NEW_SECONDARY_COLOR,
+    // marginTop: 14,
+    // textAlign: 'right', 
   },
   annoucementStyle: {
-    fontFamily: 'Poppins-Regular',
-    fontSize: 14,
-    color: '#000000A6',
-    marginTop: 4,
+    fontFamily: 'Poppins-Medium',
+    fontSize: 12,
+    color: NEW_TEXT_COLOR,
+    marginTop: 6,
   },
   subject: {
     fontFamily: 'Poppins-Medium',
     fontSize: 14,
-    color: '#000000A6',
-    marginTop: 2,
+    color: NEW_TEXT_DARK_COLOR,
+    marginTop: 10,
   },
   detailTextStyle: {
     fontFamily: 'Poppins-Regular',
-    fontSize: 10,
-    color: '#000000A6',
+    fontSize: 12,
+    color: NEW_TEXT_SECONDARY_COLOR,
   },
   createButtonStyle: {
     flexDirection: 'row',

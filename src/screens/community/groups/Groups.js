@@ -102,11 +102,7 @@ const Groups = ({theme, navigation, route}) => {
   const onSearch = async text => {
     setSearchText(text);
     getGroups(text);
-    // let res = await apiCallPost('api/member/get',{
-    //   filter: ` AND (NAME like '%${text}%' OR MOBILE_NUMBER like '%${text}%' OR GENDER like '%${text}%' OR MARITAL_STATUS like '%${text}%' OR MEMBERSHIP_DATE like '%${text}%' OR FEDERATION_NAME like '%${text}%' OR UNIT_NAME like '%${text}%' OR GROUP_NAME like '%${text}%')`
-    // });
-    // console.log('search result',res);
-    // setMember(res.data);
+
   };
 
   const getGroups = async searchText => {

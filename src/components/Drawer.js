@@ -20,6 +20,10 @@ import {
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Entypo from 'react-native-vector-icons/Entypo';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import Feather from 'react-native-vector-icons/Feather';
+import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import {useDispatch, useSelector} from 'react-redux';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { apiCallPost } from '../services/Services';
@@ -32,6 +36,13 @@ import { storagemmkv } from '../constants/Constants';
 import FastImage from 'react-native-fast-image'
 import FullScreenLoader from './FullScreenLoader';
 import moment from 'moment';
+import { DRAWER_TEXT_COLOR, NEW_PRIMARY_COLOR, NEW_TEXT_COLOR, NEW_TEXT_SECONDARY_COLOR } from '../color/Color';
+import Globe from "../assets/new_svg/Globe.svg";
+import UnitIcon from '../assets/new_svg/UnitIcon.svg';
+import GroupIcon from '../assets/new_svg/GroupIcon.svg';
+import LinearGradient from 'react-native-linear-gradient';
+import messaging from '@react-native-firebase/messaging';
+import LogoutModal from './new_components/LogoutModal';
 
 
 const AntDesignDATA = [
@@ -86,9 +97,6 @@ const AntDesignDATA = [
     name: 'Change Password',
     lable: 'ChangePassword',
     icon:         <Ionicons
-    // onPress={() => {
-    //   setModalVisible(true);
-    // }}
     name="settings-outline"
     color={'#000'}
     size={22}
@@ -108,8 +116,7 @@ const AntDesignDATA = [
 
 ];
 
-const Drawer = ({navigation, onClose, setModalVisible}) => {
-  // const animValue = useRef(new Animated.Value(-400)).current;
+const Drawer = ({navigation, onClose, drawerInfo, setChangePassModal}) => {
   const animX = useSharedValue(-400);
 
   const sty = useAnimatedStyle(() => {
@@ -130,24 +137,15 @@ const Drawer = ({navigation, onClose, setModalVisible}) => {
 
   const state1 = useSelector(state => state.user.drawerDetails);
   let par = JSON.parse(state1);
+  // console.log("par",par);
+  console.log("drawerInfo",drawerInfo);
+
 
   const [roleName, setRoleName] = useState('');
 
   useEffect(() => {
-    // getRoleName();
     slideIn();
   }, []);
-
-
-
-  const getRoleName = async () => {
-    let res = await AsyncStorage.getItem('COOKIE');
-    if(res){
-      let a = JSON.parse(res);
-      setRoleName(a.ROLE_NAME);
-    }
-  }
-
 
   const storeData = async (value) => {
     try {
@@ -160,21 +158,45 @@ const Drawer = ({navigation, onClose, setModalVisible}) => {
 
   const _logoutCall = async () => {
 
-    // if(mainPage){
-    //   const res = new Promise((resolve, reject) => {
-    //     setPrevent();
-    //     resolve ("hello");
-    //   })
-
-    //   res.then(param => {
-    //     console.log('param',param);
-    //   })
-    // }
-
     console.log('szzzzzz');
 
     try {
       setLoader(true);
+
+      let memberGet = await storagemmkv.getString('memberGet');
+      let parsed = await JSON.parse(memberGet);
+
+      console.log('parseddddd',parsed);
+      console.log('FEDERATION_ID',parsed.FEDERATION_ID);
+      console.log('UNIT_ID',parsed.UNIT_ID);
+      console.log('GROUP_ID',parsed.GROUP_ID);
+
+      // return;
+      
+      
+      await messaging().unsubscribeFromTopic('all_mem')
+      .then(value => {console.log("unsubscribed from all_mem",value)})
+      .catch(value => {console.warn("err in unsubscribe of all_mem",value)})
+
+      await messaging().unsubscribeFromTopic('all_federation_' 
+      + parsed.FEDERATION_ID)
+      .then(value => {console.log("unsubscribed from federation",value)})
+      .catch(value => {console.warn("err in unsubscribe of federation",value)})
+
+      await messaging().unsubscribeFromTopic('all_unit_' + parsed.UNIT_ID)
+      .then(value => {console.log("unsubscribed from all_unit_",value)})
+      .catch(value => {console.warn("err in unsubscribe of all_unit_",value)})
+
+      await messaging().unsubscribeFromTopic('all_group_' + parsed.GROUP_ID)
+      .then(value => {console.log("unsubscribed from all_group_",value)})
+      .catch(value => {console.warn("err in unsubscribe of all_group_",value)})
+
+
+
+
+
+
+
       let LOGIN_DATE_TIME = storagemmkv.getString('LOGIN_DATE_TIME');
       const body = {EMPLOYEE_ID: global.userID, 
         // DATE_TIME: moment(new Date()).format('YYYY-MM-DD HH:mm:ss')
@@ -189,60 +211,24 @@ const Drawer = ({navigation, onClose, setModalVisible}) => {
       if (res?.code == 200) {
         storagemmkv.clearAll();
         // storagemmkv.delete('FEDERATION_ID');
-        // storagemmkv.delete('UNIT_ID');
-        // storagemmkv.delete('GROUP_ID');
-        // storagemmkv.delete('designation');
-        // storagemmkv.delete('userImgUrl');
-        // storagemmkv.delete('homeUnitID');
-        // storagemmkv.delete('homeGroupID');
-        // storagemmkv.delete('homeFederationID');
-        // storagemmkv.delete('LOGIN_DATE_TIME');
         await AsyncStorage.multiRemove(['COOKIE','GET_USER','MEMBER_ROLE','MEMBER_ROLE','drawerDetails','userID','token','userPassword','homeFederationID','homeUnitID','homeGroupID','userImgUrl','designation'], tt => {
-          // console.log('async callback',tt);
-          // console.log('async callback',tt);
-          // console.log('async callback',tt);
           // console.log('async callback',tt);
         });
         // await AsyncStorage.removeItem('COOKIE',(e) => { console.log('COOKIE removeItem Callback',e) })
-        // await AsyncStorage.removeItem('GET_USER',(e) => { console.log('GET_USER removeItem Callback',e) })
-        // await AsyncStorage.removeItem('MEMBER_ROLE',(e) => { console.log(' MEMBER_ROLE removeItem Callback',e) })
-        // await AsyncStorage.removeItem('drawerDetails',(e) => { console.log(' drawerDetails removeItem Callback',e) })
-        // await AsyncStorage.removeItem('userID',(e) => { console.log(' userID removeItem Callback',e) })
-        // await AsyncStorage.removeItem('token',(e) => { console.log(' drawerDetails removeItem Callback',e) })
-        // await AsyncStorage.removeItem('userPassword',(e) => { console.log(' userPassword removeItem Callback',e) })
+        setLoader(false);
+        slideOut();
         storeData('NO');
         dispatch(cleanToken())
       } else {
         // alert('some thing went wrong');
         storagemmkv.clearAll();
         // storagemmkv.delete('name');
-        // storagemmkv.delete('ROLE_ID');
-        // storagemmkv.delete('groupIDsUnderMyUnit');
-
-        // storagemmkv.delete('FEDERATION_ID');
-        // storagemmkv.delete('UNIT_ID');
-        // storagemmkv.delete('GROUP_ID');
-        // storagemmkv.delete('designation');
-        // storagemmkv.delete('userImgUrl');
-        // storagemmkv.delete('homeUnitID');
-        // storagemmkv.delete('homeGroupID');
-        // storagemmkv.delete('homeFederationID');
-        // storagemmkv.delete('LOGIN_DATE_TIME');
 
         await AsyncStorage.multiRemove(['COOKIE','GET_USER','MEMBER_ROLE','MEMBER_ROLE','drawerDetails','userID','token','userPassword','homeFederationID','homeUnitID','homeGroupID','userImgUrl','designation'], tt => {
           // console.log('async callback',tt);
-          // console.log('async callback',tt);
-          // console.log('async callback',tt);
-          // console.log('async callback',tt);
         });
-
-        // await AsyncStorage.removeItem('COOKIE',(e) => { console.log('COOKIE removeItem Callback',e) })
-        // await AsyncStorage.removeItem('GET_USER',(e) => { console.log('GET_USER removeItem Callback',e) })
-        // await AsyncStorage.removeItem('MEMBER_ROLE',(e) => { console.log(' MEMBER_ROLE removeItem Callback',e) })
-        // await AsyncStorage.removeItem('drawerDetails',(e) => { console.log(' drawerDetails removeItem Callback',e) })
-        // await AsyncStorage.removeItem('userID',(e) => { console.log(' userID removeItem Callback',e) })
-        // await AsyncStorage.removeItem('token',(e) => { console.log(' drawerDetails removeItem Callback',e) })
-        // await AsyncStorage.removeItem('userPassword',(e) => { console.log(' userPassword removeItem Callback',e) })
+        setLoader(false);
+        slideOut();
         storeData('NO');
         dispatch(cleanToken());
       }
@@ -262,82 +248,141 @@ const Drawer = ({navigation, onClose, setModalVisible}) => {
     });
   };
 
-  // console.log('profile',`${BASE_URL}static/profileImage/${storagemmkv.getString(
-  //   'userImgUrl',
-  // )}`);
+  const DATA1 = [
+    {label: "Feedback", icon: <MaterialCommunityIcons name='message-text' color={"#FFF"} size={20} />, onPress: ()=> {slideOut(); navigation.navigate('AppFeedback')}},
+    {label: "Video Manual", icon: <Feather name='video' color={"#FFF"} size={20} />, onPress: ()=> {slideOut();navigation.navigate('UserManuals')}},
+    {label: "User Manual", icon: <Feather name='book-open' color={"#FFF"} size={20} />, onPress: ()=> {slideOut();navigation.navigate('UserManuals')}},
+    {label: "FAQ", icon: <FontAwesome5  name='question' color={"#FFF"} size={20}  />, onPress: ()=> {slideOut(); navigation.navigate('FAQ')} },
+  ]
+
+  const DATA2 = [
+    {label: "App Info", icon: <AntDesign name='exclamationcircleo'  color={"#FFF"} size={20}  /> , onPress: ()=> {slideOut(); navigation.navigate('AboutUs')}},
+    {label: "Privacy Policy", icon: <Ionicons name='shield-checkmark-outline' color={"#FFF"} size={20}  />, onPress: () => {slideOut();navigation.navigate("PrivacyPolicy")}},
+    {label: "Terms & Conditions",  icon: <MaterialCommunityIcons name='notebook-edit-outline' color={"#FFF"} size={20} />, onPress: ()=> {slideOut(); navigation.navigate('TermsAndConditions')}},
+  ]
 
   return (
     <Modal visible={true} onRequestClose={onClose} transparent>
       <Animated.View style={[styles.container, sty]}>
         <View style={styles.leftView}>
-          <View style={styles.imageViewContainer}>
-            {/* <Image */}
-            <FastImage
-              // source={
-              //   par[0].PROFILE_IMAGE
-              //     ? {
-              //         uri: `${BASE_URL}static/profileImage/${storagemmkv.getString(
-              //           'userImgUrl',
-              //         )}`,
-              //       }
-              //     : require('../assets/user_avatar.jpg')
-              // }
-              source={
-                par[0].PROFILE_IMAGE
-                  ? {
-                      uri: `${BASE_URL}static/profileImage/${storagemmkv.getString(
-                        'userImgUrl',
-                      
-                      )}`,priority: FastImage.priority.high,
+
+        <LogoutModal isVisible={loader} />
+
+          {/* User Info View */}
+          <LinearGradient
+          colors={["#FFE8E8","#D5EBFF"]}
+          >
+                <View style={styles.drawerTopViewContainer}>
+                  {/* Back Button */}
+                  <View style={{ flex: 1}}>
+                  <Ionicons name='chevron-back' onPress={slideOut}  size={26} color={NEW_TEXT_COLOR} />
+                  </View>
+                  {/* <Image */}
+                  <View style={{flex: 1}}>
+                  <FastImage
+                    source={
+                      par[0].PROFILE_IMAGE
+                        ? {
+                            uri: `${BASE_URL}static/profileImage/${storagemmkv.getString(
+                              'userImgUrl',)}`
+                              ,priority: FastImage.priority.high,
+                          }
+                        : require('../assets/user_avatar.jpg')
                     }
-                  : require('../assets/user_avatar.jpg')
-              }
-              style={styles.imgSty}
-              // resizeMode="contain" designation
-            />
-            <Text style={styles.welcomeStyle}>Welcome</Text>
-            <Text style={styles.nameStyle}>
-              {storagemmkv.getString('name')}
-            </Text>
-            <Text style={styles.desigStyle}>
-              {storagemmkv.getString('designation')}
-            </Text>
-            <Text style={styles.appVersionSty}>
-              App Version : {storagemmkv.getString('appVersion')}
-            </Text>
-          </View>
+                    style={styles.imgSty}
+                    // resizeMode="contain" designation
+                  />
+                  </View>
 
-          <View style={{justifyContent: 'space-between', flex: 1}}>
+                  {/* right button */}
+                  <View style={styles.rightSideBtnViewContainer}>
+                  <TouchableOpacity onPress={() => {slideOut();setChangePassModal(prevState => !prevState)}} style={styles.keyTouchableStyle}>
+                  <Feather name='key' size={18} color={NEW_PRIMARY_COLOR} />
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={() => {slideOut(); navigation.navigate("UserUpdateScreen")}} style={styles.editTouchableStyle}>
+                  <Feather name='edit' size={18} color={NEW_PRIMARY_COLOR} />
+                  </TouchableOpacity>
+                  </View>
+                </View>
+
+                <Text style={{fontFamily: "Poppins-Bold", fontSize: 16, color: DRAWER_TEXT_COLOR, textAlign: 'center'}}>{drawerInfo.NAME}</Text>
+                <Text style={styles.memberRoleStyle}>{drawerInfo.MEMBER_ROLE}</Text>
+
+                {/* Community Related Info */}
+                <View style={{ paddingHorizontal: 20, paddingBottom: 20 , paddingTop: 8}}>
+                  <View style={{ flexDirection: 'row', }}>
+                    <View style={{ flexDirection: 'row', flex: 2.6 }}>
+                      <Globe height={16} width={16} />
+                      <Text style={{ fontFamily: 'Poppins-Regular', fontSize: 10, color: DRAWER_TEXT_COLOR, marginLeft: 4 }}>{drawerInfo.FEDERATION_NAME}</Text>
+                    </View>
+                    <View style={{ flexDirection: 'row', flex: 1, justifyContent: 'flex-end', }}>
+                      <UnitIcon height={16} width={16} />
+                      <Text style={{ fontFamily: 'Poppins-Regular', fontSize: 10, color: DRAWER_TEXT_COLOR, marginLeft: 4 }}>{drawerInfo.UNIT_NAME}</Text>
+                    </View>
+                  </View>
+
+                  {/* Bottom Row */}
+                  <View style={{ flexDirection: 'row', alignItems: 'center', paddingTop: 8 }}>
+                    <GroupIcon height={16} width={16} />
+                    <Text style={{ fontFamily: 'Poppins-Regular', fontSize: 10, color: DRAWER_TEXT_COLOR, marginLeft: 4 }}>{drawerInfo.GROUP_NAME}</Text>
+                  </View>
+                </View>
+
+          </LinearGradient>
+
+          <View style={{justifyContent: 'space-between', flex: 1, padding: 20 }}>
             <ScrollView showsVerticalScrollIndicator={false}>
-              {AntDesignDATA.map((item, index) => (
-                <TouchableOpacity
-                  onPress={() => {
-                    slideOut();
 
-                    setTimeout(() => {
-                      if (item.lable === 'Logout') {
-                        _logoutCall();
-                      } else if (item.lable === 'ChangePassword') {
-                        setModalVisible(true);
-                      }
-                      else navigation.navigate(item.lable);
-                    }, 210);
-                  }}
-                  key={`indexx_${index}`}
-                  style={styles.touchableStyle}>
-                  {item.icon}
-                  <Text
-                    style={{
-                      marginLeft: item.name === 'Monumental Project' ? 20 : 10,
-                      fontFamily: 'Poppins-SemiBold',
-                      fontSize: 12,
-                      color: '#000',
-                    }}>
-                    {item.name}
-                  </Text>
-                </TouchableOpacity>
-              ))}
+              {DATA1.map((item,index) => {
+                return (
+                  <TouchableOpacity
+                  onPress={item.onPress}
+                  key={`key_is_${index}`}
+                  style={{flexDirection: 'row', alignItems: 'center', marginBottom: 20}}
+                  >
+                    <View style={styles.iconViewContainerStyle}>
+                    {item.icon}
+                    </View>
+                    <Text style={styles.labelTextStyle}>{item.label}</Text>
+                  </TouchableOpacity>
+                )
+              })}
+
+              <View style={{height: 1.5, backgroundColor: NEW_PRIMARY_COLOR, marginBottom: 20}}/>
+
+              {DATA2.map((item,index) => {
+                return (
+                  <TouchableOpacity
+                  onPress={item.onPress} 
+                  key={`key_is_${index}`}
+                  style={{flexDirection: 'row', alignItems: 'center', marginBottom: 20}}
+                  >
+                    <View style={styles.iconViewContainerStyle}>
+                    {item.icon}
+                    </View>
+                    <Text style={styles.labelTextStyle}>{item.label}</Text>
+                  </TouchableOpacity>
+                )
+              })}
+
+              <View style={{height: 1.5, backgroundColor: NEW_PRIMARY_COLOR, marginBottom: 20}}/>
+
+              <TouchableOpacity
+              onPress={_logoutCall} 
+                  key={`key_is_logout_button`}
+                  style={{flexDirection: 'row', alignItems: 'center', marginBottom: 20}}
+                  >
+                    <View style={{height: 30, width: 30 , borderRadius: 15, backgroundColor: NEW_PRIMARY_COLOR, justifyContent: 'center', alignItems: 'center'}}>
+                    <MaterialIcons name='logout'  color={"#FFF"} size={20}  />
+                    </View>
+                    <Text style={{fontFamily: "Poppins-Medium", fontSize: 12, color: DRAWER_TEXT_COLOR, textAlign: 'center', marginLeft: 12}}>Logout</Text>
+                  </TouchableOpacity>
+
             </ScrollView>
+
+            <View>
+              <Text style={styles.appVersionTextStyle}>{drawerInfo.APP_VERSION ? "App Version " + drawerInfo.APP_VERSION : ""}</Text>
+            </View>
           </View>
         </View>
         <Animated.View style={[styles.rightView, sty2]}>
@@ -360,6 +405,15 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
   },
+  memberRoleStyle: {fontFamily: "Poppins-Regular", fontSize: 14, color: DRAWER_TEXT_COLOR, textAlign: 'center'},
+  nameStyle: {fontFamily: "Poppins-Bold", fontSize: 16, color: DRAWER_TEXT_COLOR, textAlign: 'center'},
+  drawerTopViewContainer: {flexDirection: 'row', paddingTop: 20, paddingBottom: 10, paddingHorizontal: 20},
+  rightSideBtnViewContainer: {flexDirection: 'row', flex: 1, justifyContent: 'flex-end'},
+  keyTouchableStyle: {height: 30, width: 30 , borderRadius: 15, backgroundColor: '#fff', justifyContent: 'center', alignItems: 'center', marginRight: 10},
+  editTouchableStyle: {height: 30, width: 30 , borderRadius: 15, backgroundColor: '#fff', justifyContent: 'center', alignItems: 'center'},
+  labelTextStyle: {fontFamily: "Poppins-Medium", fontSize: 12, color: DRAWER_TEXT_COLOR, textAlign: 'center', marginLeft: 12},
+  iconViewContainerStyle: {height: 30, width: 30 , borderRadius: 15, backgroundColor: NEW_PRIMARY_COLOR, justifyContent: 'center', alignItems: 'center'},
+  appVersionTextStyle: {fontFamily: 'Poppins-Medium', fontSize: 12, color: NEW_TEXT_SECONDARY_COLOR, textAlign: 'center'},
   pressableStyle: {width: '100%', height: '100%'},
   leftView: {
     flex: 1,
@@ -367,14 +421,14 @@ const styles = StyleSheet.create({
     width: deviceWidth * 0.7,
     backgroundColor: '#fff',
   },
-  rightView: {width: deviceWidth * 0.3, backgroundColor: '#333333'},
+  rightView: {width: deviceWidth * 0.11, backgroundColor: '#333333'},
   imageViewContainer: {
     backgroundColor: SECONDARY_COLOR,
     alignItems: 'center',
     paddingVertical: 25,
     paddingHorizontal: 6,
   },
-  imgSty:{height: 100, width: 100, borderRadius: 50, marginTop: 5},
+  imgSty:{height: 80, width: 80, borderRadius: 40, },
   welcomeStyle:{
     fontFamily: 'Poppins-Regular',
     fontSize: 16,
@@ -397,10 +451,7 @@ const styles = StyleSheet.create({
   touchableStyle: {
     flexDirection: 'row',
     height: 48,
-    width: '100%',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    marginTop: 20,
     backgroundColor: '#fff',
   }
 });

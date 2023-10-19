@@ -27,6 +27,7 @@ import ImageView5 from '../../components/ImageView5';
 import MeetReadSubject from './MeetReadSubject';
 import ThreeDotView from '../../components/ThreeDotView';
 import HtmlToNativeView from '../../components/HtmlToNativeView';
+import { NEW_PRIMARY_COLOR, NEW_TEXT_COLOR, NEW_TEXT_DARK_COLOR, NEW_TEXT_SECONDARY_COLOR, NEW_TEXT_TIRNARY_COLOR } from '../../color/Color';
 
 const RenderItem = ({
   item,
@@ -76,7 +77,7 @@ const RenderItem = ({
         },
       ]}>
       <View style={styles.containerView}>
-        {/* Subject Row */}
+        {/* Draft Row */}
         {item.STATUS == 'D' ? (
           <View style={styles.inDraftModeContainer}>
             <MaterialCommunityIcons
@@ -93,58 +94,19 @@ const RenderItem = ({
               }}>
               In Draft Mode
             </Text>
-
-            { item.IS_HOSTED == 1 && item.HOSTING_LEVEL == 'F' && <Text
-              style={{
-                fontFamily: 'Poppins-Regular',
-                fontSize: 10,
-                color: '#0000FF',
-                marginLeft: 10,
-              }}>
-              {item.FEDERATION_SHORT_NAME} Federation Level's Host Meeting
-            </Text>}
-
-            { item.IS_HOSTED == 1 && item.HOSTING_LEVEL == 'U' && <Text
-              style={{
-                fontFamily: 'Poppins-Regular',
-                fontSize: 10,
-                color: '#0000FF',
-                marginLeft: 10,
-              }}>
-              {item.UNIT_SHORT_NAME} Unit Level's Host Meeting
-            </Text>}
           </View>
         ) : null}
-        {/* Subject Row */}
-        {item.STATUS != 'D' ? (
-          <View style={styles.inDraftModeContainer}>
 
-            { (item.IS_HOSTED == 1 && item.HOSTING_LEVEL == 'F') ? <Text
-              style={{
-                fontFamily: 'Poppins-Regular',
-                fontSize: 10,
-                color: '#0000FF',
+        {/* hosting level text */}
+        { (item.IS_HOSTED == 1 && item.HOSTING_LEVEL == 'F') ? <Text style={styles.hostingLevelText}>
+              {item.FEDERATION_SHORT_NAME} Federation Level's Host Meeting</Text> 
+              : ( item.IS_HOSTED == 1 && item.HOSTING_LEVEL == 'U') ? <Text style={styles.hostingLevelText}>
+              {item.UNIT_SHORT_NAME} Unit Level's Host Meeting</Text> : null }
 
-              }}>
-              {item.FEDERATION_SHORT_NAME} Federation Level's Host Meeting
-            </Text> : null}
-
-            { (item.IS_HOSTED == 1 && item.HOSTING_LEVEL == 'U') ? <Text
-              style={{
-                fontFamily: 'Poppins-Regular',
-                fontSize: 10,
-                color: '#0000FF',
-
-              }}>
-              {item.UNIT_SHORT_NAME} Unit Level's Host Meeting
-            </Text> : null}
-          </View>
-        ) : null}
 
         <View style={styles.subjectRowView}>
-
-              <MeetReadSubject text={item.MEETING_SUB}/>
-          {/* <Text style={styles.meetingSubText}>{item.MEETING_SUB}</Text> */}
+              {/* <MeetReadSubject text={item.MEETING_SUB}/> */}
+          <Text style={styles.meetingSubText}>{item.MEETING_SUB}</Text>
 
 
           {/* <MathJaxSvg fontSize={16} color="#000000" fontCache={true}>
@@ -157,7 +119,8 @@ const RenderItem = ({
                 setT3Dot(!t3Dot);
               }}
               name="dots-three-vertical"
-              color={'#000'}
+              color={NEW_TEXT_SECONDARY_COLOR}
+              // color={'#000'}
               size={20}
             />
           )}
@@ -177,59 +140,8 @@ const RenderItem = ({
                 showDelete={global.userID == item.CREATOR_ID} showEdit={item.STATUS == 'D' || item.MINUTES == ''} showPublish={item.STATUS == 'D'} />
               )}
 
-       {/* Original Implementation */}
-          {/* {t3Dot && (
-            <View style={styles.t3Dotview}>
-              {deleteLoader ? (
-                <ActivityIndicator size={'small'} color="#1890ff" />
-              ) : (
-                <AntDesign
-                  onPress={async () => {
-                    try {
-                      setDeleteLoader(true);
-                      // await _deletePostHandler(item, item.ID);
-
-                      // await deleteMeet(item);
-                      deleteAnimation(item, trValue, trValue1, trValue2);
-                    } catch (e) {
-                      console.warn('dele err', e);
-                    } finally {
-                      setDeleteLoader(false);
-                      setT3Dot(false);
-                    }
-                  }}
-                  name="delete"
-                  size={28}
-                  color={'red'}
-                />
-              )}
-              {(item.STATUS == 'D' || item.MINUTES == '') &&
-              item.CREATOR_ID === global.userID ? (
-                <Feather
-                  onPress={() => {
-                    navigation.navigate('EditMeet_Stack', {
-                      item,
-                      from: 'editMeet',
-                    });
-                  }}
-                  // style={{alignSelf: 'center'}}
-                  style={{marginTop: 16}}
-                  name="edit"
-                  size={28}
-                  color={'#1890ff'}
-                />
-              ) : null}
-            </View>
-          )} */}
-
-          {/* 3 Dot code finished */}
         </View>
-                  {/* new addition */}
-        <View style={styles.meetTypeView}>
-          <Text style={styles.grpNameStyle}>Meeting Type : {item.TYPE_OF_MEET == "G" ? "General" : item.TYPE_OF_MEET == "B" ? "BOD"  : item.TYPE_OF_MEET == "O" ? "Other" : ""}</Text>
 
-          <Text style={styles.meetingNumberText}>{item.MEETING_NUMBER}</Text>
-        </View>
 
         {/* Time Row */}
         <View
@@ -255,11 +167,21 @@ const RenderItem = ({
           </View>
         </View>
 
-        <View style={styles.grpView}>
-          <Text style={styles.grpNameStyle}>Hosted By : {item.GROUP_NAME}</Text>
- 
-          <Text style={styles.meetingCreatedByText}>Created By : {item.CREATOR_NAME}</Text>
+                          {/* new addition */}
+        <View style={{flexDirection: 'row', paddingHorizontal: 10}}>
+          <View style={{paddingHorizontal: 10, paddingVertical: 4, borderWidth: 1, borderColor: NEW_PRIMARY_COLOR, borderRadius: 4}}>
+          <Text style={styles.meetingNumberText}>{item.MEETING_NUMBER}</Text>
+          </View>
         </View>
+
+
+        <Text style={{fontFamily: 'Poppins-Medium', fontSize: 12, color: NEW_TEXT_COLOR, paddingHorizontal: 10, marginTop: 6}}>Meeting Type : {item.TYPE_OF_MEET == "G" ? "General" : item.TYPE_OF_MEET == "B" ? "BOD"  : item.TYPE_OF_MEET == "O" ? "Other" : ""}</Text>
+        <View style={{marginLeft: 10,}}>
+          <Text style={styles.grpNameStyle}>Organised By : {item.GROUP_NAME}</Text>
+        </View>
+
+        <Text style={{paddingHorizontal: 10, fontFamily: 'Poppins-Medium', fontSize: 12, color: NEW_TEXT_COLOR}}>Created By : {item.CREATOR_NAME}</Text>
+
 
         <View style={{padding: 10, }}>
       <HtmlToNativeView data={item.AGENDA} />
@@ -331,28 +253,6 @@ const RenderItem = ({
       <HtmlToNativeView data={item.MINUTES} />
       </View>
 
-        {/* Meeting text */}
-
-          {/* <Text
-            style={styles.viewDetailsStyle}
-            onPress={() => {
-              setMeetingDetails({visible: true, item: item});
-            }}>
-            View Details
-          </Text> */}
-
-        {/* After Meet Description */}
-        {/* {item.MINUTES != '' && item.MINUTES == null && item.MINUTES == ' ' ? (
-          <View
-            style={{
-              paddingVertical: 10,
-              paddingHorizontal: 10,
-              paddingBottom: 10,
-            }}>
-            <ReadText text={item.MINUTES} />
-          </View>
-        ) : null} */}
-
         {/* Response Icons */}
 
         <View style={styles.responseIconView}>
@@ -399,13 +299,13 @@ const RenderItem = ({
               <AntDesign
                 name="upload"
                 size={16}
-                color="rgba(0,0,0,0.65)"
+                color={NEW_TEXT_SECONDARY_COLOR}
                 style={{paddingRight: 5}}
               />
               <Text
                 style={{
-                  color: 'rgba(0,0,0,0.65)',
-                  fontFamily: 'Poppins-Regular',
+                  color: NEW_TEXT_SECONDARY_COLOR,
+                  fontFamily: 'Poppins-Medium',
                   fontSize: 12,
                 }}>
                 Upload Minutes
@@ -511,9 +411,15 @@ export default RenderItem;
 const styles = StyleSheet.create({
   mapInviteesContainer: {flexDirection: 'row'},
   inDraftModeContainer:{flexDirection: 'row', padding: 10},
-  mapInviteesTextStyle: {
-    color: 'rgba(0,0,0,0.65)',
+  hostingLevelText: {
     fontFamily: 'Poppins-Regular',
+    fontSize: 10,
+    color: '#0000FF',
+    marginLeft: 10,
+  },
+  mapInviteesTextStyle: {
+    color: NEW_TEXT_SECONDARY_COLOR,
+    fontFamily: 'Poppins-Medium',
     fontSize: 12,
     marginVertical: 6
   },
@@ -521,7 +427,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
   },
   viewAttendanceTextSty: {
-    color: '#1890ff',
+    color: NEW_TEXT_SECONDARY_COLOR,
+    fontFamily: 'Poppins-Medium',
     fontSize: 12,
     paddingHorizontal: 10,
     marginVertical: 8
@@ -532,14 +439,14 @@ const styles = StyleSheet.create({
 
   },
   markAttendaceSty:{
-    color: 'rgba(0,0,0,0.65)',
-    fontFamily: 'Poppins-Regular',
+    color: NEW_TEXT_SECONDARY_COLOR,
+    fontFamily: 'Poppins-Medium',
     fontSize: 12,
   },
   viewFile1Text: {
-    fontFamily: 'Poppins-Regular',
+    fontFamily: 'Poppins-Medium',
     fontSize: 12,
-    color: '#000000A6',
+    color: NEW_TEXT_SECONDARY_COLOR,
     marginRight: 5
   },
   viewFile1Container: {
@@ -609,7 +516,7 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: 'right'
   },
-  venueText: {marginLeft: 10, fontSize: 11, color: '#2E2E2E'},
+  venueText: {marginLeft: 10, fontSize: 12, fontFamily: 'Poppins-Regular', color: NEW_TEXT_DARK_COLOR},
   responseIconView: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -633,9 +540,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   meetingSubText: {
-    fontFamily: 'Poppins-Medium',
-    fontSize: 16,
-    color: '#2E2E2E',
+    fontFamily: 'Poppins-Bold',
+    fontSize: 14,
+    // color: '#2E2E2E',
+    color: NEW_TEXT_DARK_COLOR,
   },
   timeViewRightSide: {
     flexDirection: 'row',
@@ -650,7 +558,7 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
   },
   timeViewLeftSide: {flexDirection: 'row', alignItems: 'center'},
-  timeTextStyle: {marginLeft: 10, fontSize: 11, color: '#2E2E2E'},
+  timeTextStyle: {marginLeft: 10, fontFamily: "Poppins-Regular", fontSize: 12, color: NEW_TEXT_DARK_COLOR},
   grpView: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -665,9 +573,7 @@ const styles = StyleSheet.create({
     marginBottom: 6
   },
   grpNameStyle: {
-    textAlignVertical: 'center',
-    fontFamily: 'Poppins-Medium',
-    fontSize: 11,
+    fontFamily: 'Poppins-Medium', fontSize: 12, color: NEW_TEXT_COLOR,
     flex: 1
   },
   postText: {

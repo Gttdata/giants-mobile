@@ -10,8 +10,11 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useEffect, useRef, useState} from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import AntDesign from 'react-native-vector-icons/AntDesign';
+import FontAwesome from 'react-native-vector-icons/FontAwesome';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import Feather from 'react-native-vector-icons/Feather';
 import SimpleLineIcons from 'react-native-vector-icons/SimpleLineIcons';
 import Entypo from 'react-native-vector-icons/Entypo';
@@ -26,8 +29,8 @@ import {
   SECONDARY_COLOR,
   SECONDARY_TEXT_COLOR,
 } from '../constants/Constants';
-import {Dropdown} from 'react-native-element-dropdown';
-import {CheckBox} from 'react-native-elements';
+import { Dropdown } from 'react-native-element-dropdown';
+import { CheckBox } from 'react-native-elements';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import moment from 'moment/moment';
 import {
@@ -37,25 +40,27 @@ import {
   apiUploadImage1,
   apiUploadImagination,
 } from '../services/Services';
-import {toast} from '../global/GlobalFunctions';
-import {androidCameraPermission} from '../permissions/permissions';
+import { toast } from '../global/GlobalFunctions';
+import { androidCameraPermission } from '../permissions/permissions';
 import ImagePicker from 'react-native-image-crop-picker';
-import {Switch} from 'react-native-elements';
+import { Switch } from 'react-native-elements';
 import FullScreenLoader from './FullScreenLoader';
 import { setProfilePhoto } from '../redux/features/userDataSlice';
 import { useDispatch } from 'react-redux';
 import { useTheme } from 'react-native-paper';
+import SimpleHeader from './new_components/SimpleHeader';
+import { NEW_BACKGROUND_COLOR, NEW_PRIMARY_COLOR, NEW_TEXT_COLOR, NEW_TEXT_DARK_COLOR, NEW_TEXT_SECONDARY_COLOR, SHADOW_COLOR } from '../color/Color';
 // import { enterScope } from 'immer/dist/internal';
 
 const data = [
-  {label: 'Single', value: 'U'},
-  {label: 'Married', value: 'M'},
-  {label: 'Widowed', value: 'W'},
-  {label: 'Divorced', value: 'D'},
-  {label: 'Separated', value: 'S'},
+  { label: 'Single', value: 'U' },
+  { label: 'Married', value: 'M' },
+  { label: 'Widowed', value: 'W' },
+  { label: 'Divorced', value: 'D' },
+  { label: 'Separated', value: 'S' },
 ];
 
-const UserUpdate = ({navigation}) => {
+const UserUpdate = ({ navigation }) => {
 
   const { colors } = useTheme();
   const dispatch = useDispatch();
@@ -82,8 +87,8 @@ const UserUpdate = ({navigation}) => {
   const [dropdownValue, setDropdownValue] = useState(null);
   const [isFocus, setIsFocus] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(null);
-  const [DOB, setDOB] = useState({visible: false, date: null});
-  const [Anni, setAnni] = useState({visible: false, date: null});
+  const [DOB, setDOB] = useState({ visible: false, date: null });
+  const [Anni, setAnni] = useState({ visible: false, date: null });
   const [address, setAddress] = useState({
     address1: '',
     address2: '',
@@ -115,9 +120,9 @@ const UserUpdate = ({navigation}) => {
   const getUserData = async () => {
 
     try {
-      let body = {filter: ' AND ID=' + global.userID};
+      let body = { filter: ' AND ID=' + global.userID };
       const res = await apiCallPost('api/member/get', body);
-      
+
       // return
       setUser({
         name: res.data[0].NAME,
@@ -128,24 +133,24 @@ const UserUpdate = ({navigation}) => {
         unitName: res.data[0].UNIT_NAME,
         groupName: res.data[0].GROUP_NAME,
       });
-  
+
       setPart1({
         photo: '',
         photoUri:
           res.data[0].PROFILE_IMAGE && res.data[0].PROFILE_IMAGE == ' '
             ? ''
             : res.data[0].PROFILE_IMAGE == null
-            ? ''
-            : res.data[0].PROFILE_IMAGE,
+              ? ''
+              : res.data[0].PROFILE_IMAGE,
         sign: '',
         signUri:
           res.data[0].SIGNATURE && res.data[0].SIGNATURE == ' '
             ? ''
             : res.data[0].SIGNATURE == null
-            ? ''
-            : res.data[0].SIGNATURE,
+              ? ''
+              : res.data[0].SIGNATURE,
       });
-  
+
       if (
         res.data[0].COMMUNICATION_MOBILE_NUMBER &&
         res.data[0].COMMUNICATION_MOBILE_NUMBER.length >= 1 &&
@@ -156,12 +161,12 @@ const UserUpdate = ({navigation}) => {
       } else if (
         res.data[0].COMMUNICATION_MOBILE_NUMBER &&
         res.data[0].COMMUNICATION_MOBILE_NUMBER != undefined &&
-        res.data[0].COMMUNICATION_MOBILE_NUMBER != null 
+        res.data[0].COMMUNICATION_MOBILE_NUMBER != null
         // res.data[0].COMMUNICATION_MOBILE_NUMBER.length == 1
       ) {
         setCommuMobNoArray([res.data[0].COMMUNICATION_MOBILE_NUMBER]);
       }
-  
+
       if (
         res.data[0].EMAIL_ID &&
         res.data[0].EMAIL_ID.length >= 1 &&
@@ -172,7 +177,7 @@ const UserUpdate = ({navigation}) => {
       } else if (res.data[0].EMAIL_ID && res.data[0].EMAIL_ID != undefined) {
         setCommuEmailArray([res.data[0].EMAIL_ID]);
       }
-  
+
       if (
         res.data[0].BUSSINESS_EMAIL &&
         res.data[0].BUSSINESS_EMAIL.length >= 1 &&
@@ -182,35 +187,35 @@ const UserUpdate = ({navigation}) => {
         setBussEmailArray(list);
       } else if (
         res.data[0].BUSSINESS_EMAIL &&
-        res.data[0].BUSSINESS_EMAIL != undefined 
+        res.data[0].BUSSINESS_EMAIL != undefined
         // &&
         // res.data[0].BUSSINESS_EMAIL.length == 1
       ) {
 
         setBussEmailArray([res.data[0].BUSSINESS_EMAIL]);
       }
-  
+
       setAddress({
         address1: res.data[0]?.ADDRESS1,
         address2: res.data[0]?.ADDRESS2,
         city: res.data[0]?.CITY,
         pincode: res.data[0]?.PINCODE,
       });
-  
+
       setSelectedIndex(res.data[0]?.GENDER);
       setDropdownValue(res.data[0]?.MARITAL_STATUS);
-  
+
       if (res.data[0]?.DOB != null) {
-        setDOB({...DOB, date: res.data[0]?.DOB});
+        setDOB({ ...DOB, date: res.data[0]?.DOB });
       }
-  
+
       if (res.data[0]?.ANNIVERSARY_DATE != null) {
-        setAnni({...Anni, date: res.data[0]?.ANNIVERSARY_DATE});
+        setAnni({ ...Anni, date: res.data[0]?.ANNIVERSARY_DATE });
       }
-  
+
       setAllData(res.data[0]);
     } catch (error) {
-      console.error('getUserData',error);
+      console.error('getUserData', error);
     }
 
   };
@@ -343,8 +348,8 @@ const UserUpdate = ({navigation}) => {
       let body = {
         filter: ` AND ID = ${allData.ID}`
       }
-      let memberRes = await apiCallPost('api/member/get',body);
-      if (memberRes.code == 200){
+      let memberRes = await apiCallPost('api/member/get', body);
+      if (memberRes.code == 200) {
         dispatch(setProfilePhoto(memberRes.data[0].PROFILE_IMAGE));
       }
       toast('Profile Updated Successfully');
@@ -367,13 +372,13 @@ const UserUpdate = ({navigation}) => {
         compressImageQuality: 0.7,
       }).then(image => {
         if (image) {
-          setUser({...user, selectedImageObj: image});
+          setUser({ ...user, selectedImageObj: image });
 
           Alert.alert('Upload', 'Do you want to upload the selected image ?', [
             {
               text: 'Cancel',
               onPress: () => {
-                setUser({...user, imageName: ''});
+                setUser({ ...user, imageName: '' });
               },
               style: 'cancel',
             },
@@ -383,7 +388,7 @@ const UserUpdate = ({navigation}) => {
                 const res = await apiUpload('upload/profileImage', image);
 
                 if (res.code === 200) {
-                  setUser({...user, imageName: res.name});
+                  setUser({ ...user, imageName: res.name });
                 }
               },
             },
@@ -485,162 +490,54 @@ const UserUpdate = ({navigation}) => {
     }
   };
 
+  const backHandler = () => {
+    navigation.goBack();
+  }
   return (
     // <Modal visible={true} onRequestClose={onClose} animationType="slide">
-    <View style={{flex: 1, alignItems: 'center', 
-    // backgroundColor: BACKGROUND_COLOR
-    backgroundColor: colors && colors?.myOwnColor ? colors.myOwnColor : BACKGROUND_COLOR
+    <View style={{
+      flex: 1, alignItems: 'center',
+      backgroundColor: "#fff"
+      // backgroundColor: NEW_BACKGROUND_COLOR
+      // backgroundColor: colors && colors?.myOwnColor ? colors.myOwnColor : BACKGROUND_COLOR
     }}>
-      <View style={styles.headerView}>
-        <Text
-          style={{
-            fontSize: 18,
-            letterSpacing: 0.5,
-            color: PRIMARY_TEXT_COLOR,
-            fontFamily: 'Poppins-Bold'
-          }}>
-          My Profile
-        </Text>
-        <AntDesign
-          name="close"
-          size={32}
-          color="#000"
-          onPress={() => navigation.goBack()}
-        />
-      </View>
+
+      <SimpleHeader label={"Profile Tyyyyy"} backHandler={backHandler} />
 
       {loader && <FullScreenLoader />}
 
+      <View>
+
+      </View>
+
       <ScrollView>
-        {/* Image section */}
-        <View
-          style={{paddingHorizontal: 22, paddingVertical: 22, marginTop: 22}}>
-          <View style={styles.containerView}>
-            {/* Left side */}
-            <View style={{flex: 2, alignItems: 'center', paddingVertical: 10}}>
-              <Image
-                source={{
+
+        {/* New Upper part container */}
+        <View style={{ padding: 20 }}>
+          {/* New Imave Row */}
+          <View style={{ flexDirection: 'row', justifyContent: 'center', marginBottom: 10 }}>
+
+            <View>
+            <Image
+              source={
+                // require('../assets/Avataar.jpg')
+                  {
                   uri:
                     part1.photo.trim() == ''
                       ? `${BASE_URL}static/profileImage/${part1.photoUri}`
                       : part1.photoUri,
-                }}
-                // source={{
-                //   uri: user.selectedImageObj?.path
-                //     ? user.selectedImageObj.path
-                //     : `${BASE_URL}static/profileImage/${user.imageName}`,
-                //   // `${BASE_URL}static/profileImage/${user?.imageName}`,
-                // }}
-                style={styles.imageStyle}
-                // resizeMode="contain"
-              />
-              <AntDesign
-                name="delete"
-                size={22}
-                color="red"
-                style={{paddingVertical: 12}}
-                onPress={() => {
-                  setPart1({...part1, photo: '', photoUri: ''});
-                  // setUser({...user, imageName: ''})
-                }}
-              />
-              <View style={{flexDirection: 'row'}}>
-                <TouchableOpacity
-                  // onPress={_selectFileMethod}
-                  onPress={() => {
-                    Alert.alert(
-                      'Image',
-                      'Do you want take photo or pick from gallery',
-                      [
-                        {
-                          text: 'Cancel',
-                          onPress: () => {},
-                          style: 'cancel',
-                        },
-                        {
-                          text: 'Gallery',
-                          onPress: () => {
-                            ImagePicker.openPicker({
-                              mediaType: 'photo',
-                            }).then(async image => {
-                              await _photoSelector(1, image);
-                            });
-                          },
-                        },
-                        {
-                          text: 'Camera',
-                          onPress: () => {
-                            ImagePicker.openCamera({
-                              mediaType: 'photo',
-                            }).then(async image => {
-                              await _photoSelector(1, image);
-                            });
-                          },
-                        },
-                      ],
-                    );
-                  }}
-                  style={styles.selectFileButtonStyle}>
-                  <Text style={{color: '#FFF', fontFamily: 'Poppins-Regular'}}>
-                    Select File
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-
-            {/* Right Side */}
-            <View style={{flex: 3.4, paddingVertical: 10}}>
-              <Text
-                style={{fontSize: 20, fontWeight: '600', letterSpacing: 0.5}}>
-                {/* Girish Chitale */}
-                {user?.name}
-              </Text>
-              <View style={{flexDirection: 'row'}}>
-                <SimpleLineIcons
-                  name="envelope-letter"
-                  size={16}
-                  color="blue"
-                  style={{paddingHorizontal: 7}}
-                />
-                <Text style={styles.userInfoTextStyle}>{user?.email}</Text>
-              </View>
-              <View style={{flexDirection: 'row'}}>
-                <AntDesign
-                  name="mobile1"
-                  size={16}
-                  color="blue"
-                  style={{paddingHorizontal: 7}}
-                />
-                <Text style={styles.userInfoTextStyle}>{user?.mobile}</Text>
-              </View>
-
-              <Text style={styles.userInfoTextStyle}>~{user?.fedName}</Text>
-
-              <Text style={styles.userInfoTextStyle}>~{user?.unitName}</Text>
-
-              <Text style={styles.userInfoTextStyle}>~ {user?.groupName}</Text>
-            </View>
-          </View>
-        </View>
-
-        {/* Signature Section */}
-
-        <View style={{paddingHorizontal: 22, paddingVertical: 22}}>
-          <View
-            style={{
-              width: '100%',
-              height: part1.signUri == '' ? null : deviceHeight * 0.4,
-              overflow: 'hidden',
-              paddingHorizontal: 22,
-              paddingVertical: 22,
-              borderRadius: BORDER_RADIUS,
-              borderWidth: 1,
-              borderColor: '#e9e9e9',
-              backgroundColor: '#FAFAFA',
-            }}>
-            <Text style={styles.nameStyle}>Signature</Text>
-            <View style={{flexDirection: 'row'}}>
-              <TouchableOpacity
+                }
+              }
+              // source={{
+              //   uri: user.selectedImageObj?.path
+              //     ? user.selectedImageObj.path
+              //     : `${BASE_URL}static/profileImage/${user.imageName}`,
+              //   // `${BASE_URL}static/profileImage/${user?.imageName}`,
+              // }}
+              style={styles.imageStyle}
+            // resizeMode="contain"
+            />
+                          <Feather
                 onPress={() => {
                   Alert.alert(
                     'Image',
@@ -649,6 +546,47 @@ const UserUpdate = ({navigation}) => {
                       {
                         text: 'Cancel',
                         onPress: () => {},
+                        style: 'cancel',
+                      },
+                      {
+                        text: 'Gallery',
+                        onPress: () => {
+                          ImagePicker.openPicker({
+                            mediaType: 'photo',
+                          }).then(async image => {
+                            await _photoSelector(1, image);
+                          });
+                        },
+                      },
+                      {
+                        text: 'Camera',
+                        onPress: () => {
+                          ImagePicker.openCamera({
+                            mediaType: 'photo',
+                          }).then(async image => {
+                            await _photoSelector(1, image);
+                          });
+                        },
+                      },
+                    ],
+                  );
+                }}
+                name="edit" size={20} color={NEW_PRIMARY_COLOR}
+                style={{ position: 'absolute', top: 5, right: 0, zIndex: 4, overflow: 'hidden', backgroundColor: '#fff' }} />
+            </View>
+            <View style={{ width: '35%', marginLeft: 50, position: 'relative', justifyContent: 'center' }}>
+              <Text style={{ position: 'absolute', top: 5, left: 10, zIndex: 4, overflow: 'hidden', backgroundColor: '#fff' }} >Signature</Text>
+
+
+              <Feather
+                onPress={() => {
+                  Alert.alert(
+                    'Image',
+                    'Do you want take photo or pick from gallery',
+                    [
+                      {
+                        text: 'Cancel',
+                        onPress: () => { },
                         style: 'cancel',
                       },
                       {
@@ -675,69 +613,98 @@ const UserUpdate = ({navigation}) => {
                   );
                   // uploadSign();
                 }}
-                style={styles.chooseFileView}>
-                <Text style={{fontFamily: 'Poppins-Regular', color: '#fff'}}>
-                  Choose File
-                </Text>
-              </TouchableOpacity>
+                name="edit" size={20} color={NEW_PRIMARY_COLOR}
+                style={{ position: 'absolute', top: 5, right: 10, zIndex: 4, overflow: 'hidden', backgroundColor: '#fff' }} />
+              <View style={{ borderWidth: 1, borderColor: NEW_TEXT_SECONDARY_COLOR, borderRadius: 8, width: '100%', height: 54, }}>
+                {part1.signUri == '' ? null : (
+                  <Image
+                    source={{
+                      uri:
+                        part1.sign.trim() == ''
+                          ? `${BASE_URL}static/memberSignature/${part1.signUri}`
+                          : part1.signUri,
+                    }}
+                    // style={styles.selectedIMGStyle}
+                    style={{ width: '100%', height: '100%', }}
+                    resizeMode="contain"
+                  />
+                )}
+              </View>
             </View>
 
-            {part1.signUri != '' && (
-              <TouchableOpacity
-                onPress={() => setPart1({...part1, signUri: '', sign: ''})}
-                style={[
-                  styles.crossTouchableBtnStyle,
-                  {alignSelf: 'flex-end'},
-                ]}>
-                <Entypo name="cross" size={34} color="#FFF" style={{}} />
-              </TouchableOpacity>
-            )}
-
-            {part1.signUri == '' ? null : (
-              <Image
-                source={{
-                  uri:
-                    part1.sign.trim() == ''
-                      ? `${BASE_URL}static/memberSignature/${part1.signUri}`
-                      : part1.signUri,
-                }}
-                // style={styles.selectedIMGStyle}
-                style={{width: '100%', height: '100%', marginTop: -42}}
-                resizeMode="contain"
-              />
-            )}
           </View>
+
+          {/* Name */}
+          <View style={{ flexDirection: 'row' }}>
+            <Text style={{ fontFamily: 'Poppins-Medium', fontSize: 14, color: NEW_TEXT_DARK_COLOR }}>{user.name}</Text>
+            <Text style={{ fontFamily: 'Poppins-Medium', fontSize: 14, color: NEW_PRIMARY_COLOR, marginLeft: 10 }}>{allData?.MUID_NUMBER}</Text>
+          </View>
+
+          {/* Email and mobile */}
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 10 }}>
+            <View style={{ flexDirection: 'row', flex: 2 }}>
+              <Feather name='mail' color={NEW_PRIMARY_COLOR} size={14} style={{ marginTop: 4 }} />
+              <Text style={{ fontFamily: 'Poppins-Regular', fontSize: 11, color: NEW_TEXT_COLOR, flex: 1, paddingRight: 6, paddingLeft: 10 }}>{allData?.EMAIL_ID}</Text>
+            </View>
+            <View style={{ flexDirection: 'row', flex: 1, justifyContent: 'flex-end' }}>
+              <MaterialIcons name='call' color={NEW_PRIMARY_COLOR} size={14} style={{ marginTop: 4 }} />
+              <Text style={{ fontFamily: 'Poppins-Regular', fontSize: 11, color: NEW_TEXT_COLOR, flex: 1, paddingRight: 6, paddingLeft: 10 }}>{allData?.MOBILE_NUMBER}</Text>
+            </View>
+          </View>
+
+          {/* Federations and Unit */}
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 }}>
+            <View style={{ flexDirection: 'row', flex: 3.3 }}>
+              <SimpleLineIcons name='globe' color={NEW_PRIMARY_COLOR} size={12} style={{ marginTop: 4 }} />
+              <Text style={{ fontFamily: 'Poppins-Regular', fontSize: 11, color: NEW_TEXT_COLOR, flex: 1, paddingRight: 6, paddingLeft: 10 }}>{allData?.FEDERATION_NAME}</Text>
+            </View>
+            <View style={{ flexDirection: 'row', flex: 1, justifyContent: 'flex-end' }}>
+              <MaterialCommunityIcons name='unity' color={NEW_PRIMARY_COLOR} size={14} style={{ marginTop: 2, transform: [{ rotate: '-26deg' }] }} />
+              <Text style={{ fontFamily: 'Poppins-Regular', fontSize: 11, color: NEW_TEXT_COLOR, flex: 1, paddingRight: 6, paddingLeft: 10 }}>{allData?.UNIT_NAME}</Text>
+            </View>
+          </View>
+
+          {/* Group name */}
+          <View style={{ flexDirection: 'row', marginTop: 8 }}>
+            <View style={{ flexDirection: 'row', flex: 3.3 }}>
+              <FontAwesome name='group' color={NEW_PRIMARY_COLOR} size={12} style={{ marginTop: 3 }} />
+              <Text style={{ fontFamily: 'Poppins-Regular', fontSize: 11, color: NEW_TEXT_COLOR, flex: 1, paddingRight: 6, paddingLeft: 10 }}>{allData?.GROUP_NAME}</Text>
+            </View>
+
+          </View>
+
         </View>
+
+        {/* Divider */}
+        <View style={{height:1.5, backgroundColor: NEW_PRIMARY_COLOR}}/>
 
         {/* Gender secion */}
 
-        <View style={{paddingHorizontal: 22, paddingVertical: 22}}>
+        <View style={{ paddingHorizontal: 22, paddingVertical: 22 }}>
           <View
             style={{
-              //   flexDirection: 'row',
-              // flex:1,
-              // backgroundColor: '#FAFAFA',
-              // backgroundColor: '#F2F2F2',
-              // backgroundColor: '#33333311',
-              borderWidth: 1,
-              borderColor: '#e9e9e9',
-              backgroundColor: '#FAFAFA',
+              backgroundColor: '#FFF',
               minWidth: '100%',
               borderRadius: BORDER_RADIUS,
               padding: 18,
+              elevation: 6,
+              shadowColor: '#AAAAAA'
+              // shadowColor: SHADOW_COLOR
             }}>
             <View>
-              <Text style={{fontWeight: '500', letterSpacing: 0.5, color: PRIMARY_TEXT_COLOR}}>
+              <Text style={{     fontFamily: "Poppins-Medium",
+    fontSize:12,
+    color: NEW_TEXT_COLOR, }}>
                 Gender
               </Text>
               {/* Radio Button */}
-              <View style={{flexDirection: 'row'}}>
+              <View style={{ flexDirection: 'row' }}>
                 <CheckBox
                   center
                   title="Male"
                   checkedIcon="dot-circle-o"
                   uncheckedIcon="circle-o"
-                  textStyle={{fontWeight: ''}}
+                  textStyle={{ fontWeight: '' }}
                   containerStyle={{
                     // backgroundColor: '#d9d9d9',
                     backgroundColor: '#F2F2F2',
@@ -751,68 +718,35 @@ const UserUpdate = ({navigation}) => {
                   title="Female"
                   checkedIcon="dot-circle-o"
                   uncheckedIcon="circle-o"
-                  textStyle={{fontWeight: ''}}
+                  textStyle={{ fontWeight: '' }}
                   containerStyle={{
                     // backgroundColor: '#d9d9d9',
                     backgroundColor: '#F2F2F2',
                     borderWidth: 0,
                   }}
-                  style={{backgroundColor: 'red'}}
+                  style={{ backgroundColor: 'red' }}
                   checked={selectedIndex === 'F' ? true : false}
                   onPress={() => setSelectedIndex('F')}
                 />
               </View>
             </View>
 
-            <View>
-              <Text
-                style={{
-                  fontWeight: '500',
-                  letterSpacing: 0.5,
-                  marginTop: 7,
-                  marginBottom: 12,
-                  fontSize: 14,
-                  color: PRIMARY_TEXT_COLOR
-                }}>
-                Marital Status
-              </Text>
-              <Dropdown
-                style={[styles.dropdown, isFocus && {borderColor: 'blue'}]}
-                placeholderStyle={styles.placeholderStyle}
-                selectedTextStyle={styles.selectedTextStyle}
-                inputSearchStyle={styles.inputSearchStyle}
-                iconStyle={styles.iconStyle}
-                data={data}
-                labelField="label"
-                valueField="value"
-                placeholder={'Select Status'}
-                value={dropdownValue}
-                onFocus={() => setIsFocus(true)}
-                onBlur={() => setIsFocus(false)}
-                onChange={item => {
-                  setDropdownValue(item.value);
-                  setIsFocus(false);
-                }}
-              />
-            </View>
+            <View style={{ flexDirection: 'row' }}>
 
-            <View
-              style={{flexDirection: 'row', justifyContent: 'space-between'}}>
-              <View style={{flex: 1, paddingVertical: 20}}>
+            <View style={{ flex: 1}}>
                 <Text
                   style={{
-                    fontWeight: '500',
-                    letterSpacing: 0.5,
-                    marginBottom: 10,
-                    fontSize: 14,
-                    color: PRIMARY_TEXT_COLOR
+                    marginBottom: 8,
+                    fontFamily: "Poppins-Medium",
+                    fontSize:12,
+                    color: NEW_TEXT_COLOR,
                   }}>
                   DOB
                 </Text>
                 <TouchableOpacity
-                  onPress={() => setDOB({...DOB, visible: true})}
-                  style={[styles.dateTouchableStyle, {marginRight: 7}]}>
-                  <Text style={{color: PRIMARY_TEXT_COLOR}}>
+                  onPress={() => setDOB({ ...DOB, visible: true })}
+                  style={[styles.dateTouchableStyle, { marginRight: 7 }]}>
+                  <Text style={{ color: PRIMARY_TEXT_COLOR }}>
                     {DOB.date == null
                       ? 'select Date'
                       : moment(DOB.date).format('DD/MMM/yyy')}
@@ -820,72 +754,114 @@ const UserUpdate = ({navigation}) => {
                   <Feather name="calendar" size={20} color="#707070" />
                 </TouchableOpacity>
               </View>
-              { allData && allData.MARITAL_STATUS == "M" &&  <View style={{flex: 1, paddingVertical: 20}}>
+
+
+              <View style={{ flex: 1, paddingLeft: 8 }}>
+                {/* Switch */}
+                <Text
+                  style={{
+                    marginTop: 7,
+                    marginBottom: 12,
+                    fontFamily: "Poppins-Medium",
+                    fontSize:12,
+                    color: NEW_TEXT_COLOR,
+                  }}>
+                  Show Birth year
+                </Text>
+                <View style={{ alignItems: 'flex-start', justifyContent: 'center', flex: 1 }}>
+                  <Switch
+                    value={showBirthYear}
+                    onValueChange={value => setShowBirthYear(value)}
+                  />
+                </View>
+              </View>
+            </View>
+
+            <View
+              style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+              <View style={{ flex: 1 , paddingVertical: 20 }}>
                 <Text
                   style={{
                     marginLeft: 7,
-                    fontWeight: '500',
-                    letterSpacing: 0.5,
-                    marginBottom: 10,
-                    fontSize: 14,
-                    color: PRIMARY_TEXT_COLOR
+                    marginBottom: 8,
+                    fontFamily: "Poppins-Medium",
+                    fontSize:12,
+                    color: NEW_TEXT_COLOR,
+                  }}>
+                  Marital Status  FFFFFF OOOOOOOO
+                </Text>
+                <Dropdown
+                  style={[styles.dropdown, isFocus && { borderColor: 'blue' }]}
+                  placeholderStyle={styles.placeholderStyle}
+                  selectedTextStyle={styles.selectedTextStyle}
+                  inputSearchStyle={styles.inputSearchStyle}
+                  iconStyle={styles.iconStyle}
+                  data={data}
+                  labelField="label"
+                  valueField="value"
+                  placeholder={'Select Status'}
+                  value={dropdownValue}
+                  onFocus={() => setIsFocus(true)}
+                  onBlur={() => setIsFocus(false)}
+                  onChange={item => {
+                    console.log('marital status',item);
+                    console.log('marital status',item);
+                    console.log('marital status',item);
+                    console.log('marital status',item);
+                    setDropdownValue(item.value);
+                    setIsFocus(false);
+                  }}
+                />
+
+              </View>
+              {(dropdownValue == "M") ? <View style={{ flex: 1, paddingVertical: 20 }}>
+                <Text
+                  style={{
+                    marginLeft: 7,
+                    marginBottom: 8,
+                    fontFamily: "Poppins-Medium",
+                    fontSize:12,
+                    color: NEW_TEXT_COLOR,
                   }}>
                   Anniversary Date
                 </Text>
                 <TouchableOpacity
-                  onPress={() => setAnni({...Anni, visible: true})}
-                  style={[styles.dateTouchableStyle, {marginLeft: 7}]}>
-                  <Text style={{color: PRIMARY_TEXT_COLOR}}>
+                  onPress={() => setAnni({ ...Anni, visible: true })}
+                  style={[styles.dateTouchableStyle, { marginLeft: 7 }]}>
+                  <Text style={{ color: PRIMARY_TEXT_COLOR }}>
                     {Anni.date == null
                       ? 'select Date'
                       : moment(Anni.date).format('DD/MMM/yyy')}
                   </Text>
                   <Feather name="calendar" size={20} color="#707070" />
                 </TouchableOpacity>
-              </View>}
+              </View> : null}
             </View>
 
-            {/* Switch */}
-              <Text
-                style={{
-                  marginLeft: 7,
-                  fontWeight: '500',
-                  letterSpacing: 0.5,
-                  marginBottom: 10,
-                  fontSize: 14,
-                  color: PRIMARY_TEXT_COLOR
-                }}>
-                Show Birth year
-              </Text>
-              <View style={{alignItems: 'flex-start'}}>
-              <Switch
-                value={showBirthYear}
-                onValueChange={value => setShowBirthYear(value)}
-              />
-              </View>
+
           </View>
         </View>
 
         {/* New Section */}
 
-        <View style={{paddingHorizontal: 22, paddingVertical: 22}}>
+        <View style={{ paddingHorizontal: 22, paddingVertical: 22 }}>
           <View
             style={{
-              borderWidth: 1,
-              borderColor: '#e9e9e9',
-              backgroundColor: '#FAFAFA',
+              backgroundColor: '#FFF',
               minWidth: '100%',
               borderRadius: BORDER_RADIUS,
               padding: 18,
+              elevation: 6,
+              shadowColor: '#AAAAAA'
+              // shadowColor: SHADOW_COLOR
             }}>
             <Text
               style={{
-                fontWeight: '500',
-                letterSpacing: 0.5,
                 marginTop: 7,
                 marginBottom: 12,
-                fontSize: 14,
-                color: PRIMARY_TEXT_COLOR
+                fontFamily: "Poppins-Medium",
+                fontSize:12,
+                color: NEW_TEXT_COLOR,
               }}>
               Mobile Number
             </Text>
@@ -897,19 +873,18 @@ const UserUpdate = ({navigation}) => {
               maxLength={10}
               style={styles.textInputStyle}
               onChangeText={e => {
-                setUser({...user, mobile: e});
+                setUser({ ...user, mobile: e });
               }}
             />
 
             <View>
               <Text
                 style={{
-                  fontWeight: '500',
-                  letterSpacing: 0.5,
                   marginTop: 7,
                   marginBottom: 12,
-                  fontSize: 14,
-                  color: PRIMARY_TEXT_COLOR
+                  fontFamily: "Poppins-Medium",
+                  fontSize:12,
+                  color: NEW_TEXT_COLOR,
                 }}>
                 Communication Mobile Numbers
               </Text>
@@ -957,7 +932,7 @@ const UserUpdate = ({navigation}) => {
                         name="close"
                         size={18}
                         color="#000"
-                        style={{marginLeft: 8}}
+                        style={{ marginLeft: 8 }}
                         onPress={() => {
                           let updatedList = commuMobNoArray.filter(
                             (element, index) => {
@@ -976,12 +951,11 @@ const UserUpdate = ({navigation}) => {
             <View>
               <Text
                 style={{
-                  fontWeight: '500',
-                  letterSpacing: 0.5,
                   marginTop: 7,
                   marginBottom: 12,
-                  fontSize: 14,
-                  color: PRIMARY_TEXT_COLOR
+                  fontFamily: "Poppins-Medium",
+                  fontSize:12,
+                  color: NEW_TEXT_COLOR,
                 }}>
                 Communication Email(s)
               </Text>
@@ -1027,7 +1001,7 @@ const UserUpdate = ({navigation}) => {
                         name="close"
                         size={18}
                         color="#000"
-                        style={{marginLeft: 8}}
+                        style={{ marginLeft: 8 }}
                         onPress={() => {
                           let updatedList = commuEmailArray.filter(
                             (element, index) => {
@@ -1046,12 +1020,11 @@ const UserUpdate = ({navigation}) => {
             <View>
               <Text
                 style={{
-                  fontWeight: '500',
-                  letterSpacing: 0.5,
                   marginTop: 7,
                   marginBottom: 12,
-                  fontSize: 14,
-                  color: PRIMARY_TEXT_COLOR
+                  fontFamily: "Poppins-Medium",
+                  fontSize:12,
+                  color: NEW_TEXT_COLOR,
                 }}>
                 Business Email(s)
               </Text>
@@ -1097,7 +1070,7 @@ const UserUpdate = ({navigation}) => {
                         name="close"
                         size={18}
                         color="#000"
-                        style={{marginLeft: 8}}
+                        style={{ marginLeft: 8 }}
                         onPress={() => {
                           let updatedList = bussEmailArray.filter(
                             (element, index) => {
@@ -1125,15 +1098,13 @@ const UserUpdate = ({navigation}) => {
           }}>
           <View
             style={{
-              // backgroundColor: '#d9d9d9',
-              // backgroundColor: '#FAFAFA',
-              // backgroundColor: '#F2F2F2',
-              borderWidth: 1,
-              borderColor: '#e9e9e9',
-              backgroundColor: '#FAFAFA',
+              backgroundColor: '#FFF',
               minWidth: '100%',
               borderRadius: BORDER_RADIUS,
               padding: 18,
+              elevation: 6,
+              shadowColor: '#AAAAAA'
+              // shadowColor: SHADOW_COLOR
             }}>
             <View>
               <Text style={styles.address1Style}>Address Line 1</Text>
@@ -1142,7 +1113,7 @@ const UserUpdate = ({navigation}) => {
                 placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
                 placeholder="Enter Address 1"
                 style={styles.textinput}
-                onChangeText={e => setAddress({...address, address1: e})}
+                onChangeText={e => setAddress({ ...address, address1: e })}
               />
               <Text style={styles.address2Style}>Address Line 2</Text>
               <TextInput
@@ -1150,7 +1121,7 @@ const UserUpdate = ({navigation}) => {
                 placeholder="Enter Address 2"
                 placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
                 style={styles.textinput}
-                onChangeText={e => setAddress({...address, address2: e})}
+                onChangeText={e => setAddress({ ...address, address2: e })}
               />
             </View>
 
@@ -1160,21 +1131,21 @@ const UserUpdate = ({navigation}) => {
                 justifyContent: 'space-between',
                 marginTop: 18,
               }}>
-              <View style={{flex: 1}}>
+              <View style={{ flex: 1 }}>
                 <Text style={styles.cityPincodeStyle}>City</Text>
                 <TextInput
                   value={address.city}
                   style={styles.textinput}
                   placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
-                  onChangeText={e => setAddress({...address, city: e})}
+                  onChangeText={e => setAddress({ ...address, city: e })}
                   placeholder="Enter City"
                 />
               </View>
 
-              <View style={{flex: 1, paddingLeft: 7}}>
+              <View style={{ flex: 1, paddingLeft: 7 }}>
                 <Text style={styles.cityPincodeStyle}>Pincode</Text>
                 <TextInput
-                  onChangeText={e => setAddress({...address, pincode: e})}
+                  onChangeText={e => setAddress({ ...address, pincode: e })}
                   value={address.pincode}
                   maxLength={6}
                   placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
@@ -1199,9 +1170,9 @@ const UserUpdate = ({navigation}) => {
               // setShow(false);
               // setDate(currentDate);
               if (event.type == 'dismissed') {
-                setDOB({visible: false, date: new Date()});
+                setDOB({ visible: false, date: new Date() });
               }
-              setDOB({visible: false, date: currentDate});
+              setDOB({ visible: false, date: currentDate });
             }}
           />
         )}
@@ -1218,9 +1189,9 @@ const UserUpdate = ({navigation}) => {
               // setShow(false);
               // setDate(currentDate);
               if (event.type == 'dismissed') {
-                setAnni({visible: false, date: new Date()});
+                setAnni({ visible: false, date: new Date() });
               }
-              setAnni({visible: false, date: currentDate});
+              setAnni({ visible: false, date: currentDate });
             }}
           />
         )}
@@ -1231,13 +1202,13 @@ const UserUpdate = ({navigation}) => {
         <TouchableOpacity
           onPress={() => navigation.goBack()}
           style={styles.cancelButtonStyle}>
-          <Text style={{color: '#FF4B4B', letterSpacing: 0.5}}>Cancel</Text>
+          <Text style={{ color: NEW_PRIMARY_COLOR, letterSpacing: 0.5, }}>Cancel</Text>
         </TouchableOpacity>
         <TouchableOpacity
           onPress={showUpdateBtn ? _updateHandler : null}
           style={styles.updateButtonStyle}>
           {showUpdateBtn ? (
-            <Text style={{color: '#FFF', letterSpacing: 0.5}}>
+            <Text style={{ color: '#FFF', letterSpacing: 0.5, }}>
               Update & Close
             </Text>
           ) : (
@@ -1284,10 +1255,10 @@ const styles = StyleSheet.create({
     zIndex: 11,
   },
   cityPincodeStyle: {
-    fontWeight: '500',
-    letterSpacing: 0.5,
-    marginBottom: 10,
-    color: PRIMARY_TEXT_COLOR
+    fontFamily: "Poppins-Medium",
+    fontSize:12,
+    color: NEW_TEXT_COLOR,
+    marginBottom: 8,
   },
   headerView: {
     flexDirection: 'row',
@@ -1301,10 +1272,10 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff'
   },
   address1Style: {
-    fontWeight: '500',
-    letterSpacing: 0.5,
-    marginBottom: 10,
-    color: PRIMARY_TEXT_COLOR
+    fontFamily: "Poppins-Medium",
+    fontSize:12,
+    color: NEW_TEXT_COLOR,
+    marginBottom: 8,
   },
   mapView: {
     flexDirection: 'row',
@@ -1331,14 +1302,14 @@ const styles = StyleSheet.create({
     borderRadius: BORDER_RADIUS,
   },
   address2Style: {
-    fontWeight: '500',
-    letterSpacing: 0.5,
-    marginBottom: 10,
+    fontFamily: "Poppins-Medium",
+    fontSize:12,
+    color: NEW_TEXT_COLOR,
+    marginBottom: 8,
     marginTop: 18,
-    color: PRIMARY_TEXT_COLOR
   },
   bottomViewStyle: {
-    height: 60,
+    height: 54,
     width: '100%',
     borderTopColor: '#707070',
     borderTopWidth: 1,
@@ -1350,19 +1321,21 @@ const styles = StyleSheet.create({
   },
   cancelButtonStyle: {
     flex: 1,
-    height: 48,
+    height: 38,
     borderWidth: 1,
-    borderColor: '#FF4B4B',
-    borderRadius: 24,
+    borderColor: NEW_PRIMARY_COLOR,
+    // borderColor: '#FF4B4B',
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 3.5,
   },
   updateButtonStyle: {
     flex: 1,
-    height: 48,
-    backgroundColor: '#FF4B4B',
-    borderRadius: 24,
+    height: 38,
+    backgroundColor: NEW_PRIMARY_COLOR,
+    // backgroundColor: '#FF4B4B',
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 3.5,
@@ -1403,11 +1376,9 @@ const styles = StyleSheet.create({
     backgroundColor: PRIMARY_COLOR,
   },
   imageStyle: {
-    height: 100,
-    width: 100,
-    borderRadius: 50,
-    borderColor: '#000',
-    borderWidth: 1,
+    height: 88,
+    width: 88,
+    borderRadius: 44,
   },
   containerView: {
     flexDirection: 'row',

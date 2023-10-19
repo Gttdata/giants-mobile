@@ -28,6 +28,54 @@ import moment from 'moment';
 import ProjectNameRead from './ProjectNameRead';
 import ThreeDotView from '../../components/ThreeDotView';
 import HtmlToNativeView from '../../components/HtmlToNativeView';
+import { NEW_TEXT_COLOR, NEW_TEXT_DARK_COLOR, NEW_TEXT_TIRNARY_COLOR } from '../../color/Color';
+import ImageView1 from '../../components/ImageView1';
+import ImageView2 from '../../components/ImageView2';
+import ImageView3 from '../../components/ImageView3';
+import ImageView4 from '../../components/ImageView4';
+import ImageView5 from '../../components/ImageView5';
+
+const GetImageCount = ({count, item}) => {
+  if(count == 1){
+    return <ImageView1 from="Projects"
+    IMAGE_URL1={item.PHOTO1} />
+  }
+  else if(count == 2){
+    return <ImageView2           
+     from='Projects'
+     IMAGE_URL1={item.PHOTO1}
+     IMAGE_URL2={item.PHOTO2} />
+  }
+  else if(count == 3){
+    return <ImageView3           
+     from='Projects'
+     IMAGE_URL1={item.PHOTO1}
+     IMAGE_URL2={item.PHOTO2} 
+     IMAGE_URL3={item.PHOTO3} 
+     />
+  }
+  else if(count == 4){
+    return <ImageView4           
+     from='Projects'
+     IMAGE_URL1={item.PHOTO1}
+     IMAGE_URL2={item.PHOTO2} 
+     IMAGE_URL3={item.PHOTO3} 
+     IMAGE_URL4={item.PHOTO4} 
+     />
+  }
+  else if(count == 5){
+    return <ImageView5           
+     from='Projects'
+     IMAGE_URL1={item.PHOTO1}
+     IMAGE_URL2={item.PHOTO2} 
+     IMAGE_URL3={item.PHOTO3} 
+     IMAGE_URL4={item.PHOTO4} 
+     IMAGE_URL5={item.PHOTO5} 
+     />
+  }
+}
+
+
 
 const RenderItem = ({
   item,
@@ -45,36 +93,6 @@ const RenderItem = ({
   const [t3Dot, setT3Dot] = useState(false);
   const [deleteLoader, setDeleteLoader] = useState(false);
 
-  // const deleteAnimation = (item) => {
-  //   // _deletePostHandler(item, item.ID)
-  //   Animated.timing(trValue, {
-  //     toValue: 1,
-  //     duration: 300, 
-  //     useNativeDriver: true,
-  //   }).start( () => {
-
-  //     Animated.timing(trValue1, {
-  //       toValue: 1,
-  //       duration: 400,
-  //       useNativeDriver: true,
-  //     }).start( () => {
-
-  //       Animated.timing(trValue2, {
-  //         toValue: 1,
-  //         duration: 400,
-  //         useNativeDriver: true,
-  //       }).start(async () => {
-  //         await deleteProject(item);
-
-  //         trValue.setValue(0);
-  //         trValue1.setValue(0);
-  //         trValue2.setValue(0);
-  //       }
-  //       )
-
-  //     })
-  //   });
-  // };
   return (
     <Animated.View
       style={[
@@ -148,56 +166,15 @@ const RenderItem = ({
                 showEdit={global.userID == item.CREATOR_ID} 
                 showPublish={global.userID == item.CREATOR_ID && item.STATUS == 'D'} />
               )}
-{/* Original Implementation */}
-        {/* {t3Dot && (
-          <View style={styles.t3Dotview}>
-            {deleteLoader ? (
-              <ActivityIndicator size={'small'} color="#1890ff" />
-            ) : (
-              <AntDesign
-                onPress={async () => {
-                  try {
-                    setDeleteLoader(true);
-                    // await _deletePostHandler(item, item.ID);
-                    // await deleteProject(item);
 
-                    // deleteAnimation(item);
-                    deleteAnimation(item, trValue, trValue1, trValue2);
-
-                  } catch (e) {
-                    console.error('dele err', e);
-                  } finally {
-                    setDeleteLoader(false);
-                    setT3Dot(false);
-                  }
-                }}
-                name="delete"
-                size={28}
-                color={'red'}
-              />
-            )}
-            {global.userID == item.CREATOR_ID ? (
-              <Feather
-                onPress={() => {
-                  setEditModal({visible: true, item: item});
-                }}
-                // style={{alignSelf: 'center'}}
-                style={{marginTop: 16}}
-                name="edit"
-                size={28}
-                color={'#1890ff'}
-              />
-            ) : null}
-          </View>
-        )} */}
       </View>
-      <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
-        <View style={{flexDirection: 'row'}}>
+      <View style={{flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',  paddingTop: 10}}>
+        <View style={{flexDirection: 'row', alignItems: 'center'}}>
           <Feather
             name="calendar"
-            size={13}
+            size={14}
             color="#FF7A7A"
-            style={{marginRight: 5}}
+            style={{marginRight: 8, marginBottom: 3}}
           />
           <Text style={styles.dateStyle}>
             {moment(item.DATE_OF_PROJECT).format('DD MMM YYYY')}
@@ -205,73 +182,44 @@ const RenderItem = ({
         </View>
 
         {item.TOTAL_EXPENSES ? (
-          <View style={{flexDirection: 'row'}}>
+          <View style={{flexDirection: 'row', alignItems: 'center'}}>
             <FontAwesome
               name="rupee"
-              size={13}
+              size={14}
               color="#FF7A7A"
-              style={{marginRight: 5}}
+              style={{marginRight: 8, marginBottom: 3}}
             />
             <Text style={styles.dateStyle}>{item.TOTAL_EXPENSES}</Text>
           </View>
         ) : null}
 
-        <View style={{flexDirection: 'row'}}>
-          <Text style={[styles.dateStyle, {color: SECONDARY_COLOR}]}>
-            Status:{' '}
-          </Text>
-          <Text style={[styles.dateStyle, {marginLeft: 4}]}>
+        <View style={{ paddingHorizontal: 7, paddingVertical: 3, borderRadius: 4, borderWidth: 1, borderColor: item.CURRENT_STATUS == 'C' ? "#53B874" : NEW_TEXT_TIRNARY_COLOR }}>
+          <Text style={{fontFamily: 'Poppins-Regular', fontSize: 10, color: item.CURRENT_STATUS == 'C' ? "#53B874" : NEW_TEXT_TIRNARY_COLOR }}>
             {getStatus(item.CURRENT_STATUS)}
           </Text>
         </View>
 
 
       </View>
-      <View >
-        <View style={{flexDirection:'row'}}>
-          <Text style={styles.dateStyle }>Organised By: </Text>
-          <Text style={styles.dateStyle }> {item.GROUP_NAME}</Text>
-          </View>
-          <View style={{flexDirection:'row'}}>
-          <Text style={styles.dateStyle }>Created By: </Text>
-          <Text style={styles.dateStyle }>{item.NAME}</Text>
-          </View>
+      <View style={{marginTop: 14}}>
+          <Text style={styles.organisedByAndCreatedBy }>Organised By : {item.GROUP_NAME}</Text>
+          <Text style={styles.organisedByAndCreatedBy }>Created By : {item.NAME}</Text>
+          <Text style={styles.organisedByAndCreatedBy }>Project Type : {item.PROJECT_TYPE_NAME}</Text>
         </View>
 
-      <Text style={styles.projectType}>{item.PROJECT_TYPE_NAME}</Text>
-      <View style={{flexDirection: 'row'}}>
-        <Text style={styles.organisedBy}>Organised By: </Text>
-        <Text style={styles.organisedBy}>{item.GROUP_NAME}</Text>
-      </View>
 
       {/* Beneficiery details      */}
 
-      {/* <ReadText2 paddingHorizontal={0} text={item.DESCRIPTION} /> */}
+      {/* <ReadText2 paddingHorizontal={0} text={item.DESCRIPTION} /> */} 
 
       <HtmlToNativeView data={item.DESCRIPTION} />
 
       {/* Image */}
       {item.PHOTO1 != ' ' && (
         <TouchableOpacity
-          style={{height: deviceHeight * 0.3, width: '100%'}}
+          // style={{height: deviceHeight * 0.3, width: '100%'}}
           onPress={() => onImageTouch(item)}>
-          <Image
-            source={{
-              uri: `${BASE_URL}static/groupProjectPhotos/` + item.PHOTO1,
-            }}
-            style={{
-              height: '100%',
-              width: '100%',
-              borderRadius: BORDER_RADIUS,
-            }}
-          />
-          {item.images.length - 1 != 0 && (
-            <View style={styles.imgTextView}>
-              <Text style={{fontWeight: 'bold', color: '#FFF'}}>
-                {'+'} {item.images.length - 1}
-              </Text>
-            </View>
-          )}
+         <GetImageCount count={item.images.length} item={item} />
         </TouchableOpacity>
       )}
 
@@ -338,8 +286,13 @@ const styles = StyleSheet.create({
   },
   dateStyle: {
     fontFamily: 'Poppins-Regular',
-    fontSize: 10,
-    color: '#000',
+    fontSize: 12,
+    color: NEW_TEXT_DARK_COLOR,
+  },
+  organisedByAndCreatedBy: {
+fontFamily: 'Poppins-Medium',
+fontSize: 12,
+color:NEW_TEXT_COLOR
   },
   projectType: {
     fontFamily: 'Poppins-Regular',

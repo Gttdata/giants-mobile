@@ -1,5 +1,6 @@
 import { StyleSheet } from "react-native";
 import { BORDER_RADIUS, BOX_BORDER_COLOR, deviceHeight, PRIMARY_COLOR, PRIMARY_TEXT_COLOR, SECONDARY_COLOR, SECONDARY_TEXT_COLOR } from "../../../constants/Constants";
+import { NEW_TEXT_COLOR } from "../../../color/Color";
 
 export const styles = StyleSheet.create({
     mainContainerView: {
@@ -7,10 +8,8 @@ export const styles = StyleSheet.create({
       borderColor: '#D9D9D9',
       borderWidth: 1,
       width: '95%',
-      // minHeight: '70%',
+      maxHeight: '80%',
       borderRadius: BORDER_RADIUS,
-      // flex: 1,
-      height: '80%',
     },
     selectedViewContainer: {
         maxHeight: deviceHeight * 0.2,
@@ -30,6 +29,17 @@ export const styles = StyleSheet.create({
       flex: 1,
       marginHorizontal: 4,
     },
+    textInputStyle: {
+      borderRadius: BORDER_RADIUS,
+      borderColor: BOX_BORDER_COLOR,
+      borderWidth: 0.7,
+      fontSize: 12,
+      fontFamily: 'Poppins-Regular',
+      color: '#000',
+      marginBottom: 4,
+      height: 40,
+      padding: 8
+    },
     bottomBtnTextStyle: {
       fontFamily: 'Poppins-Regular',
       color: PRIMARY_COLOR,
@@ -40,7 +50,7 @@ export const styles = StyleSheet.create({
       justifyContent: 'center',
       borderBottomWidth: 0.7,
     },
-    textLabelStyle: {fontFamily: 'Poppins-Regular', fontSize: 12, marginTop: 10, color: PRIMARY_TEXT_COLOR},
+    textLabelStyle: {fontFamily: 'Poppins-Medium', fontSize: 12, marginTop: 10, color: NEW_TEXT_COLOR },
     selectedText: {fontFamily: 'Poppins-Regular', fontSize: 12, color: PRIMARY_TEXT_COLOR},
     searched: {fontFamily: 'Poppins-SemiBold', fontSize: 12, color: SECONDARY_TEXT_COLOR},
     searchedItem:{fontFamily: 'Poppins-Regular', fontSize: 12, color: SECONDARY_TEXT_COLOR},

@@ -1,0 +1,11 @@
+export const NEW_PRIMARY_COLOR = "#FF5656";
+export const NEW_SECONDARY_COLOR = "#FF7A7A";
+export const NEW_TEXT_COLOR = "#333333";
+export const NEW_TEXT_SECONDARY_COLOR = "#707070";
+export const NEW_TEXT_TIRNARY_COLOR = "#828282";
+export const NEW_TEXT_DARK_COLOR = "#2E2E2E";
+export const NEW_TEXT_BLUE_COLOR = "#0D8CF0";
+export const NEW_BACKGROUND_COLOR = "#F2F2F2";
+export const NEW_PLACEHOLDER_COLOR = '#AAAAAA';
+export const DRAWER_TEXT_COLOR = "#343434";
+export const SHADOW_COLOR = "#00000029";

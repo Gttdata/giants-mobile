@@ -2,6 +2,9 @@ import {Linking, ScrollView, StyleSheet, Text, View} from 'react-native';
 import React from 'react';
 import Header2 from '../../components/Header2';
 import { BACKGROUND_COLOR } from '../../constants/Constants';
+import SimpleHeader from '../../components/new_components/SimpleHeader';
+import FontAwesome from 'react-native-vector-icons/FontAwesome';
+import { NEW_BACKGROUND_COLOR, NEW_TEXT_COLOR } from '../../color/Color';
 
 const DATA = [
   {
@@ -70,29 +73,33 @@ const openYT = async (item) => {
 
 const UserManuals = ({navigation}) => {
   return (
-    <View style={{flex: 1, backgroundColor: BACKGROUND_COLOR}}>
-      <Header2
-        title={'Video Manual'}
-        onBack={() => {
+    <View style={{flex: 1, backgroundColor: NEW_BACKGROUND_COLOR}}>
+      <SimpleHeader
+        label={'Video Manual'}
+        backHandler={() => {
           navigation.goBack();
         }}
       />
-      <ScrollView style={{padding: 20}}>
-        {DATA.map((item, index) => (
+      <ScrollView style={{paddingVertical: 20}}>
+        {DATA.length >= 1 ? DATA.map((item, index) => (
+          <View style={{flexDirection: 'row', backgroundColor: '#fff', padding:10, marginBottom:10, borderRadius: 8, elevation: 5, marginHorizontal: 20}}>
+            <FontAwesome name="youtube-play" size={24} style={{marginRight: 10}} color="#FF0000" />
                     <Text
                     key={`key_${index}`}
                     onPress={() => {
                         openYT(item);
                     }}
                     style={{
-                      fontFamily: 'Poppins-Regular',
+                      fontFamily: 'Poppins-Medium',
                       fontSize: 12,
-                      color: '#1890ff',
-                      marginBottom: 14,
+                      color: NEW_TEXT_COLOR,
+                      // marginBottom: 14,
+                      flex: 1
                     }}>
-                    {(index+1) + ". " + item.label}
+                    {item.label}
                   </Text>
-        ))}
+                  </View>
+        )) : null}
       </ScrollView>
     </View>
   );

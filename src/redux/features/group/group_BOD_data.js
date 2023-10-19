@@ -16,6 +16,7 @@ const initialState = {
     treasurer: null,
     vpe: null,
     vpi: null,
+    ipp: null,
     secretory: null,
 
     status: 'idle',
@@ -77,6 +78,7 @@ const initialState = {
         state.treasurer= null;
         state.vpe= null;
         state.vpi= null;
+        state.ipp= null;
         state.secretory= null;
         // state.bod = action.payload.newBodString;
       },
@@ -202,6 +204,17 @@ const initialState = {
               
               if(resultArray[i].ID == arg.VPI)  {
                 state.vpi = resultArray[i];
+                break;
+              }
+  
+            }
+          }
+
+          if(arg.IPP){
+            for(let i=0; i<resultArray.length; i++){
+              
+              if(resultArray[i].ID == arg.IPP)  {
+                state.ipp = resultArray[i];
                 break;
               }
   

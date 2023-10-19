@@ -188,6 +188,7 @@ const PostSharePopup = ({data, multiPostShare, from, getPosts, onClose}) => {
                     console.log('data ', data);
 
                     if (from == 'Events') {
+                      console.log('in Evnts conditions');
                       multiPostShare(img1, img2, img3, img4, img5, data.ID);
                     } else {
                       multiPostShare(

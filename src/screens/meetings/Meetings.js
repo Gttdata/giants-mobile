@@ -1,24 +1,19 @@
 import {
   ActivityIndicator,
-  FlatList,
   StyleSheet,
-  Image,
   Text,
-  TouchableOpacity,
   View,
   RefreshControl,
   Dimensions,
   ScrollView,
-  TextInput,
   LayoutAnimation,
   Animated as an
 } from 'react-native';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import Header from '../../components/Header';
+import Header from '../../components/new_components/Header';
 import {
   APIKEY,
   APPLICATION_KEY,
-  BACKGROUND_COLOR,
   BASE_URL,
   BORDER_RADIUS,
   BOX_BORDER_COLOR,
@@ -28,14 +23,10 @@ import {
   SECONDARY_COLOR,
   storagemmkv,
 } from '../../constants/Constants';
-import Feather from 'react-native-vector-icons/Feather';
-import AntDesign from 'react-native-vector-icons/AntDesign';
-import Ionicons from 'react-native-vector-icons/Ionicons';
 import {apiCallPost, apiCallPut} from '../../services/Services';
 import moment from 'moment';
 import PostShimmering from '../../components/PostShimmering';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
-import {useFocusEffect} from '@react-navigation/native';
 import Attendance from './Attendance';
 import {useSelector} from 'react-redux';
 import Entypo from 'react-native-vector-icons/Entypo';
@@ -49,25 +40,22 @@ import ViewAttendance from './ViewAttendance';
 import AnimatedPlusBtn from '../../components/AnimatedPlusBtn';
 import {toast} from '../../global/GlobalFunctions';
 import MeetFilter from './MeetFilter';
-import {MathJaxSvg} from 'react-native-mathjax-html-to-svg';
 import {FlashList} from '@shopify/flash-list';
-import ReadText from '../../components/ReadText';
 import RenderItem from './RenderItem';
 import Animated, { Easing, Extrapolate, interpolate, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import Invitee from './Invitee';
-import { withTheme } from 'react-native-paper';
 import MeetingDetails from './MeetingDetails';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import SearchHeader from '../../components/new_components/SearchHeader';
+import { NEW_BACKGROUND_COLOR, NEW_PRIMARY_COLOR } from '../../color/Color';
+import { StatusBar } from 'react-native';
 
 const {width, height} = Dimensions.get('screen');
-// const PAGE_SIZE = 5;
 
 const Meetings = ({theme, navigation}) => {
   const flatRef = useRef();
   const scaleX = useSharedValue(1);
 
-    // const { colors } = useTheme();
-const colors = theme.colors;
 
 
   const [date, setDate] = useState({
@@ -75,7 +63,6 @@ const colors = theme.colors;
     toDate: null,
   });
 
-  const [fedList, setFedList] = useState([]);
 
   const [selectedFed, setSelectedFed] = useState([]);
   const [selectedGroups, setSelectedGroups] = useState([]);
@@ -129,7 +116,7 @@ const colors = theme.colors;
 
   const state = useSelector(state => state.user);
   useEffect(() => {
-    getFedList();
+    _getMeetings();
     const unsubscribe = navigation.addListener('blur', () => {
       _getMeetings([]);
       setSearchState({searchInput: '', searchText: []});
@@ -142,11 +129,11 @@ const colors = theme.colors;
     return unsubscribe;
   }, []);
 
-  useFocusEffect(
-    useCallback(() => {
-      _getMeetings();
-    }, []),
-  );
+  // useFocusEffect(
+  //   useCallback(() => {
+  //     _getMeetings();
+  //   }, []),
+  // );
 
   const sty = useAnimatedStyle(() => {
     let rotateX = interpolate(scaleX.value, [1, 1.4], [0, -205], {
@@ -197,17 +184,6 @@ const colors = theme.colors;
       _getMeetings();
       setRefreshing(false);
     }, 700);
-  };
-
-  const getFedList = async () => {
-    let res = await apiCallPost('api/federation/get', {
-      filter: ' AND STATUS=1',
-      sortKey: 'NAME',
-      sortValue: 'asc',
-    });
-    if (res.code === 200) {
-      setFedList(res.data);
-    }
   };
 
   const deleteAnimation = useCallback( (item, trValue, trValue1, trValue2) => {
@@ -1227,15 +1203,74 @@ console.log('loadMoreMeeting res',res.code);
 
   const onClose = useCallback(() =>{setMeetingDetails({visible: false, item: null})},[]);
 // console.log("SSSSSSSSSSSSS");
+
+const backHandler = () => {
+  navigation.goBack();
+}
+
+const searchHandler = () => {
+  setSearchVisible(true);
+}
+
+const filterHandler = () => {
+  setFilterModal(true);
+}
+
+const closeSearch = () => {
+  setSearchState({...searchState, searchInput: ""})
+  setSearchVisible(false);
+}
+
+
+const onSubmitEditing = () => {
+  let text = searchState.searchInput;
+  if (!text.replace(/\s/g, '').length) {
+    console.log(
+      'string only contains whitespace (ie. spaces, tabs or line breaks)',
+    );
+    toast('Please Enter Valid Text ');
+    return;
+  }
+
+  let newList = [
+    ...searchState.searchText,
+    searchState.searchInput,
+  ];
+  setSearchState({searchInput: '', searchText: newList});
+  _getMeetings(newList, selectedFed, selectedUnits, selectedGroups, selectedVenues);
+}
+
+
+const onChangeText = e => {
+  setSearchState({...searchState, searchInput: e});
+  // onSearch(e);
+}
+
   return (
-    <View style={{flex: 1, backgroundColor: colors && colors?.myOwnColor ? colors.myOwnColor : BACKGROUND_COLOR}}>
-      <Header
-        getOut={() => {
-          navigation.navigate('Login');
-        }}
+    <View style={{flex: 1, 
+    backgroundColor: NEW_BACKGROUND_COLOR
+    }}>
+
+<StatusBar
+      backgroundColor={NEW_PRIMARY_COLOR}
       />
 
-      <View style={{paddingHorizontal: 10, paddingTop: 10}}>
+            {/* new header UI */}
+            {searchVisible ? <SearchHeader 
+            placeholder="Search Meetings"
+          closeSearch={closeSearch}
+          onSubmitEditing={onSubmitEditing}
+        value={searchState.searchInput} 
+        onChangeText={onChangeText}  /> 
+        : 
+        <Header 
+          backHandler={backHandler} 
+          label="Meetings" 
+          searchHandler={searchHandler} 
+          filterHandler={filterHandler}  />}
+      
+
+      {/* <View style={{paddingHorizontal: 10, paddingTop: 10}}>
         <View style={styles.containerViewStyle}>
           {searchVisible ? (
             <>
@@ -1259,7 +1294,7 @@ console.log('loadMoreMeeting res',res.code);
                     searchState.searchInput,
                   ];
                   setSearchState({searchInput: '', searchText: newList});
-                  _getMeetings(newList);
+                  _getMeetings(newList, selectedFed, selectedUnits, selectedGroups, selectedVenues);
                 }}
                 onChangeText={e => {
                   setSearchState({...searchState, searchInput: e});
@@ -1318,7 +1353,7 @@ console.log('loadMoreMeeting res',res.code);
             </>
           )}
         </View>
-      </View>
+      </View> */}
 
       {/* Text Renderer    */}
 
@@ -1384,7 +1419,7 @@ console.log('loadMoreMeeting res',res.code);
 
       <View style={{flex: 1, paddingHorizontal: 10}}>
         {loaderAct && <FullScreenLoader />}
-
+        {/* <PostShimmering /> */}
         {loader ? (
           <PostShimmering />
         ) : (
@@ -1417,14 +1452,6 @@ console.log('loadMoreMeeting res',res.code);
           fileUri={viewFile.uri}
         />
       )}
-
-      {/* {global.roleName == 'Federation President' ||
-      global.roleName == 'Group President' || 
-      global.roleName == 'Unit Director' ? (
-        <Animated.View style={{}}>
-          <PlusBtn onPress={_createMeetHandler} />
-        </Animated.View>
-      ) : null} */}
 
       {global.memberRole != 'Member' ? (
         <Animated.View
@@ -1475,7 +1502,7 @@ console.log('loadMoreMeeting res',res.code);
   );
 };
 
-export default withTheme(Meetings);
+export default Meetings;
 
 const styles = StyleSheet.create({
   containerView: {

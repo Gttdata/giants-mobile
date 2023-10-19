@@ -22,6 +22,9 @@ import ImageView from "react-native-image-viewing";
 import RenderItem from './RenderItem';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { EventRegister } from 'react-native-event-listeners';
+import { NEW_BACKGROUND_COLOR, NEW_PRIMARY_COLOR } from '../../color/Color';
+import SimpleHeader from '../../components/new_components/SimpleHeader';
+import { StatusBar } from 'react-native';
 
 const Spacer = () => <View style={{height: 20, width: '100%'}} />;
 const PAGE_SIZE = 10;
@@ -196,12 +199,15 @@ const Notifications = ({navigation}) => {
   }
 
   return (
-    <View style={{flex: 1, backgroundColor: BACKGROUND_COLOR}}>
-      <Header2
-        onBack={() => {
+    <View style={{flex: 1, backgroundColor: NEW_BACKGROUND_COLOR}}>
+      <SimpleHeader
+        backHandler={() => {
           navigation.goBack();
         }}
-        title="Notifications"
+        label="Notifications"
+      />
+      <StatusBar
+      backgroundColor={NEW_PRIMARY_COLOR}
       />
       {/* <Image source={{uri: "https://giantsdemo.uvtechsoft.com:8928/static/notifications/N249688.png"}} style={{width: '100%', height: '100%'}} resizeMode="contain"  /> */}
       {/* <Text>Notifications</Text> */}
@@ -234,7 +240,7 @@ const Notifications = ({navigation}) => {
             ItemSeparatorComponent={Spacer}
             onEndReachedThreshold={0.1}
             onEndReached={_onEndReached}
-            ListFooterComponent={ListFooterComponent}
+            ListFooterComponent={data.length >= 8 ? ListFooterComponent : null}
             refreshControl={
                 <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
               }
@@ -257,7 +263,7 @@ const Notifications = ({navigation}) => {
 export default Notifications;
 
 const styles = StyleSheet.create({
-  contentContainerStyle:{padding: 20},
+  contentContainerStyle:{padding: 10},
   title: {fontFamily: 'Poppins-Bold', color: PRIMARY_TEXT_COLOR, fontSize: 12},
   desc: {
     fontFamily: 'Poppins-SemiBold',

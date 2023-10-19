@@ -25,6 +25,7 @@ import Entypo from 'react-native-vector-icons/Entypo';
 import {FlatList} from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import moment from 'moment';
+import { NEW_PRIMARY_COLOR, NEW_TEXT_COLOR, NEW_TEXT_SECONDARY_COLOR } from '../../color/Color';
 
 const MeetFilter = ({
   selectedFed,
@@ -105,17 +106,7 @@ const MeetFilter = ({
       <View style={{flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#33333395'}}>
         {/* Main Container */}
         <View style={styles.mainContainerView}>
-          <View style={styles.headerContainerView}>
-            <Text
-              style={{
-                fontFamily: 'Poppins-SemiBold',
-                fontSize: 16,
-                paddingHorizontal: 10,
-                color: PRIMARY_TEXT_COLOR
-              }}>
-              Advance Filter
-            </Text>
-          </View>
+
 
           {/* Middle Part */}
           <ScrollView contentContainerStyle={{padding: 14}} showsVerticalScrollIndicator={false} >
@@ -136,11 +127,18 @@ const MeetFilter = ({
                     setDateVisible({...dateVisible, fromDate: true});
                   }}
                   style={styles.dateAndIconWrapper}>
-                  <Text style={[styles.textLabelStyle,{marginTop: 0 }]}>
+                  {/* <Text style={[styles.textLabelStyle,{marginTop: 0 }]}>
                     {date.fromDate == null
                       ? 'Select Date'
                       : moment(date.fromDate).format('DD/MMM/YYYY')}
-                  </Text>
+                  </Text> */}
+
+                  {date.fromDate == null ? 
+                  <Text 
+                    style={{ fontFamily: 'Poppins-Regular', fontSize: 10, color: NEW_TEXT_SECONDARY_COLOR }}
+                  >Select Date</Text> 
+                  : <Text 
+                  style={{ fontFamily: "Poppins-Regular", fontSize: 10, color: NEW_TEXT_COLOR }}>{moment(date.fromDate).format('DD/MMM/YYYY')}</Text>}
                   <AntDesign name="calendar" size={16} />
                 </TouchableOpacity>
               </View>
@@ -155,11 +153,18 @@ const MeetFilter = ({
                     setDateVisible({...dateVisible, toDate: true});
                   }}
                   style={styles.dateAndIconWrapper}>
-                  <Text style={[styles.textLabelStyle,{marginTop: 0 }]}>
+                  {/* <Text style={[styles.textLabelStyle,{marginTop: 0 }]}>
                     {date.toDate == null
                       ? 'Select Date'
                       : moment(date.toDate).format('DD/MMM/YYYY')}
-                  </Text>
+                  </Text> */}
+
+                  {date.toDate == null ? 
+                  <Text 
+                    style={{ fontFamily: 'Poppins-Regular', fontSize: 10, color: NEW_TEXT_SECONDARY_COLOR }}
+                  >Select Date</Text> 
+                  : <Text 
+                  style={{ fontFamily: "Poppins-Regular", fontSize: 10, color: NEW_TEXT_COLOR }}>{moment(date.toDate).format('DD/MMM/YYYY')}</Text>}
                   <AntDesign name="calendar" size={16} />
                 </TouchableOpacity>
               </View>
@@ -205,15 +210,7 @@ const MeetFilter = ({
               placeholder="Enter Federation"
               placeholderTextColor='#828282'
               value={federTextinput}
-              style={{
-                borderRadius: BORDER_RADIUS,
-                borderColor: BOX_BORDER_COLOR,
-                borderWidth: 0.7,
-                fontSize: 12,
-                fontFamily: 'Poppins-Regular',
-                color: '#000',
-                marginBottom: 4,
-              }}
+              style={styles.textInputStyle}
               onChangeText={e => {
                 setFederTextinput(e);
                 if (e.length >= 3) {
@@ -313,15 +310,7 @@ const MeetFilter = ({
               placeholder="Enter Units"
               placeholderTextColor='#828282'
               value={unitTextinput}
-              style={{
-                borderRadius: BORDER_RADIUS,
-                borderColor: BOX_BORDER_COLOR,
-                borderWidth: 0.7,
-                fontSize: 12,
-                fontFamily: 'Poppins-Regular',
-                color: '#000',
-                marginBottom: 4,
-              }}
+              style={styles.textInputStyle}
               onChangeText={e => {
                 setUnitTextinput(e);
                 if (e.length >= 3) {
@@ -419,14 +408,7 @@ const MeetFilter = ({
             <TextInput
               placeholder="Enter Groups"
               placeholderTextColor='#828282'
-              style={{
-                borderRadius: BORDER_RADIUS,
-                borderColor: BOX_BORDER_COLOR,
-                borderWidth: 0.7,
-                fontSize: 12,
-                fontFamily: 'Poppins-Regular',
-                color: '#000',
-              }}
+              style={styles.textInputStyle}
               onChangeText={e => {
                 setGroupTextinput(e);
                 if (e.length >= 3) {
@@ -535,15 +517,7 @@ const MeetFilter = ({
                 setSelectedVenues(updatedList);
                 setVenueTextinput('');
               }}
-              style={{
-                borderRadius: BORDER_RADIUS,
-                borderColor: BOX_BORDER_COLOR,
-                borderWidth: 0.7,
-                fontSize: 12,
-                fontFamily: 'Poppins-Regular',
-                color: '#000',
-                marginBottom: 4,
-              }}
+              style={styles.textInputStyle}
               onChangeText={e => {
                 setVenueTextinput(e);
                 // if (e.length >= 3) {
@@ -605,20 +579,18 @@ const MeetFilter = ({
           <View
             style={{
               flexDirection: 'row',
-              borderTopColor: BOX_BORDER_COLOR,
               height: 60,
               justifyContent: 'center',
-              borderTopWidth: 0.7,
               alignItems: 'center',
-              // marginTop: 60,
+              paddingHorizontal: 30
             }}>
             <TouchableOpacity
               onPress={() => {
                 _getMeetings(firstParam, selectedFed, selectedUnits, selectedGroups, selectedVenues, true);
                 onClose();
               }}
-              style={styles.bottomBtnStyle}>
-              <Text style={styles.bottomBtnTextStyle}>Apply</Text>
+              style={{backgroundColor: NEW_PRIMARY_COLOR, borderRadius: 8, flex: 1, height: 30, justifyContent: 'center', alignItems: 'center'}}>
+              <Text style={{fontFamily: 'Poppins-Regular', fontSize:12, color: '#fff'}}>Apply</Text>
             </TouchableOpacity>
             <TouchableOpacity
               onPress={() => {
@@ -647,11 +619,11 @@ const MeetFilter = ({
                 // })
 
               }}
-              style={styles.bottomBtnStyle}>
-              <Text style={styles.bottomBtnTextStyle}>Clear</Text>
+              style={{borderColor: NEW_PRIMARY_COLOR, borderWidth: 1, borderRadius: 8, flex: 1, height: 30, justifyContent: 'center', alignItems: 'center', marginHorizontal:10}}>
+              <Text style={{fontFamily: 'Poppins-Regular', fontSize:12, color: NEW_PRIMARY_COLOR}}>Clear</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={onClose} style={styles.bottomBtnStyle}>
-              <Text style={styles.bottomBtnTextStyle}>Cancel</Text>
+            <TouchableOpacity onPress={onClose} style={{borderColor: NEW_PRIMARY_COLOR, borderWidth: 1, borderRadius: 8, flex: 1, height: 30, justifyContent: 'center', alignItems: 'center'}}>
+              <Text style={{fontFamily: 'Poppins-Regular', fontSize:12, color: NEW_PRIMARY_COLOR}}>Cancel</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -701,10 +673,8 @@ const styles = StyleSheet.create({
     borderColor: '#D9D9D9',
     borderWidth: 1,
     width: '95%',
-    // minHeight: '70%',
+    maxHeight: '80%',
     borderRadius: BORDER_RADIUS,
-    // flex: 1,
-    height: '80%',
   },
   bottomBtnStyle: {
     borderWidth: 0.7,
@@ -726,7 +696,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderBottomWidth: 0.7,
   },
-  textLabelStyle: {fontFamily: 'Poppins-Regular', fontSize: 12, marginTop: 10, color: PRIMARY_TEXT_COLOR },
+  textLabelStyle: {fontFamily: 'Poppins-Medium', fontSize: 12, marginTop: 10, color: NEW_TEXT_COLOR },
   selectedText: {fontFamily: 'Poppins-Regular', fontSize: 12, color: PRIMARY_TEXT_COLOR},
   dateAndIconWrapper: {
     flexDirection: 'row',
@@ -740,6 +710,17 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 4,
     // backgroundColor: 'yellow',
+  },
+  textInputStyle: {
+    borderRadius: BORDER_RADIUS,
+    borderColor: BOX_BORDER_COLOR,
+    borderWidth: 0.7,
+    fontSize: 12,
+    fontFamily: 'Poppins-Regular',
+    color: '#000',
+    marginBottom: 4,
+    height: 40,
+    padding: 8
   },
   searched: {fontFamily: 'Poppins-SemiBold', fontSize: 12, color: SECONDARY_TEXT_COLOR},
   searchedItem:{fontFamily: 'Poppins-Regular', fontSize: 12, color: SECONDARY_TEXT_COLOR},

@@ -22,69 +22,156 @@ import FullScreenLoader from '../../../components/FullScreenLoader';
 import {current} from '@reduxjs/toolkit';
 import { fetchFederationBODData, fetchUnitDirectorArray, setDefaultState } from '../../../redux/features/federation/federation_BOD_data';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { NEW_PRIMARY_COLOR, NEW_TEXT_COLOR, NEW_TEXT_DARK_COLOR } from '../../../color/Color';
+import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
+import FontAwesome from 'react-native-vector-icons/FontAwesome';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import Fontisto from 'react-native-vector-icons/Fontisto';
 
-
+ 
 
 const STATIC_TILE = ({item, index, designation, BOD_POSITION_ID, FEDERATION_ID, navigation, loggedInUserDetails}) => {
   return (
-    <View style={styles.tileContainer} key={`${index}_key`} >
-    <Text style={styles.topRightText}>{designation}</Text>
+    <View style={styles.tileContainer} key={`${index}_key`}>
+    {/* <Text style={styles.topRightText}>{designation}</Text> */}
     <View
       style={{
         justifyContent: 'flex-start',
         flexDirection: 'row',
-        //PROFILE_IMAGE
       }}>
       <Image
-        source={item?.PROFILE_IMAGE == null ||  item?.PROFILE_IMAGE == " " ? require('../../../assets/Avataar.jpg') : {uri: `${BASE_URL}static/profileImage/${item.PROFILE_IMAGE}`}  }
+        source={require('../../../assets/Avataar.jpg')}
+        // source={require('../../../../assets/Avataar.jpg')}
         style={styles.imageStyle}
         resizeMode="cover"
       />
       <View>
-        <Text style={{fontFamily: 'Poppins-Bold', fontSize: 14}}>
+        <Text
+          style={{
+            fontFamily: 'Poppins-Bold',
+            fontSize: 14,
+            color: NEW_TEXT_DARK_COLOR,
+          }}>
           {item?.NAME}
-        </Text>
-        <Text style={{fontFamily: 'Poppins-Light', fontSize: 10}}>
-          {item?.MOBILE_NUMBER}
+          {/* { getIdOfArray(item.BOD_DESIGNATION) == -1 ? "" :  selectedBOD[getIdOfArray(item.BOD_DESIGNATION)].NAME  } */}
         </Text>
 
-        <Text style={{fontFamily: 'Poppins-Regular', fontSize: 11}}>
-          {item?.FEDERATION_NAME}
+        <Text
+          style={{
+            fontFamily: 'Poppins-Medium',
+            fontSize: 12,
+            color: NEW_PRIMARY_COLOR,
+          }}>
+          {designation}
+          {/* { getIdOfArray(item.BOD_DESIGNATION) == -1 ? "" :  selectedBOD[getIdOfArray(item.BOD_DESIGNATION)].MOBILE_NUMBER } */}
         </Text>
 
-        <Text style={{fontFamily: 'Poppins-Regular', fontSize: 12}}>
-{item?.UNIT_NAME}
-{/* { item.BOD_DESIGNATION == -1 ? "" :  item.BOD_DESIGNATION.UNIT_NAME  } */}
-        </Text>
-
-        <Text style={{fontFamily: 'Poppins-SemiBold', fontSize: 13}}>
-{item?.GROUP_NAME}
-{/* { item.BOD_DESIGNATION == -1 ? "" :  item.BOD_DESIGNATION.GROUP_NAME  } */}
-        </Text>
       </View>
     </View>
 
-
-   {/* { loggedInUserDetails?.FEDERATION_ID == FEDERATION_ID &&  <TouchableOpacity
-      onPress={() =>
-        {
-          // if(loader) return
+ 
 
 
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 10}}>
+      <View style={{ flexDirection: 'row' }}>
+        <FontAwesome5 name='globe' style={{marginRight: 10}} />
+        <Text
+          style={{
+            fontFamily: 'Poppins-Regular',
+            fontSize: 10,
+            color: NEW_TEXT_COLOR,
+          }}>
+          {item?.FEDERATION_NAME}  
+        </Text>
+      </View>
+
+      <View style={{ flexDirection: 'row' }}>
+        <MaterialIcons name='call' style={{marginRight: 10}} />
+        <Text
+          style={{
+            fontFamily: 'Poppins-Regular',
+            fontSize: 10,
+            color: NEW_TEXT_COLOR,
+          }}>
+          {item?.MOBILE_NUMBER}
+          {/* { getIdOfArray(item.BOD_DESIGNATION) == -1 ? "" :  selectedBOD[getIdOfArray(item.BOD_DESIGNATION)].MOBILE_NUMBER } */}
+        </Text>
+        </View>
+      </View>
 
 
-          navigation.navigate('AddMemberInCouncil', {
-            BOD_POSITION_ID: BOD_POSITION_ID,
-            UNIT_ID: item.UNIT_ID == undefined ? -1 :  item.UNIT_ID,
-            FED_ID: FEDERATION_ID,
-            TYPE: 'FED_HIGHER_AUTH',
-            BOD_TYPE: designation,
-          })
-        }
-      }
-      style={styles.manageBtnStyle}>
-      <Text style={{fontFamily: 'Poppins-Regular'}}>Manage</Text>
-    </TouchableOpacity>} */}
+
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 8, alignItems: 'center'}}>
+      <View style={{ flexDirection: 'row' }}>
+        <FontAwesome5 name='unity' style={{marginRight: 10, transform:[{rotate: '-25deg'}]}} />
+        <Text
+          style={{
+            fontFamily: 'Poppins-Regular',
+            fontSize: 10,
+            color: NEW_TEXT_COLOR,
+          }}>
+          {item?.UNIT_NAME} 
+        </Text>
+      </View>
+
+      <View style={{ flexDirection: 'row' }}>
+        <Fontisto name='email' style={{marginRight: 10}} />
+        <Text
+          style={{
+            fontFamily: 'Poppins-Regular',
+            fontSize: 10,
+            color: NEW_TEXT_COLOR,
+          }}>
+          {item?.EMAIL_ID}
+          {/* { getIdOfArray(item.BOD_DESIGNATION) == -1 ? "" :  selectedBOD[getIdOfArray(item.BOD_DESIGNATION)].MOBILE_NUMBER } */}
+        </Text>
+        </View>
+      </View>
+
+
+
+
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 8, alignItems: 'center'}}>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <FontAwesome name='group' style={{marginRight: 10, marginTop: 3}}  />
+        <Text
+          style={{
+            fontFamily: 'Poppins-Regular',
+            fontSize: 10,
+            color: NEW_TEXT_COLOR,
+          }}>
+          {item?.GROUP_NAME} 
+        </Text>
+      </View>
+
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <MaterialIcons name='cake' style={{marginRight: 10, marginTop: 3}} />
+        <Text
+          style={{
+            fontFamily: 'Poppins-Regular',
+            fontSize: 10,
+            color: NEW_TEXT_COLOR,
+          }}>
+          {item?.BOD ? moment(item?.DOB).format('DD/MMM/YYYY') : null}
+        </Text>
+        </View>
+      </View>
+
+      <Text style={{
+            fontFamily: 'Poppins-Regular',
+            fontSize: 12,
+            color: NEW_TEXT_COLOR,
+            marginTop: 10
+          }}>Location : {item?.ADDRESS1} {item?.ADDRESS2}</Text>
+
+
+      <Text style={{
+            fontFamily: 'Poppins-Regular',
+            fontSize: 12,
+            color: NEW_TEXT_COLOR,
+            marginTop: 10
+          }}>I/C : {(item?.INCHARGE_OF == 0 || item?.INCHARGE_OF == "0") ? "" : item?.INCHARGE_OF }</Text>
+
   </View>
     )
 }
@@ -101,56 +188,138 @@ const STATIC_TILE = ({item, index, designation, BOD_POSITION_ID, FEDERATION_ID, 
 const UnitBodStaticTile = ({item, index, UPPER_TILE_ID, navigation, FED_ID, UNIT_ID, loggedInUserDetails}) => {
   return (
     <View style={styles.tileContainer} key={`${index}_key`}>
-      <Text style={styles.topRightText}>Unit {UPPER_TILE_ID} Director</Text>
-      <View
-        style={{
-          justifyContent: 'flex-start',
-          flexDirection: 'row',
-        }}>
-        <Image
-          source={item?.PROFILE_IMAGE == null ||  item?.PROFILE_IMAGE == " " || item?.PROFILE_IMAGE == "" ? require('../../../assets/Avataar.jpg') : {uri: `${BASE_URL}static/profileImage/${item.PROFILE_IMAGE}`} }
-          style={styles.imageStyle}
-          resizeMode="cover"
-        />
-        <View>
-          <Text style={{fontFamily: 'Poppins-Bold', fontSize: 14}}>
-            {item?.NAME}
-            {/* { getIdOfArray(item.BOD_DESIGNATION) == -1 ? "" :  selectedBOD[getIdOfArray(item.BOD_DESIGNATION)].NAME  } */}
-          </Text>
-          <Text style={{fontFamily: 'Poppins-Light', fontSize: 10}}>
-            {item?.MOBILE_NUMBER}
-            {/* { getIdOfArray(item.BOD_DESIGNATION) == -1 ? "" :  selectedBOD[getIdOfArray(item.BOD_DESIGNATION)].MOBILE_NUMBER } */}
-          </Text>
+    {/* <Text style={styles.topRightText}>Unit {UPPER_TILE_ID} Director</Text> */}
+    <View
+      style={{
+        justifyContent: 'flex-start',
+        flexDirection: 'row',
+      }}>
+      <Image
+        source={require('../../../assets/Avataar.jpg')}
+        // source={require('../../../../assets/Avataar.jpg')}
+        style={styles.imageStyle}
+        resizeMode="cover"
+      />
+      <View>
+        <Text
+          style={{
+            fontFamily: 'Poppins-Bold',
+            fontSize: 14,
+            color: NEW_TEXT_DARK_COLOR,
+          }}>
+          {item?.NAME}
+          {/* { getIdOfArray(item.BOD_DESIGNATION) == -1 ? "" :  selectedBOD[getIdOfArray(item.BOD_DESIGNATION)].NAME  } */}
+        </Text>
 
-          <Text style={{fontFamily: 'Poppins-Regular', fontSize: 11}}>
-            {item?.FEDERATION_NAME}
-          </Text>
+        <Text
+          style={{
+            fontFamily: 'Poppins-Medium',
+            fontSize: 12,
+            color: NEW_PRIMARY_COLOR,
+          }}>
+          Unit {UPPER_TILE_ID} Director
+          {/* { getIdOfArray(item.BOD_DESIGNATION) == -1 ? "" :  selectedBOD[getIdOfArray(item.BOD_DESIGNATION)].MOBILE_NUMBER } */}
+        </Text>
 
-          <Text style={{fontFamily: 'Poppins-Regular', fontSize: 12}}>
-            {item?.UNIT_NAME}
-            {/* { getIdOfArray(item.BOD_DESIGNATION) == -1 ? "" :  selectedBOD[getIdOfArray(item.BOD_DESIGNATION)].UNIT_NAME  } */}
-          </Text>
+      </View>
+    </View>
 
-          <Text style={{fontFamily: 'Poppins-SemiBold', fontSize: 13}}>
-            {item?.GROUP_NAME}
-            {/* { getIdOfArray(item.BOD_DESIGNATION) == -1 ? "" :  selectedBOD[getIdOfArray(item.BOD_DESIGNATION)].GROUP_NAME  } */}
-          </Text>
+ 
+
+
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 10}}>
+      <View style={{ flexDirection: 'row' }}>
+        <FontAwesome5 name='globe' style={{marginRight: 10}} />
+        <Text
+          style={{
+            fontFamily: 'Poppins-Regular',
+            fontSize: 10,
+            color: NEW_TEXT_COLOR,
+          }}>
+          {item?.FEDERATION_NAME}  
+        </Text>
+      </View>
+
+      <View style={{ flexDirection: 'row' }}>
+        <MaterialIcons name='call' style={{marginRight: 10}} />
+        <Text
+          style={{
+            fontFamily: 'Poppins-Regular',
+            fontSize: 10,
+            color: NEW_TEXT_COLOR,
+          }}>
+          {item?.MOBILE_NUMBER}
+          {/* { getIdOfArray(item.BOD_DESIGNATION) == -1 ? "" :  selectedBOD[getIdOfArray(item.BOD_DESIGNATION)].MOBILE_NUMBER } */}
+        </Text>
         </View>
       </View>
-      { loggedInUserDetails?.FEDERATION_ID == FED_ID &&  <TouchableOpacity
-        onPress={() =>
-          navigation.navigate('AddMemberInCouncil', { 
-            BOD_POSITION_ID: 1,
-            UNIT_ID: UNIT_ID,
-            FED_ID,
-            TYPE: 'UNIT_DIRECTOR_AUTH',
-            BOD_TYPE: 'UNIT_DIRECTOR',
-          })
-        }
-        style={styles.manageBtnStyle}>
-        <Text style={{fontFamily: 'Poppins-Regular'}}>Manage</Text>
-      </TouchableOpacity>}
-    </View>
+
+
+
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 8, alignItems: 'center'}}>
+      <View style={{ flexDirection: 'row' }}>
+        <FontAwesome5 name='unity' style={{marginRight: 10, transform:[{rotate: '-25deg'}]}} />
+        <Text
+          style={{
+            fontFamily: 'Poppins-Regular',
+            fontSize: 10,
+            color: NEW_TEXT_COLOR,
+          }}>
+          {item?.UNIT_NAME} 
+        </Text>
+      </View>
+
+      <View style={{ flexDirection: 'row' }}>
+        <Fontisto name='email' style={{marginRight: 10}} />
+        <Text
+          style={{
+            fontFamily: 'Poppins-Regular',
+            fontSize: 10,
+            color: NEW_TEXT_COLOR,
+          }}>
+          {item?.EMAIL_ID}
+          {/* { getIdOfArray(item.BOD_DESIGNATION) == -1 ? "" :  selectedBOD[getIdOfArray(item.BOD_DESIGNATION)].MOBILE_NUMBER } */}
+        </Text>
+        </View>
+      </View>
+
+
+
+
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 8, alignItems: 'center'}}>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <FontAwesome name='group' style={{marginRight: 10, marginTop: 3}}  />
+        <Text
+          style={{
+            fontFamily: 'Poppins-Regular',
+            fontSize: 10,
+            color: NEW_TEXT_COLOR,
+          }}>
+          {item?.GROUP_NAME} 
+        </Text>
+      </View>
+
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <MaterialIcons name='cake' style={{marginRight: 10, marginTop: 3}} />
+        <Text
+          style={{
+            fontFamily: 'Poppins-Regular',
+            fontSize: 10,
+            color: NEW_TEXT_COLOR,
+          }}>
+          {item?.BOD ? moment(item?.DOB).format('DD/MMM/YYYY') : null}
+        </Text>
+        </View>
+      </View>
+
+      <Text style={{
+            fontFamily: 'Poppins-Regular',
+            fontSize: 12,
+            color: NEW_TEXT_COLOR,
+            marginTop: 10
+          }}>Location : {item?.ADDRESS1} {item?.ADDRESS2}</Text>
+
+  </View>
   );
 };
 
@@ -998,7 +1167,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginTop: -10,
   },
-  imageStyle: {height: 90, width: 90, borderRadius: 45, marginRight: 10},
+  imageStyle: {height: 40, width: 40, borderRadius: 20, marginRight: 10},
   viewBODBtnStyle: {
     height: 48,
     borderWidth: 0.7,

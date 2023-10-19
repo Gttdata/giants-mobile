@@ -18,6 +18,7 @@ import {
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Feather from 'react-native-vector-icons/Feather';
 import Entypo from 'react-native-vector-icons/Entypo';
+import EvilIcons from 'react-native-vector-icons/EvilIcons';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import moment from 'moment';
@@ -31,6 +32,11 @@ import { EventRegister } from 'react-native-event-listeners';
 import ThreeDotView from '../../components/ThreeDotView';
 import { renderText } from '../../global/GlobalFunctions';
 import HtmlToNativeView from '../../components/HtmlToNativeView';
+import { NEW_PRIMARY_COLOR, NEW_SECONDARY_COLOR, NEW_TEXT_COLOR, NEW_TEXT_DARK_COLOR, NEW_TEXT_SECONDARY_COLOR } from '../../color/Color';
+import HeartRedIcon from '../../assets/new_svg/HeartRedIcon.svg';
+import PostIcon from '../../assets/new_svg/PostIcon.svg';
+import SmallPostIcon from '../../assets/new_svg/SmallPostIcon.svg';
+import LinearGradient from 'react-native-linear-gradient';
 
 const GetImageCount = ({count, item}) => {
   if(count == 1){
@@ -177,20 +183,17 @@ const RenderItem = ({
                     </Text>
           }
         </View>
-      ) : null}
-      { item.STATUS != 'D' && item.IS_GIANTS_CELEBRATION_EVENT == 1 ? (
-        <View style={{flexDirection: 'row'}}>
-          <Text
-            style={{
-              fontFamily: 'Poppins-Regular',
-              fontSize: 10,
-              color: '#0000FF',
-              
-            }}>
-            Giants Week Celebration Event
-          </Text>
-        </View>
-      ) : null}
+      ) : (item.STATUS != 'D' && item.IS_GIANTS_CELEBRATION_EVENT == 1) ?  <View style={{flexDirection: 'row'}}>
+      <Text
+        style={{
+          fontFamily: 'Poppins-Regular',
+          fontSize: 10,
+          color: '#0000FF',
+          
+        }}>
+        Giants Week Celebration Event
+      </Text>
+    </View> :   null}
       {/* Title Line    */}
       <View style={styles.titleViewSty}>
         <Text style={styles.eventTitleStyle}>{item.EVENT_NAME}</Text>
@@ -222,80 +225,21 @@ const RenderItem = ({
                 showDelete={global.userID == item.CREATOR_ID} showEdit={item.STATUS == 'D'} showPublish={item.STATUS == 'D'} />
               )}
 
-       {/* Original Implementation */}
-
-        {/* {t3Dot && (
-          <View style={styles.t3Dotview}>
-            {deleteLoader ? (
-              <ActivityIndicator size={'small'} color="#1890ff" />
-            ) : (
-              <AntDesign
-                onPress={() => {
-                  try {
-                    // setDeleteLoader(true);
-                    deleteAnimation(item, trValue, trValue1, trValue2);
-                    // await deleteEvent(item);
-                    // await _deletePostHandler(item, item.ID);
-                    // await deleteMeet(item);
-                  } catch (e) {
-                    console.error('dele err', e);
-                  } finally {
-                    // setDeleteLoader(false);
-                    setT3Dot(false);
-                  }
-                }}
-                name="delete"
-                size={28}
-                color={'red'}
-              />
-            )}
-
-            {item.STATUS == 'D' ? (
-              <Feather
-                onPress={() => {
-                  navigation.navigate('EditEvent_Stack', {
-                    item,
-                    from: 'editEvent',
-                  });
-                }}
-                // style={{alignSelf: 'center'}}
-                style={{marginTop: 16}}
-                name="edit"
-                size={28}
-                color={'#1890ff'}
-              />
-            ) : null}
-          </View>
-        )} */}
-
-        {/* {item.STATUS === 'P' && global.userID == item.CREATOR_ID ? (
-          <Feather
-            onPress={() => {
-              navigation.navigate('EditEvent_Stack', {
-                item,
-                from: 'editEvent',
-              });
-            }}
-            style={{alignSelf: 'center'}}
-            name="edit"
-            size={24}
-            color="#707070"
-          />
-        ) : null} */}
       </View>
       {/* Time, Venue Details  */}
       <View style={{marginBottom: 2}}>
         <View style={{flexDirection: 'row', alignItems: 'center'}}>
-          <Ionicons name="location-outline" size={18} color="#FF7A7A" />
-          <Text style={[styles.timeTextStyle]}>{item.VENUE}</Text>
 
+
+<View style={{flex: 1, flexDirection: 'row'}}>
           <Feather name="calendar" size={18} color="#FF7A7A" />
           <Text style={[styles.timeTextStyle]}>
             {moment(item.DATE).format('DD MMM YYYY')}
           </Text>
-        </View>
+          </View>
 
-        <View style={{flexDirection: 'row', marginVertical: 8}}>
+
+          <View style={{flex: 1.5, flexDirection: 'row'}}>
           {item.FROM_TIME && item.TO_TIME && (
             <Feather name="clock" size={18} color="#FF7A7A" />
           )}
@@ -309,15 +253,35 @@ const RenderItem = ({
               {moment('2022-11-10 ' + item.TO_TIME).format('h:mm A')}
             </Text>
           )}
+          </View>
         </View>
 
-      {/* Event Type */}
-        <View style={{ marginVertical: 8}}>
-            <Text>Event Type : {item.PROJECT_NAME}</Text>
+        <View style={{flexDirection: 'row', marginVertical: 8}}>
+
+        <Ionicons name="location-outline" size={18} color="#FF7A7A" />
+          <Text style={[styles.timeTextStyle]}>{item.VENUE}</Text>
+
+
         </View>
-      </View>
-      {/* Orginized by and unique no */}
-      <View
+
+        <View style={{ flexDirection: 'row' }}>
+          <View style={{ borderWidth: 1, borderColor: NEW_SECONDARY_COLOR, paddingHorizontal: 8, paddingVertical:4, borderRadius: 4,  marginBottom: 10 }}>
+            <Text
+              onPress={() => {
+                console.log('on press called');
+                setTA([12, 44, 55, 66]);
+              }}
+              style={[
+                styles.timeTextStyle,
+                { color: NEW_SECONDARY_COLOR, paddingHorizontal: 0 },
+              ]}>
+              {item.EVENT_NO}
+            </Text>
+          </View>
+        </View>
+
+        {/* OrganisedBy Group Name */}
+        <View
         style={{
           flexDirection: 'row',
           justifyContent: 'space-between',
@@ -327,26 +291,22 @@ const RenderItem = ({
         <Text
           style={[
             styles.timeTextStyle,
-            {paddingHorizontal: 0, color: '#000000A6'},
+            {paddingHorizontal: 0, color: NEW_TEXT_COLOR},
           ]}>
-          {item.GROUP_NAME}
+          OrganisedBy : {item.GROUP_NAME}
         </Text>
-        <Text
-        onPress={() => {
-          console.log('on press called');
-          setTA([12, 44,55,66]);
-        }}
-          style={[
-            styles.timeTextStyle,
-            {color: SECONDARY_COLOR, paddingHorizontal: 0},
-          ]}>
-          {item.EVENT_NO}
-        </Text>
+
       </View>
 
-      {/* <ReadMoreComp data={item.DETAILS}  /> */}
+      {/* Event Type */}
+        <View style={{ }}>
+            <Text style={[
+            styles.timeTextStyle,
+            {paddingHorizontal: 0, color: NEW_TEXT_COLOR},
+          ]}>Event Type : {item.PROJECT_NAME}</Text>
+        </View>
+      </View>
 
-      {/* <Text>Below is the new component</Text> */}
       {/* DETAILS */}
       <HtmlToNativeView data={item.DETAILS} />
       {/* <Text>Above is the new component</Text> */}
@@ -404,28 +364,26 @@ const RenderItem = ({
       ) : (
         null
       )}
+
+      {/* Like Count */}
+      <View style={{flexDirection: 'row', marginTop: 10}}>
+        {/* Left View */}
+        <Text style={{flex: 1, fontFamily: "Poppins-Regular", fontSize: 10, color: NEW_TEXT_SECONDARY_COLOR}}>{item.LIKE_COUNT} Likes</Text>
+        {/* Right View */}
+        <Text style={{flex: 1, fontFamily: "Poppins-Regular", fontSize: 10, color: NEW_TEXT_SECONDARY_COLOR, textAlign: 'right'}}>{item.COMMENT_COUNT ? item.COMMENT_COUNT : 0} Comments | {item.SHARE_COUNT ? item.SHARE_COUNT : 0} Shares</Text>
+      </View>
+
+
     {/* BENIFICIERY_DETAILS */}
       <HtmlToNativeView data={item.BENIFICIERY_DETAILS} />
       {/* end */}
-
-            {/* Read Details */}
-            {/* <TouchableOpacity
-      onPress={() => {
-        setReadDetailsModal({visible: true, data: item.DETAILS});
-      }}
-        style={{
-          marginVertical: 10,
-        }}>
-          <Text style={{fontFamily: 'Poppins-Medium', color: SECONDARY_COLOR}}>Read Details</Text>
-
-        </TouchableOpacity> */}
-
 
       {/* HashTags */}
       { item.HASHTAGS && item.HASHTAGS.trim().length >=1  &&  <View
         style={{
           // marginBottom: 7,
-          marginVertical: 8,
+          marginTop: 8,
+          // marginVertical: 8,
           flexDirection: 'row',
           paddingRight: 10,
           overflow: 'hidden',
@@ -434,24 +392,10 @@ const RenderItem = ({
         {renderText(item.HASHTAGS)}
       </View>}
 
-            {/* Generate Post Button  */}
 
-{ 
-(item.IS_POST_CREATED == 0 ) &&  
-(item.CREATOR_ID == global.userID) && ( item.IS_INVITION_SEND == 1 && item.IS_ATTENDANCE_MARKED == 1) && (item?.PHOTO1 != ' ' ||
-      item?.PHOTO2 != ' ' ||
-      item?.PHOTO3 != ' ' || item?.PDF1 != ' ' || item?.PDF2 != ' ' )   ?    <TouchableOpacity
-      onPress={() => {
-        setGeneratePostModal({visible:true, data: item});
-        // navigation.navigate("Posts");
-        // setTimeout(() => {
-        // EventRegister.emit('myCustomEvent', item);  
-        // },2400);
-      }}
-        style={styles.generateButton}>
-        <Text style={styles.generateButtonText}>Generate Post</Text>
-      </TouchableOpacity> : null}
 
+
+<View style={{flexDirection: 'row', alignItems: 'center',}}>
       {(item?.PHOTO1 == ' ' &&
       item?.PHOTO2 == ' ' &&
       item?.PHOTO3 == ' ' &&
@@ -469,24 +413,134 @@ const RenderItem = ({
               from: 'uploadEvent',
             })
           }
-          style={{flexDirection: 'row', justifyContent: 'flex-start', marginVertical: 6}}>
+          style={{flexDirection: 'row', justifyContent: 'flex-start', marginVertical: 6, alignItems: 'center', marginRight: 6}}>
           <AntDesign
             name="upload"
             size={16}
-            color="#1890ff"
+            color={NEW_TEXT_SECONDARY_COLOR}
             style={{paddingRight: 5}}
           />
           <Text
             style={{
               fontFamily: 'Poppins-Regular',
               fontSize: 12,
-              color: "#1890ff",
+              color: NEW_TEXT_SECONDARY_COLOR,
             }}>
             Upload Details
           </Text>
         </TouchableOpacity>
       ) : null}
 
+                  {/* Generate Post Button  */}
+
+        {(item.IS_POST_CREATED == 0) &&
+          (item.CREATOR_ID == global.userID) && (item.IS_INVITION_SEND == 1 && item.IS_ATTENDANCE_MARKED == 1) && (item?.PHOTO1 != ' ' ||
+            item?.PHOTO2 != ' ' ||
+            item?.PHOTO3 != ' ' || item?.PDF1 != ' ' || item?.PDF2 != ' ') ?
+          <Text onPress={() => setGeneratePostModal({visible:true, data: item})} style={styles.generateButtonText}>Generate Post</Text> : null
+        }
+
+
+{ ( item.IS_INVITION_SEND == 1 && item.IS_ATTENDANCE_MARKED == 1) ? 
+        <TouchableOpacity onPress={() => {
+          setViewAttendance({
+            visible: true,
+            EVENT_ID: item.ID,
+            // GROUP_ID: item.GROUP_ID,
+          })
+        }} style={{flexDirection: 'row', alignItems: 'center', marginRight: 6}}>
+        <AntDesign name='checkcircleo' color={NEW_TEXT_SECONDARY_COLOR}   />
+      <Text style={{fontFamily: 'Poppins-Regular', color: NEW_TEXT_SECONDARY_COLOR, fontSize: 12, marginLeft: 4}}>View Attendance</Text></TouchableOpacity> : null}
+
+
+
+
+</View>
+
+
+
+
+      { (item.CREATOR_ID == global.userID &&  item.IS_INVITION_SEND == 0) ? <TouchableOpacity onPress={() => {
+        setInviteeModal({visible: true, data: item});
+      }} style={{flexDirection: 'row', alignItems: 'center', marginBottom: 8}}>
+        <AntDesign name='checkcircleo' color='#1890ff'   />
+        <Text style={{fontFamily: 'Poppins-Regular', color: '#1890ff', fontSize: 12, marginLeft: 4}}>Map Invitees</Text></TouchableOpacity> : null}
+
+      { (item.CREATOR_ID == global.userID && item.IS_INVITION_SEND == 1 && item.IS_ATTENDANCE_MARKED == 0) ? 
+        <TouchableOpacity onPress={() => {
+          setMarkAttendanceModal({
+            visible: true,
+            eventID: item.ID,
+            groupID: item.GROUP_ID,
+          })
+        }} style={{flexDirection: 'row', alignItems: 'center', marginBottom: 8}}>
+        <AntDesign name='checkcircleo' color='#1890ff'   />
+      <Text style={{fontFamily: 'Poppins-Regular', color: '#1890ff', fontSize: 12, marginLeft: 4}}>Mark Attendance</Text></TouchableOpacity> : null}
+
+
+
+        {/* Response Icons */}
+
+        <View style={{ flexDirection: 'row' }}>
+
+          {/* <Feather name="heart" size={20} color={"#707070"} style={{marginRight: 18}} /> */}
+
+
+              <TouchableOpacity
+                onPress={() => {
+                  if (item.LIKE_STATUS === 1) {
+                    _likeButtonPressed(item);
+                  } else {
+                    _likeButtonPressed(item);
+                    likeAnimation();
+                  }
+                }}
+                hitSlop={{ top: 8, bottom: 10, left: 10, right: 4 }}
+                delayLongPress={160}
+                onLongPress={() => {
+                  setLikeModal({ visible: true, ID: item.ID });
+                }}
+                // style={styles.likeTouchableSty}
+                style={{
+                  marginRight: 18 
+                }}
+                
+                >
+                <Animated.View
+                  style={{
+                    transform: [
+                      { scale: animValue },
+                      {
+                        rotate: animValue.interpolate({
+                          inputRange: [1, 2],
+                          outputRange: ['0deg', '-20deg'],
+                        }),
+                      },
+                    ],
+                  }}>
+                  {item.LIKE_STATUS === 1 ? (
+                    <HeartRedIcon />
+                  ) : (
+                    <Feather name="heart" size={20} color={"#707070"} style={{ }} />
+                  )}
+                </Animated.View>
+              </TouchableOpacity>
+
+          <EvilIcons name='comment' color={"#707070"} size={26} style={{ marginRight: 18 }} onPress={() => {
+              // navigation.navigate('Posts_Comments', {
+              //   postID: '',
+              // });
+              setCommentModal({visible: true, eventID: item.ID});
+            }} />
+
+          <Ionicons name="share-social-outline" size={20} color={"#707070"} onPress={() => {
+              setSharePopUpModal({visible: true, data: item});
+            }} />
+
+        </View>
+
+
+      {/* PDF */}
       {item.STATUS === 'P' && (
         <View
           style={{
@@ -531,104 +585,6 @@ const RenderItem = ({
           ) : null}
         </View>
       )}
-
-
-
-      { (item.CREATOR_ID == global.userID &&  item.IS_INVITION_SEND == 0) ? <TouchableOpacity onPress={() => {
-        setInviteeModal({visible: true, data: item});
-      }} style={{flexDirection: 'row', alignItems: 'center', marginBottom: 8}}>
-        <AntDesign name='checkcircleo' color='#1890ff'   />
-        <Text style={{fontFamily: 'Poppins-Regular', color: '#1890ff', fontSize: 12, marginLeft: 4}}>Map Invitees</Text></TouchableOpacity> : null}
-
-      { (item.CREATOR_ID == global.userID && item.IS_INVITION_SEND == 1 && item.IS_ATTENDANCE_MARKED == 0) ? 
-        <TouchableOpacity onPress={() => {
-          setMarkAttendanceModal({
-            visible: true,
-            eventID: item.ID,
-            groupID: item.GROUP_ID,
-          })
-        }} style={{flexDirection: 'row', alignItems: 'center', marginBottom: 8}}>
-        <AntDesign name='checkcircleo' color='#1890ff'   />
-      <Text style={{fontFamily: 'Poppins-Regular', color: '#1890ff', fontSize: 12, marginLeft: 4}}>Mark Attendance</Text></TouchableOpacity> : null}
-
-      { ( item.IS_INVITION_SEND == 1 && item.IS_ATTENDANCE_MARKED == 1) ? 
-        <TouchableOpacity onPress={() => {
-          setViewAttendance({
-            visible: true,
-            EVENT_ID: item.ID,
-            // GROUP_ID: item.GROUP_ID,
-          })
-        }} style={{flexDirection: 'row', alignItems: 'center', marginBottom: 8}}>
-        <AntDesign name='checkcircleo' color='#1890ff'   />
-      <Text style={{fontFamily: 'Poppins-Regular', color: '#1890ff', fontSize: 12, marginLeft: 4}}>View Attendance</Text></TouchableOpacity> : null}
-
-      {/* Responses */}
-      <View style={styles.responsesViewContainer}>
-        <View style={{flexDirection: 'row', alignItems: 'center'}}>
-          <TouchableOpacity
-            onPress={() => {
-              if (item.LIKE_STATUS === 1) {
-                _likeButtonPressed(item);
-              } else {
-                _likeButtonPressed(item);
-                likeAnimation();
-              }
-            }}
-            style={styles.likeTouchbaleContainer}
-            delayLongPress={160}
-            onLongPress={() => {
-              setLikeModal({visible: true, ID: item.ID});
-            }}>
-            <Animated.View
-              style={{
-                transform: [
-                  {scale: animValue},
-                  {
-                    rotate: animValue.interpolate({
-                      inputRange: [1, 2],
-                      outputRange: ['0deg', '-20deg'],
-                    }),
-                  },
-                ],
-              }}>
-              {item.LIKE_STATUS === 1 ? (
-                <AntDesign name="like1" size={18} color="#47A7FF" />
-              ) : (
-                <AntDesign name="like2" size={18} color="#a9a9a9" />
-              )}
-            </Animated.View>
-
-            <Text style={[styles.svgBtnTextStyle, {paddingLeft: 4}]}>
-              {item.LIKE_COUNT}
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            onPress={() => {
-              navigation.navigate('Posts_Comments', {
-                postID: '',
-              });
-              setCommentModal({visible: true, eventID: item.ID});
-            }}
-            style={styles.commentTouchableContainer}>
-            {/* <CommentSVG width={18} height={18} /> */}
-            <MaterialCommunityIcons
-              name="comment-outline"
-              size={17}
-              color="#a9a9a9"
-            />
-            <Text style={styles.svgBtnTextStyle}>{item.COMMENT_COUNT}</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            onPress={() => {
-              setSharePopUpModal({visible: true, data: item});
-            }}
-            style={styles.shareTouchableContainer}>
-            <Ionicons name="share-social-outline" size={17} color="#a9a9a9" />
-          </TouchableOpacity>
-        </View>
-      </View>
     </Animated.View>
   );
 };
@@ -652,7 +608,7 @@ const styles = StyleSheet.create({
     borderColor: BUTTON_BORDER,
     borderWidth: 1,
   },
-  generateButtonText: {fontFamily: 'Poppins-Regular', fontSize: 12, color: BUTTON_BORDER},
+  generateButtonText: {fontFamily: 'Poppins-Regular', fontSize: 12, color: NEW_TEXT_SECONDARY_COLOR, marginRight:6},
   shareTouchableContainer: {flex: 1, justifyContent: 'center', alignItems: 'center'},
   commentTouchableContainer: {
     flexDirection: 'row',
@@ -687,13 +643,13 @@ const styles = StyleSheet.create({
     zIndex: 22,
   },
   eventTitleStyle: {
-    fontFamily: 'Poppins-Medium',
+    fontFamily: 'Poppins-Bold',
     fontSize: 14,
-    color: '#000',
+    color: NEW_TEXT_DARK_COLOR,
   },
   timeTextStyle: {
-    fontFamily: 'Poppins-Regular',
-    fontSize: 11,
+    fontFamily: 'Poppins-Medium',
+    fontSize: 10,
     color: '#000',
     paddingHorizontal: 10,
   },

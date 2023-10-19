@@ -16,6 +16,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
+import { NEW_TEXT_DARK_COLOR, NEW_TEXT_SECONDARY_COLOR } from '../../color/Color';
 
 const RenderItem = ({item, setImgIsVisible}) => {
   const opac = useSharedValue(0);
@@ -42,8 +43,13 @@ const RenderItem = ({item, setImgIsVisible}) => {
         ,
         sty,
       ]}>
+        <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
       <Text style={styles.title}>{item.TITLE}</Text>
-      <Text style={styles.desc}>{item.DESCRIPTION}</Text>
+      <Text style={styles.time}>
+        {moment(item.CREATED_MODIFIED_DATE).format('DD MMM YYYY, h:mm A')}
+      </Text>
+      </View>
+      <Text style={styles.desc}>{item.DESCRIPTION ? item.DESCRIPTION.trim() : null}</Text>
 
       {item.ATTACHMENT != '' ? (
         <TouchableOpacity
@@ -59,9 +65,7 @@ const RenderItem = ({item, setImgIsVisible}) => {
       ) : null}
 
       <Text style={styles.sender}>Sender: {item.NOTIFY_SENDER_NAME}</Text>
-      <Text style={styles.time}>
-        {moment(item.CREATED_MODIFIED_DATE).format('DD MMM YYYY, h:mm A')}
-      </Text>
+
     </Animated.View>
   );
 };
@@ -70,31 +74,34 @@ export default RenderItem;
 
 const styles = StyleSheet.create({
   containerSty: {
-    elevation: 9,
+    elevation: 4,
     shadowColor: '#000',
     width: '100%',
     backgroundColor: '#fff',
-    padding: 20,
+    padding: 10,
     borderRadius: BORDER_RADIUS,
   },
-  title: {fontFamily: 'Poppins-Bold', color: PRIMARY_TEXT_COLOR, fontSize: 12},
+  title: {fontFamily: 'Poppins-Medium', color: NEW_TEXT_DARK_COLOR, fontSize: 14, flex: 1.2},
   desc: {
-    fontFamily: 'Poppins-SemiBold',
-    color: SECONDARY_TEXT_COLOR,
-    fontSize: 10,
+    fontFamily: 'Poppins-Regular',
+    color: NEW_TEXT_SECONDARY_COLOR,
+    fontSize: 12,
+    marginTop: 6
   },
   sender: {
     fontFamily: 'Poppins-Regular',
-    color: TIRNARY_TEXT_COLOR,
+    color: NEW_TEXT_SECONDARY_COLOR,
     fontSize: 10,
     textTransform: 'capitalize',
-    textAlign: 'right',
+    textAlign: 'left',
+    marginTop: 10
   },
   time: {
-    fontFamily: 'Poppins-Medium',
-    color: TIRNARY_TEXT_COLOR,
-    fontSize: 11,
+    fontFamily: 'Poppins-Regular',
+    color: NEW_TEXT_SECONDARY_COLOR,
+    fontSize: 10,
     textAlign: 'right',
+    flex: 1
   },
   card: {
     backgroundColor: 'white',

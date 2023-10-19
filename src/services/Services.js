@@ -25,7 +25,7 @@ export const apiCallPost = async (apiName, body) => {
     // console.log("headers",headers);
     // console.log("body",body);
 
-    // console.log("url",url);
+    console.log("url",url);
     // console.log('body',body);
     const response = await fetch(url , {
         method: 'POST',

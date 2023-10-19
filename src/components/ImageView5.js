@@ -24,6 +24,12 @@ const ImageView5 = ({from, IMAGE_URL1, IMAGE_URL2, IMAGE_URL3, IMAGE_URL4, IMAGE
       uri3 = `${BASE_URL}static/groupMeeting/${IMAGE_URL3}`;
       uri4 = `${BASE_URL}static/groupMeeting/${IMAGE_URL4}`;
       uri5 = `${BASE_URL}static/groupMeeting/${IMAGE_URL5}`;
+    }else if(from == 'Projects'){
+      uri1 = `${BASE_URL}static/groupProjectPhotos/${IMAGE_URL1}`;
+      uri2 = `${BASE_URL}static/groupProjectPhotos/${IMAGE_URL2}`;
+      uri3 = `${BASE_URL}static/groupProjectPhotos/${IMAGE_URL3}`;
+      uri4 = `${BASE_URL}static/groupProjectPhotos/${IMAGE_URL4}`;
+      uri5 = `${BASE_URL}static/groupProjectPhotos/${IMAGE_URL5}`;
     }else {
       uri1 = `${BASE_URL}static/postImages/${IMAGE_URL1}`;
       uri2 = `${BASE_URL}static/postImages/${IMAGE_URL2}`;

@@ -26,7 +26,14 @@ const ImageView2 = ({from , IMAGE_URL1, IMAGE_URL2, IS_EVENT_POST}) => {
         uri1 : `${BASE_URL}static/groupMeeting/${IMAGE_URL1}`,
         uri2 : `${BASE_URL}static/groupMeeting/${IMAGE_URL2}`
       })
-    }else {
+    }
+    else if(from == 'Projects'){
+      setUri({
+      uri1 : `${BASE_URL}static/groupProjectPhotos/${IMAGE_URL1}`,
+      uri2 : `${BASE_URL}static/groupProjectPhotos/${IMAGE_URL2}`,
+      })
+    }
+    else {
       if(IS_EVENT_POST == 1){
         let imageRoute1 = getImageUrlRoute(IS_EVENT_POST, IMAGE_URL1);
         let imageRoute2 = getImageUrlRoute(IS_EVENT_POST, IMAGE_URL2);
@@ -34,11 +41,9 @@ const ImageView2 = ({from , IMAGE_URL1, IMAGE_URL2, IS_EVENT_POST}) => {
           uri1 : BASE_URL + imageRoute1 + IMAGE_URL1,
           uri2 : BASE_URL + imageRoute2 + IMAGE_URL2,
         })
-        // setUri({
-        //   uri1 : `${BASE_URL}static/groupMeeting/${IMAGE_URL1}`,
-        //   uri2 : `${BASE_URL}static/groupMeeting/${IMAGE_URL2}`
-        // })
-      }else {
+      }
+      
+      else {
         setUri({
           uri1 : `${BASE_URL}static/postImages/${IMAGE_URL1}`,
           uri2 : `${BASE_URL}static/postImages/${IMAGE_URL2}`
@@ -82,12 +87,11 @@ const ImageView2 = ({from , IMAGE_URL1, IMAGE_URL2, IS_EVENT_POST}) => {
 export default ImageView2;
 
 const styles = StyleSheet.create({
-  container: {height: deviceHeight * 0.35, width: '100%'},
+  container: {height: deviceHeight * 0.35, width: '100%', overflow: 'hidden'},
   subContainer: {flexDirection: 'row', flex: 1, },
   imgSty: {height: '100%', width: '100%' },
-  viewLeftSty: {flex: 1, marginRight:4, borderWidth: 1, borderColor: '#000', borderRadius: BORDER_RADIUS},
-  viewRightSty: {flex: 1, marginLeft: 4, borderWidth: 1, borderColor: '#000',
-borderRadius: BORDER_RADIUS
+  viewLeftSty: {flex: 1, marginRight:4, borderWidth: 1, borderColor: '#000', borderRadius: BORDER_RADIUS, overflow: "hidden"},
+  viewRightSty: {flex: 1, marginLeft: 4, borderWidth: 1, borderColor: '#000',borderRadius: BORDER_RADIUS, overflow: "hidden"
 }
 });
  

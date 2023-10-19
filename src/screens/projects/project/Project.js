@@ -1,37 +1,26 @@
 import {
-  StyleSheet,
   Text,
   View,
-  Image,
   RefreshControl,
-  FlatList,
-  TextInput,
-  TouchableOpacity,
   ScrollView,
-  Animated
+  Animated,
+  StatusBar
 } from 'react-native';
 import React, {useState, useRef, useCallback} from 'react';
 import {styles} from './Styles';
-import Feather from 'react-native-vector-icons/Feather';
-import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import {
-  BACKGROUND_COLOR,
   BASE_URL,
   BORDER_RADIUS,
   BOX_BORDER_COLOR,
   deviceHeight,
-  deviceWidth,
   PAGE_SIZE,
   PRIMARY_COLOR,
   SECONDARY_COLOR,
   storagemmkv,
 } from '../../../constants/Constants';
-import ReadText2 from '../../../components/ReadText2';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
-import AntDesign from 'react-native-vector-icons/AntDesign';
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import Entypo from 'react-native-vector-icons/Entypo';
-import Header from '../../../components/Header';
+// import Header from '../../../components/Header';
 import {useEffect} from 'react';
 import {apiCallPost, apiCallPut} from '../../../services/Services';
 import moment from 'moment';
@@ -39,19 +28,19 @@ import {ActivityIndicator} from 'react-native';
 import PostShimmering from '../../../components/PostShimmering';
 import {toast} from '../../../global/GlobalFunctions';
 import ProjectFilter from '../project_filter/ProjectFilter';
-import ImageView from 'react-native-image-viewing';
 import ImageShower from '../../../components/ImageShower';
 import PlusBtn from '../../../components/PlusBtn';
 import CreateProject from '../create_project/CreateProject';
 import EditProject from '../edit_project/EditProject';
 import RenderItem from '../RenderItem';
-import { useTheme } from 'react-native-paper';
 import { LayoutAnimation } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import SearchHeader from '../../../components/new_components/SearchHeader';
+import Header from '../../../components/new_components/Header';
+import { NEW_BACKGROUND_COLOR, NEW_PRIMARY_COLOR } from '../../../color/Color';
 
 const Project = ({navigation}) => {
-  const { colors } = useTheme();
   const flatRef = useRef();
   const pageIndexRef = useRef(1);
   const lastPageIndexRef = useRef(4);
@@ -1063,107 +1052,70 @@ const Project = ({navigation}) => {
     [selectedProjectTypes],
   );
 
+  const backHandler = () => {
+    navigation.goBack();
+  }
+  
+  const searchHandler = () => {
+    setSearchVisible(true);
+  }
+  
+  const filterHandler = () => {
+    setFilterModal(true);
+  }
+  
+  const closeSearch = () => {
+    setSearchState({...searchState, searchInput: ""})
+    setSearchVisible(false);
+  }
+
+  const onChangeText = e => {
+    setSearchState({...searchState, searchInput: e});
+    // onSearch(e);
+  }
+
+  const onSubmitEditing =() => {
+    let text = searchState.searchInput;
+    if(text == undefined || text == null){
+      return;
+    }
+    if (!text.replace(/\s/g, '').length) {
+      toast('Please Enter Valid Text ');
+      return;
+    }
+
+    let newList = [
+      ...searchState.searchText,
+      searchState.searchInput,
+    ];
+    setSearchState({searchInput: '', searchText: newList});
+    _getProjects(newList);
+  }
+
   return (
     <View style={{flex: 1, 
-    // backgroundColor: BACKGROUND_COLOR
-    backgroundColor: colors && colors?.myOwnColor ? colors.myOwnColor : BACKGROUND_COLOR
+    backgroundColor: NEW_BACKGROUND_COLOR
+    // backgroundColor: colors && colors?.myOwnColor ? colors.myOwnColor : BACKGROUND_COLOR
     }}>
-      {/* <Header
-        getOut={() => {
-          navigation.navigate('Login');
-        }}
-      /> */}
+      <StatusBar
+      backgroundColor={NEW_PRIMARY_COLOR}
+      />
 
-      {/* Search  */}
+                  {/* new header UI */}
+                  {searchVisible ? <SearchHeader 
+                  placeholder="Search Projects"
+          closeSearch={closeSearch}
+          onSubmitEditing={onSubmitEditing}
+        value={searchState.searchInput} 
+        onChangeText={onChangeText}  /> 
+        : 
+        <Header 
+          backHandler={backHandler} 
+          label="Projects" 
+          searchHandler={searchHandler} 
+          filterHandler={filterHandler}  />}
 
-      <View style={{paddingHorizontal: 10, paddingTop: 10}}>
-        <View style={styles.containerViewStyle}>
-          {searchVisible ? (
-            <>
-              <TextInput
-                placeholder="Seach Projects"
-                autoFocus
-                value={searchState.searchInput}
-                placeholderTextColor="#828282"
-                onSubmitEditing={() => {
-                  let text = searchState.searchInput;
-                  if(text == undefined || text == null){
-                    return;
-                  }
-                  if (!text.replace(/\s/g, '').length) {
-                    // xxxx
-                    // console.log(
-                    //   'string only contains whitespace (ie. spaces, tabs or line breaks)',
-                    // );
-                    toast('Please Enter Valid Text ');
-                    return;
-                  }
-
-                  let newList = [
-                    ...searchState.searchText,
-                    searchState.searchInput,
-                  ];
-                  setSearchState({searchInput: '', searchText: newList});
-                  _getProjects(newList);
-                }}
-                onChangeText={e => {
-                  setSearchState({...searchState, searchInput: e});
-                  // onSearch(e);
-                }}
-                style={{
-                  flex: 1,
-                  backgroundColor: '#fff',
-                  fontFamily: 'Poppins-Regular',
-                  color: '#000',
-                  fontSize: 12,
-                }}
-              />
-              <AntDesign
-                onPress={() => {
-                  setSearchVisible(false);
-                }}
-                name="search1"
-                size={20}
-                style={{paddingLef: 7}}
-                color="#828282"
-              />
-            </>
-          ) : (
-            <>
-              <Text
-                style={{
-                  fontFamily: 'Poppins-Medium',
-                  fontSize: 16,
-                  color: '#2E2E2E',
-                }}>
-                {'Projects'}
-              </Text>
-              <TouchableOpacity style={styles.createButtonStyle}>
-                <AntDesign
-                  onPress={() => {
-                    setSearchVisible(true);
-                  }}
-                  name="search1"
-                  size={20}
-                  style={{paddingLef: 7}}
-                  color="#47A7FF"
-                />
-                <AntDesign
-                  onPress={() => {
-                    setFilterModal(true);
-                    // toast('Coming Soon');
-                  }}
-                  name="filter"
-                  size={20}
-                  style={{paddingLeft: 10}}
-                  color="#47A7FF"
-                />
-              </TouchableOpacity>
-            </>
-          )}
-        </View>
-      </View>
-
+ 
       {/* Text Renderer   */}
 
       {(searchState.searchText.length >= 1 ||

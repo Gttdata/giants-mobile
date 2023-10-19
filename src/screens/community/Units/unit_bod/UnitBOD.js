@@ -15,6 +15,7 @@ import {useEffect} from 'react';
 import {TouchableOpacity} from 'react-native';
 import {Image} from 'react-native';
 import {
+  BASE_URL,
   BORDER_RADIUS,
   PRIMARY_TEXT_COLOR,
   SECONDARY_COLOR,
@@ -22,6 +23,13 @@ import {
   TIRNARY_TEXT_COLOR,
 } from '../../../../constants/Constants';
 import Header2 from '../../../../components/Header2';
+import SimpleHeader from '../../../../components/new_components/SimpleHeader';
+import { NEW_PRIMARY_COLOR, NEW_TEXT_COLOR, NEW_TEXT_DARK_COLOR } from '../../../../color/Color';
+import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
+import FontAwesome from 'react-native-vector-icons/FontAwesome';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import Fontisto from 'react-native-vector-icons/Fontisto';
+import { ScrollView } from 'react-native';
 
 const UnitBOD = ({route, navigation}) => {
   const [unitBODList, setUnitBODList] = useState([]);
@@ -57,10 +65,6 @@ const UnitBOD = ({route, navigation}) => {
     return () => {
       console.log('clean up function gets called');
       console.log('clean up function gets called');
-      console.log('clean up function gets called');
-      console.log('clean up function gets called');
-      console.log('clean up function gets called');
-      console.log('clean up function gets called');
       dispatch(setDefaultState());
     };
   }, []);
@@ -74,10 +78,13 @@ const UnitBOD = ({route, navigation}) => {
   // }
 
   console.log('postArray in react component', posts);
+  console.log('unitActualData ', unitActualData);
 
   return (
     <View style={{flex: 1,}}>
-      <Header2 title={`Add BOD Member`} onBack={() => {navigation.goBack()}}/>
+      {/* <Header2 title={`Add BOD Member`} onBack={() => {navigation.goBack()}}/> */}
+
+      <SimpleHeader backHandler={() => navigation.goBack()} label={route?.params?.header ? "BOD of " + route?.params?.header : "BOD"} />
       {postStatus == 'loading' ? (
         <View style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
           <ActivityIndicator size={'large'} color={SECONDARY_COLOR} />
@@ -85,6 +92,7 @@ const UnitBOD = ({route, navigation}) => {
       ) : (
         
         <View style={{flex: 1, padding: 10}}>
+          <ScrollView style={{flex: 1}} showsVerticalScrollIndicator={false} >
           <STATIC_TILE
             designation={'director'}
             BOD_TYPE="DIRECTOR"
@@ -117,6 +125,7 @@ const UnitBOD = ({route, navigation}) => {
             BOD_POSITION_ID={4}
             UNIT_ID={UNIT_ID}
           />
+          </ScrollView>
           </View>
         
       )}
@@ -150,7 +159,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginTop: -10,
   },
-  imageStyle: {height: 90, width: 90, borderRadius: 45, marginRight: 10},
+  imageStyle: {height: 40, width: 40, borderRadius: 20, marginRight: 10},
   viewBODBtnStyle: {
     height: 48,
     borderWidth: 0.7,
@@ -180,7 +189,10 @@ const STATIC_TILE = ({
           flexDirection: 'row',
         }}>
         <Image
-          source={require('../../../../assets/Avataar.jpg')}
+          source={ (item?.PROFILE_IMAGE == null)||(item.PROFILE_IMAGE && item.PROFILE_IMAGE.trim() == "" ) ?  require('../../../../assets/Avataar.jpg')
+        :
+        {uri: `${BASE_URL}static/profileImage/${item.PROFILE_IMAGE}`}
+        }
           style={styles.imageStyle}
           resizeMode="cover"
         />
@@ -189,65 +201,127 @@ const STATIC_TILE = ({
             style={{
               fontFamily: 'Poppins-Bold',
               fontSize: 14,
-              color: PRIMARY_TEXT_COLOR,
+              color: NEW_TEXT_DARK_COLOR,
             }}>
             {item?.NAME}
             {/* { getIdOfArray(item.BOD_DESIGNATION) == -1 ? "" :  selectedBOD[getIdOfArray(item.BOD_DESIGNATION)].NAME  } */}
           </Text>
+
           <Text
             style={{
-              fontFamily: 'Poppins-Light',
+              fontFamily: 'Poppins-Medium',
+              fontSize: 12,
+              color: NEW_PRIMARY_COLOR,
+            }}>
+            {designation}
+            {/* { getIdOfArray(item.BOD_DESIGNATION) == -1 ? "" :  selectedBOD[getIdOfArray(item.BOD_DESIGNATION)].MOBILE_NUMBER } */}
+          </Text>
+
+        </View>
+      </View>
+
+   
+
+
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 10}}>
+        <View style={{ flexDirection: 'row' }}>
+          <FontAwesome5 name='globe' style={{marginRight: 10}} />
+          <Text
+            style={{
+              fontFamily: 'Poppins-Regular',
               fontSize: 10,
-              color: SECONDARY_TEXT_COLOR,
+              color: NEW_TEXT_COLOR,
+            }}>
+            {item?.FEDERATION_NAME}  
+          </Text>
+        </View>
+
+        <View style={{ flexDirection: 'row' }}>
+          <MaterialIcons name='call' style={{marginRight: 10}} />
+          <Text
+            style={{
+              fontFamily: 'Poppins-Regular',
+              fontSize: 10,
+              color: NEW_TEXT_COLOR,
             }}>
             {item?.MOBILE_NUMBER}
             {/* { getIdOfArray(item.BOD_DESIGNATION) == -1 ? "" :  selectedBOD[getIdOfArray(item.BOD_DESIGNATION)].MOBILE_NUMBER } */}
           </Text>
+          </View>
+        </View>
 
+
+
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 8, alignItems: 'center'}}>
+        <View style={{ flexDirection: 'row' }}>
+          <FontAwesome5 name='unity' style={{marginRight: 10, transform:[{rotate: '-25deg'}]}} />
           <Text
             style={{
               fontFamily: 'Poppins-Regular',
-              fontSize: 11,
-              color: SECONDARY_TEXT_COLOR,
+              fontSize: 10,
+              color: NEW_TEXT_COLOR,
             }}>
-            {item?.FEDERATION_NAME}
-          </Text>
-
-          <Text
-            style={{
-              fontFamily: 'Poppins-Regular',
-              fontSize: 12,
-              color: TIRNARY_TEXT_COLOR,
-            }}>
-            {item?.UNIT_NAME}
-            {/* { getIdOfArray(item.BOD_DESIGNATION) == -1 ? "" :  selectedBOD[getIdOfArray(item.BOD_DESIGNATION)].UNIT_NAME  } */}
-          </Text>
-
-          <Text
-            style={{
-              fontFamily: 'Poppins-SemiBold',
-              fontSize: 13,
-              color: TIRNARY_TEXT_COLOR,
-            }}>
-            {item?.GROUP_NAME}
-            {/* { getIdOfArray(item.BOD_DESIGNATION) == -1 ? "" :  selectedBOD[getIdOfArray(item.BOD_DESIGNATION)].GROUP_NAME  } */}
+            {item?.UNIT_NAME} 
           </Text>
         </View>
-      </View>
-      {/* <TouchableOpacity
-        onPress={() => {
-          console.log('\n\n\n\nnavigating to AddMemberInUnitBOD', UNIT_ID);
-          navigation.navigate('AddMemberInUnitBOD', {
-            BOD_POSITION_ID: BOD_POSITION_ID,
-            UNIT_ID: UNIT_ID,
-            // FED_ID,
-            TYPE: 'UNIT_DIRECTOR_AUTH',
-            BOD_TYPE: BOD_TYPE,
-          });
-        }}
-        style={styles.manageBtnStyle}>
-        <Text style={{fontFamily: 'Poppins-Regular'}}>Manage</Text>
-      </TouchableOpacity> */}
+
+        <View style={{ flexDirection: 'row' }}>
+          <Fontisto name='email' style={{marginRight: 10}} />
+          <Text
+            style={{
+              fontFamily: 'Poppins-Regular',
+              fontSize: 10,
+              color: NEW_TEXT_COLOR,
+            }}>
+            {item?.EMAIL_ID}
+            {/* { getIdOfArray(item.BOD_DESIGNATION) == -1 ? "" :  selectedBOD[getIdOfArray(item.BOD_DESIGNATION)].MOBILE_NUMBER } */}
+          </Text>
+          </View>
+        </View>
+
+
+
+
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 8, alignItems: 'center'}}>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <FontAwesome name='group' style={{marginRight: 10, marginTop: 3}}  />
+          <Text
+            style={{
+              fontFamily: 'Poppins-Regular',
+              fontSize: 10,
+              color: NEW_TEXT_COLOR,
+            }}>
+            {item?.GROUP_NAME} 
+          </Text>
+        </View>
+
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <MaterialIcons name='cake' style={{marginRight: 10, marginTop: 3}} />
+          <Text
+            style={{
+              fontFamily: 'Poppins-Regular',
+              fontSize: 10,
+              color: NEW_TEXT_COLOR,
+            }}>
+            {item?.BOD ? moment(item?.DOB).format('DD/MMM/YYYY') : null}
+          </Text>
+          </View>
+        </View>
+
+        <Text style={{
+              fontFamily: 'Poppins-Regular',
+              fontSize: 12,
+              color: NEW_TEXT_COLOR,
+              marginTop: 10
+            }}>Location : {item?.ADDRESS1} {item?.ADDRESS2}</Text>
+
+<Text style={{
+            fontFamily: 'Poppins-Regular',
+            fontSize: 12,
+            color: NEW_TEXT_COLOR,
+            marginTop: 10
+          }}>I/C : {(item?.INCHARGE_OF == 0 || item?.INCHARGE_OF == "0") ? "" : item?.INCHARGE_OF }</Text>
+
     </View>
   );
 };

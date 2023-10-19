@@ -1,22 +1,17 @@
 import {
   ActivityIndicator,
   Dimensions,
-  FlatList,
-  Image,
   RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
   BackHandler,
-  TextInput,
   Alert,
   LayoutAnimation,
   Animated as an
 } from 'react-native';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import { withTheme , useTheme } from 'react-native-paper';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
 import {
   BACKGROUND_COLOR,
@@ -31,21 +26,18 @@ import {
   STATIC_URL,
   storagemmkv,
 } from '../../constants/Constants';
-import {useFocusEffect, useIsFocused} from '@react-navigation/native';
 import {apiCallPost} from '../../services/Services';
 import ImageView from 'react-native-image-viewing';
 import moment from 'moment';
 import LikedMember from './LikedMember';
 import PostsComments from './PostsComments';
 import PostShimmering from '../../components/PostShimmering';
-import AntDesign from 'react-native-vector-icons/AntDesign';
 import Entypo from 'react-native-vector-icons/Entypo';
 import {renderHashTags, renderText, toast} from '../../global/GlobalFunctions';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import CreatePosts from './CreatePosts';
 import PostFilter from './PostFilter';
 import AnimatedPlusBtn from '../../components/AnimatedPlusBtn';
-import Drawer from '../../components/Drawer';
 import ChangePassword from '../change_password/ChangePassword';
 import RNFetchBlob from 'rn-fetch-blob';
 import Share from 'react-native-share';
@@ -56,7 +48,6 @@ import GroupDetailsModal from './GroupDetailsModal';
 import AboutModal from './AboutModal';
 import NestedRenderItem from './NestedRenderItem';
 import EditPost from './EditPost';
-import HeaderPost from './HeaderPost';
 import PostSharePopup from './PostSharePopup';
 import Animated, {
   Easing,
@@ -69,18 +60,17 @@ import Animated, {
 } from 'react-native-reanimated';
 import PostDetails from './PostDetails';
 
+import { NEW_BACKGROUND_COLOR, NEW_PRIMARY_COLOR } from '../../color/Color';
+import Header from '../../components/new_components/Header';
+import SearchHeader from '../../components/new_components/SearchHeader';
+import { StatusBar } from 'react-native';
+
 const {width, height} = Dimensions.get('screen');
 // const PAGE_SIZE = 5;
 const fs = RNFetchBlob.fs;
 
 const Posts = ({ theme, navigation}) => {
   const scaleX = useSharedValue(1);
-  // const isFocused = useIsFocused();
-
-  // const { colors } = useTheme();
-  const colors = theme.colors;
-
-  const [drawer, setDrawer] = useState(false);
 
   const [showDetails, setShowDetails] = useState({visible: false, data: null});
 
@@ -98,6 +88,7 @@ const Posts = ({ theme, navigation}) => {
   const pageIndexRef = useRef(1);
   const lastPageIndexRef = useRef(4);
   const isLoadingRef = useRef(false);
+
 
   //below states are for filter
   const [date, setDate] = useState({
@@ -139,8 +130,6 @@ const Posts = ({ theme, navigation}) => {
   const [shareLoader, setShareLoader] = useState(false);
   const [footerLoader, setFooterLoader] = useState(false);
 
-  const [prevent, setPrevent] = useState(true);
-
   const [likeModal, setLikeModal] = useState({visible: false, ID: -1});
 
   const [sharePopUpModal, setSharePopUpModal] = useState({
@@ -150,8 +139,8 @@ const Posts = ({ theme, navigation}) => {
 
 
   useEffect(() => {
+    getPosts();
     const unsubscribe = navigation.addListener('blur', () => {
-      setPrevent(false);
       setPageIndex(1);
       setPosts([]);
 
@@ -166,36 +155,6 @@ const Posts = ({ theme, navigation}) => {
       unsubscribe();
     };
   }, []);
-
-  useFocusEffect(
-    useCallback(() => {
-      redirect();
-      setPrevent(true);
-      getPosts(); 
-
-      // Add Event Listener for hardwareBackPress
-      {
-        global.memberRole == 'Member' &&
-          BackHandler.addEventListener(
-            'hardwareBackPress',
-            // onBackPress
-            back_Button_Press,
-          );
-      }
-
-      return () => {
-        // Once the Screen gets blur Remove Event Listener
-        {
-          global.memberRole == 'Member' &&
-            BackHandler.removeEventListener(
-              'hardwareBackPress',
-              // onBackPress
-              back_Button_Press,
-            );
-        }
-      };
-    }, []),
-  );
 
   const sty = useAnimatedStyle(() => {
     let rotateX = interpolate(scaleX.value, [1, 1.4], [0, -205], {
@@ -238,14 +197,6 @@ const Posts = ({ theme, navigation}) => {
         // scaleX.value = 1;
       },
     );
-  };
-
-  const redirect = async () => {
-    let af = await AsyncStorage.getItem('fromNoti');
-    let cnt = await AsyncStorage.getItem('unreadNotiCount');
-    if (af == 'yes' && cnt) {
-      navigation.navigate('Notifications');
-    }
   };
 
   const multiPostShare = async (
@@ -348,29 +299,35 @@ const Posts = ({ theme, navigation}) => {
 
       // let imgs = [imageUrl1, imageUrl2, imageUrl3];
 
-      if (imgs.length == 0) return;
+      if (imgs.length == 0) {
+        //do nothing
+        setShareLoader(false);
+      }
+      
+        let shareImage = {
+          title: 'Title of the Post', //string
+          message: `\nKnow more at \n ${STATIC_URL}post-details;title=${ID}\n ${hashtags}`,
+          urls: imgs,
+          // eg.'http://img.gemejo.com/product/8c/099/cf53b3a6008136ef0882197d5f5.jpg',
+        };
+  
+        Share.open(shareImage)
+          .then(res => {
+            if (res && res.success == true) {
+              toast('Shared Successfully');
+              setSharePopUpModal({visible: false, data: null});
+            }
+          })
+          .catch(err => {
+            err && console.warn('FFFFFFFFFF', err);
+          });
+  
+        imagePath1 != null ? fs.unlink(imagePath1) : null;
+        imagePath2 != null ? fs.unlink(imagePath2) : null;
+        imagePath3 != null ? fs.unlink(imagePath3) : null;
+      
 
-      let shareImage = {
-        title: 'Title of the Post', //string
-        message: `\nKnow more at \n ${STATIC_URL}post-details;title=${ID}\n ${hashtags}`,
-        urls: imgs,
-        // eg.'http://img.gemejo.com/product/8c/099/cf53b3a6008136ef0882197d5f5.jpg',
-      };
-
-      Share.open(shareImage)
-        .then(res => {
-          if (res && res.success == true) {
-            toast('Shared Successfully');
-            setSharePopUpModal({visible: false, data: null});
-          }
-        })
-        .catch(err => {
-          err && console.warn('FFFFFFFFFF', err);
-        });
-
-      imagePath1 != null ? fs.unlink(imagePath1) : null;
-      imagePath2 != null ? fs.unlink(imagePath2) : null;
-      imagePath3 != null ? fs.unlink(imagePath3) : null;
+     
     } catch (error) {
       console.warn('multi error', error);
     }
@@ -445,43 +402,6 @@ const Posts = ({ theme, navigation}) => {
 
     }
   }
-
-  // const postShare = imagesPATH => {
-  //   let imagePath = null;
-  //   RNFetchBlob.config({
-  //     fileCache: true,
-  //   })
-  //     .fetch('GET', imagesPATH)
-  //     // the image is now dowloaded to device's storage
-  //     .then(resp => {
-  //       // the image path you can use it directly with Image component
-  //       imagePath = resp.path();
-  //       return resp.readFile('base64');
-  //     })
-  //     .then(base64Data => {
-  //       // here's base64 encoded image
-  //       var imageUrl = 'data:image/png;base64,' + base64Data;
-  //       let shareImage = {
-  //         title: 'Title of the Post', //string
-  //         message:
-  //           'Description ' +
-  //           'We can put here detailed description' +
-  //           ' http://beparr.com/', //string
-  //         url: imageUrl,
-  //         // urls: [imageUrl, imageUrl], // eg.'http://img.gemejo.com/product/8c/099/cf53b3a6008136ef0882197d5f5.jpg',
-  //       };
-
-  //       Share.open(shareImage)
-  //         .then(res => {
-  //           // console.log(res);
-  //         })
-  //         .catch(err => {
-  //           err && console.log(err);
-  //         });
-  //       // remove the file from storage
-  //       return fs.unlink(imagePath);
-  //     });
-  // };
 
   const _createPostHandler = useCallback(() => {
     setCreatePostModal(true);
@@ -754,58 +674,6 @@ const Posts = ({ theme, navigation}) => {
       }
 
 
-    //   let ROLE_ID = storagemmkv.getNumber('ROLE_ID');
-    //   let userID = storagemmkv.getNumber('userID');
-    //   let FEDERATION_ID = storagemmkv.getNumber('FEDERATION_ID');
-    //   let UNIT_ID = storagemmkv.getNumber('UNIT_ID');
-    //   let GROUP_ID = storagemmkv.getNumber('GROUP_ID');
-    //   let unitIDsUnderMyFederation = storagemmkv.getString('unitIDsUnderMyFederation');
-    //   let groupIDsUnderMyFederation = storagemmkv.getString('groupIDsUnderMyFederation');
-    //   let groupIDsUnderMyUnit = storagemmkv.getString('groupIDsUnderMyUnit');
-    //   let homeFederationID = storagemmkv.getNumber('homeFederationID');
-    //   let homeUnitID = storagemmkv.getNumber('homeUnitID');
-    //   let homeGroupID = storagemmkv.getNumber('homeGroupID');
-
-
-    //   let mapInviteeFilter = "";
-
-    //   if ((ROLE_ID != 59) && (ROLE_ID != 60) && (ROLE_ID != 61) && (FEDERATION_ID == 0) && (UNIT_ID == 0) && (GROUP_ID == 0)) {
-    //     mapInviteeFilter = " AND (find_in_set('" + userID + "',INVITEE_IDS) OR (CREATOR_ID=" + userID + "))";
-  
-    //   }
-
-    //             // Filter to show meeting
-
-    // let filterToShow = "";
-
-
-
-
-    // if ((ROLE_ID != 59) && (ROLE_ID != 60) && (ROLE_ID != 61)) {
-
-    //   if (FEDERATION_ID > 0) {
-
-    //     filterToShow = " AND (FEDERATION_ID_TO_SHOW=" + homeFederationID + " OR UNIT_ID_TO_SHOW IN (" + unitIDsUnderMyFederation + ") OR GROUP_ID_TO_SHOW IN (" + groupIDsUnderMyFederation + "))";
-
-    //   }
-
-
-    //   if (UNIT_ID > 0) {
-
-    //     filterToShow = " AND (FEDERATION_ID_TO_SHOW=" + homeFederationID + " OR UNIT_ID_TO_SHOW=" + homeUnitID + " OR GROUP_ID_TO_SHOW IN (" + groupIDsUnderMyUnit + "))";
-
-    //   }
-
-
-
-
-    //   if ((GROUP_ID > 0) || ((FEDERATION_ID == 0) && (UNIT_ID == 0) && (GROUP_ID== 0))) {
-
-    //     filterToShow = " AND (FEDERATION_ID_TO_SHOW=" + homeFederationID + " OR UNIT_ID_TO_SHOW=" + homeUnitID + " OR GROUP_ID_TO_SHOW=" + homeGroupID+ ")";
-
-    //   }
-    // }
-
       if (GET_USER_REF?.current == null) {
         let memberGetUser = null;
         const resMemAsy = await AsyncStorage.getItem('GET_USER');
@@ -848,8 +716,9 @@ const Posts = ({ theme, navigation}) => {
 
       let res = await apiCallPost('api/post/getUser', body);
 
-      // console.log('body of get posts',body);
-      console.log('code of call',res.code);
+      console.log('main body of get posts',body);
+      console.log('main code of call',res.code);
+      console.log('main code of call count',res.count);
       if (res.code === 200) {
         let postArray = doIt(res.data);
         setPosts(postArray);
@@ -989,58 +858,6 @@ const Posts = ({ theme, navigation}) => {
       )} 23:59:59') )`;
     }
 
-  //   let ROLE_ID = storagemmkv.getNumber('ROLE_ID');
-  //   let userID = storagemmkv.getNumber('userID');
-  //   let FEDERATION_ID = storagemmkv.getNumber('FEDERATION_ID');
-  //   let UNIT_ID = storagemmkv.getNumber('UNIT_ID');
-  //   let GROUP_ID = storagemmkv.getNumber('GROUP_ID');
-  //   let unitIDsUnderMyFederation = storagemmkv.getString('unitIDsUnderMyFederation');
-  //   let groupIDsUnderMyFederation = storagemmkv.getString('groupIDsUnderMyFederation');
-  //   let groupIDsUnderMyUnit = storagemmkv.getString('groupIDsUnderMyUnit');
-  //   let homeFederationID = storagemmkv.getNumber('homeFederationID');
-  //   let homeUnitID = storagemmkv.getNumber('homeUnitID');
-  //   let homeGroupID = storagemmkv.getNumber('homeGroupID');
-
-
-  //   let mapInviteeFilter = "";
-
-  //   if ((ROLE_ID != 59) && (ROLE_ID != 60) && (ROLE_ID != 61) && (FEDERATION_ID == 0) && (UNIT_ID == 0) && (GROUP_ID == 0)) {
-  //     mapInviteeFilter = " AND (find_in_set('" + userID + "',INVITEE_IDS) OR (CREATOR_ID=" + userID + "))";
-
-  //   }
-
-  //             // Filter to show meeting
-
-  // let filterToShow = "";
-
-
-
-
-  // if ((ROLE_ID != 59) && (ROLE_ID != 60) && (ROLE_ID != 61)) {
-
-  //   if (FEDERATION_ID > 0) {
-
-  //     filterToShow = " AND (FEDERATION_ID_TO_SHOW=" + homeFederationID + " OR UNIT_ID_TO_SHOW IN (" + unitIDsUnderMyFederation + ") OR GROUP_ID_TO_SHOW IN (" + groupIDsUnderMyFederation + "))";
-
-  //   }
-
-
-  //   if (UNIT_ID > 0) {
-
-  //     filterToShow = " AND (FEDERATION_ID_TO_SHOW=" + homeFederationID + " OR UNIT_ID_TO_SHOW=" + homeUnitID + " OR GROUP_ID_TO_SHOW IN (" + groupIDsUnderMyUnit + "))";
-
-  //   }
-
-
-
-
-  //   if ((GROUP_ID > 0) || ((FEDERATION_ID == 0) && (UNIT_ID == 0) && (GROUP_ID== 0))) {
-
-  //     filterToShow = " AND (FEDERATION_ID_TO_SHOW=" + homeFederationID + " OR UNIT_ID_TO_SHOW=" + homeUnitID + " OR GROUP_ID_TO_SHOW=" + homeGroupID+ ")";
-
-  //   }
-  // }
-
     if (GET_USER_REF?.current == null) {
       let memberGetUser = null;
       const resMemAsy = await AsyncStorage.getItem('GET_USER');
@@ -1080,7 +897,7 @@ const Posts = ({ theme, navigation}) => {
       sortKey: 'POST_CREATED_DATETIME',
       sortValue: 'desc',
     }
-console.log('body of load more',body);
+    console.log('body of load more',body);
     let res = await apiCallPost('api/post/getUser',body );
 
 
@@ -1258,14 +1075,13 @@ console.log('body of load more',body);
           selectedPostCreatedBy={selectedPostCreatedBy}
           setSharePopUpModal={setSharePopUpModal}
           setShowDetails={setShowDetails}
-          backgroundColor={colors && colors?.myOwnColor ? colors.myOwnColor : BACKGROUND_COLOR}
+          backgroundColor={BACKGROUND_COLOR}
           onPublishPress={onPublishPress}
         />
       );
     },
     [posts],
   );
-
 
   const ListFooterComponent = useCallback(
     () =>
@@ -1301,39 +1117,6 @@ console.log('body of load more',body);
       ),
     [footerLoader],
   );
-
-  const getData1 = async key => {
-    try {
-      const value = await AsyncStorage.getItem(key);
-      if (value !== null) {
-        // value previously stored
-        return value;
-      }
-    } catch (e) {
-      // error reading value
-      console.warn('error while getting isLoggedIn', e);
-    }
-  };
-
-  // if ( loader ){
-  //   return (
-  //     <SkeletonPlaceholder>
-  //       <View style={{ marginLeft: 20, marginTop: 20, height: 290, width: width }}>
-  //           <View style={{flexDirection: 'row', height: 100, }}>
-  //           <View style={{ width: 90, height: 90, marginRight:20 , borderRadius: 45 }} />
-  //           <View>
-  //               <View style={{height: 26, width: width * 0.65, }}/>
-  //               <View style={{ width: width * 0.31, height: 26,marginVertical: 4, borderRadius: 5 }} />
-  //               <View style={{ width: width * 0.45, height: 26, borderRadius: 5 }} />
-  //           </View>
-  //           </View>
-  //           <View style={{width: width * 8, height: 95, borderRadius: 5 }} />
-  //           <View style={{width: width * 8, height: 48, borderRadius: 5, marginTop: 14 }} />
-
-  //       </View>
-  //         </SkeletonPlaceholder>
-  //   )
-  // }
 
   const searchTextViewRenderer = useCallback(
     arr => {
@@ -1663,27 +1446,78 @@ console.log('body of load more',body);
     [selectedHashtags],
   );
 
+  const backHandler = () => {
+    navigation.goBack();
+  }
+
+  const filterHandler = () => {
+    setFilterModal(true);
+  }
+
+  const searchHandler = () => {
+    setSearchVisible(true);
+  }
+
+  const onSubmitEditing = () => {
+    console.log('called');
+    let text = searchState.searchInput;
+    if (!text.replace(/\s/g, '').length) {
+      // console.log(
+      //   'string only contains whitespace (ie. spaces, tabs or line breaks)',
+      // );
+      toast('Please Enter Valid Text ');
+      return;
+    }
+
+    let newList = [
+      ...searchState.searchText,
+      searchState.searchInput,
+    ];
+    setSearchState({searchInput: '', searchText: newList});
+    // closeSearch();
+    getPosts(
+      newList,
+      selectedFed,
+      selectedUnits,
+      selectedGroups,
+      selectedPostCreatedBy,
+    );
+  }
+
+  const onChangeText = e => {
+    setSearchState({...searchState, searchInput: e});
+    // onSearch(e);
+  }
+
+  const closeSearch = () => {
+    setSearchState({...searchState, searchInput: ""})
+    setSearchVisible(false);
+  }
+
   return (
     <View style={{flex: 1, 
-    // backgroundColor: BACKGROUND_COLOR
-    backgroundColor: colors && colors?.myOwnColor ? colors.myOwnColor : BACKGROUND_COLOR
-    
+    backgroundColor: NEW_BACKGROUND_COLOR
     }}>
-      <HeaderPost
-        getOut={() => {
-          navigation.navigate('Login');
-        }}
+
+      <StatusBar
+      backgroundColor={NEW_PRIMARY_COLOR}
       />
 
-      {drawer && (
-        <Drawer
-          navigation={navigation}
-          onClose={() => setDrawer(false)}
-          setModalVisible={setModalVisible}
-        />
-      )}
+      {/* new header UI */}
+      {searchVisible ? <SearchHeader 
+      placeholder="Search Posts"
+          closeSearch={closeSearch}
+          onSubmitEditing={onSubmitEditing}
+        value={searchState.searchInput} 
+        onChangeText={onChangeText}  /> 
+        : 
+        <Header 
+          backHandler={backHandler} 
+          label="Posts" 
+          searchHandler={searchHandler} 
+          filterHandler={filterHandler}  />}
 
-      {modalVisible && <ChangePassword setModalVisible={setModalVisible} />}
+      {modalVisible && <ChangePassword setModalVisible={setModalVisible} onSubmitEditing={onSubmitEditing} />}
 
       {shareLoader && (
         <ShareLoader
@@ -1700,109 +1534,7 @@ console.log('body of load more',body);
         />
       )}
 
-      <View style={{paddingHorizontal: 10, paddingTop: 10}}>
-        <View style={styles.containerViewStyle}>
-          {searchVisible ? (
-            <>
-              <TextInput
-                placeholder="Search Posts"
-                autoFocus
-                value={searchState.searchInput}
-                placeholderTextColor="#828282"
-                onSubmitEditing={() => {
-                  let text = searchState.searchInput;
-                  if (!text.replace(/\s/g, '').length) {
-                    // console.log(
-                    //   'string only contains whitespace (ie. spaces, tabs or line breaks)',
-                    // );
-                    toast('Please Enter Valid Text ');
-                    return;
-                  }
-
-                  let newList = [
-                    ...searchState.searchText,
-                    searchState.searchInput,
-                  ];
-                  setSearchState({searchInput: '', searchText: newList});
-                  getPosts(
-                    newList,
-                    selectedFed,
-                    selectedUnits,
-                    selectedGroups,
-                    selectedPostCreatedBy,
-                  );
-                }}
-                onChangeText={e => {
-                  setSearchState({...searchState, searchInput: e});
-                  // onSearch(e);
-                }}
-                style={{
-                  flex: 1,
-                  backgroundColor: '#fff',
-                  fontFamily: 'Poppins-Regular',
-                  color: '#000',
-                  fontSize: 12,
-                }}
-              />
-              <AntDesign
-                onPress={() => {
-                  setSearchVisible(false);
-                }}
-                name="search1"
-                size={20}
-                style={{paddingLef: 7}}
-                color="#828282"
-              />
-            </>
-          ) : (
-            <>
-              <View style={{flexDirection: 'row'}}>
-                <Entypo
-                  name="menu"
-                  color={'#2E2E2E'}
-                  size={28}
-                  onPress={() => setDrawer(true)}
-                />
-                <Text
-                  style={{
-                    fontFamily: 'Poppins-Medium',
-                    fontSize: 16,
-                    color: '#2E2E2E',
-                    justifyContent: 'flex-start',
-                    marginLeft: 10,
-                  }}>
-                  {'Posts'}
-                </Text>
-              </View>
-
-              <TouchableOpacity style={styles.createButtonStyle}>
-                <AntDesign
-                  onPress={() => {
-                    setSearchVisible(true);
-                  }}
-                  name="search1"
-                  size={20}
-                  style={{paddingLef: 7}}
-                  color="#47A7FF"
-                />
-                <AntDesign
-                  onPress={() => {
-                    setFilterModal(true);
-                    // toast("Coming Soon");
-                  }}
-                  name="filter"
-                  size={20}
-                  style={{paddingLeft: 10}}
-                  color="#47A7FF"
-                />
-              </TouchableOpacity>
-            </>
-          )}
-        </View>
-      </View>
-
       {/* Text Renderer   */}
-
       {(searchState.searchText.length >= 1 ||
         selectedGroups.length >= 1 ||
         selectedUnits.length >= 1 ||
@@ -1840,11 +1572,11 @@ console.log('body of load more',body);
         </View>
       )}
 
-      <View style={{flex: 1}}>
+      <View style={{flex: 1, backgroundColor: NEW_BACKGROUND_COLOR}}>
         {loader ? (
           <PostShimmering />
         ) : (
-          // <FlatList
+          // <FlatList 
           <FlashList
             data={posts}
             ref={flatRef}
@@ -1972,7 +1704,7 @@ console.log('body of load more',body);
         )}
 
         {imageView && (
-          <View style={{flex: 1, width: '100%', height: '100%'}}>
+          <View style={{flex: 1, width: '100%', height: '100%'}}> 
             <ImageView
               images={imageData}
               imageIndex={0}
@@ -2040,7 +1772,7 @@ console.log('body of load more',body);
   );
 };
 
-export default   withTheme(Posts);
+export default  Posts;
 
 const styles = StyleSheet.create({
   postTextStyle: {
@@ -2058,7 +1790,6 @@ const styles = StyleSheet.create({
     height: 70,
     width: 70,
     borderRadius: 35,
-    // marginVertical: 10,
     marginBottom: 10,
     marginRight: 10,
   },
@@ -2072,7 +1803,6 @@ const styles = StyleSheet.create({
   },
   userNameStyle: {
     fontFamily: 'Poppins-Medium',
-    // paddingTop: 4,
     fontSize: 14,
     fontWeight: '700',
     color: '#2E2E2E',
@@ -2104,16 +1834,12 @@ const styles = StyleSheet.create({
     fontFamily: 'Poppins-Medium',
     fontSize: 13,
     color: '#707070',
-    // paddingHorizontal: 10,
-    // paddingRight: 12,
     marginLeft: 9,
   },
   createButtonStyle: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    // borderWidth: 1,
-    // borderColor: "#47A7FF",
     borderRadius: BORDER_RADIUS,
     height: 38,
     paddingHorizontal: 14,

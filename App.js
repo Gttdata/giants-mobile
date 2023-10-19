@@ -3,7 +3,6 @@ import React, {useEffect, useState} from 'react';
 import { DefaultTheme, Provider as PaperProvider } from 'react-native-paper';
 import Login from './src/screens/login/Login';
 import {useDispatch, useSelector} from 'react-redux';
-import MainTabs from './src/navigation_stacks/MainTabs';
 import DeviceInfo from 'react-native-device-info';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { login } from './src/redux/features/loginStateSlice';
@@ -32,21 +31,45 @@ import { Federation } from './src/screens/community/Federation';
 import { EditUnit, Units } from './src/screens/community/Units';
 import { CreateGroup, EditGroup, Groups } from './src/screens/community/groups';
 import { CreateMember, EditMember, Members } from './src/screens/community/members';
-import notifee, { EventType, AndroidStyle } from '@notifee/react-native';
+import notifee, { EventType } from '@notifee/react-native';
 import UserManuals from './src/screens/manuals/UserManuals';
 import { checkUpdate, imageNotification, textNotification } from './src/global/GlobalFunctions';
 import Notifications from './src/screens/notifications/Notifications';
-import { EventRegister } from 'react-native-event-listeners'
-import { PermissionsAndroid } from 'react-native';
 import NavigationService from './src/utils/NavigationService';
 import UploadMinutes from './src/screens/meetings/UploadMinutes';
 import Theme from './src/screens/theme/Theme';
 import { setBackgroundColor } from './src/redux/features/theme/theme';
-// import { storagemmkv } from '.';
 import { storagemmkv } from './src/constants/Constants';
-import { apiCallPost, apiCallPostCustom, apiCallPut } from './src/services/Services';
-import MeetingDetails from './src/screens/meetings/MeetingDetails';
+import {  apiCallPostCustom } from './src/services/Services';
 import TryHook from './src/screens/hook/TryHook';
+import NewHome from './src/screens/NewHome/NewHome';
+import Posts from './src/screens/posts/Posts';
+import Meetings from './src/screens/meetings/Meetings';
+import Events from './src/screens/events/Events';
+import Circulars from './src/screens/circulars/Circulars';
+import AppFeedback from './src/screens/app_feedback/AppFeddback';
+import PracticeScreen from './src/screens/practice_screen/PracticeScreen';
+import MyGroup from './src/screens/my_group/MyGroup';
+import MonthlyReport from './src/screens/my_group/MonthlyReport';
+import MyUnit from './src/screens/my_unit/MyUnit';
+import UnitMonthlyReport from './src/screens/my_unit/UnitMonthlyReport';
+import MyFederation from './src/screens/my_federation/MyFederation';
+import FederationMonthlyReport from './src/screens/my_federation/FederationMonthlyReport';
+import CollectedFees from './src/screens/collected_fees/CollectedFees';
+import AboutUs from './src/screens/about_us/AboutUs';
+import PrivacyPolicy from './src/screens/privacy_policy/PrivacyPolicy';
+import TermsAndConditions from './src/screens/terms_and_conditions/TermsAndConditions';
+import FAQ from './src/screens/faq/FAQ';
+import GWFGroup from './src/screens/gwf_group/GWFGroup';
+import GWFUnit from './src/screens/gwf_unit/GWFUnit';
+import GWFFederation from './src/screens/gwf_federation/GWFFederation';
+import GWFMember from './src/screens/gwf_member/GWFMember';
+import AllBirthday from './src/screens/all_birthday/AllBirthday';
+import GroupCalendar from './src/screens/my_group/GroupCalendar';
+import UnitCalendar from './src/screens/my_unit/UnitCalendar';
+import FederationCalendar from './src/screens/my_federation/FederationCalendar';
+import UserUpdateScreen from './src/screens/user_update/UserUpdateScreen';
+import CollectedFeesDetails from './src/screens/collected_fees/CollectedFeesDetails';
 
 // setToken
 const Stack = createNativeStackNavigator();
@@ -58,28 +81,6 @@ if (
   UIManager.setLayoutAnimationEnabledExperimental(true);
 }
 
-const config = {
-  animation: 'spring',
-  config: {
-    stiffness: 1000,
-    damping: 500,
-    mass: 3,
-    overshootClamping: true,
-    restDisplacementThreshold: 0.01,
-    restSpeedThreshold: 0.01,
-  },
-};
-
-const themeBlue = {
-  ...DefaultTheme,
-  // Specify custom property
-  myOwnProperty: true,
-  // Specify custom property in nested object
-  colors: {
-    myOwnColor: '#1a1aff',
-  }
-};
-
 const themeDefault = {
   ...DefaultTheme,
   // Specify custom property
@@ -89,44 +90,6 @@ const themeDefault = {
     myOwnColor: '#fff0f5',
   }
 };
-
-const themeDark = {
-  ...DefaultTheme,
-  // Specify custom property
-  myOwnProperty: true,
-  // Specify custom property in nested object
-  colors: {
-    myOwnColor: '#2bf060',
-  }
-};
-
-const themeGray = {
-  ...DefaultTheme,
-  // Specify custom property
-  myOwnProperty: true,
-  // Specify custom property in nested object
-  colors: {
-    myOwnColor: '#5c5c8a',
-  }
-};
-const themePurple = {
-  ...DefaultTheme,
-  // Specify custom property
-  myOwnProperty: true,
-  // Specify custom property in nested object
-  colors: {
-    myOwnColor: 'rgb(153, 99, 0,0.2)',
-  }
-};
-// const themeGreen = {
-//   ...DefaultTheme,
-//   // Specify custom property
-//   myOwnProperty: true,
-//   // Specify custom property in nested object
-//   colors: {
-//     myOwnColor: '#00ff00',
-//   }
-// };
 
 const App = () => {
   const state = useSelector(state => state.login.currentStatus);
@@ -300,6 +263,7 @@ const App = () => {
     
 
         try {
+
         // Do here the app version check call
         let version = DeviceInfo.getVersion();
          setVer(version);
@@ -307,13 +271,12 @@ const App = () => {
           storagemmkv.set('appVersion', version);
          }
         setVerCheckLoader(true);
-        let verRes = await apiCallPostCustom('api/globalSettings/getVersion', {
+        let body = {
           VERSION: version
-        }, global.token, );
+        }
+        console.log('getVersion',body);
+        let verRes = await apiCallPostCustom('api/globalSettings/getVersion', body, global.token, );
         console.log('\n\n\n\nVersion Check Call',verRes);
-        console.log('Version Check Call',verRes);
-        console.log('Version Check Call',verRes);
-        console.log('Version Check Call',verRes);
         console.log('Version Check Call',verRes);
         if(verRes.code == 200){
           setVerCheckLoader(false);
@@ -419,7 +382,7 @@ const App = () => {
   }
 
   return (
-    // <PaperProvider theme={ stateTh.backgroundColor == 'gray' ? themeGray: stateTh.backgroundColor == 'green' ? themeGreen : stateTh.backgroundColor == 'purple' ? themePurple : stateTh.backgroundColor == 'blue' ? themeBlue : themeDefault}>
+
     <PaperProvider theme={ stateTh.backgroundColor.includes('#') ? themeGreen : themeDefault}>
     <NavigationContainer ref={(ref) => NavigationService.setTopLevelNavigator(ref)}>
     <Stack.Navigator screenOptions={{headerShown: false,}}>
@@ -438,11 +401,15 @@ const App = () => {
       ) : (
         // User is signed in 
         <>
-        <Stack.Screen name="MainTabs" component={MainTabs} />
+        <Stack.Screen name="NewHome" component={NewHome} />
+        <Stack.Screen name="Posts" component={Posts} />
+        <Stack.Screen name="Meetings" component={Meetings} />
+        <Stack.Screen name="Events" component={Events} />
+        <Stack.Screen name="Circulars" component={Circulars} />
+        <Stack.Screen name="Project" component={Project} />
         <Stack.Screen name="TryHook" component={TryHook} />
         <Stack.Screen name="FedCouncilList" component={FedCouncilList} />
         <Stack.Screen name="AddMemberInCouncil" component={AddMemberInCouncil} />
-        <Stack.Screen name="Project" component={Project} />
         <Stack.Screen name="UserUpdate" component={UserUpdate} />
         <Stack.Screen name="ChangePassword" component={ChangePassword} options={{presentation: 'modal'}} />
         <Stack.Screen name="UnitBOD" component={UnitBOD} />
@@ -482,7 +449,30 @@ const App = () => {
       <Stack.Screen name="CommunityCreateMember" component={CreateMember} />
       <Stack.Screen name="CommunityEditMember" component={EditMember} /> 
       <Stack.Screen name="UserManuals" component={UserManuals} /> 
+      <Stack.Screen name="AppFeedback" component={AppFeedback} /> 
+      <Stack.Screen name="PracticeScreen" component={PracticeScreen} /> 
+      <Stack.Screen name="CollectedFees" component={CollectedFees} /> 
+      <Stack.Screen name="CollectedFeesDetails" component={CollectedFeesDetails} /> 
+      <Stack.Screen name="MyFederation" component={MyFederation} /> 
+      <Stack.Screen name="FederationMonthlyReport" component={FederationMonthlyReport} /> 
+      <Stack.Screen name="FederationCalendar" component={FederationCalendar} /> 
+      <Stack.Screen name="MyUnit" component={MyUnit} /> 
+      <Stack.Screen name="UnitMonthlyReport" component={UnitMonthlyReport} /> 
+      <Stack.Screen name="UnitCalendar" component={UnitCalendar} /> 
+      <Stack.Screen name="MyGroup" component={MyGroup} /> 
+      <Stack.Screen name="MonthlyReport" component={MonthlyReport} /> 
+      <Stack.Screen name="GroupCalendar" component={GroupCalendar} /> 
       <Stack.Screen name="Notifications" component={Notifications} /> 
+      <Stack.Screen name="PrivacyPolicy" component={PrivacyPolicy} /> 
+      <Stack.Screen name="TermsAndConditions" component={TermsAndConditions} /> 
+      <Stack.Screen name="FAQ" component={FAQ} /> 
+      <Stack.Screen name="AboutUs" component={AboutUs} /> 
+      <Stack.Screen name="GWFFederation" component={GWFFederation} /> 
+      <Stack.Screen name="GWFUnit" component={GWFUnit} /> 
+      <Stack.Screen name="GWFGroup" component={GWFGroup} /> 
+      <Stack.Screen name="GWFMember" component={GWFMember} /> 
+      <Stack.Screen name="AllBirthday" component={AllBirthday} /> 
+      <Stack.Screen name="UserUpdateScreen" component={UserUpdateScreen} /> 
       <Stack.Screen name="Theme" component={Theme} /> 
       {/* <Stack.Screen name="MeetingDetails" component={MeetingDetails} 
         options={{          
@@ -497,7 +487,6 @@ const App = () => {
           presentation: 'transparentModal'
           // animationDuration:1000
           }} /> */}
-      {/* <Stack.Screen name="CommunityCreateMember" component={CreateMember}  /> */}
 
         </>
       )}

@@ -6,6 +6,7 @@ import { apiCallPost } from '../../services/Services';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import { Modal } from 'react-native';
 import { toast } from '../../global/GlobalFunctions';
+import { NEW_PRIMARY_COLOR, NEW_TEXT_COLOR, NEW_TEXT_DARK_COLOR } from '../../color/Color';
 
 const ChangePassword = ({setModalVisible}) => {
 
@@ -40,7 +41,7 @@ const ChangePassword = ({setModalVisible}) => {
       <View style={styles.innerModalContainer}>
         <View style={styles.headerBar}>
           <Text
-            style={{fontSize: 18, fontWeight: '700', letterSpacing: 0.5}}>
+            style={{fontSize: 16, fontFamily: 'Poppins-SemiBold', color: NEW_TEXT_DARK_COLOR, letterSpacing: 0.2}}>
             Change Password
           </Text>
           <AntDesign
@@ -237,7 +238,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
         paddingHorizontal: 20,
-        paddingVertical: 20,
+        paddingVertical: 14,
         borderBottomColor: '#D9D9D9',
         borderBottomWidth: 1,
       },
@@ -248,34 +249,35 @@ const styles = StyleSheet.create({
         fontWeight: '500',
         letterSpacing: 0.5,
         marginBottom: 20,
-        color: 'red',
+        color: NEW_PRIMARY_COLOR,
       },
       textLableStyle: {
+        fontFamily: "Poppins-Regular",
+        color: NEW_TEXT_COLOR,
         marginLeft: 14,
         marginTop: 48,
         fontSize: 14,
-        fontWeight: '500',
-        letterSpacing: 0.5,
+        // fontWeight: '500',
+        // letterSpacing: 0.5,
         marginBottom: 20,
       },
       touchableStyle: {
-        height: 48,
-        marginVertical: 20,
+        height: 40,
+        marginVertical: 10,
         borderRadius: 24,
         marginHorizontal: 10,
         borderWidth: 1,
         overflow: 'hidden',
-        backgroundColor: '#FF4B4B',
+        backgroundColor: NEW_PRIMARY_COLOR,
+        // backgroundColor: '#FF4B4B',
         // flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
       },
       checkButtonStyle: {
-        // color: '#000',
         color: '#FFF',
-        fontSize: 16,
-        fontWeight: '500',
         letterSpacing: 0.5,
+        fontFamily: 'Poppins-Regular',
       },
       confirmTextinputStyle: {
         paddingHorizontal: 10,

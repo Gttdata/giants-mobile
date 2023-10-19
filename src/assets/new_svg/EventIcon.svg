@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="21.8" height="24" viewBox="0 0 21.8 24">
+  <g id="Icon_feather-calendar" data-name="Icon feather-calendar" transform="translate(-2.75 -1.5)">
+    <path id="Path_16" data-name="Path 16" d="M5.95,5h15.4a2.2,2.2,0,0,1,2.2,2.2V22.59a2.2,2.2,0,0,1-2.2,2.2H5.95a2.2,2.2,0,0,1-2.2-2.2V7.2A2.2,2.2,0,0,1,5.95,5Z" transform="translate(0 -0.289)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+    <path id="Path_17" data-name="Path 17" d="M20,2.5V6.923" transform="translate(-1.95)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+    <path id="Path_18" data-name="Path 18" d="M10,2.5V6.923" transform="translate(-0.75)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+    <path id="Path_3" data-name="Path 3" d="M20.023,11.193l-.931-.957a.2.2,0,0,0-.148-.063h0a.192.192,0,0,0-.148.063l-6.452,6.5L10,14.387a.2.2,0,0,0-.3,0l-.941.941a.211.211,0,0,0,0,.3l2.962,2.962a.937.937,0,0,0,.619.3.981.981,0,0,0,.613-.291h.005l7.071-7.108A.226.226,0,0,0,20.023,11.193Z" transform="translate(-0.739 0.073)" fill="#fff"/>
+  </g>
+</svg>

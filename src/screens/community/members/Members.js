@@ -8,7 +8,8 @@ import {
   TouchableOpacity,
   View,
   Linking,
-  RefreshControl
+  RefreshControl,
+  StatusBar
 } from 'react-native';
 import { withTheme , useTheme } from 'react-native-paper';
 import email from 'react-native-email'
@@ -31,7 +32,7 @@ import {
   storagemmkv,
 } from '../../../constants/Constants';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
-import FontAwesome from 'react-native-vector-icons/FontAwesome5';
+import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import Entypo from 'react-native-vector-icons/Entypo';
 import PlusBtn from '../../../components/PlusBtn';
 import FullScreenLoader from '../../../components/FullScreenLoader';
@@ -48,6 +49,12 @@ import moment from 'moment';
 import Header2 from './Header2';
 import FilterModal from './FilterModal';
 import DropReviveLoadingModal from './DropReviveLoadingModal';
+import { NEW_BACKGROUND_COLOR, NEW_PRIMARY_COLOR, NEW_TEXT_DARK_COLOR, NEW_TEXT_SECONDARY_COLOR } from '../../../color/Color';
+import MemberPostIcon from '../../../assets/new_svg/MemberPostIcon.svg';
+import SpeakerIcon from '../../../assets/new_svg/SpeakerIcon.svg';
+import EventIcon from '../../../assets/new_svg/EventIcon.svg';
+import SearchHeader from '../../../components/new_components/SearchHeader';
+import Header from '../../../components/new_components/Header';
 
 const PAGE_SIZE = 10;
 
@@ -57,6 +64,7 @@ const Members = ({ theme, navigation, route}) => {
   const [loader, setLoader] = useState(false);
   const [member, setMember] = useState([]);
   const [searchText, setSearchText] = useState('');
+  const [searchVisible, setSearchVisible] = useState(false);
 
   const flatRef = useRef(null);
   const pageIndexRef = useRef(1);
@@ -110,15 +118,12 @@ const Members = ({ theme, navigation, route}) => {
   const getMembers = async item => {
     try {
       console.log('chek',item);
-      // if (!item?.searchText) {
         setLoader(true);
-      // }
       console.log('check 1');
       isLoadingRef.current = true;
       pageIndexRef.current = 1;
-      // let filter = " AND STATUS=1 AND ACTIVE_STATUS='A'";
-      let filter = " AND STATUS=1 ";
-      // let filter = "";
+      let filter = "";
+      // let filter = " AND STATUS=1 ";
 
       //if both are selected
       if(( item?.dropStatus == true && item?.activeStatus == true) || (activeStatus && dropStatus) ){
@@ -164,7 +169,7 @@ const Members = ({ theme, navigation, route}) => {
       let searchFilter = '';
       if (item && item != undefined && item.searchText != undefined && item.searchText && item?.searchText.length >= 2) {
         console.log("in searchText 1");
-        searchFilter = ` AND (NAME like '%${item.searchText}%' OR MOBILE_NUMBER like '%${item.searchText}%' OR GENDER like '%${item.searchText}%' OR MARITAL_STATUS like '%${item.searchText}%' OR MEMBERSHIP_DATE like '%${item.searchText}%' OR FEDERATION_NAME like '%${item.searchText}%' OR UNIT_NAME like '%${item.searchText}%' OR GROUP_NAME like '%${item.searchText}%')` + filter ;
+        searchFilter = ` AND ( NAME like '%${item.searchText.trim()}%' OR MOBILE_NUMBER like '%${item.searchText.trim()}%' OR FEDERATION_NAME like '%${item.searchText.trim()}%' OR UNIT_NAME like '%${item.searchText.trim()}%' OR GROUP_NAME like '%${item.searchText.trim()}%' )` + filter ;
 
         console.log("in searchText 2");
       }
@@ -177,13 +182,14 @@ const Members = ({ theme, navigation, route}) => {
         sortKey: 'NAME',
         sortValue: 'asc',
       }
-      console.log('bodyyyyyyy =>',body);
+      // console.log('bodyyyyyyy =>',body);
       // return;
       let res = await apiCallPost('api/member/get', body);
       console.log('body', body);
       // console.log('ressss ', res);
       if(res.code == 200){
-        console.log('ressss code', res.count);
+        console.log('ressss code', res.code);
+        console.log('ressss count', res.count);
         console.log(' resss size', res.data.length);
         setMember(res.data);
         isLoadingRef.current = false;
@@ -478,7 +484,7 @@ const Members = ({ theme, navigation, route}) => {
     }
 
   }
-
+ 
   const reviveMember = async(item) => {
     // reviveMember(item);
 
@@ -600,271 +606,55 @@ const Members = ({ theme, navigation, route}) => {
           backgroundColor: '#fff',
           elevation: 7,
         }}>
-        {/* Image View */}
-        <View
-          style={{
-            flexDirection: 'row',
-            borderBottomColor: '#A9A9A9',
-            justifyContent: 'space-between',
-            borderBottomWidth: 1,
-            paddingBottom: 10,
-            marginBottom: 10,
-          }}>
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              paddingBottom: 10,
-              marginBottom: 10,
-              flex: 1,
-            }}>
-            <View style={{flex: 1}}>
-              <Image
-                source={
-                  item.PROFILE_IMAGE == null || item.PROFILE_IMAGE == ' '
-                    ? require('../../../assets/Avataar.jpg')
-                    : {
-                        uri: `${BASE_URL}static/profileImage/${item.PROFILE_IMAGE}`,
-                      }
-                }
-                style={{height: 70, width: 70, borderRadius: 35}}
-              />
-            </View>
 
-            <View
-              style={{
-                marginLeft: 14,
-                flex: 3.5,
-                overflow: 'hidden',
-                flexWrap: 'wrap',
-                paddingHorizontal: 4,
-              }}>
-              <View
-                style={{
-                  flexDirection: 'row',
-                  overflow: 'hidden',
-                  flexWrap: 'wrap',
-                  justifyContent: 'space-between',
-                }}>
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    flex: 5,
-                    overflow: 'hidden',
-                    flexWrap: 'wrap',
-                  }}>
-                  <Text style={{fontFamily: 'Poppins-Bold', fontSize: 12, color: PRIMARY_TEXT_COLOR}}>
-                    {item.NAME}
-                  </Text>
+          <View style={{flexDirection: 'row'}}>
 
-                  <Text
-                    style={{
-                      fontFamily: 'Poppins-Bold',
-                      fontSize: 12,
-                      marginLeft: 10,
-                      color: SECONDARY_COLOR,
-                    }}>
-                    {item.MUID_NUMBER}
-                  </Text>
-                </View>
+            {/* Image */}
+            <Image source={
+              ( (item.PROFILE_IMAGE == null) || (item.PROFILE_IMAGE && item.PROFILE_IMAGE.trim() == "") ) ?
+              require('../../../assets/Avataar.jpg')
+            :
+            {
+              uri: `${BASE_URL}static/profileImage/${item.PROFILE_IMAGE}`,
+            }
+            } 
+              
+              style={{height: 44, width: 44, borderRadius: 22}} />
 
-{/* {item.DROPPED_STATUS == 1 ? <Text>DROP is 1</Text> : item.DROPPED_STATUS == 0 ? <Text>Drop is 0</Text> : <Text>It's null</Text> } */}
-                {/* put here signs */}
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    flex: 1.4,
-                    justifyContent: 'flex-end',
-                  }}>
-                  { storagemmkv.getString('designation').toLowerCase() != "member" ? (
-                    (item.DROPPED_STATUS == 0 ) ? <Entypo
-                      onPress={() => dropped(item)}
-                      style={{marginRight: 10, color: '#ff0000'}}
-                      name="circle-with-cross"
-                      size={20}
-                      // color="#fff"
-                    /> : (item.DROPPED_STATUS == 1) ? <Entypo
-                    onPress={() => reviveMember(item)}
-                    style={{marginRight: 10, color: '#008000'}}
-                    name="check"
-                    size={20}
-                    // color="#fff"
-                  /> : null
-                  ) : null}
-                  { global.userID == item.ID || (loggedInUserDetails.FEDERATION_ID > 0 &&
-                    loggedInUserDetails.FEDERATION_ID == item.FEDERATION_ID) ||
-                  loggedInUserDetails.UNIT_ID == item.UNIT_ID ||
-                  loggedInUserDetails.GROUP_ID == item.GROUP_ID ||
-                  loggedInUserDetails.ROLE_ID == 59 ||
-                  loggedInUserDetails.ROLE_ID == 60 ||
-                  loggedInUserDetails.ROLE_ID == 61 ? (
-                    <Feather
-                      onPress={() => {
-                        navigation.navigate('CommunityEditMember', {item});
-                        //     *ngIf="((federationID > 0) && (federationID == data.FEDERATION_ID)) || (unitID == data.UNIT_ID) || (groupID == data.GROUP_ID) || (roleID == 59) || (roleID == 60) || (roleID == 61)"
-                      }}
-                      style={{marginRight: 10, color: '#1890ff'}}
-                      name="edit"
-                      size={20}
-                      // color="#fff"
-                    />
-                  ) : null}
-
-                  {(loggedInUserDetails.FEDERATION_ID > 0 &&
-                    loggedInUserDetails.FEDERATION_ID == item.FEDERATION_ID) ||
-                  loggedInUserDetails.UNIT_ID == item.UNIT_ID ||
-                  loggedInUserDetails.GROUP_ID == item.GROUP_ID ||
-                  loggedInUserDetails.ROLE_ID == 59 ||
-                  loggedInUserDetails.ROLE_ID == 60 ||
-                  loggedInUserDetails.ROLE_ID == 61 ? (
-                    <FontAwesome5
-                      onPress={() => {
-                        setPaymentDetailsModal({
-                          visible: true,
-                          ID: item.ID,
-                          NAME: item.NAME,
-                        });
-                      }}
-                      style={{color: SECONDARY_COLOR}}
-                      name="rupee-sign"
-                      size={20}
-                      // color="#fff"  ngIf="((federationID > 0) && (federationID == data.FEDERATION_ID)) || (unitID == data.UNIT_ID) || (groupID == data.GROUP_ID) || (roleID == 59) || (roleID == 60) || (roleID == 61)"
-                    />
-                  ) : null}
-                </View>
-              </View>
-
+            {/* Name View */}
+            <View style={{marginLeft: 10}}>
+              <Text  style={{fontFamily: 'Poppins-Bold', fontSize: 14, color: NEW_TEXT_DARK_COLOR, }}>{item.NAME}</Text>
               <View style={{flexDirection: 'row'}}>
-                <Fontisto
-                  name="unity"
-                  size={14}
-                  color={SECONDARY_COLOR}
-                  style={{}}
-                />
-                <Text
-                  style={{
-                    fontFamily: 'Poppins-SemiBold',
-                    fontSize: 10,
-                    paddingLeft: 4,
-                    color: SECONDARY_TEXT_COLOR
-                  }}>
-                  {item.UNIT_NAME} / {item.GROUP_NAME}
-                </Text>
-              </View>
-
-              {item.ADDRESS1 && (
-                <View style={{flexDirection: 'row'}}>
-                  <Ionicons name="location-outline" size={14} color="#FF7A7A" />
-                  <Text
-                    style={{
-                      fontFamily: 'Poppins-Regular',
-                      fontSize: 10,
-                      paddingLeft: 4,
-                      color: SECONDARY_TEXT_COLOR
-                    }}>
-                    {item.ADDRESS1} {item.ADDRESS2}
-                  </Text>
-                </View>
-              )}
-
-              {item.MOBILE_NUMBER && (
-                <TouchableOpacity
-                  onPress={() => {
-                    // Check for perfect 10 digit length
-                    if (item?.MOBILE_NUMBER.length != 10) {
-                      alert('Please insert correct contact number');
-                      return;
-                    }
-
-                    const args = {
-                      number: item?.MOBILE_NUMBER,
-                      prompt: true,
-                    };
-                    // Make a call
-                    call(args).catch((reason) => {console.warn(
-                      "Make a call" , reason
-                    )} );
-                  }}
-                  style={{flexDirection: 'row'}}>
-                  <Entypo name="mobile" size={14} color="#FF7A7A" />
-                  <Text
-                    style={{
-                      fontFamily: 'Poppins-Regular',
-                      fontSize: 10,
-                      paddingLeft: 4,
-                      color: SECONDARY_TEXT_COLOR
-                    }}>
-                    {item.MOBILE_NUMBER}
-                  </Text>
-                </TouchableOpacity>
-              )}
-
-
-
-              <View
-                style={{
-                  flexDirection: 'row',
-                  overflow: 'hidden',
-                  flexWrap: 'wrap',
-                }}>
-                <Fontisto name="email" size={14} color="#FF7A7A" />
-
-                {item.EMAIL_ID &&
-                  item.EMAIL_ID.split(',').map((item, index) => (
-                    <Text
-                    key={`index${index}`}
-                      onPress={async () => {
-                        handleEmail(item);
-                      }
-                    }
-                      style={{
-                        fontFamily: 'Poppins-Regular',
-                        fontSize: 10,
-                        marginRight: 4,
-                        paddingLeft: 4,
-                        color: SECONDARY_TEXT_COLOR
-                      }}>
-                      {item}
-                    </Text>
-                  ))}
+                <Text style={{fontFamily: 'Poppins-Medium', fontSize: 12, color: NEW_PRIMARY_COLOR}}>({item.MUID_NUMBER})</Text>
+                <Text style={{fontFamily: 'Poppins-Medium', fontSize: 12, color: NEW_TEXT_DARK_COLOR, marginLeft: 10}}>{item.FEDERATION_SHORT_NAME}/{item.UNIT_SHORT_NAME}/{item.GROUP_SHORT_NAME}</Text>
               </View>
             </View>
-          </View>
-        </View>
 
-        <View
-          style={{
-            flexWrap: 'wrap',
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-          }}>
-          <View>
-            <Text style={styles.countsStyle}>{ item.POST_COUNT}</Text>
-            <Text style={styles.countsDetailsTextStyle}>Posts</Text>
           </View>
-          <View>
-            <Text style={styles.countsStyle}>
-              {item.LIKED_COUNT}
-            </Text>
-            <Text style={styles.countsDetailsTextStyle}>Likes</Text>
+
+
+          {/* Bottom Part */}
+          <View style={{flexDirection: 'row', justifyContent: 'space-around', marginTop: 18}}>
+              <View style={{alignItems: 'center'}}>
+                <Text style={{fontFamily: 'Poppins-Regular', fontSize: 12, color: '#a2a2a2', marginBottom: 4}}>{item.LIKED_COUNT ? item.LIKED_COUNT : 0}</Text>
+                <Feather name='heart' color={"#A2A2A2"} size={20} />
+              </View>
+              <View style={{alignItems: 'center'}}>
+                <Text style={{fontFamily: 'Poppins-Regular', fontSize: 12, color: '#a2a2a2', marginBottom: 4}}>{item.COMMENT_COUNT ? item.COMMENT_COUNT : 0}</Text>
+                <FontAwesome name='comment-o' color={"#A2A2A2"} size={20}/>
+              </View>
+              <View style={{alignItems: 'center'}}>
+                <Text style={{fontFamily: 'Poppins-Regular', fontSize: 12, color: '#a2a2a2', marginBottom: 4}}>{item.POST_COUNT ? item.POST_COUNT : 0}</Text>
+                <MemberPostIcon  />
+              </View>
+              <View style={{alignItems: 'center'}}>
+                <Text style={{fontFamily: 'Poppins-Regular', fontSize: 12, color: '#a2a2a2', marginBottom: 4}}>{item.EVENT_PLANNED ? item.EVENT_PLANNED : 0}</Text>
+                <Feather name='calendar' color={"#A2A2A2"} size={20}/>
+              </View>
+              <View style={{alignItems: 'center'}}><Text style={{fontFamily: 'Poppins-Regular', fontSize: 12, color: '#a2a2a2', marginBottom: 4}}>{item.CIRCULAR_COUNT ? item.CIRCULAR_COUNT : 0}</Text><SpeakerIcon  /></View>
           </View>
-          <View>
-            <Text style={styles.countsStyle}>0{item.COMMENT_COUNT}</Text>
-            <Text style={styles.countsDetailsTextStyle}>Comments</Text>
-          </View>
-          <View>
-            <Text style={styles.countsStyle}>
-              0{item.MEETING_ATTEMPTED}
-            </Text>
-            <Text style={styles.countsDetailsTextStyle}>Meeting Attended</Text>
-          </View>
-          <View>
-            <Text style={styles.countsStyle}>
-              {item.CIRCULAR_COUNT}
-            </Text>
-            <Text style={styles.countsDetailsTextStyle}>Circulars Created</Text>
-          </View>
-        </View>
+
+
       </View>
     ),
     [member],
@@ -889,28 +679,72 @@ const Members = ({ theme, navigation, route}) => {
     }).catch((reason) => {console.warn("handleEmail",reason)})
 }
 
+const backHandler = () => {
+  navigation.goBack();
+}
+
+const onChangeText = e => {
+  setSearchText(e);
+  // onSearch(e);
+}
+
+const closeSearch = () => {
+  // setSearchText('');
+  setSearchVisible(false);
+  getMembers();
+}
+
+const onSubmitEditing = () => {
+  setSearchText(searchText);
+  // getMembers({text: text });
+  getMembers({searchText: searchText });
+}
+
+const searchHandler = () => {
+  // setSearchText(" ");
+  setSearchVisible(true);
+}
+
+const filterHandler = () => {
+  setFilterModal(true)
+}
 
   return (
     <View style={{flex: 1, 
-    
-      backgroundColor: colors && colors?.myOwnColor ? colors.myOwnColor : BACKGROUND_COLOR
-    
+      backgroundColor: NEW_BACKGROUND_COLOR
     }}>
-      <Header2
+      <StatusBar
+      backgroundColor={NEW_PRIMARY_COLOR}
+      />
+      {/* <Header2
         title="Members"
         onBack={() => {
           navigation.goBack();
         }}
         onPress={() => setFilterModal(true)}
-      />
+      /> */}
 
-      {createMemberModal && (
-        <CreateMember
-          onClose={() => {
-            setCreateMemberModal(false);
-          }}
-        />
-      )}
+            {/* new header UI */}
+            {/* {searchText.length >= 1 ?  */}
+            {searchVisible  ? 
+            <SearchHeader 
+      placeholder="Search Members"
+          closeSearch={closeSearch}
+          onSubmitEditing={onSubmitEditing}
+        value={searchText} 
+        onChangeText={onChangeText} 
+         /> 
+        : 
+        <Header 
+          backHandler={backHandler} 
+          label={ route?.params.headerName ? route?.params.headerName : "Members"} 
+          searchHandler={searchHandler} 
+          filterHandler={filterHandler} 
+          hideFilter={true}
+          
+          />}
+
+
 
       {paymentDetailsModal.visible && (
         <PaymentDetails
@@ -925,45 +759,6 @@ const Members = ({ theme, navigation, route}) => {
       {dropReviveModal.visible && <DropReviveLoadingModal title={dropReviveModal.title} onClose={() => setDropReviveModal({visible: false, title: ``})} />}
 
       <View style={{flex: 1}}>
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            borderWidth: 1,
-            borderColor: '#A9A9A9',
-            borderRadius: BORDER_RADIUS,
-            paddingHorizontal: 10,
-            backgroundColor: '#fff',
-            marginHorizontal: 10,
-            marginTop: 10,
-          }}>
-          <TextInput
-            placeholder="Seach Member"
-            value={searchText}
-            placeholderTextColor={PLACEHOLDER_TEXT_COLOR}
-            onChangeText={e => {
-              onSearch(e);
-            }}
-            style={{flex: 1, backgroundColor: '#fff', color: PRIMARY_TEXT_COLOR}}
-          />
-          {searchText.length >= 1 ? (
-            <Entypo
-              onPress={() => {
-                setSearchText('');
-                getMembers();
-              }}
-              name="cross"
-              size={20}
-              style={{paddingLef: 7}}
-            />
-          ) : (
-            <AntDesign name="search1" size={20} style={{paddingLef: 7}} />
-          )}
-        </View>
-
-        {/* New Tile  */}
-
-        {/* <Text>Hello Members</Text> */}
 
         {loader ? (
           <View
@@ -1012,6 +807,14 @@ const Members = ({ theme, navigation, route}) => {
           // navigation.push('CommunityCreateMember')
         }}
       /> : null}
+
+{createMemberModal && (
+        <CreateMember
+          onClose={() => {
+            setCreateMemberModal(false);
+          }}
+        />
+      )}
 
       {filterModal && <FilterModal dropStatus={dropStatus} activeStatus={activeStatus} getMembers={getMembers}  onClose={() => setFilterModal(false)} />}
     </View>

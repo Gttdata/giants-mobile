@@ -215,6 +215,7 @@ const Login = ({navigation}) => {
           });
 
           console.log('\n\n\n\nemployeeRoleMapping', res);
+          console.log('employeeRoleMapping', res.data[0]);
 
           if (res.code === 200) {
             try {
@@ -286,6 +287,9 @@ const Login = ({navigation}) => {
               if (resss.code == 200) {
                 widthX.value = withTiming(0.8, {duration: 100});
                 // storage.set('simpleUserMemberGet', JSON.stringify(resss[0]));
+
+                storagemmkv.set('userID',resss.data[0].ID);
+                storagemmkv.set('memberGet',JSON.stringify(resss.data[0]));
                 storagemmkv.set('designation',resss.data[0].MEMBER_ROLE);
                 storagemmkv.set('userImgUrl',resss.data[0].PROFILE_IMAGE ? resss.data[0].PROFILE_IMAGE : "");
                 storagemmkv.set('name',resss.data[0].NAME);

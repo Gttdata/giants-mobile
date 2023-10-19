@@ -8,6 +8,7 @@ import {
 import React, {useState} from 'react';
 import Header2 from '../../../../components/Header2';
 import {
+  BASE_URL,
   BORDER_RADIUS,
   BOX_BORDER_COLOR,
   SECONDARY_COLOR,
@@ -25,6 +26,14 @@ import {apiCallPost} from '../../../../services/Services';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import CheckModal from './CheckModal';
 import {toast} from '../../../../global/GlobalFunctions';
+import moment from 'moment';
+import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
+import FontAwesome from 'react-native-vector-icons/FontAwesome';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import Fontisto from 'react-native-vector-icons/Fontisto';
+import ImageView from 'react-native-image-viewing';
+import { NEW_PRIMARY_COLOR, NEW_TEXT_COLOR, NEW_TEXT_DARK_COLOR } from '../../../../color/Color';
+import SimpleHeader from '../../../../components/new_components/SimpleHeader';
 
 const STATIC_TILE = ({
   item,
@@ -33,60 +42,161 @@ const STATIC_TILE = ({
   GROUP_ID,
   UNIT_ID,
   BOD_POSITION_ID,
+  showImage
 }) => {
+  console.log('item?.BOD',item?.BOD);
   return (
-    <View
-      style={{
-        borderWidth: 0.7,
-        borderColor: '#a9a9a9',
-        backgroundColor: '#fff',
-        borderRadius: BORDER_RADIUS,
-        padding: 10,
-      }}>
-      <Text
-        style={{textAlign: 'right', fontFamily: 'Poppins-Bold', fontSize: 18}}>
-        {designation}
-      </Text>
-      <View style={{justifyContent: 'center', alignItems: 'center'}}>
+    <View style={styles.tileContainer} key={`${item?.ID}_key`}>
+      <Text style={styles.topRightText}>{designation}</Text>
+      <View
+        style={{
+          justifyContent: 'flex-start',
+          flexDirection: 'row',
+        }}>
+          <TouchableOpacity 
+          onPress={() => {
+            if(item?.PROFILE_IMAGE && item?.PROFILE_IMAGE.length >= 4){
+              console.log('heeeeello');
+              console.log(`${BASE_URL}static/profileImage/${item.PROFILE_IMAGE}`);
+              showImage(`${BASE_URL}static/profileImage/${item.PROFILE_IMAGE}`)
+            }
+          }}
+            >
         <Image
-          source={require('../../../../assets/Avataar.jpg')}
-          style={{height: 90, width: 90, borderRadius: 45}}
+          source={ (item?.PROFILE_IMAGE == null)||(item.PROFILE_IMAGE && item.PROFILE_IMAGE.trim() == "" ) ?  require('../../../../assets/Avataar.jpg')
+        :
+        {uri: `${BASE_URL}static/profileImage/${item.PROFILE_IMAGE}`}
+        }
+          style={styles.imageStyle}
           resizeMode="cover"
         />
-
-        <Text style={{fontFamily: 'Poppins-Bold', fontSize: 16}}>
-          {item?.NAME}
-        </Text>
-        <Text style={{fontFamily: 'Poppins-Light', fontSize: 10}}>
-          {item?.MOBILE_NUMBER}
-        </Text>
-
-        <Text style={{fontFamily: 'Poppins-Regular', fontSize: 14}}>
-          {item?.FEDERATION_NAME}
-        </Text>
-
-        <Text style={{fontFamily: 'Poppins-SemiBold', fontSize: 16}}>
-          {item?.GROUP_NAME}
-        </Text>
-        <TouchableOpacity
-          onPress={() => {
-            navigation.navigate('AddMemberInGroupBOD', {
-              designation,
-              BOD_POSITION_ID,
-              GROUP_ID: GROUP_ID,
-              UNIT_ID: UNIT_ID,
-            });
-          }}
-          style={{
-            borderRadius: BORDER_RADIUS,
-            borderWidth: 0.7,
-            borderColor: '#a9a9a9',
-            paddingHorizontal: 13,
-            paddingVertical: 6,
-          }}>
-          <Text style={{fontFamily: 'Poppins-Regular'}}>Manage</Text>
         </TouchableOpacity>
+        <View>
+          <Text
+            style={{
+              fontFamily: 'Poppins-Bold',
+              fontSize: 14,
+              color: NEW_TEXT_DARK_COLOR,
+            }}>
+            {item?.NAME}
+            {/* { getIdOfArray(item.BOD_DESIGNATION) == -1 ? "" :  selectedBOD[getIdOfArray(item.BOD_DESIGNATION)].NAME  } */}
+          </Text>
+
+          <Text
+            style={{
+              fontFamily: 'Poppins-Medium',
+              fontSize: 12,
+              color: NEW_PRIMARY_COLOR,
+            }}>
+            {designation}
+            {/* { getIdOfArray(item.BOD_DESIGNATION) == -1 ? "" :  selectedBOD[getIdOfArray(item.BOD_DESIGNATION)].MOBILE_NUMBER } */}
+          </Text>
+
+        </View>
       </View>
+
+   
+
+
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 10}}>
+        <View style={{ flexDirection: 'row' }}>
+          <FontAwesome5 name='globe' style={{marginRight: 10}} />
+          <Text
+            style={{
+              fontFamily: 'Poppins-Regular',
+              fontSize: 10,
+              color: NEW_TEXT_COLOR,
+            }}>
+            {item?.FEDERATION_NAME}  
+          </Text>
+        </View>
+
+        <View style={{ flexDirection: 'row' }}>
+          <MaterialIcons name='call' style={{marginRight: 10}} />
+          <Text
+            style={{
+              fontFamily: 'Poppins-Regular',
+              fontSize: 10,
+              color: NEW_TEXT_COLOR,
+            }}>
+            {item?.MOBILE_NUMBER}
+            {/* { getIdOfArray(item.BOD_DESIGNATION) == -1 ? "" :  selectedBOD[getIdOfArray(item.BOD_DESIGNATION)].MOBILE_NUMBER } */}
+          </Text>
+          </View>
+        </View>
+
+
+
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 8, alignItems: 'center'}}>
+        <View style={{ flexDirection: 'row' }}>
+          <FontAwesome5 name='unity' style={{marginRight: 10, transform:[{rotate: '-25deg'}]}} />
+          <Text
+            style={{
+              fontFamily: 'Poppins-Regular',
+              fontSize: 10,
+              color: NEW_TEXT_COLOR,
+            }}>
+            {item?.UNIT_NAME} 
+          </Text>
+        </View>
+
+        <View style={{ flexDirection: 'row' }}>
+          <Fontisto name='email' style={{marginRight: 10}} />
+          <Text
+            style={{
+              fontFamily: 'Poppins-Regular',
+              fontSize: 10,
+              color: NEW_TEXT_COLOR,
+            }}>
+            {item?.EMAIL_ID}
+            {/* { getIdOfArray(item.BOD_DESIGNATION) == -1 ? "" :  selectedBOD[getIdOfArray(item.BOD_DESIGNATION)].MOBILE_NUMBER } */}
+          </Text>
+          </View>
+        </View>
+
+
+
+
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 8, }}>
+        <View style={{ flexDirection: 'row',  }}>
+          <FontAwesome name='group' style={{marginRight: 10, marginTop: 3}}  />
+          <Text
+            style={{
+              fontFamily: 'Poppins-Regular',
+              fontSize: 10,
+              color: NEW_TEXT_COLOR,
+            }}>
+            {item?.GROUP_NAME} 
+          </Text>
+        </View>
+
+        <View style={{ flexDirection: 'row',  }}>
+          <MaterialIcons name='cake' style={{marginRight: 10, marginTop: 3}} />
+          <Text
+            style={{
+              fontFamily: 'Poppins-Regular',
+              fontSize: 10,
+              color: NEW_TEXT_COLOR,
+            }}>
+            {item?.DOB ? moment(item?.DOB).format('DD/MMM/YYYY') : null}
+          </Text>
+          </View>
+        </View>
+
+        <Text style={{
+              fontFamily: 'Poppins-Regular',
+              fontSize: 12,
+              color: NEW_TEXT_COLOR,
+              marginTop: 10
+            }}>Location : {item?.ADDRESS1} {item?.ADDRESS2}</Text>
+
+<Text style={{
+            fontFamily: 'Poppins-Regular',
+            fontSize: 12,
+            color: NEW_TEXT_COLOR,
+            marginTop: 10
+          }}>I/C : {(item?.INCHARGE_OF == 0 || item?.INCHARGE_OF == "0") ? "" : item?.INCHARGE_OF }</Text>
+
     </View>
   );
 };
@@ -112,6 +222,8 @@ const GroupBOD = ({navigation, route}) => {
   ]);
   const [loggedInUserDetails, setLoggedInUserDetails] = useState({});
   const [checkModal, setCheckModal] = useState({visible: false, item: null});
+
+  const [imageData, setImageData] = useState({visible: false, data: []});
 
   // {groupActualData && console.log('groupActualData',groupActualData.length);}
 
@@ -219,11 +331,20 @@ const GroupBOD = ({navigation, route}) => {
     }
   };
 
-  console.log('loggedInUserDetails', loggedInUserDetails);
+  const showImage = (image) => {
+    setImageData({ visible: true, data: [{uri: image ? image : ""}]});
+  }
+
+  const onRequestClose = () => {
+    setImageData({visible: false, data: []})
+  }
+  // console.log('loggedInUserDetails', loggedInUserDetails);
+  console.log('groupActualData.ipp', groupActualData.ipp);
 
   return (
     <View style={{flex: 1}}>
-      <Header2 title="Add BOD Member" onBack={() => navigation.goBack()} />
+      {/* <Header2 title="Add BOD Member" onBack={() => navigation.goBack()} /> */}
+      <SimpleHeader label="BOD Member" backHandler={() => navigation.goBack()} />
 
       {status == 'loading' ? (
         <View style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
@@ -238,6 +359,17 @@ const GroupBOD = ({navigation, route}) => {
             GROUP_ID={GROUP_ID}
             UNIT_ID={UNIT_ID}
             BOD_POSITION_ID={1}
+            showImage={showImage}
+          />
+          <Spacer />
+          <STATIC_TILE
+            item={groupActualData.ipp}
+            designation={'IPP'}
+            navigation={navigation}
+            GROUP_ID={GROUP_ID}
+            UNIT_ID={UNIT_ID}
+            BOD_POSITION_ID={1}
+            showImage={showImage}
           />
           <Spacer />
           <STATIC_TILE
@@ -247,6 +379,7 @@ const GroupBOD = ({navigation, route}) => {
             GROUP_ID={GROUP_ID}
             UNIT_ID={UNIT_ID}
             BOD_POSITION_ID={2}
+            showImage={showImage}
           />
           <Spacer />
           <STATIC_TILE
@@ -256,6 +389,7 @@ const GroupBOD = ({navigation, route}) => {
             GROUP_ID={GROUP_ID}
             UNIT_ID={UNIT_ID}
             BOD_POSITION_ID={3}
+            showImage={showImage}
           />
           <Spacer />
           <STATIC_TILE
@@ -265,6 +399,7 @@ const GroupBOD = ({navigation, route}) => {
             GROUP_ID={GROUP_ID}
             UNIT_ID={UNIT_ID}
             BOD_POSITION_ID={4}
+            showImage={showImage}
           />
           <Spacer />
           <STATIC_TILE
@@ -274,6 +409,7 @@ const GroupBOD = ({navigation, route}) => {
             GROUP_ID={GROUP_ID}
             UNIT_ID={UNIT_ID}
             BOD_POSITION_ID={5}
+            showImage={showImage}
           />
           <Spacer />
           <STATIC_TILE
@@ -283,6 +419,7 @@ const GroupBOD = ({navigation, route}) => {
             GROUP_ID={GROUP_ID}
             UNIT_ID={UNIT_ID}
             BOD_POSITION_ID={6}
+            showImage={showImage}
           />
           <Spacer />
           <STATIC_TILE
@@ -292,6 +429,7 @@ const GroupBOD = ({navigation, route}) => {
             GROUP_ID={GROUP_ID}
             UNIT_ID={UNIT_ID}
             BOD_POSITION_ID={7}
+            showImage={showImage}
           />
           <Spacer />
           <STATIC_TILE
@@ -301,6 +439,7 @@ const GroupBOD = ({navigation, route}) => {
             GROUP_ID={GROUP_ID}
             UNIT_ID={UNIT_ID}
             BOD_POSITION_ID={8}
+            showImage={showImage}
           />
           <Spacer />
           <STATIC_TILE
@@ -310,6 +449,7 @@ const GroupBOD = ({navigation, route}) => {
             GROUP_ID={GROUP_ID}
             UNIT_ID={UNIT_ID}
             BOD_POSITION_ID={9}
+            showImage={showImage}
           />
           <Spacer />
           <STATIC_TILE
@@ -319,6 +459,7 @@ const GroupBOD = ({navigation, route}) => {
             GROUP_ID={GROUP_ID}
             UNIT_ID={UNIT_ID}
             BOD_POSITION_ID={10}
+            showImage={showImage}
           />
           <Spacer />
           {/* <STATIC_TILE item={groupActualData.director1} designation={"Director 1"} navigation={navigation} BOD_POSITION_ID={6} />
@@ -450,10 +591,56 @@ const GroupBOD = ({navigation, route}) => {
           }}
         />
       )}
+
+            <ImageView
+              images={imageData.data}
+              imageIndex={0}
+              visible={imageData.visible}
+              presentationStyle="overFullScreen"
+              backgroundColor="#000"
+              onRequestClose={onRequestClose}
+              // onRequestClose={() => {
+              //   setImageData([]);
+              //   setImageView(false);
+              // }}
+            />
     </View>
   );
 };
 
 export default GroupBOD;
 
-const styles = StyleSheet.create({});
+const styles = StyleSheet.create({
+  manageBtnStyle: {
+    borderRadius: BORDER_RADIUS,
+    borderWidth: 0.7,
+    borderColor: '#a9a9a9',
+    paddingHorizontal: 13,
+    paddingVertical: 6,
+    alignItems: 'center',
+  },
+  tileContainer: {
+    // borderWidth: 0.7,
+    // borderColor: '#a9a9a9',
+    elevation: 7,
+    backgroundColor: '#fff',
+    borderRadius: BORDER_RADIUS,
+    padding: 10,
+    marginBottom: 10,
+  },
+  topRightText: {
+    textAlign: 'right',
+    fontFamily: 'Poppins-Bold',
+    fontSize: 14,
+    marginTop: -10,
+  },
+  imageStyle: {height: 40, width: 40, borderRadius: 20, marginRight: 10},
+  viewBODBtnStyle: {
+    height: 48,
+    borderWidth: 0.7,
+    borderColor: '#a9a9a9',
+    borderRadius: BORDER_RADIUS,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+});

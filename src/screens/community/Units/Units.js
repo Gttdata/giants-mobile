@@ -34,6 +34,7 @@ import { setLoadMoreUnitArray, setUnitArray } from '../../../redux/features/unit
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list';
+import SimpleHeader from '../../../components/new_components/SimpleHeader';
 
 const Spacer = () => <View style={{height: 10}} />;
 
@@ -451,12 +452,14 @@ const Units = ({theme, navigation, route}) => {
     // backgroundColor: '#fff'
     backgroundColor: colors && colors?.myOwnColor ? colors.myOwnColor : BACKGROUND_COLOR
     }}>
-      <Header2
+      {/* <Header2
         title="Units"
         onBack={() => {
           navigation.goBack();
         }}
-      />
+      /> */}
+
+      <SimpleHeader label={route?.params?.header ? route?.params?.header : "BOD"} />
 
       <View style={{flex: 1,  }}>
         <View

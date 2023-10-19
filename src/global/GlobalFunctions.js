@@ -1,7 +1,8 @@
-import { Text, ToastAndroid, Alert, BackHandler, Linking, View } from "react-native";
+import { Text, ToastAndroid, Alert, BackHandler, Linking, View, Dimensions } from "react-native";
 import notifee, { EventType, AndroidStyle } from '@notifee/react-native';
 import Entypo from 'react-native-vector-icons/Entypo';
 import { BORDER_RADIUS } from "../constants/Constants";
+import { NEW_TEXT_BLUE_COLOR } from "../color/Color";
 
 const compare = (apiVer, localVer) => {
 
@@ -19,23 +20,31 @@ const compare = (apiVer, localVer) => {
         return item;
     })
     
-    // console.log("aVA",aVA);
-    // console.log("lVA",lVA);
+    console.log("aVA",aVA);
+    console.log("lVA",lVA);
+
+    if(lVA[0] > aVA[0]){
+      return true
+    }
+
+    if(lVA[0] == aVA[0] && lVA[1] >= aVA[1]){
+      return true
+    }
     
     let stage1 = false;
     let stage2 = false;
     let stage3 = false;
     
     if(aVA[0] <= lVA[0] ){
-        //  console.log('condi 1')
+         console.log('condi 1')
         stage1 = true;
     }
     if(aVA[1] <= lVA[1]){
-        //  console.log('condi 2')
+         console.log('condi 2')
         stage2 = true;
     }
     if(aVA[2] <= lVA[2]){
-        // console.log('condi 3')
+        console.log('condi 3')
         stage3 = true;
     }
     
@@ -146,9 +155,10 @@ export const renderPostHashText = (text, getPosts, selectedHashtags, setSelected
       }}
       key={`_dskj${index}`}
       style={{
-        color: '#1890FF',
+        color: NEW_TEXT_BLUE_COLOR,
+        // color: '#1890FF',
         fontFamily: 'Poppins-Regular',
-        fontSize: 10,
+        fontSize: 12,
         marginRight: 5,
       }}>
       #{item}
@@ -255,6 +265,44 @@ android: {
   },
 },
 });
+}
+
+export const getRole = async () => {
+  let FEDERATION_ID = storagemmkv.getNumber('FEDERATION_ID');
+  if(FEDERATION_ID){
+      return `FEDERATION_PRESIDENT`
+  }
+
+  let UNIT_ID = storagemmkv.getNumber('UNIT_ID');
+  if(UNIT_ID){
+      return `UNIT_DIRECTOR`
+  }
+
+
+  let GROUP_ID = storagemmkv.getNumber('GROUP_ID');
+  if(GROUP_ID){
+      return `GROUP_PRESIDENT`
+  }
+
+  // let raw = storagemmkv.getString("memberGet");
+  // let parsed = await JSON.parse(raw);
+
+  return `MEMBER`
+  
+}
+
+export const getCardWidthHeight = () => {
+
+  let width = (Dimensions.get('screen').width) * 0.9;
+  let height = (width * 174)/350;
+  return {width, height};
+}
+
+export const getCardWidthHeight2 = () => {
+
+  let width = (Dimensions.get('screen').width) * 0.9;
+  let height = (width * 174)/350;
+  return  Math.round(height);
 }
 
 export const filterVenueTextViewRenderer = 

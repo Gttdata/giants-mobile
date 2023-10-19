@@ -5,6 +5,7 @@ import RenderHtml from 'react-native-render-html';
 import { useEffect } from 'react';
 import { useState } from 'react';
 import { SECONDARY_TEXT_COLOR } from '../constants/Constants';
+import { NEW_TEXT_SECONDARY_COLOR } from '../color/Color';
 
 
 const source = {
@@ -48,7 +49,7 @@ const HtmlToNativeView = ({data}) => {
 
 
     const sourceeeee = {
-      html: `<div style="color: ${SECONDARY_TEXT_COLOR}; font-size:small ">
+      html: `<div style="color: ${NEW_TEXT_SECONDARY_COLOR}; font-size:12px ">
       ${data}
     </div>`
     };
@@ -62,7 +63,7 @@ const HtmlToNativeView = ({data}) => {
     }
 
     return (
-      <View>
+      <View style={{marginTop: 10}}>
       <View
       // onPress={() => {setIsShortView(prevState => !prevState)}}
       style={isShortView ? styles.shortView  : null}

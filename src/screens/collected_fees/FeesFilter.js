@@ -1,0 +1,684 @@
+import {
+    StyleSheet,
+    Text,
+    View,
+    Modal,
+    Pressable,
+    TextInput,
+    TouchableOpacity,
+    ScrollView,
+  } from 'react-native';
+  import React, {useEffect, useState} from 'react';
+  import AntDesign from 'react-native-vector-icons/AntDesign';
+  import {
+    BORDER_RADIUS,
+    BOX_BORDER_COLOR,
+    deviceHeight,
+    PRIMARY_COLOR,
+    PRIMARY_TEXT_COLOR,
+    SECONDARY_COLOR,
+    SECONDARY_TEXT_COLOR,
+  } from '../../constants/Constants';
+  import {MultiSelect} from 'react-native-element-dropdown';
+  import {apiCallPost} from '../../services/Services';
+  import Entypo from 'react-native-vector-icons/Entypo';
+  import {FlatList} from 'react-native';
+  import DateTimePicker from '@react-native-community/datetimepicker';
+  import moment from 'moment';
+  import { NEW_PRIMARY_COLOR, NEW_TEXT_COLOR, NEW_TEXT_SECONDARY_COLOR } from '../../color/Color';
+  
+  const FeesFilter = ({
+    role,
+    onClose,
+    getData,
+    setFilter,
+    filter
+  }) => {
+    const [dateVisible, setDateVisible] = useState({
+      fromDate: false,
+      toDate: false,
+    });
+
+    const [date, setDate] = useState({
+      fromDateVisible: false, 
+      fromDate: null,
+      toDateVisible: false,
+      toDate: null
+    })
+  
+    const [groupList, setGroupList] = useState([]);
+    const [selectedGroups, setSelectedGroups] = useState([]);
+    const [groupTextinput, setGroupTextinput] = useState('');
+    const [unitList, setUnitList] = useState([]);
+    const [selectedUnits, setSelectedUnits] = useState([]);
+    const [unitTextinput, setUnitTextinput] = useState('');
+    const [federList, setFederList] = useState([]);
+    const [selectedFed, setSelectedFed] = useState([]);
+
+    const [federTextinput, setFederTextinput] = useState('');
+    const [venueTextinput, setVenueTextinput] = useState('');
+  
+    useEffect(() => {
+      if(filter){
+
+
+        if(filter.toDate ){
+          setDate((prevState) => ({...prevState, toDate: filter.toDate, }))
+        }
+        if(filter.fromDate){
+          setDate((prevState) => ({...prevState,  fromDate: filter.fromDate}))
+        }
+        if(filter.selectedFed){
+          setSelectedFed(filter.selectedFed);
+        }
+        if(filter.selectedUnits){
+          setSelectedUnits(filter.selectedUnits);
+        }
+        if(filter.selectedGroups){
+          setSelectedGroups(filter.selectedGroups);
+        }
+        
+      }
+    },[]);
+
+    const getGroups = async text => {
+      try {
+        let body = {
+          filter: ` AND STATUS=1 AND NAME LIKE '%${text}%'`,
+        };
+        let res = await apiCallPost('api/group/get', body);
+  
+        if (res.code === 200) {
+          setGroupList(res.data);
+        }
+      } catch (error) {
+        console.warn('get groups ', error);
+      }
+    };
+  
+    const getUnits = async text => {
+      try {
+        let body = {
+          filter: ` AND STATUS=1 AND NAME LIKE '%${text}%'`,
+        };
+        let res = await apiCallPost('api/unit/get', body);
+  
+        if (res.code === 200) {
+          setUnitList(res.data);
+        }
+      } catch (error) {
+        console.warn('get groups ', error);
+      }
+    };
+  
+    const getFederations = async text => {
+      try {
+        let body = {
+          filter: ` AND STATUS=1 AND NAME LIKE '%${text}%'`,
+        };
+        let res = await apiCallPost('api/federation/get', body);
+  
+        if (res.code === 200) {
+          setFederList(res.data);
+        }
+      } catch (error) {
+        console.warn('get federation ', error);
+      }
+    };
+  
+    console.log('group list length', groupList.length);
+    return (
+      <Modal visible={true} onRequestClose={onClose} transparent>
+        <View style={{flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#33333395'}}>
+          {/* Main Container */}
+          <View style={styles.mainContainerView}>
+  
+  
+            {/* Middle Part */}
+            <ScrollView contentContainerStyle={{padding: 14}} showsVerticalScrollIndicator={false} >
+              {/* Date Part */}
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  // backgroundColor: 'yellow',
+                }}>
+                {/* Left Side */}
+                <View style={{flex: 1, paddingRight: 5}}>
+                  <Text style={[styles.textLabelStyle, {marginTop: 0}]}>
+                    From Date
+                  </Text>
+                  <TouchableOpacity
+                    onPress={() => {
+                      setDate((prevState) => ({...prevState, fromDateVisible: true}));
+                    }}
+                    style={styles.dateAndIconWrapper}>
+  
+                    {date.fromDate == null ? 
+                    <Text 
+                      style={{ fontFamily: 'Poppins-Regular', fontSize: 10, color: NEW_TEXT_SECONDARY_COLOR }}
+                    >Select Date</Text> 
+                    : <Text 
+                    style={{ fontFamily: "Poppins-Regular", fontSize: 10, color: NEW_TEXT_COLOR }}>{moment(date.fromDate).format('DD/MMM/YYYY')}</Text>}
+                    <AntDesign name="calendar" size={16} />
+                  </TouchableOpacity>
+                </View>
+  
+                {/* Right Side */}
+                <View style={{flex: 1, paddingLeft: 5}}>
+                  <Text style={[styles.textLabelStyle, {marginTop: 0}]}>
+                    To Date
+                  </Text>
+                  <TouchableOpacity
+                    onPress={() => {
+                      setDate((prevState) => ({...prevState, toDateVisible: true}));
+                    }}
+                    style={styles.dateAndIconWrapper}>
+  
+                    {date.toDate == null ? 
+                    <Text 
+                      style={{ fontFamily: 'Poppins-Regular', fontSize: 10, color: NEW_TEXT_SECONDARY_COLOR }}
+                    >Select Date</Text> 
+                    : <Text 
+                    style={{ fontFamily: "Poppins-Regular", fontSize: 10, color: NEW_TEXT_COLOR }}>{moment(date.toDate).format('DD/MMM/YYYY')}</Text>}
+                    <AntDesign name="calendar" size={16} />
+                  </TouchableOpacity>
+                </View>
+              </View>
+  
+              {/* Federation Part */}
+              {role == "FEDERATION_PRESIDENT" ? <View>
+              <Text style={styles.textLabelStyle}>Federation</Text>
+              <TextInput
+                placeholder="Enter Federation"
+                placeholderTextColor='#828282'
+                value={federTextinput}
+                style={styles.textInputStyle}
+                onChangeText={e => {
+                  setFederTextinput(e);
+                  if (e.length >= 3) {
+                    getFederations(e);
+                  }
+                }}
+              />
+              </View> : null}
+  
+              {/* Selected Federation View */}
+              <ScrollView
+                style={[{maxHeight: deviceHeight * 0.15, marginTop: 4, borderRadius: BORDER_RADIUS,   }, selectedFed.length >=1 ? {borderWidth: 0.7, borderColor: BOX_BORDER_COLOR, padding: 4, marginBottom: 4} : null]}
+                contentContainerStyle={{
+                  flexDirection: 'row',
+                  overflow: 'hidden',
+                  flexWrap: 'wrap',
+                }}>
+                {selectedFed.map((item, index) => (
+                  <TouchableOpacity
+                    key={`key_${index}`}
+                    style={{
+                      flexDirection: 'row',
+                      borderWidth: 0.7,
+                      borderColor: BOX_BORDER_COLOR,
+                      borderRadius: BORDER_RADIUS,
+                      marginRight: 14,
+                      paddingHorizontal: 7,
+                      paddingVertical: 4,
+                      marginBottom: 4,
+                    }}>
+                    <Text style={styles.selectedText}>{item}</Text>
+                    <Entypo
+                      onPress={() => {
+                        let updatedList = selectedFed.filter(
+                          elem => elem != item,
+                        );
+                        setSelectedFed(updatedList);
+                        // _getMeetings(updatedList);
+  
+                        // setSearchState({...searchState, searchInput: ''});
+                      }}
+                      name="cross"
+                      size={18}
+                      style={{paddingLeft: 7}}
+                      color="#828282"
+                    />
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+  
+               {/* Search Result of Federation */}
+               {federTextinput.length >= 3 && (
+                <View
+                  style={{
+                    maxHeight: deviceHeight * 0.2,
+                    overflow: 'hidden',
+                    borderColor: BOX_BORDER_COLOR,
+                    borderWidth: 0.7,
+                    borderRadius: BORDER_RADIUS,
+                    padding: 10,
+                  }}>
+                  <Text style={styles.searched}>
+                    {federList.length>=1 ?  "Search Results" : "No Search Result Found" }
+                  </Text>
+                  <ScrollView horizontal contentContainerStyle={{width: '100%'}}>
+                  <FlatList
+                    data={federList}
+                    renderItem={({item, index}) => (
+                      <TouchableOpacity
+                        onPress={() => {
+                          let newArr = [...selectedFed, item.NAME];
+                          setSelectedFed(newArr);
+                        }}
+                        key={`key_${index}`}
+                        style={{marginBottom: 7}}>
+                        <Text
+                          style={styles.searchedItem}>
+                          {item.NAME}
+                        </Text>
+                      </TouchableOpacity>
+                    )}
+                  />
+                  </ScrollView>
+                </View>
+              )}
+  
+  
+  
+  
+  
+  
+  
+  
+  
+              {/* Units Part */}
+              {role == "FEDERATION_PRESIDENT"  ?  <View>
+              <Text style={styles.textLabelStyle}>Units</Text>
+              <TextInput
+                placeholder="Enter Units"
+                placeholderTextColor='#828282'
+                value={unitTextinput}
+                style={styles.textInputStyle}
+                onChangeText={e => {
+                  setUnitTextinput(e);
+                  if (e.length >= 3) {
+                    getUnits(e);
+                  }
+                }}
+              />
+              </View> : null}
+  
+              {/* Selected Units View */}
+              <ScrollView
+              nestedScrollEnabled={true}
+              style={[{maxHeight: deviceHeight * 0.15, marginTop: 4, borderRadius: BORDER_RADIUS,   }, selectedUnits.length >=1 ? {borderWidth: 0.7, borderColor: BOX_BORDER_COLOR, padding: 4, marginBottom: 4} : null]}
+                contentContainerStyle={{
+                  flexDirection: 'row',
+                  overflow: 'hidden',
+                  flexWrap: 'wrap',
+                }}>
+                {selectedUnits.map((item, index) => (
+                  <TouchableOpacity
+                    key={`key_${index}`}
+                    style={{
+                      flexDirection: 'row',
+                      borderWidth: 0.7,
+                      borderColor: BOX_BORDER_COLOR,
+                      borderRadius: BORDER_RADIUS,
+                      marginRight: 14,
+                      paddingHorizontal: 7,
+                      paddingVertical: 4,
+                      marginBottom: 4,
+                    }}>
+                    <Text style={styles.selectedText}>{item}</Text>
+                    <Entypo
+                      onPress={() => {
+                        let updatedList = selectedUnits.filter(
+                          elem => elem != item,
+                        );
+                        setSelectedUnits(updatedList);
+                        // _getMeetings(updatedList);
+  
+                        // setSearchState({...searchState, searchInput: ''});
+                      }}
+                      name="cross"
+                      size={18}
+                      style={{paddingLeft: 7}}
+                      color="#828282"
+                    />
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+  
+               {/* Search Result of Units */}
+               {unitTextinput.length >= 3 && (
+                <View
+                  style={{
+                    maxHeight: deviceHeight * 0.2,
+                    overflow: 'hidden',
+                    borderColor: BOX_BORDER_COLOR,
+                    borderWidth: 0.7,
+                    borderRadius: BORDER_RADIUS,
+                    padding: 10,
+                  }}>
+                  <Text style={styles.searched}>
+                    {unitList.length>=1 ?  "Search Results" : "No Search Result Found" }
+                  </Text>
+                  <ScrollView horizontal contentContainerStyle={{width: '100%'}}>
+                  <FlatList
+                  nestedScrollEnabled={true}
+                    data={unitList}
+                    renderItem={({item, index}) => (
+                      <TouchableOpacity
+                        onPress={() => {
+                          let newArr = [...selectedUnits, item.NAME];
+                          setSelectedUnits(newArr);
+                        }}
+                        key={`key_${index}`}
+                        style={{marginBottom: 7}}>
+                        <Text
+                          style={styles.searchedItem}>
+                          {item.NAME}
+                        </Text>
+                      </TouchableOpacity>
+                    )}
+                  />
+                  </ScrollView>
+                </View>
+              )}
+  
+  
+  
+  
+  
+  
+              {/* Group Section */}
+              {role == "FEDERATION_PRESIDENT" || role == "UNIT_DIRECTOR" ?  <View>
+              <Text style={styles.textLabelStyle}>Groups</Text>
+              <TextInput
+                placeholder="Enter Groups"
+                placeholderTextColor='#828282'
+                style={styles.textInputStyle}
+                onChangeText={e => {
+                  setGroupTextinput(e);
+                  if (e.length >= 3) {
+                    getGroups(e);
+                  }
+                }}
+              />
+              </View> : null}
+  
+              {/* Selected Groups View */}
+              <ScrollView
+              nestedScrollEnabled={true}
+              style={[{maxHeight: deviceHeight * 0.15, marginTop: 4, borderRadius: BORDER_RADIUS,   }, selectedGroups.length >=1 ? {borderWidth: 0.7, borderColor: BOX_BORDER_COLOR, padding: 4, marginBottom: 4} : null]}
+                contentContainerStyle={{
+                  flexDirection: 'row',
+                  overflow: 'hidden',
+                  flexWrap: 'wrap',
+                  // paddingTop: 7,
+                  paddingBottom: 14,
+                }}>
+                {selectedGroups.map((item, index) => (
+                  <TouchableOpacity
+                    key={`key_${index}`}
+                    style={{
+                      flexDirection: 'row',
+                      borderWidth: 0.7,
+                      borderColor: BOX_BORDER_COLOR,
+                      borderRadius: BORDER_RADIUS,
+                      marginRight: 14,
+                      paddingHorizontal: 7,
+                      paddingVertical: 4,
+                      marginBottom: 4,
+                    }}>
+                    <Text style={styles.selectedText}>{item}</Text>
+                    <Entypo
+                      onPress={() => {
+                        let updatedList = selectedGroups.filter(
+                          elem => elem != item,
+                        );
+                        setSelectedGroups(updatedList);
+                        // _getMeetings(updatedList);
+  
+                        // setSearchState({...searchState, searchInput: ''});
+                      }}
+                      name="cross"
+                      size={18}
+                      style={{paddingLeft: 7}}
+                      color="#828282"
+                    />
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+  
+              {/* Search Result of Groups */}
+              {groupTextinput.length >= 3 && (
+                <View
+                  style={{
+                    maxHeight: deviceHeight * 0.2,
+                    overflow: 'hidden',
+                    borderColor: BOX_BORDER_COLOR,
+                    borderWidth: 0.7,
+                    borderRadius: BORDER_RADIUS,
+                    padding: 10,
+                  }}>
+                  <Text style={styles.searched}>
+                    {groupList.length>=1 ?  "Search Results" : "No Search Result Found" }
+                  </Text>
+                  <ScrollView horizontal contentContainerStyle={{width: '100%'}}>
+                  <FlatList
+                    nestedScrollEnabled={true}
+                    data={groupList}
+                    renderItem={({item, index}) => (
+                      <TouchableOpacity
+                        onPress={() => {
+                          let newArr = [...selectedGroups, item.NAME];
+                          setSelectedGroups(newArr);
+                        }}
+                        key={`key_${index}`}
+                        style={{marginBottom: 7}}>
+                        <Text
+                          style={styles.searchedItem}>
+                          {item.NAME}
+                        </Text>
+                      </TouchableOpacity>
+                    )}
+                  />
+                  </ScrollView>
+  
+                </View>
+              )}
+  
+  
+            </ScrollView>
+  
+            {/* Bottom Buttons Part */}
+  
+            <View
+              style={{
+                flexDirection: 'row',
+                height: 60,
+                justifyContent: 'center',
+                alignItems: 'center',
+                paddingHorizontal: 30
+              }}>
+              <TouchableOpacity
+                onPress={() => {
+                  setFilter({fromDate: date.fromDate, toDate: date.toDate, selectedFed: selectedFed, selectedGroups: selectedGroups, selectedUnits: selectedUnits });
+                  getData({pageIndex: 1, filter : {fromDate: date.fromDate, toDate: date.toDate, selectedFed: selectedFed, selectedGroups: selectedGroups, selectedUnits: selectedUnits }})
+                  onClose();
+                }}
+                style={{backgroundColor: NEW_PRIMARY_COLOR, borderRadius: 8, flex: 1, height: 30, justifyContent: 'center', alignItems: 'center'}}>
+                <Text style={{fontFamily: 'Poppins-Regular', fontSize:12, color: '#fff'}}>Apply</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => {
+                  setFilter(null);
+                  getData({pageIndex: 1, filter: null})
+                  onClose();
+  
+                }}
+                style={{borderColor: NEW_PRIMARY_COLOR, borderWidth: 1, borderRadius: 8, flex: 1, height: 30, justifyContent: 'center', alignItems: 'center', marginHorizontal:10}}>
+                <Text style={{fontFamily: 'Poppins-Regular', fontSize:12, color: NEW_PRIMARY_COLOR}}>Clear</Text>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={onClose} style={{borderColor: NEW_PRIMARY_COLOR, borderWidth: 1, borderRadius: 8, flex: 1, height: 30, justifyContent: 'center', alignItems: 'center'}}>
+                <Text style={{fontFamily: 'Poppins-Regular', fontSize:12, color: NEW_PRIMARY_COLOR}}>Cancel</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+  
+          {date.fromDateVisible && (
+            <DateTimePicker
+              testID="dateTimePickerd2d3"
+              value={date.fromDate == null ? new Date() : date.fromDate}
+              mode={'date'}
+              // is24Hour={true}
+              onChange={(event, selectedDate) => {
+                if (event.type === 'dismissed') {
+                  // setDateVisible({...dateVisible, fromDate: false});
+                  setDate((prevState) => ({...prevState, fromDateVisible: false}));
+
+                  return;
+                }
+                // setDateVisible({...dateVisible, fromDate: false});
+                // setDate({...date, fromDate: selectedDate});
+
+                setDate((prevState) => ({...prevState, fromDate: selectedDate, fromDateVisible: false}));
+
+              }}
+            />
+          )}
+          {date.toDateVisible && (
+            <DateTimePicker
+              testID="dateTimePickerd2d3"
+              value={date.toDate == null ? new Date() : date.toDate}
+              mode={'date'}
+              // is24Hour={true}
+              onChange={(event, selectedDate) => {
+                if (event.type === 'dismissed') {
+                  // setDateVisible({...dateVisible, toDate: false});
+                  setDate((prevState) => ({...prevState, toDateVisible: false}));
+
+                  return;
+                }
+                // setDateVisible({...dateVisible, toDate: false});
+                // setDate({...date, toDate: selectedDate});
+
+                setDate((prevState) => ({...prevState, toDate: selectedDate, toDateVisible: false}));
+
+                // setDate(prevState => {
+                //   return (...prevState, toDateVisible: false, toDate: selectedDate)
+                // })
+              }}
+            />
+          )}
+        </View>
+      </Modal>
+    );
+  };
+  
+  export default FeesFilter;
+  
+  const styles = StyleSheet.create({
+    mainContainerView: {
+      backgroundColor: '#fff',
+      borderColor: '#D9D9D9',
+      borderWidth: 1,
+      width: '95%',
+      maxHeight: '80%',
+      borderRadius: BORDER_RADIUS,
+    },
+    bottomBtnStyle: {
+      borderWidth: 0.7,
+      borderColor: PRIMARY_COLOR,
+      borderRadius: 24,
+      height: 48,
+      justifyContent: 'center',
+      alignItems: 'center',
+      flex: 1,
+      marginHorizontal: 4,
+    },
+    bottomBtnTextStyle: {
+      fontFamily: 'Poppins-Regular',
+      color: PRIMARY_COLOR,
+    },
+    headerContainerView: {
+      borderBottomColor: '#D9D9D9',
+      height: 60,
+      justifyContent: 'center',
+      borderBottomWidth: 0.7,
+    },
+    textLabelStyle: {fontFamily: 'Poppins-Medium', fontSize: 12, marginTop: 10, color: NEW_TEXT_COLOR },
+    selectedText: {fontFamily: 'Poppins-Regular', fontSize: 12, color: PRIMARY_TEXT_COLOR},
+    dateAndIconWrapper: {
+      flexDirection: 'row',
+      borderWidth: 0.7,
+      borderColor: '#D9D9D9',
+      // flex: 1,
+      // minHeight: 40,
+      height: 40,
+      borderRadius: BORDER_RADIUS,
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: 4,
+      // backgroundColor: 'yellow',
+    },
+    textInputStyle: {
+      borderRadius: BORDER_RADIUS,
+      borderColor: BOX_BORDER_COLOR,
+      borderWidth: 0.7,
+      fontSize: 12,
+      fontFamily: 'Poppins-Regular',
+      color: '#000',
+      marginBottom: 4,
+      height: 40,
+      padding: 8
+    },
+    searched: {fontFamily: 'Poppins-SemiBold', fontSize: 12, color: SECONDARY_TEXT_COLOR},
+    searchedItem:{fontFamily: 'Poppins-Regular', fontSize: 12, color: SECONDARY_TEXT_COLOR},
+    dropdown: {
+      height: 48,
+      // backgroundColor: 'transparent',
+      borderRadius: BORDER_RADIUS,
+      paddingHorizontal: 10,
+      backgroundColor: '#FFF',
+      borderColor: BOX_BORDER_COLOR,
+      borderWidth: 0.7,
+      // borderBottomColor: 'gray',
+      // borderBottomWidth: 0.5,
+    },
+    addBtnStyle: {
+      fontFamily: 'Poppins-Regular',
+      width: '30%',
+      backgroundColor: SECONDARY_COLOR,
+      color: '#fff',
+      alignSelf: 'center',
+      textAlign: 'center',
+      padding: 7,
+      borderRadius: BORDER_RADIUS,
+      marginVertical: 4,
+    },
+    placeholderStyle: {
+      fontSize: 12,
+      fontFamily: 'Poppins-Regular',
+    },
+    selectedTextStyle: {
+      fontSize: 12,
+      fontFamily: 'Poppins-Regular',
+    },
+    iconStyle: {
+      width: 20,
+      height: 20,
+    },
+    inputSearchStyle: {
+      height: 40,
+      fontSize: 16,
+    },
+    icon: {
+      marginRight: 5,
+    },
+    selectedStyle: {
+      borderRadius: 12,
+      // borderWidth: 1,
+      // borderColor: '#000'
+    },
+  });
+  

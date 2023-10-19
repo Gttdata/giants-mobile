@@ -29,6 +29,12 @@ const ImageView3 = ({from, IMAGE_URL1, IMAGE_URL2, IMAGE_URL3, IS_EVENT_POST}) =
         uri2 : `${BASE_URL}static/groupMeeting/${IMAGE_URL2}`,
         uri3 : `${BASE_URL}static/groupMeeting/${IMAGE_URL3}`
       })
+    }else if(from == 'Projects'){
+      setUri({
+      uri1 : `${BASE_URL}static/groupProjectPhotos/${IMAGE_URL1}`,
+      uri2 : `${BASE_URL}static/groupProjectPhotos/${IMAGE_URL2}`,
+      uri3 : `${BASE_URL}static/groupProjectPhotos/${IMAGE_URL3}`
+      })
     }
     else {
       // uri1 = `${BASE_URL}static/postImages/${IMAGE_URL1}`;

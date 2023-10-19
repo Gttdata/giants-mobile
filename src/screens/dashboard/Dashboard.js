@@ -518,6 +518,7 @@ const colors = theme.colors;
               ]}>
               <Fontisto
                 name="unity"
+                onPress={() => navigation.navigate("NewHome")}
                 size={48}
                 color={SECONDARY_COLOR}
                 style={{marginRight: 24}}

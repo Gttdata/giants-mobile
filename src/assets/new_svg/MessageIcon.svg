@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="48" height="48" viewBox="0 0 48 48">
+  <defs>
+    <filter id="Rectangle_1540" x="0" y="0" width="48" height="48" filterUnits="userSpaceOnUse">
+      <feOffset dy="3" input="SourceAlpha"/>
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feFlood flood-opacity="0.161"/>
+      <feComposite operator="in" in2="blur"/>
+      <feComposite in="SourceGraphic"/>
+    </filter>
+  </defs>
+  <g id="Group_1827" data-name="Group 1827" transform="translate(5114 -23889)">
+    <g transform="matrix(1, 0, 0, 1, -5114, 23889)" filter="url(#Rectangle_1540)">
+      <rect id="Rectangle_1540-2" data-name="Rectangle 1540" width="30" height="30" rx="15" transform="translate(9 6)" fill="#ff5656"/>
+    </g>
+    <path id="Path_1757" data-name="Path 1757" d="M2,5V17.752H4.857V21l.929-.837,2.7-2.411H18V5ZM3.143,6.275H16.857v10.2H8.089l-.161.14L6,18.33V16.477H3.143ZM5.429,9.463v1.275h9.143V9.463Zm0,2.55v1.275h6.857V12.014Z" transform="translate(-5100 23897)" fill="#fefefe"/>
+  </g>
+</svg>

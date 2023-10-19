@@ -1,19 +1,14 @@
 import {
   ActivityIndicator,
-  FlatList,
   RefreshControl,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
-  TextInput,
   ScrollView,
   Animated as an
 } from 'react-native';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import Header2 from '../../components/Header2';
-import Header from '../../components/Header';
-import SubHeader from '../../components/SubHeader';
 import Feather from 'react-native-vector-icons/Feather';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -21,7 +16,6 @@ import Entypo from 'react-native-vector-icons/Entypo';
 import {
   APIKEY,
   APPLICATION_KEY,
-  BACKGROUND_COLOR,
   BASE_URL,
   BORDER_RADIUS,
   BOX_BORDER_COLOR,
@@ -42,7 +36,6 @@ import EventComment from './EventComment';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import PostShimmering from '../../components/PostShimmering';
-import {useFocusEffect} from '@react-navigation/native';
 import RNFS from 'react-native-fs';
 import FileViewer from 'react-native-file-viewer';
 import FullScreenLoader from '../../components/FullScreenLoader';
@@ -50,13 +43,8 @@ import ImageShower from '../../components/ImageShower';
 import CreateEvent from './CreateEvent';
 import EventFilter from './EventFilter';
 import AnimatedPlusBtn from '../../components/AnimatedPlusBtn';
-import DeviceInfo from 'react-native-device-info';
 import LikedMember from './LikedMember';
-import ReadText2 from '../../components/ReadText2';
 import ReadText from '../../components/ReadText';
-import ReadMoreComp from './ReadMoreComp';
-import {MathJaxSvg} from 'react-native-mathjax-html-to-svg';
-import MathJax from 'react-native-mathjax';
 import RenderItem from './RenderItem';
 import {FlashList} from '@shopify/flash-list';
 import Share from 'react-native-share';
@@ -72,24 +60,23 @@ import Animated, {
 import RNFetchBlob from 'rn-fetch-blob';
 import PostSharePopup from '../posts/PostSharePopup';
 import ShareLoader from '../../components/ShareLoader';
-import { withTheme , useTheme } from 'react-native-paper';
 import { LayoutAnimation } from 'react-native';
 import EventInvitee from './EventInvitee';
 import MarkAttendance from './MarkAttendance';
 import ViewAttendance from './ViewAttendance';
 import CreatePostsForEvent from './CreatePostsForEvent';
 import ReadDetailsModal from './ReadDetailsModal';
+import SearchHeader from '../../components/new_components/SearchHeader';
+import Header from '../../components/new_components/Header';
+import { NEW_BACKGROUND_COLOR, NEW_PRIMARY_COLOR } from '../../color/Color';
+import { StatusBar } from 'react-native';
 
 
 const fs = RNFetchBlob.fs;
-// const PAGE_SIZE = 5;
 
 const Events = ({theme, navigation}) => {
   const scaleX = useSharedValue(1);
   const flatRef = useRef();
-
-  // const { colors } = useTheme();
-  const colors = theme.colors;
 
   //below states are for filter
   const [date, setDate] = useState({
@@ -166,8 +153,9 @@ const Events = ({theme, navigation}) => {
 
   useEffect(() => {
     // console.log('in effect event');
+    _getEvents();
     const unsubscribe = navigation.addListener('blur', () => {
-      setEventData([]);
+      // setEventData([]);
 
       setDate({fromDate: null, toDate: null});
       setSelectedFed([]);
@@ -181,11 +169,11 @@ const Events = ({theme, navigation}) => {
     return unsubscribe;
   }, []);
 
-  useFocusEffect(
-    useCallback(() => {
-      _getEvents();
-    }, []),
-  );
+  // useFocusEffect(
+  //   useCallback(() => {
+  //     _getEvents();
+  //   }, []),
+  // );
 
   const sty = useAnimatedStyle(() => {
     let rotateX = interpolate(scaleX.value, [1, 1.4], [0, -205], {
@@ -379,12 +367,12 @@ const Events = ({theme, navigation}) => {
           if (i == searchTextArray.length - 1) {
             temp =
               temp +
-              ` PROJECT_NAME like '%${searchTextArray[i]}%' OR VENUE like '%${searchTextArray[i]}%'`;
+              ` EVENT_NAME like '%${searchTextArray[i]}%' OR PROJECT_NAME like '%${searchTextArray[i]}%' OR VENUE like '%${searchTextArray[i]}%'`;
             break;
           }
           temp =
             temp +
-            ` PROJECT_NAME like '%${searchTextArray[i]}%' OR VENUE like '%${searchTextArray[i]}%' OR`;
+            ` EVENT_NAME like '%${searchTextArray[i]}%' OR PROJECT_NAME like '%${searchTextArray[i]}%' OR VENUE like '%${searchTextArray[i]}%' OR`;
         }
         searchFilter = searchFilter + '(' + temp + ')';
       }
@@ -497,11 +485,12 @@ const Events = ({theme, navigation}) => {
 
       let mapInviteeFilter = "";
       console.log('userID',userID);
+      console.log("check 1");
       if ((ROLE_ID != 59) && (ROLE_ID != 60) && (ROLE_ID != 61) && (FEDERATION_ID == 0) && (UNIT_ID == 0) && (GROUP_ID == 0)) {
         mapInviteeFilter = " AND (find_in_set('" + userID + "',INVITEE_IDS) OR (CREATOR_ID=" + userID + "))";
   
       }
-
+      console.log("check 2");
                 // Filter to show meeting
 
     let filterToShow = "";
@@ -536,6 +525,7 @@ const Events = ({theme, navigation}) => {
 
 
     }
+    console.log("check 3");
 
       let body = {
         // filter: " AND STATUS=1",
@@ -556,11 +546,15 @@ const Events = ({theme, navigation}) => {
         sortKey: 'DATE',
         sortValue: 'desc',
       };
+      console.log("check 4");
+      console.log(' 5 event body', body);
       let result = await apiCallPost('api/groupProjectActivity/getUser', body);
+      console.log('check 6');
+      console.log('check 7',result);
       if (result.code === 200) {
-        // console.log('event data   =>', result.data.length);
-        // console.log('event data code   =>', result.code);
-        // console.log('event body', body);
+        console.log('event data   =>', result.data.length);
+        console.log('event data code   =>', result.code);
+        console.log('event body', body);
         let eventArray = doIt(result.data);
         setEventData(eventArray);
         isLoadingRef.current = false;
@@ -1330,6 +1324,7 @@ const Events = ({theme, navigation}) => {
     try {
       let imgs = [];
 
+      console.log('multiPostShare called in events');
       setShareLoader(true);
 
       if (i1 != '') {
@@ -1444,32 +1439,38 @@ const Events = ({theme, navigation}) => {
 
       // let imgs = [imageUrl1, imageUrl2, imageUrl3];
 
-      if (imgs.length == 0) return;
+      if (imgs.length == 0) {
+        //Do nothing
+        setShareLoader(false);
+      }
+      // else {
+        let shareImage = {
+          title: 'Title of the Post', //string
+          // message: `\nKnow more at \n ${STATIC_URL}post-details;title=${ID}\n ${hashtags}`,
+          message: `\nKnow more at \n ${STATIC_URL}event-details;title=${ID}`,
+          urls: imgs,
+          // eg.'http://img.gemejo.com/product/8c/099/cf53b3a6008136ef0882197d5f5.jpg',
+        };
+  
+        Share.open(shareImage)
+          .then(res => {
+            if (res && res.success == true) {
+              toast('Shared Successfully');
+              setSharePopUpModal({visible: false, data: null});
+            }
+          })
+          .catch(err => {
+            err && console.warn('FFFFFFFFFF', err);
+          });
+  
+        imagePath1 != null ? fs.unlink(imagePath1) : null;
+        imagePath2 != null ? fs.unlink(imagePath2) : null;
+        imagePath3 != null ? fs.unlink(imagePath3) : null;
+        imagePath4 != null ? fs.unlink(imagePath4) : null;
+        imagePath5 != null ? fs.unlink(imagePath5) : null;
+      // }
 
-      let shareImage = {
-        title: 'Title of the Post', //string
-        // message: `\nKnow more at \n ${STATIC_URL}post-details;title=${ID}\n ${hashtags}`,
-        message: `\nKnow more at \n ${STATIC_URL}event-details;title=${ID}`,
-        urls: imgs,
-        // eg.'http://img.gemejo.com/product/8c/099/cf53b3a6008136ef0882197d5f5.jpg',
-      };
-
-      Share.open(shareImage)
-        .then(res => {
-          if (res && res.success == true) {
-            toast('Shared Successfully');
-            setSharePopUpModal({visible: false, data: null});
-          }
-        })
-        .catch(err => {
-          err && console.warn('FFFFFFFFFF', err);
-        });
-
-      imagePath1 != null ? fs.unlink(imagePath1) : null;
-      imagePath2 != null ? fs.unlink(imagePath2) : null;
-      imagePath3 != null ? fs.unlink(imagePath3) : null;
-      imagePath4 != null ? fs.unlink(imagePath4) : null;
-      imagePath5 != null ? fs.unlink(imagePath5) : null;
+      
     } catch (error) {
       console.warn('multi error', error);
     }
@@ -1518,6 +1519,7 @@ const Events = ({theme, navigation}) => {
             key={`key_${index}`}
             style={{
               flexDirection: 'row',
+              // backgroundColor: NEW_BACKGROUND_COLOR,
               backgroundColor: '#FFADD2',
               borderWidth: 1,
               borderColor: '#EB2F96',
@@ -1840,130 +1842,85 @@ const Events = ({theme, navigation}) => {
     <View
       style={{
         height: 10,
-        backgroundColor: colors && colors?.myOwnColor ? colors.myOwnColor : BACKGROUND_COLOR,
-        // backgroundColor: '#fff0f5',
-
+        backgroundColor: 
+        NEW_BACKGROUND_COLOR,
         width: '100%',
       }}
     />
   )
 
+  const closeSearch = () => {
+    setSearchState({...searchState, searchInput: ""})
+    setSearchVisible(false);
+  }
+
+  const onSubmitEditing =() => {
+    //do here checking for
+
+    let text = searchState.searchInput;
+    if (!text.replace(/\s/g, '').length) {
+      console.log(
+        'string only contains whitespace (ie. spaces, tabs or line breaks)',
+      );
+      toast('Please Enter Valid Text ');
+      return;
+    }
+
+    let newList = [
+      ...searchState.searchText,
+      searchState.searchInput,
+    ];
+    setSearchState({searchInput: '', searchText: newList});
+    _getEvents(
+      newList,
+      selectedFed,
+      selectedUnits,
+      selectedGroups,
+      selectedVenues,
+    );
+  }
+
+  const onChangeText = e => {
+    setSearchState({...searchState, searchInput: e});
+    // onSearch(e);
+  }
+
+  const backHandler = () => {
+    navigation.goBack();
+  }
+
+  const searchHandler = () => {
+    setSearchVisible(true);
+  }
+
+  const filterHandler = () => {
+    setFilterModal(true);
+  }
+
   return (
     <View style={{flex: 1, 
-    // backgroundColor: '#fff0f5'
-    backgroundColor: colors && colors?.myOwnColor ? colors.myOwnColor : BACKGROUND_COLOR
+    backgroundColor: NEW_BACKGROUND_COLOR
     }}>
-      <View style={{height: 120, }}>
-        <Header
-          getOut={() => {
-            // navigation.navigate('Login')
-          }}
-        />
-        {/* {(loader == false && global.roleName == 'Federation President') ||
-      global.roleName == 'Group President' ||
-      global.roleName == 'Unit Director' ? (
-        <SubHeader title="Events" onPress={() => setCreateMeetingModal(true)} /> 
-      ) : null} */}
 
-        {likeModal.visible && (
-          <LikedMember
-            ID={likeModal.ID}
-            onClose={() => setLikeModal({visible: false, ID: -1})}
-          />
-        )}
+<StatusBar
+      backgroundColor={NEW_PRIMARY_COLOR}
+      />
 
-        <View style={{paddingHorizontal: 10, paddingTop: 10}}>
-          <View style={styles.containerViewStyle}>
-            {searchVisible ? (
-              <>
-                <TextInput
-                  placeholder="Seach Events"
-                  autoFocus
-                  value={searchState.searchInput}
-                  placeholderTextColor="#828282"
-                  onSubmitEditing={() => {
-                    //do here checking for
 
-                    let text = searchState.searchInput;
-                    if (!text.replace(/\s/g, '').length) {
-                      console.log(
-                        'string only contains whitespace (ie. spaces, tabs or line breaks)',
-                      );
-                      toast('Please Enter Valid Text ');
-                      return;
-                    }
+            {/* new header UI */}
+            {searchVisible ? <SearchHeader 
+            placeholder="Search Events"
+          closeSearch={closeSearch}
+          onSubmitEditing={onSubmitEditing}
+        value={searchState.searchInput} 
+        onChangeText={onChangeText}  /> 
+        : 
+        <Header 
+          backHandler={backHandler} 
+          label="Events" 
+          searchHandler={searchHandler} 
+          filterHandler={filterHandler}  />}
 
-                    let newList = [
-                      ...searchState.searchText,
-                      searchState.searchInput,
-                    ];
-                    setSearchState({searchInput: '', searchText: newList});
-                    _getEvents(
-                      newList,
-                      selectedFed,
-                      selectedUnits,
-                      selectedGroups,
-                      selectedVenues,
-                    );
-                  }}
-                  onChangeText={e => {
-                    setSearchState({...searchState, searchInput: e});
-                    // onSearch(e);
-                  }}
-                  style={{
-                    flex: 1,
-                    backgroundColor: '#fff',
-                    fontFamily: 'Poppins-Regular',
-                    color: '#000',
-                    fontSize: 12,
-                  }}
-                />
-                <AntDesign
-                  onPress={() => {
-                    setSearchVisible(false);
-                  }}
-                  name="search1"
-                  size={20}
-                  style={{paddingLef: 7}}
-                  color="#828282"
-                />
-              </>
-            ) : (
-              <>
-                <Text
-                  style={{
-                    fontFamily: 'Poppins-Medium',
-                    fontSize: 16,
-                    color: '#2E2E2E',
-                  }}>
-                  {'Events'}
-                </Text>
-                <TouchableOpacity style={styles.createButtonStyle}>
-                  <AntDesign
-                    onPress={() => {
-                      setSearchVisible(true);
-                    }}
-                    name="search1"
-                    size={20}
-                    style={{paddingLef: 7}}
-                    color="#47A7FF"
-                  />
-                  <AntDesign
-                    onPress={() => {
-                      setFilterModal(true);
-                      // toast("Coming Soon");
-                    }}
-                    name="filter"
-                    size={20}
-                    style={{paddingLeft: 10}}
-                    color="#47A7FF"
-                  />
-                </TouchableOpacity>
-              </>
-            )}
-          </View>
-        </View>
-      </View>
 
       {/* Text Renderer   */}
       {(searchState.searchText.length >= 1 ||
@@ -2003,28 +1960,9 @@ const Events = ({theme, navigation}) => {
         </View>
       )}
 
-      {commentModal.visible && (
-        <EventComment
-          onClose={count => {
-            if (count != 0) {
-              let updatedList = eventData.map(item => {
-                if (item.ID === commentModal.eventID) {
-                  // do the logic of comment increase count
-                  return {...item, COMMENT_COUNT: count};
-                } else {
-                  return {...item};
-                }
-              });
-              setEventData(updatedList);
-            }
 
-            setCommentModal({visible: false, eventID: null});
-          }}
-          ID={commentModal.eventID}
-        />
-      )}
 
-      <View style={{flex: 1, padding: 10}}>
+      <View style={{flex: 1, padding: 10, backgroundColor: NEW_BACKGROUND_COLOR}}>
         {loaderAct && <FullScreenLoader />}
         {/* {loader && <FullScreenLoader />} */}
         {/* {loader && <PostShimmering />}  */}
@@ -2055,40 +1993,6 @@ const Events = ({theme, navigation}) => {
         )}
       </View>
 
-      {/* {imageView.visible && (
-        <View style={{flex: 1, width: '100%', height: '100%'}}>
-          <ImageView
-            images={imageView.data}
-            imageIndex={0}
-            visible={true}
-            presentationStyle="overFullScreen"
-            backgroundColor="#fff"
-            onRequestClose={() => {
-              // setImageData([]);
-              setImageView({visible: false, data: []});
-            }}
-          />
-        </View>
-      )} */}
-
-      {/* {global.roleName == 'Federation President' ||
-      global.roleName == 'Group President' ||
-      global.roleName == 'Unit Director' ? (
-        <Animated.View
-          style={{
-            backgroundColor: '#FAFAFA',
-            transform: [
-              {
-                rotate: animValue.interpolate({
-                  inputRange: [0, 25],
-                  outputRange: ['0deg', '90deg'],
-                }),
-              },
-            ],
-          }}>
-          <PlusBtn onPress={_createEventHandler} />
-        </Animated.View>
-      ) : null} */}
       {global.memberRole != 'Member' ? (
         <Animated.View
           style={[
@@ -2114,6 +2018,34 @@ const Events = ({theme, navigation}) => {
           <AnimatedPlusBtn onPress={animate} />
         </Animated.View>
       ) : null}
+
+{likeModal.visible && (
+          <LikedMember
+            ID={likeModal.ID}
+            onClose={() => setLikeModal({visible: false, ID: -1})}
+          />
+        )}
+
+      {commentModal.visible && (
+        <EventComment
+          onClose={count => {
+            if (count != 0) {
+              let updatedList = eventData.map(item => {
+                if (item.ID === commentModal.eventID) {
+                  // do the logic of comment increase count
+                  return {...item, COMMENT_COUNT: count};
+                } else {
+                  return {...item};
+                }
+              });
+              setEventData(updatedList);
+            }
+
+            setCommentModal({visible: false, eventID: null});
+          }}
+          ID={commentModal.eventID}
+        />
+      )}
 
       {readDetailsModal.visible && (<ReadDetailsModal data={readDetailsModal.data} onClose={() => setReadDetailsModal({visible: false, data: null})} />)}
 
@@ -2211,7 +2143,7 @@ const Events = ({theme, navigation}) => {
   );
 };
 
-export default withTheme(Events);
+export default Events;
 
 const styles = StyleSheet.create({
   eventTitleStyle: {
