@@ -9,12 +9,6 @@ import {
 } from 'react-native';
 import React, {useRef} from 'react';
 import Feather from 'react-native-vector-icons/Feather';
-import AntDesign from 'react-native-vector-icons/AntDesign';
-import Entypo from 'react-native-vector-icons/Entypo';
-import Ionicons from 'react-native-vector-icons/Ionicons';
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
-import ReadText from '../../components/ReadText';
-import {renderText} from '../../global/GlobalFunctions';
 import {
   BASE_URL,
   BORDER_RADIUS,
@@ -229,7 +223,6 @@ const NestedAboutRenderItem = ({
           {/* </View> */}
 
                     {/* Post text */}
-                    {/* <ReadText text={item.DESCRIPTION} /> */}
                     <Text onPress={() => {setReadDescModal({visible: true, text: item.DESCRIPTION})}} style={{fontFamily: 'Poppins-SemiBold', fontSize: 12, color: PRIMARY_TEXT_COLOR, textAlign: 'right', marginVertical: 10 }}>Read Description</Text>
 
         </View>

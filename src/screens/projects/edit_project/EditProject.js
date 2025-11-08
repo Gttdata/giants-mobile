@@ -33,7 +33,6 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import moment from 'moment';
 import {toast} from '../../../global/GlobalFunctions';
 import AddProjectType from '../AddProjectType';
-import {MathJaxSvg} from 'react-native-mathjax-html-to-svg';
 import BeneficieryEditor from '../create_project/BeneficieryEditor';
 import Editor2 from '../../circulars/Editor2';
 

@@ -30,8 +30,8 @@ import Lottie from 'lottie-react-native';
 import {FlashList} from '@shopify/flash-list';
 import NestedAboutRenderItem from './NestedAboutRenderItem';
 import {ScrollView} from 'react-native';
-import OldReadText from '../../components/OldReadText';
 import { TouchableOpacity } from 'react-native';
+import HtmlToNativeView from '../../components/HtmlToNativeView';
 
 const AboutModal = ({
   ID,
@@ -653,7 +653,8 @@ const RenderText = ({text, onBack}) => {
               <Entypo onPress={onBack} name='cross' size={24} color={'#000'} />
             </View>
           <ScrollView style={{height: '100%', width: '100%'}}>
-            <OldReadText text={text} />
+            
+            <HtmlToNativeView data={text} />
           </ScrollView>
         </View>
       </View>

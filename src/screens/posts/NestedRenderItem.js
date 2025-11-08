@@ -276,7 +276,6 @@ const NestedRenderItem = ({
           </View>
 
           {/* Post text */}
-          {/* <ReadText text={item.DESCRIPTION} /> */}
 
           <HtmlToNativeView data={item.DESCRIPTION} />
 

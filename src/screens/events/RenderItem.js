@@ -22,7 +22,6 @@ import EvilIcons from 'react-native-vector-icons/EvilIcons';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import moment from 'moment';
-import ReadText from '../../components/ReadText';
 import ImageView1 from '../../components/ImageView1';
 import ImageView2 from '../../components/ImageView2';
 import ImageView3 from '../../components/ImageView3';

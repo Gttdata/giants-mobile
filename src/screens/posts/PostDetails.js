@@ -33,7 +33,7 @@ import ImageView3 from '../../components/ImageView3';
 import ImageView4 from '../../components/ImageView4';
 import ImageView5 from '../../components/ImageView5';
 
-import OldReadText from '../../components/OldReadText';
+import HtmlToNativeView from '../../components/HtmlToNativeView';
 
 
 const PostDetails = ({
@@ -230,7 +230,6 @@ const PostDetails = ({
                 </View>
       
                 {/* Post text */}
-                {/* <ReadText text={item.DESCRIPTION} /> */}
       
                 {/* Image Carousel   */}
                 {/* <View style={{height: deviceHeight * 0.4, width: '100%'}}> */}
@@ -286,7 +285,7 @@ const PostDetails = ({
                 </TouchableOpacity>
                 {/* </View> */}
 
-                <OldReadText text={item.DESCRIPTION} />
+                <HtmlToNativeView data={item.DESCRIPTION} />
       
                 {/* Hash Tags */}
                 <View
@@ -477,7 +476,7 @@ const PostDetails = ({
               </TouchableOpacity>
               {/* </View> */}
     
-              <OldReadText text={item.DESCRIPTION} />
+              <HtmlToNativeView data={item.DESCRIPTION} />
     
     
               {/* Hash Tags */}

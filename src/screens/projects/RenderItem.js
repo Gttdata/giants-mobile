@@ -23,7 +23,6 @@ import {
   SECONDARY_COLOR,
   SECONDARY_TEXT_COLOR,
 } from '../../constants/Constants';
-import ReadText2 from '../../components/ReadText2';
 import moment from 'moment';
 import ProjectNameRead from './ProjectNameRead';
 import ThreeDotView from '../../components/ThreeDotView';
@@ -209,8 +208,6 @@ const RenderItem = ({
 
 
       {/* Beneficiery details      */}
-
-      {/* <ReadText2 paddingHorizontal={0} text={item.DESCRIPTION} /> */} 
 
       <HtmlToNativeView data={item.DESCRIPTION} />
 

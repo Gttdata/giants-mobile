@@ -44,7 +44,6 @@ import CreateEvent from './CreateEvent';
 import EventFilter from './EventFilter';
 import AnimatedPlusBtn from '../../components/AnimatedPlusBtn';
 import LikedMember from './LikedMember';
-import ReadText from '../../components/ReadText';
 import RenderItem from './RenderItem';
 import {FlashList} from '@shopify/flash-list';
 import Share from 'react-native-share';
@@ -70,6 +69,7 @@ import SearchHeader from '../../components/new_components/SearchHeader';
 import Header from '../../components/new_components/Header';
 import { NEW_BACKGROUND_COLOR, NEW_PRIMARY_COLOR } from '../../color/Color';
 import { StatusBar } from 'react-native';
+import HtmlToNativeView from '../../components/HtmlToNativeView';
 
 
 const fs = RNFetchBlob.fs;
@@ -1071,9 +1071,7 @@ const Events = ({theme, navigation}) => {
           </Text>
         </View>
 
-        {/* <ReadText2 text={item.DETAILS}  /> */}
-        <ReadText text={item.DETAILS} />
-        {/* <ReadMoreComp data={item.DETAILS}  /> */}
+        <HtmlToNativeView data={item.DETAILS}/>
 
         {item.PHOTO1.trim() != '' ? (
           <TouchableOpacity

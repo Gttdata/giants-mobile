@@ -5,29 +5,23 @@ import AntDesign from 'react-native-vector-icons/AntDesign';
 import Feather from 'react-native-vector-icons/Feather';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import ReadText from '../../components/ReadText';
 import {TouchableOpacity} from 'react-native';
 import {
-  BASE_URL,
   BORDER_RADIUS,
-  PRIMARY_TEXT_COLOR,
   deviceHeight,
   deviceWidth,
   SECONDARY_TEXT_COLOR,
   SECONDARY_COLOR
 } from '../../constants/Constants';
-import {MathJaxSvg} from 'react-native-mathjax-html-to-svg';
 import moment from 'moment';
-import {Image} from 'react-native';
 import ImageView3 from '../../components/ImageView3';
 import ImageView2 from '../../components/ImageView2';
 import ImageView1 from '../../components/ImageView1';
 import ImageView4 from '../../components/ImageView4';
 import ImageView5 from '../../components/ImageView5';
-import MeetReadSubject from './MeetReadSubject';
 import ThreeDotView from '../../components/ThreeDotView';
 import HtmlToNativeView from '../../components/HtmlToNativeView';
-import { NEW_PRIMARY_COLOR, NEW_TEXT_COLOR, NEW_TEXT_DARK_COLOR, NEW_TEXT_SECONDARY_COLOR, NEW_TEXT_TIRNARY_COLOR } from '../../color/Color';
+import { NEW_PRIMARY_COLOR, NEW_TEXT_COLOR, NEW_TEXT_DARK_COLOR, NEW_TEXT_SECONDARY_COLOR, } from '../../color/Color';
 
 const RenderItem = ({
   item,

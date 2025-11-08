@@ -8,12 +8,9 @@ import {
   ScrollView,
 } from 'react-native';
 import React, {useState, useRef} from 'react';
-import Entypo from 'react-native-vector-icons/Entypo';
-import AntDesign from 'react-native-vector-icons/AntDesign';
 import Feather from 'react-native-vector-icons/Feather';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import ReadText from '../../components/ReadText';
 import {TouchableOpacity} from 'react-native';
 import {
   BASE_URL,
@@ -21,14 +18,12 @@ import {
   deviceHeight,
   deviceWidth,
 } from '../../constants/Constants';
-import {MathJaxSvg} from 'react-native-mathjax-html-to-svg';
 import moment from 'moment';
-import {Image} from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import OldReadText from '../../components/OldReadText';
 import ImageView3 from '../../components/ImageView3';
 import ImageView2 from '../../components/ImageView2';
 import ImageView1 from '../../components/ImageView1';
+import HtmlToNativeView from '../../components/HtmlToNativeView';
 
 const MeetingDetails = ({item, onClose, imagePressHandler}) => {
   console.log('meet dets', item); 
@@ -119,8 +114,8 @@ const MeetingDetails = ({item, onClose, imagePressHandler}) => {
                 paddingVertical: 10,
               }}>
 
-              {/* <ReadText text={item.AGENDA} />   */}
-              <OldReadText text={item.AGENDA} />
+             
+              <HtmlToNativeView data={item.AGENDA} />
 
               {/* <MathJaxSvg fontSize={16} color="#000000" fontCache={true}>
           {`<div>${item.AGENDA}</div>`}
@@ -181,12 +176,12 @@ const MeetingDetails = ({item, onClose, imagePressHandler}) => {
                 }}>
                 {/* <Text style={styles.minuteTextStyle}>
           {item.MINUTES}
-          <ReadText text={item.DESCRIPTION} />
+       
         </Text> */}
 
-                <OldReadText text={item.MINUTES} />
+                <HtmlToNativeView data={item.MINUTES} />
 
-                {/* <ReadText text={item.MINUTES} /> */}
+              
 
                 {/* <MathJaxSvg fontSize={16} color="#000000" fontCache={true}>
           {`<div>${item.MINUTES}</div>`}
